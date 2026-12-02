@@ -1,0 +1,16 @@
+{
+  "name": "tientien-mode",
+  "owner": {
+    "name": "Vo Ngoc Tien",
+    "url": "https://github.com/tientien01"
+  },
+  "description": "tientien-mode: a working contract for coding agents.",
+  "plugins": [
+    {
+      "name": "tientien-mode",
+      "source": "./",
+      "description": "Routes each task to a capability, gates by risk, and counts only tool-checked evidence as done.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "tientien-mode",
+  "version": "0.1.0",
+  "description": "A working contract for coding agents: routes each task to a capability (an installed engine or a built-in fallback), gates by risk, and counts only tool-checked evidence as done.",
+  "author": {
+    "name": "Vo Ngoc Tien",
+    "url": "https://github.com/tientien01"
+  },
+  "homepage": "https://github.com/tientien01/tientien-mode",
+  "repository": "https://github.com/tientien01/tientien-mode",
+  "license": "MIT",
+  "keywords": ["workflow", "harness", "agents", "code-review", "planning", "skills"]
+}
