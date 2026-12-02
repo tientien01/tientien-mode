@@ -1,0 +1,89 @@
+# tientien-mode
+
+A working contract for coding agents. It decides **who does what**, **when
+to stop and ask the human**, and **what evidence counts as done**. *How* is
+delegated to whatever you have installed; with nothing installed, every
+task still has a built-in fallback.
+
+- Routes each task to a **capability** (`cap:add-feature`, `cap:explore`,
+  `cap:security-review`, ...). An installed engine (skill pack) serves it
+  when present; otherwise a plain playbook does.
+- **Autonomy with gates**: reversible work proceeds and is logged; authority,
+  scope and cost questions are parked for you; push, merge and other
+  outward actions always stop.
+- **Done = tool-checked evidence**: your done command plus acceptance tests
+  the builder did not write; review findings count only with evidence.
+- **Roles, not vendors**: Builder, Test-author, Reviewer, Skeptic, Scout are
+  contracts; your profile maps each to Claude, Codex or another model.
+
+## Install
+
+Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/) (the skill's
+scripts declare their dependencies inline), git.
+
+**Claude Code** (plugin, this repo is its own marketplace):
+
+```
+/plugin marketplace add tientien01/tientien-mode
+/plugin install tientien-mode@tientien-mode
+```
+
+Start it with `/tientien-mode:tientien-mode [solo|team] [task]`.
+
+**Codex** (Agent Skill, repo-level):
+
+```
+git clone https://github.com/tientien01/tientien-mode
+cd <your project>
+python <path to clone>/scripts/install.py codex      # -> .agents/skills/tientien-mode
+```
+
+**Cursor** (Agent Skill, personal): `python <clone>/scripts/install.py cursor`
+(copies to `~/.cursor/skills/tientien-mode`). Hooks and role launchers are
+Claude Code and Codex only in v0.
+
+## First run
+
+In a project without `.tientien/profile.yaml`, the skill runs
+`playbooks/init.md`:
+
+1. detects the repo (empty, has a `SPEC.md`, has code), the stack, a
+   done-command candidate, and other agent CLIs on your PATH;
+2. asks at most five questions, each with a recommended answer;
+3. writes `.tientien/profile.yaml` (engines `[]`, mode `solo`) and runs
+   `scripts/doctor.py`.
+
+You do not need to choose an engine. When a fallback is used often, add a
+skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
+
+## What changes where
+
+| You want to change | Edit |
+|---|---|
+| Who plays each role (e.g. Test-author on Codex) | `.tientien/profile.yaml` → `roles` |
+| Turn an engine on or off | `.tientien/profile.yaml` → `bricks` |
+| Which skill serves a capability | `skills/tientien-mode/catalog/bricks.yaml` |
+| Host specifics (Claude Code, Codex) | `skills/tientien-mode/adapters/` |
+| Review, evidence and risk rules (all projects) | `skills/tientien-mode/references/agents.md` |
+
+The portable core (`SKILL.md`, `worker.md`, `core/`, `roles/`,
+`references/`, `playbooks/`, `fallbacks/`) names no engine, host or
+project; `scripts/doctor.py` fails if one leaks in.
+
+Per project, tientien-mode keeps `.tientien/profile.yaml` (committed),
+`.tientien/state/friction.md` (committed: evidence for improving the
+harness) and `.tientien/state/mode` (personal solo/team choice, gitignored).
+
+## Develop
+
+```
+uv sync
+bash scripts/check.sh   # ruff, mypy, pytest, plugin validation
+```
+
+Design notes: [`docs/design.md`](docs/design.md). Current plan:
+[`docs/plans/active/v0-plugin.md`](docs/plans/active/v0-plugin.md).
+
+## License
+
+[MIT](LICENSE)
