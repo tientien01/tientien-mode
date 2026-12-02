@@ -23,7 +23,7 @@ import yaml
 
 ROUTER_MAX_LINES = 100
 SKILL_REF = re.compile(
-    r"`((?:core|playbooks|references|skills|hooks|scripts|adapters|catalog)"
+    r"`((?:core|playbooks|references|fallbacks|hooks|scripts|adapters|catalog|templates)"
     r"/[\w./-]+\.(?:md|py|yaml))`"
 )
 CAP_REF = re.compile(r"`cap:([\w-]+)`")
@@ -32,7 +32,7 @@ PROJECT_DIR = r"\$\{?CLAUDE_PROJECT_DIR\}?/"
 # quoted path (may hold spaces) or bare path; both `$VAR` and `${VAR}` forms
 HOOK_PATH = re.compile(rf'"{PROJECT_DIR}([^"]+)"|{PROJECT_DIR}(\S+)')
 HOOK_UNREADABLE = re.compile(r"[\s#'\"]")  # session_state.py's regex stops at these
-# workflow and templates back the router's fallback rows (no route fit, large work)
+# `workflow` and `templates` are optional: AGENTS.md and the skill's templates/
 REQUIRED = (
     "done",
     "authority",
@@ -40,8 +40,6 @@ REQUIRED = (
     "language",
     "bricks",
     "project_terms",
-    "workflow",
-    "templates",
 )
 
 
@@ -50,7 +48,7 @@ def portable_files(skill: Path) -> list[Path]:
         skill / "SKILL.md",
         skill / "worker.md",
         *sorted((skill / "core").glob("*.md")),
-        *sorted((skill / "skills").glob("*/SKILL.md")),
+        *sorted((skill / "fallbacks").glob("*/SKILL.md")),
         *sorted((skill / "roles").glob("*.md")),
         *sorted((skill / "references").glob("*.md")),
         *sorted((skill / "playbooks").glob("*.md")),

@@ -1,7 +1,7 @@
 """Warn when the session context grows past a budget (Stop, UserPromptSubmit).
 
 Claude Code auto-compacts only near the 1M window, so a session can carry
-300-500k tokens per turn (M2 session: 751 turns, median 302k). The context
+300-500k tokens per turn (one measured session: 751 turns, median 302k). The context
 size is read from the last assistant usage in the transcript.
 """
 

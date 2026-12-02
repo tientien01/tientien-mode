@@ -13,7 +13,7 @@ Rules that hold for every task, whatever the route. "Profile" means
 - Done means the profile's `done` command passes. Paste the result lines; a
   plan or checklist is not proof.
 - Work that spans sessions gets one file in the profile's `plans` folder from
-  `templates.plan`. A lasting decision goes in the `decisions` folder.
+  plan template (`SKILL.md`, Start). A lasting decision goes in the `decisions` folder.
 - Never read `.env*` or credentials. Follow the profile's `tooling` rules.
 - Attack the premise: after two failed fixes that share one assumption, write
   the assumption down and test it directly before a third fix.
