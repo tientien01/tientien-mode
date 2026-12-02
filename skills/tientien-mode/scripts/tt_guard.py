@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
 """tt_guard: check that a role changed only what its permission level allows.
 
 Works for any vendor, because it looks at git, not at the agent:

@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
 """tt-doctor: check tientien-mode's invariants for one project.
 
 1. The router SKILL.md stays <= 100 lines.

@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
 """gen_roles: write per-vendor subagent files from tientien-mode's roles/.
 
 roles/<name>.md (vendor-free: name, description, tools level, body) becomes

@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
 """tt_run: run one tientien-mode role on Codex with a sandbox fit for its level.
 
 Codex agent files cannot set a sandbox, so the launch does:

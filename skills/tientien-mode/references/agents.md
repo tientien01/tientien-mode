@@ -82,6 +82,9 @@ Scout, Test-author, Builder, Reviewer and Skeptic have files in `roles/`
 stale. When a brick offers the role (e.g. `cap:explore` for Scout), either
 may be used.
 
+Scripts in this skill declare their dependencies inline (PEP 723): run
+them as `uv run <skill folder>/scripts/<name>.py`, from the project root.
+
 Enforcing permissions (a role file is only an instruction):
 - A role on a runtime without its own sandbox starts through its
   launcher (`adapters/codex.md`: `scripts/tt_run.py`), which picks the
