@@ -56,11 +56,11 @@ automatic brick suggestions, replacing LuatGT's in-repo copy.
 ## Progress
 
 - [x] 1. Import history and move the skill (936e37e).
-- [ ] 2. Remove LuatGT coupling.
-- [ ] 3. Inline script dependencies.
-- [ ] 4. Init playbook and detect script.
-- [ ] 5. Manifests, hooks, install script.
-- [ ] 6. Tests, CI, README, LICENSE, CHANGELOG.
+- [x] 2. Remove LuatGT coupling (b0ed909).
+- [x] 3. Inline script dependencies (62b5ea5).
+- [x] 4. Init playbook and detect script (b89ac1f).
+- [x] 5. Manifests, hooks, install script (372489e, ceb30d0).
+- [x] 6. Tests, CI, README, LICENSE, CHANGELOG (4f90085).
 - [ ] 7. Public repo and push (user's OK).
 
 ## Decisions
@@ -77,6 +77,12 @@ automatic brick suggestions, replacing LuatGT's in-repo copy.
   folder, and every relative path keeps working.
 - 2026-12-02 (auto): repo-local git email is the GitHub noreply address,
   so the public history does not add the user's personal email.
+- 2026-12-02 (auto): plugin bug found by the ported tests and fixed:
+  gen_roles and tt_run assumed the skill lives inside the project; outside
+  it (plugin cache) they now copy worker.md into each agent file, since the
+  cache path changes per version.
+- 2026-12-02 (auto): hooks stay silent in projects without `.tientien/`,
+  because a plugin's hooks run in every project.
 - 2026-12-02 (auto): own short templates instead of copying LuatGT's,
   which come from the vendored repository-harness.
 
@@ -96,4 +102,7 @@ automatic brick suggestions, replacing LuatGT's in-repo copy.
 
 ## Result
 
-Complete after implementation.
+Local, 2026-12-02: `bash scripts/check.sh` → ruff clean, mypy strict clean
+(15 files), 57 tests pass, `claude plugin validate .` passed (one warning:
+no icon). Not verified: an install from the marketplace, Codex and Cursor
+loading the copied skill, CI on GitHub (runs after the push).
