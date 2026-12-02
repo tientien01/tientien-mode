@@ -50,7 +50,7 @@ automatic brick suggestions, replacing LuatGT's in-repo copy.
 - Hook command `python` is missing on some machines (`python3` only):
   documented in README; hooks are optional accelerators.
 - Codex user-level skill path not confirmed: install script takes
-  `--codex-dir`; default is the repo-level `.agents/skills`.
+  `--dest`; default is the repo-level `.agents/skills`.
 - Recovery: local repo only until the push; every step is a commit.
 
 ## Progress
@@ -61,7 +61,7 @@ automatic brick suggestions, replacing LuatGT's in-repo copy.
 - [x] 4. Init playbook and detect script (b89ac1f).
 - [x] 5. Manifests, hooks, install script (372489e, ceb30d0).
 - [x] 6. Tests, CI, README, LICENSE, CHANGELOG (4f90085).
-- [ ] 7. Public repo and push (user's OK).
+- [x] 7. Public repo and push (user's OK): github.com/tientien01/tientien-mode.
 
 ## Decisions
 
@@ -88,7 +88,7 @@ automatic brick suggestions, replacing LuatGT's in-repo copy.
 
 ## Needs your input
 
-- [ ] 2026-12-02 — The imported history has one commit (8843fbf, the
+- [x] 2026-12-02 — The imported history has one commit (8843fbf, the
   first) authored with the personal gmail address. Options: (a) rewrite
   that author email to the noreply address before the first push; (b)
   keep it. Recommend (a): the repo is public and history is permanent.
@@ -105,4 +105,7 @@ automatic brick suggestions, replacing LuatGT's in-repo copy.
 Local, 2026-12-02: `bash scripts/check.sh` → ruff clean, mypy strict clean
 (15 files), 57 tests pass, `claude plugin validate .` passed (one warning:
 no icon). Not verified: an install from the marketplace, Codex and Cursor
-loading the copied skill, CI on GitHub (runs after the push).
+loading the copied skill, CI on GitHub: first run 46813552911 green on
+ubuntu-latest and windows-latest. History rewritten before the push: the
+first commit's author and committer email is the noreply address (user
+chose (a)); tree unchanged.
