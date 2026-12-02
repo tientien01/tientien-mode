@@ -75,11 +75,14 @@ def runtime(runtimes: object, vendor: str) -> tuple[str | None, str | None] | No
 
 
 def role_text(root: Path, skill: Path, meta: dict[str, str], body: str) -> str:
-    worker = (skill / "worker.md").relative_to(root).as_posix()
-    return (
-        f"Read `{worker}` before anything else.\n\n"
-        f"Permissions: {PERMISSIONS[meta['tools']]}\n\n{body}\n"
-    )
+    worker = skill / "worker.md"
+    if worker.resolve().is_relative_to(root.resolve()):
+        intro = f"Read `{worker.relative_to(root).as_posix()}` before anything else."
+    else:
+        # installed as a plugin: the skill lives outside the project and its
+        # path changes per version, so the worker rules are copied in
+        intro = "Worker rules:\n\n" + worker.read_text(encoding="utf-8").strip()
+    return f"{intro}\n\nPermissions: {PERMISSIONS[meta['tools']]}\n\n{body}\n"
 
 
 def render(

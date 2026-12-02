@@ -21,8 +21,8 @@ task to its fallback.
 3. Write `.tientien/profile.yaml` from `templates/profile.yaml` with the
    answers and `tests` from step 1. Create the `plans` and `decisions`
    folders if missing, copy `templates/friction.md` to
-   `.tientien/state/friction.md`, and add `.tientien/state/mode` to
-   `.gitignore`.
+   `.tientien/state/friction.md`, and add the personal mode file (`mode`
+   in `.tientien/state/`) to `.gitignore`.
 4. No `AGENTS.md`: it is an authority file, so draft one of at most 15
    lines (commands, authority, conventions) and ask before writing it.
    No passing done command: add the smallest smoke test that makes it

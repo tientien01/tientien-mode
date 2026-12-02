@@ -6,6 +6,7 @@ size is read from the last assistant usage in the transcript.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -23,24 +24,26 @@ def context_tokens(transcript: Path) -> int | None:
             usage = json.loads(line)["message"]["usage"]
         except (ValueError, KeyError, TypeError):
             continue
-        return sum(
-            usage.get(k, 0)
-            for k in (
-                "input_tokens",
-                "cache_read_input_tokens",
-                "cache_creation_input_tokens",
-            )
+        keys = (
+            "input_tokens",
+            "cache_read_input_tokens",
+            "cache_creation_input_tokens",
         )
+        return sum(int(usage.get(k, 0)) for k in keys)
     return None
 
 
 def main() -> int:
     event = json.load(sys.stdin)
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or ".")
+    if not (root / ".tientien" / "profile.yaml").is_file():
+        return 0  # installed as a plugin: stay silent outside tientien projects
     path = Path(event.get("transcript_path") or "")
     tokens = context_tokens(path) if path.is_file() else None
     if tokens is None or tokens < LIMIT:
         return 0
     k = tokens // 1000
+    out: dict[str, object]
     if event.get("hook_event_name") == "UserPromptSubmit":
         out = {
             "hookSpecificOutput": {
@@ -55,8 +58,8 @@ def main() -> int:
     else:
         out = {
             "systemMessage": (
-                f"Context {k}k tokens > {LIMIT // 1000}k: mỗi lượt đọc lại "
-                "toàn bộ. Nên /compact hoặc /clear ở mốc gần nhất của plan."
+                f"Context {k}k tokens > {LIMIT // 1000}k: every turn re-reads "
+                "all of it. /compact or /clear at the plan's next milestone."
             )
         }
     print(json.dumps(out, ensure_ascii=False))

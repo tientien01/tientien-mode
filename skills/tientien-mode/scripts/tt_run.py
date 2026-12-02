@@ -77,8 +77,9 @@ def main() -> int:
     cmd += ["-c", f"model_reasoning_effort={json.dumps(effort)}"] if effort else []
     cmd.append("-")  # prompt on stdin
     prompt = (
-        # paths relative to the skill's repo hold in every worktree of it
-        role_text(toplevel(skill), skill, meta, body)
+        # a skill inside the project: relative paths hold in every worktree;
+        # a plugin install outside it: role_text copies the worker rules in
+        role_text(main_worktree(root), skill, meta, body)
         + "\n## Task card\n\n"
         + args.card.read_text(encoding="utf-8")
     )

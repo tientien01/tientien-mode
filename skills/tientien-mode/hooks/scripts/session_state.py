@@ -54,7 +54,9 @@ def section(text: str, name: str) -> str:
 
 
 def summary(root: Path) -> str | None:
-    lines = [f"- mode: {mode(root)}"] if (root / ".tientien").is_dir() else []
+    if not (root / ".tientien").is_dir():
+        return None  # installed as a plugin: stay silent outside tientien projects
+    lines = [f"- mode: {mode(root)}"]
     folder = plans_dir(root)
     for plan in sorted(folder.glob("*.md")) if folder.is_dir() else []:
         if plan.name.lower() == "readme.md":

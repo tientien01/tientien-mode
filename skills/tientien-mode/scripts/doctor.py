@@ -63,7 +63,7 @@ def catalog_problems(skill: Path) -> list[str]:
     """Engine and host names stay in catalog/ and adapters/ (checks 4 and 6)."""
     path = skill / "catalog" / "bricks.yaml"
     catalog = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    bricks: dict[str, dict[str, object]] = catalog.get("bricks") or {}
+    bricks: dict[str, dict[str, list[str]]] = catalog.get("bricks") or {}
     hosts: dict[str, list[str]] = catalog.get("hosts") or {}
     caps: dict[str, list[dict[str, str]]] = catalog.get("capabilities") or {}
     problems = [
@@ -72,7 +72,7 @@ def catalog_problems(skill: Path) -> list[str]:
         for c in candidates or []
         if c.get("brick") not in bricks
     ]
-    names = [str(n) for b in bricks.values() for n in list(b.get("names") or [])]
+    names = [n for b in bricks.values() for n in b.get("names") or []]
     terms = [t for ts in hosts.values() for t in ts]
     for doc in portable_files(skill):
         if not doc.is_file():
