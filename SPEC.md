@@ -18,6 +18,11 @@ It decides:
 (ECC, Superpowers, Spec Kit, ...). With nothing installed, every task still
 has a built-in fallback.
 
+Design rule (user, 2026-12-10): tientien-mode does not need to be better
+than every plugin or framework. It must know **what the developer wants to
+get done**, **which tool fits**, **how to combine tools**, and above all
+**verify that the work is really done** (section 6.13).
+
 Philosophy: **don't reinvent the wheel — integrate, orchestrate, improve.**
 The well-known plugins are used two ways: as **sources of principles** that
 define tientien-mode's own core (section 4), and, when installed, as
@@ -31,22 +36,32 @@ to start. Ease of use is the first design constraint (section 3, P1).
 
 Situations tientien-mode must handle from one entry point:
 
-| # | Situation | User says something like |
-|---|---|---|
-| S1 | Start from an idea, empty repo | "I want to build X" |
-| S2 | Join or adopt an existing repo | "I just cloned this, what is it, where do I start?" |
-| S3 | Fix a bug | "X is broken" |
-| S4 | Add a feature | "Add X" |
-| S5 | Change existing behavior | "X should do Y instead" |
-| S6 | Refactor | "Clean up X, keep behavior" |
-| S7 | Learn / understand code | "How does X work?", "Explain this diff" |
-| S8 | Review before merge | "Review my branch" |
-| S9 | Improve a metric | "Make X faster / more accurate" |
-| S10 | Resume earlier work | "Continue where we left off" |
-| S11 | Don't know what's next | "What should I do now?" |
-| S12 | Agent keeps making the same mistake | "Stop doing X" / "improve the harness" |
-| S13 | Join a repo that already has a profile | "I'm new on this team, how do we work here?" |
-| S14 | Disagree with a decision the agent took alone | "Undo the SQLite choice, use Postgres" |
+| # | Situation | User says something like | Work type (6.13) |
+|---|---|---|---|
+| S1 | Start from an idea, empty repo | "I want to build X" | W3 → W1 |
+| S2 | Join or adopt an existing repo | "I just cloned this, what is it, where do I start?" | W2 |
+| S3 | Fix a bug | "X is broken" | W4 → W1 |
+| S4 | Add a feature | "Add X" | W1 |
+| S5 | Change existing behavior | "X should do Y instead" | W1 |
+| S6 | Refactor | "Clean up X, keep behavior" | W1 (preserving) |
+| S7 | Learn / understand code | "How does X work?", "Explain this diff" | W2 |
+| S8 | Review before merge | "Review my branch" | W5 |
+| S9 | Improve a metric | "Make X faster / more accurate" | W8 |
+| S10 | Resume earlier work | "Continue where we left off" | the paused task's type |
+| S11 | Don't know what's next | "What should I do now?" | meta |
+| S12 | Agent keeps making the same mistake | "Stop doing X" / "improve the harness" | meta |
+| S13 | Join a repo that already has a profile | "I'm new on this team, how do we work here?" | W2 |
+| S14 | Disagree with a decision the agent took alone | "Undo the SQLite choice, use Postgres" | W1 |
+| S15 | Make a design or technology choice | "Monolith or microservices?", "SQL or NoSQL?", "Estimate this" | W3 |
+| S16 | Investigate without a known bug | "Prod is down", "This test is flaky", "Which commit broke X?" | W4 |
+| S17 | Audit for quality or security | "Check for vulnerabilities", "Find code smells", "Is this API safe?" | W5 |
+| S18 | Write or update documentation | "Document this module", "Make an onboarding guide", "Draw the architecture" | W6 |
+| S19 | Deploy or operate | "Deploy to staging", "Roll back", "Set up monitoring" | W7 |
+| S20 | Upgrade or migrate | "Upgrade React", "Move from X to Y", "Migrate this data" | W1 (preserving) + compat check |
+| S21 | Write or strengthen tests only | "Add tests for X", "Raise coverage" | W1 (tests only) |
+
+S15–S21 come from the developer user-story map (section 6.13, R49):
+groups the first fourteen situations did not reach.
 
 Host assumption: a user may have **only one** coding agent (only Claude
 Code, only Codex, only Cursor). Every situation works there; a second
@@ -286,7 +301,8 @@ Spec Kit leaves to tests.
   `session` (save/resume). `implement` carries a flag: behavior change or
   behavior-preserving (replaces `change-feature` / `refine-code`). Each
   router row names a phase chain and a fallback. Domain skills are not
-  capabilities (P20).
+  capabilities (P20). Phase chains are grouped by work type (W1–W8,
+  R47): the router picks the work type first, then the chain.
 - R10. A candidate is one skill, agent or command **or an ordered chain**
   of them, and declares `kind` (skill | agent | command), `hosts` it runs
   on, and an optional `when` (e.g. `{stack: go}`, from `detect.py`). A
@@ -312,6 +328,9 @@ Spec Kit leaves to tests.
 - R33. **Every fallback is a file** (`fallbacks/<phase>/SKILL.md`) with
   steps and its own done check; no fallback is a one-line table cell. A
   fallback is the minimum floor, and the reply says when it runs (P18).
+  Every work type (R47) has at least one fallback file. Today only W4
+  (`root-cause`), W8 (`measure`) and part of W2 (`explain`) have one;
+  W1, W3, W5, W6, W7 have none.
 
 ### 6.4 Onboarding (v0.2 focus)
 
@@ -320,8 +339,8 @@ Spec Kit leaves to tests.
   agent shows the project `SPEC.md` draft (R41) built from the answers →
   the user approves it (it becomes the authority) → scaffold dry run →
   yes → scaffold → done command passes on a smoke test → profile +
-  `AGENTS.md` → the first milestone (user story P1, the MVP) becomes the
-  first feature plan.
+  `AGENTS.md` → the milestone list is proposed and approved (R50) → the
+  first milestone (user story P1, the MVP) becomes the first feature plan.
 - R13. **Adopt a repo (S2)**: read-only first pass. A Scout maps the repo
   and runs its tests, then the agent writes a health report and 3 next moves
   ranked by value and risk, then proposes the profile. The report has:
@@ -337,8 +356,9 @@ Spec Kit leaves to tests.
     file, content, unknowns, how a fresh run would show it helped.
   In team mode, the Skeptic audits the proposal in a fresh context before
   the user sees it.
-- R14. **What next (S11)**: read active plan, inbox, `git status`, last CI →
-  3 ranked moves with one-line reasons.
+- R14. **What next (S11)**: read active plan, inbox, `git status`, last CI,
+  and the Milestones section of `SPEC.md` → 3 ranked moves with one-line
+  reasons. With no active plan, move 1 is the next milestone per R50.
 - R15. **Base scaffold (installed payload)**:
   - The exact file list is declared in one manifest
     (`skills/tientien-mode/scaffold/manifest.txt`); a test keeps the manifest
@@ -373,7 +393,8 @@ Spec Kit leaves to tests.
 - R17. When a trigger fires (lasting decision, multi-session work, SPEC past
   one screen, same mistake twice, repeated procedure, a metric matters,
   second contributor), the agent suggests the matching artifact at the end
-  of its reply (≤ 3). Declines are recorded and not repeated.
+  of its reply (≤ 3). Declines are recorded and not repeated. "SPEC past
+  one screen" suggests the split in R52.
 
 ### 6.6 Modes and roles
 
@@ -493,6 +514,28 @@ Spec Kit leaves to tests.
   passing, as an automated test or by running the real app; proxies
   (it compiles, a file changed, the agent says so) are not evidence. Where
   the app cannot be run, the gap is reported (links candidate C2).
+- R50. **Roadmap: from the project `SPEC.md` to milestones.** The level
+  above R41–R46 (one feature):
+  - After the user approves the project `SPEC.md`, the agent proposes the
+    milestone list **inside `SPEC.md`'s Milestones section** (no new file,
+    P9). Each milestone names: the user stories it covers, `Done when`
+    taken from their acceptance scenarios, a size tier (R30), and the
+    milestones it depends on.
+  - Order: the MVP (P1 stories) first, then by dependency, then by value
+    over risk. The user approves the list with one "ok"; it is not
+    settled by "it can be reverted" (P17).
+  - Loop: one active milestone at a time. It opens a plan (R41 by size)
+    and runs the W1 chain (R42–R46). After `playbooks/milestone-ship.md`,
+    what-next (R14) proposes the first unfinished milestone whose
+    dependencies are done, as move 1.
+  - Amending the project spec: when feature work shows `SPEC.md` is wrong
+    or missing something, the agent PARKs, proposes the amendment with a
+    version bump (`Last amended`, R41), and waits for the user's yes; it
+    never edits the authority silently. Milestones the change touches are
+    re-checked by analyze (R44).
+  - The plan template matches R41 and R43: sections Spec, Clarifications,
+    Plan, Tasks (`T001 [P] [US1]` format, phases with checkpoints),
+    Decisions, Needs your input, Progress.
 
 ### 6.11 Hosts, data and lifecycle
 
@@ -530,6 +573,100 @@ Spec Kit leaves to tests.
   check that does not exist; a second-model candidate with `start: model`.
   Each check ships with a positive and a negative proof (R28).
 
+### 6.13 Work types and evidence contracts
+
+Playbooks are not written per user story or per domain (162 stories would
+mean 162 playbooks, most duplicating installed plugins). They are written
+per **work type**: what output the developer wants and what evidence
+proves it. Domain knowledge (Docker, SQL, React, ...) stays with the
+host's skills and installed bricks (P20).
+
+- R47. **Work types.** The router classifies every task into one work
+  type, or a chain of them (W4 → W1: investigate, then fix), before it
+  picks phases and bricks. Each type has a phase chain, an evidence
+  contract and a gate:
+
+| Type | The developer wants | Phase chain | Done = this evidence | Not evidence | Gate |
+|---|---|---|---|---|---|
+| W1 Change | Code that behaves as intended: build, fix, change, refactor, migrate, add tests | clarify (by size) → specify → plan → tasks → analyze (large) → implement → verify → review → finish. Flag: behavior change or preserving | Done command green; each acceptance scenario passing (R46); preserving work: same behavior before and after, plus a compatibility check for upgrades | "It compiles", a file changed, the agent says so | R6, R8 |
+| W2 Understand | An answer: how it works, where used, what a change affects, why it was decided | explore → explain | Every claim cites `file:line`, a command run, or a commit; labelled (P14); traces were walked, not guessed | Plausible prose without a location | Read-only (P13) |
+| W3 Decide | A choice: architecture, technology, trade-off, estimate | clarify → options (≥ 2) → compare against criteria and `SPEC.md` Principles → prototype if an objective measure exists → decision record | A decision record with alternatives, criteria and reasons, approved by the user | The agent's preference alone | Always the user's call (P13, P17) |
+| W4 Investigate | A proven cause: bug, incident, flaky test, regression commit, bottleneck | reproduce → isolate (logs, bisect, profile) → prove the cause → hand off to W1 | Reproduction, and an experiment showing the cause (before/after, bisect result) | A likely cause, a fix that hides the symptom | Production access: HALT |
+| W5 Audit | Findings: review, security, smells, duplication, conventions, vulnerable dependencies | scope → every matching review candidate (R10) → check each finding → ranked report | Each finding with location, evidence and severity; false positives checked; fixes go through W1 | A list of generic best practices | Read-only |
+| W6 Document | Docs, diagrams, guides that match the code | read code → write → check against code → review | Every command in the docs ran; every name and path exists; diagram edges match real calls | Docs that read well but were not checked | Authority files: R22 |
+| W7 Operate | A change in a real environment: deploy, rollback, secrets, monitoring, backups | plan → dry run or diff → HALT → the user runs or approves → observe the real state | The observed state of the environment (health check, logs, dashboard), and a recorded rollback path | "The command exited 0" | Always HALT before acting (P5) |
+| W8 Measure | A better number | baseline → change (W1) → re-measure with the same method → explain the number | Before and after with the same method and noise stated | One run, a different method | R6 |
+
+  Group P of the story map (AI-assisted work) is not a type: its stories
+  are the gates every type passes through (interview, plan, autonomy,
+  verify, report, resume).
+- R48. **Evidence in the report.** A task's final report ends with
+  "Done evidence": each item its type requires, labelled (P14). A missing
+  item makes the status "not done: <gap>", never "done". A chain reports
+  the evidence of every type in it.
+- R49. **Coverage matrix.** The developer user-story map (US-001–US-162,
+  groups A–P, supplied by the user 2026-12-10, kept verbatim in
+  `docs/user-stories.md`) traces to work types below. It is the scenario
+  source for v0.5 evals. A story whose type has no fallback file, or no
+  situation, is a coverage gap. Status: ✔ served today, ◐ partly or only
+  in this SPEC, ✗ not served.
+
+| Group | Stories | Type | Situation | Status | Gaps |
+|---|---|---|---|---|---|
+| A Project setup | US-001–010 | W3 → W1; US-010 W6 | S1 | ◐ | Scaffold R15 is v0.2; Docker, CI, hooks left to domain skills |
+| B Codebase understanding | US-011–022 | W2; US-022 W6 | S2, S7, S13 | ◐ | Impact analysis (US-020), decision lookup (US-021) have no step |
+| C Requirements, planning | US-023–032 | W1 clarify/specify/plan/tasks; US-028 W3 | S1, S4, S5 | ◐ | R29, R41–R44 are v0.2–v0.3; no estimate step (US-028) |
+| D Architecture | US-033–043 | W3 | S15 | ✗ | No route; `cap:design` has candidates but no router row (D14) |
+| E Feature work | US-044–054 | W1 | S4, S5 | ✔ | Phase chain is v0.3 |
+| F Debugging | US-055–065 | W4 → W1 | S3, S16 | ◐ | Flaky tests, incidents, memory leaks have no step; production access unstated |
+| G Testing | US-066–075 | W1 (tests only); US-071, US-074 W5 | S21 | ✗ | Tests exist only inside a build; no route for "add tests" alone |
+| H Review, refactor | US-076–085 | W5; refactor W1 (preserving) | S6, S8, S17 | ✔ | Breaking-change detection (US-084) not explicit |
+| I Documentation | US-086–094 | W6; US-092–093 W2 | S18 | ✗ | Only `explain`; no check of docs against code |
+| J Git, collaboration | US-095–103 | W1 finish; US-101 W2; US-102 W4; US-103 team mode | — | ◐ | Merge conflicts, branch sync, bisect have no step |
+| K DevOps | US-104–113 | W7 | S19 | ✗ | Only HALT; no plan / observe / rollback flow |
+| L Security | US-114–122 | W5; US-120 W3; US-121 W7 | S17 | ◐ | Security review runs only beside a diff; no audit route |
+| M Performance | US-123–131 | W8; US-128 W4 | S9 | ✔ | Load testing left to domain skills |
+| N Migration | US-132–140 | W1 (preserving) + compat; US-135 W7 | S20 | ✗ | No situation; highest-risk type has no step for compatibility |
+| O Learning | US-141–149 | W2; US-144 W3; US-146–148 W1 | S7 | ◐ | Comparing technologies, translating code have no step |
+| P AI-assisted | US-150–162 | gates of every type | all | ◐ | US-161: push/PR/merge stop is text only (`tt_guard.py` does not check it); US-159: drift detected only by "two failed fixes" |
+
+### 6.14 Context budget for specs
+
+Measured 2026-12-10, before this section was added: this `SPEC.md` was
+750 lines, about 55 KB (about 14k
+tokens, inferred at 4 characters per token); §6 is 45 % of it, §4 21 %.
+The plugin never reads it at run time (runtime reads `SKILL.md` and
+`core/`, about 9 KB), so the cost falls on agents developing this repo.
+Project `SPEC.md` files written by tientien-mode (R41) will hit the same
+problem for every user.
+
+- R51. **Split this repo's spec** by stability and reader. Requirement IDs
+  (P*, R*, S*, W*, D*) never change, so references survive the move.
+  1. §4 Prior art → `docs/research/` (research notes, not authority).
+  2. §10 Known defects → the active plan in `docs/plans/active/`
+     (execution state, not product truth, P16).
+  3. §8 Decisions → `docs/decisions/` (one line or one file each).
+  4. If `SPEC.md` is still past about 400 lines: it keeps purpose,
+     principles, scope, milestones and an ID → file table; §6 splits by
+     area into `docs/spec/<area>.md` (routing, onboarding, spec-flow,
+     work-types, hosts).
+  Every reference to a moved section (README, `docs/design.md`, plans)
+  is updated in the same commit; a `doctor.py` or test check fails on a
+  link to a missing section or file. Steps 1–3 cut about 30 % without
+  touching a requirement.
+- R52. **Split and read rules for project specs** (R41):
+  - Split: the project `SPEC.md` stays an index: purpose, users,
+    Principles, scope, the milestone list (R50), Clarifications,
+    Assumptions. Feature detail lives in `<specs>/<NNN-short-name>/`
+    (R41). When `SPEC.md` passes one screen (the R17 trigger), the agent
+    proposes moving detail out; it moves nothing without the user's yes.
+  - Archive: when a milestone ships, its feature folder is marked done
+    and is not read by default any more; it stays in git and in the repo.
+  - Read: a route reads only the Principles section, the active
+    milestone and the active feature folder; any other part is read only
+    when the task touches it (a requirement ID, a file, a named feature).
+    The first reply (R3) names what was read.
+
 ## 7. Milestones
 
 Rule (user decision 2026-12-10): **build features first**. Measurement and
@@ -539,11 +676,11 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 | Version | Content | Status |
 |---|---|---|
 | v0.1 | Router, autonomy, roles, solo/team, catalog + doctor, init, hooks, Claude Code plugin, Codex/Cursor install, CI | Done (2026-12-02) |
-| **v0.1.1** | **Fixes from the 2026-12-10 review** (section 10): R35 consent out of portable files, R36 hook launcher and budget limit, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks | Next |
-| v0.2 | **Onboarding and intent**: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run | Planned |
-| v0.3 | **Spec-driven flow and routing**: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex) | Planned |
+| **v0.1.1** | **Fixes from the 2026-12-10 review** (section 10): R35 consent out of portable files, R36 hook launcher and budget limit, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Next |
+| v0.2 | **Onboarding and intent**: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes | Planned |
+| v0.3 | **Spec-driven flow and routing**: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Planned |
 | v0.4 | Spec Kit and a second engine mapped to the phases; R32 plugin recommendation; Cursor/Gemini host adapters; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Planned |
-| v0.5 | `evals/`: scenarios, baseline without tientien-mode, pass rate, tokens, human interventions | After feature set is judged complete |
+| v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | After feature set is judged complete |
 
 ### 7.1 Acceptance for v0.2
 
@@ -594,6 +731,17 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
   capabilities, plugin discovery and recommendation, host split, data
   consent in the profile, size tier, S13/S14, v0.1.1 fixes, milestone
   reorder (section 7).
+- 2026-12-10 (user): design rule — tientien-mode need not beat every
+  plugin; it must know the intent, the fitting tool, how to combine
+  tools, and verify the work is done. Playbooks are written per work type
+  with an evidence contract (W1–W8, R47–R48), not per user story; the
+  developer user-story map is traced in R49 and feeds v0.5 evals.
+- 2026-12-10 (user): add the project roadmap (R50) and the context budget
+  for specs: split this repo's SPEC (R51) and split/read rules for
+  project specs (R52).
+- 2026-12-10 (auto): R51 steps 1–3 go in v0.1.1, R52 in v0.2 — R51 is
+  cheap and cuts context for all later work; R52 must exist before v0.2
+  starts writing project `SPEC.md` files (R12). Changeable by the user.
 
 ## 9. Open questions
 
@@ -640,4 +788,7 @@ removed from this list when fixed (P16).
 | D10 | Init asks 6 questions (5 + AGENTS.md) and only about setup | R5, R29 (v0.2) |
 | D11 | Capabilities mirror one engine; `language-review` picks the Python reviewer in a Go repo ("first candidate") | R9–R10 (v0.3) |
 | D12 | `.agents/skills/` marks the repository-harness brick and is also the Codex install target | R34 (v0.3) |
+| D14 | `cap:design` has candidates in `catalog/bricks.yaml` but no row in the `SKILL.md` router, so it is never reached | R47 (v0.3) |
+| D15 | "Done" is defined only for code changes (done command, acceptance); explore, decision, docs, audit, investigation and operate tasks have no done evidence | R47–R48 (v0.3) |
+| D16 | Nothing breaks the project `SPEC.md` into milestones: R12 names only the first one, `playbooks/milestone-ship.md` reads a "Done when" that nothing writes, and no step picks the next milestone or amends the spec. `templates/plan.md` has only a flat Progress list, no Spec or Tasks (R41, R43) | R50 (v0.3) |
 | D13 | Scripts print tracebacks on malformed YAML/JSON or empty hook input; `detect.py` reads `precheck:` as `make check`; `doctor.py` fails on this repo (no profile) | v0.1.1 |
