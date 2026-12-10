@@ -81,7 +81,8 @@ uv sync
 bash scripts/check.sh   # ruff, mypy, pytest, plugin validation
 ```
 
-Design notes: [`docs/design.md`](docs/design.md). Current plan:
+Specification (product authority): [`SPEC.md`](SPEC.md). Design notes:
+[`docs/design.md`](docs/design.md). Current plan:
 [`docs/plans/active/v0-plugin.md`](docs/plans/active/v0-plugin.md).
 
 ## License
