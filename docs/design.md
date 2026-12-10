@@ -4,6 +4,14 @@
 
 # tientien-mode: design handoff
 
+> **Authority:** this file is design rationale and history, not the current
+> contract. `SPEC.md` (2026-12-10) is the product authority; when the two
+> disagree, `SPEC.md` wins. Implemented in 0.1.0: sections 4, 7, 7.1, 10
+> (capture only), 11 (state loader, context budget), and the catalog of
+> section 14 v3. Section 13 is a survey of other repos, kept as reference. Superseded by `SPEC.md`: the command suite of section 9
+> (now one entry, R1–R4), the roadmap of section 14 (now `SPEC.md` section 7).
+> Status line below is from 2026-12-01.
+
 Status: Draft (ideation only, nothing implemented). Source: chat session 2026-12-01.
 Next step: user picks where this lives (own repo `tientien-mode` with this file as
 `docs/design.md`, recommended; or keep here), then build v0.

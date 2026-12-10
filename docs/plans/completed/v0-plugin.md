@@ -4,7 +4,8 @@ Date: 2026-12-02
 
 ## Status
 
-Active
+Completed 2026-12-02 (pushed to github.com/tientien01/tientien-mode,
+release 0.1.0). Next milestones: `SPEC.md` section 7.
 
 ## Outcome
 

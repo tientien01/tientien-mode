@@ -17,7 +17,10 @@ Host specifics the portable files leave out. Read with
   with the model from the profile's `roles`.
 - Built-in agents when no brick offers the capability: `Explore` for
   `cap:explore`, `web-fetch` for web pages.
-- Hooks: `.claude/settings.json` runs this skill's hook scripts through
-  `$CLAUDE_PROJECT_DIR`; tt-doctor checks that the paths exist.
+- Hooks: installed as a plugin, the plugin's `hooks/hooks.json` runs this
+  skill's hook scripts through `${CLAUDE_PLUGIN_ROOT}`; they stay silent in
+  projects without `.tientien/`. Copied into a project, the project's
+  `.claude/settings.json` runs them through `$CLAUDE_PROJECT_DIR`, and
+  tt-doctor checks that those paths exist.
 - Transcripts for `playbooks/harness-improvement.md`:
   `~/.claude/projects/<project>/*.jsonl`.

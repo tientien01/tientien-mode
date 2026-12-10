@@ -82,8 +82,10 @@ bash scripts/check.sh   # ruff, mypy, pytest, plugin validation
 ```
 
 Specification (product authority): [`SPEC.md`](SPEC.md). Design notes:
-[`docs/design.md`](docs/design.md). Current plan:
-[`docs/plans/active/v0-plugin.md`](docs/plans/active/v0-plugin.md).
+[`docs/design.md`](docs/design.md). Milestones: `SPEC.md` section 7; active
+plans in `docs/plans/active/`, finished ones (e.g.
+[`v0-plugin.md`](docs/plans/completed/v0-plugin.md)) in
+`docs/plans/completed/`.
 
 ## License
 
