@@ -1,0 +1,44 @@
+# Decisions
+
+Product decisions for tientien-mode, one entry each, oldest first. Moved
+out of `SPEC.md` section 8 on 2026-12-10 (R51). Each entry: date,
+`(user)` or `(auto)`, the choice and its reason. A decision that changes
+a requirement also changes `SPEC.md` in the same commit.
+
+- 2026-12-10 (user): target users are everyone — solo devs, small teams
+  (2–5), beginners; ease of use is the top constraint.
+- 2026-12-10 (user): v0.2 prioritizes onboarding (start, adopt, next).
+- 2026-12-10 (user): build features first; tests of effectiveness and
+  gradual improvement after the feature set is complete.
+- 2026-12-10 (user): one entry command; shortcut commands optional.
+- 2026-12-10 (user): full support for Claude Code + Codex first; Gemini,
+  Cursor later. Well-known plugins are sources of principles for the core.
+- 2026-12-10 (auto): SPEC written in English, like the rest of the repo's
+  files — consistency with README, design notes and skill files.
+- 2026-12-10 (user): adopt from repository-harness its installed payload
+  model, principles P13–P16, the light onboarding report and the improvement
+  rules; keep implicit routing, light evidence and no updater binary as
+  deliberate differences ([prior art 4.1](../research/prior-art.md)).
+- 2026-12-10 (user): the intent interview has no fixed question count; it
+  ends when the user says done, or when the agent judges it has enough to
+  give a recommendation (R29).
+- 2026-12-10 (user): starting from an idea, the interview ends in a
+  project `SPEC.md` (R12, R41).
+- 2026-12-10 (user): the core adopts Spec Kit's spec-driven flow,
+  engine-neutral; installed plugins serve the phases when present
+  ([prior art 4.3](../research/prior-art.md)).
+- 2026-12-10 (user): adopt the review-based changes: P17–P20, phase
+  capabilities, plugin discovery and recommendation, host split, data
+  consent in the profile, size tier, S13/S14, v0.1.1 fixes, milestone
+  reorder (`SPEC.md` section 7).
+- 2026-12-10 (user): design rule — tientien-mode need not beat every
+  plugin; it must know the intent, the fitting tool, how to combine
+  tools, and verify the work is done. Playbooks are written per work type
+  with an evidence contract (W1–W8, R47–R48), not per user story; the
+  developer user-story map is traced in R49 and feeds v0.5 evals.
+- 2026-12-10 (user): add the project roadmap (R50) and the context budget
+  for specs: split this repo's SPEC (R51) and split/read rules for
+  project specs (R52).
+- 2026-12-10 (auto): R51 steps 1–3 go in v0.1.1, R52 in v0.2 — R51 is
+  cheap and cuts context for all later work; R52 must exist before v0.2
+  starts writing project `SPEC.md` files (R12). Changeable by the user.
