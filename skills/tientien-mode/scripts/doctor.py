@@ -28,14 +28,14 @@ import yaml
 ROUTER_MAX_LINES = 100
 SKILL_REF = re.compile(
     r"`((?:core|playbooks|references|fallbacks|hooks|scripts|adapters|catalog|templates)"
-    r"/[\w./-]+\.(?:md|py|yaml))`"
+    r"/[\w./-]+\.(?:md|py|sh|yaml))`"
 )
 CAP_REF = re.compile(r"`cap:([\w-]+)`")
 ROOT_REF = re.compile(r"`(\.tientien/[\w./-]+)`")
 PROJECT_DIR = r"\$\{?CLAUDE_PROJECT_DIR\}?/"
 # quoted path (may hold spaces) or bare path; both `$VAR` and `${VAR}` forms
 HOOK_PATH = re.compile(rf'"{PROJECT_DIR}([^"]+)"|{PROJECT_DIR}(\S+)')
-HOOK_UNREADABLE = re.compile(r"[\s#'\"]")  # session_state.py's regex stops at these
+HOOK_UNREADABLE = re.compile(r"[\s#'\"]")  # `plans` stays one token for tt_hook.sh
 # `workflow` and `templates` are optional: AGENTS.md and the skill's templates/
 REQUIRED = (
     "done",

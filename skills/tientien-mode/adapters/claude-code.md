@@ -18,8 +18,11 @@ Host specifics the portable files leave out. Read with
 - Built-in agents when no brick offers the capability: `Explore` for
   `cap:explore`, `web-fetch` for web pages.
 - Hooks: installed as a plugin, the plugin's `hooks/hooks.json` runs this
-  skill's hook scripts through `${CLAUDE_PLUGIN_ROOT}`; they stay silent in
-  projects without `.tientien/`. Copied into a project, the project's
+  skill's hook script `hooks/scripts/tt_hook.sh` with `sh` through
+  `${CLAUDE_PLUGIN_ROOT}`; it stays silent in projects without `.tientien/`
+  and needs no Python (on Windows, Git Bash provides `sh`). The profile's
+  `hooks:` block turns one hook off; the host's `disableAllHooks` turns
+  off every hook. A new hook starts in `.claude/settings.json` (SPEC R53). Copied into a project, the project's
   `.claude/settings.json` runs them through `$CLAUDE_PROJECT_DIR`, and
   tt-doctor checks that those paths exist.
 - Transcripts for `playbooks/harness-improvement.md`:

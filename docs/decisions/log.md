@@ -42,3 +42,12 @@ a requirement also changes `SPEC.md` in the same commit.
 - 2026-12-10 (auto): R51 steps 1–3 go in v0.1.1, R52 in v0.2 — R51 is
   cheap and cuts context for all later work; R52 must exist before v0.2
   starts writing project `SPEC.md` files (R12). Changeable by the user.
+- 2026-12-10 (user): hooks drop Python now, not later: POSIX `sh` with
+  `awk`, so no user meets a missing runtime (R36). Rejected: a Python
+  launcher (keeps the dependency), `.sh` + `.ps1` pairs (two copies of the
+  logic), a compiled binary (build and release for every platform).
+- 2026-12-10 (user): the context-budget warning fires at 40 % of the
+  context window by default — the user's own 400k on a 1M model; research
+  (Chroma "Context Rot", Anthropic context engineering) gives no number.
+- 2026-12-10 (user): a new hook starts in the project's host config and
+  moves to the plugin only after it proves itself (R53).

@@ -323,11 +323,28 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 
 - R26. Hooks are thin shims over scripts; every hook has a non-hook fallback;
   hooks are silent in projects without `.tientien/`.
-- R36. Hooks never depend on a `python` command existing: a launcher finds
-  `python3`, `python` or `py` and stays silent when none is found, so a
-  missing interpreter cannot break unrelated projects. The context-budget
-  limit comes from the model's context window or the profile, not a fixed
-  number.
+- R36. **Hooks need no language runtime.** Hook scripts are POSIX `sh`
+  with `awk`, `sed` and `grep`, present on macOS, Linux and Git Bash
+  (which Claude Code uses on Windows); no Python, Node or uv. Where no
+  `sh` exists (Windows without Git Bash, where hooks run in PowerShell)
+  the hook does not run and nothing else breaks; init and doctor say how
+  to get Git Bash. Each tientien-mode hook can be turned off on its own in
+  the profile (`hooks:` with `<name>: off`), because the host turns off
+  only all hooks (`disableAllHooks`) or the whole plugin. The
+  context-budget limit is a share of the model's context window, 40 % by
+  default; the window is the profile's `context_window`, else
+  `CLAUDE_CODE_MAX_CONTEXT_TOKENS`, else 200k, because hook input does
+  not carry it (Claude Code hooks docs, read 2026-12-10). An absolute
+  `context_budget` in the profile wins.
+- R53. **New hooks start in the project.** A hook proposed by
+  `playbooks/harness-improvement.md` or by the user goes first into that
+  project's host config (Claude Code: `.claude/settings.json`), where it
+  touches only that project, survives plugin updates and is removed by
+  deleting one entry; host and project hooks run together. It is proposed
+  for the plugin's `hooks/hooks.json` only after it has caught the mistake
+  it targets in real use and the same friction is logged in two or more
+  projects, or the user asks; then R25 and R28 apply. Same rule as for
+  principles (section 4).
 
 ### 6.10 Intent and spec-driven flow (prior art 4.3)
 
@@ -560,7 +577,7 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 | Version | Content | Status |
 |---|---|---|
 | v0.1 | Router, autonomy, roles, solo/team, catalog + doctor, init, hooks, Claude Code plugin, Codex/Cursor install, CI | Done (2026-12-02) |
-| **v0.1.1** | **Fixes from the 2026-12-10 review** (section 10): R35 consent out of portable files, R36 hook launcher and budget limit, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Next |
+| **v0.1.1** | **Fixes from the 2026-12-10 review** (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Next |
 | v0.2 | **Onboarding and intent**: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes | Planned |
 | v0.3 | **Spec-driven flow and routing**: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Planned |
 | v0.4 | Spec Kit and a second engine mapped to the phases; R32 plugin recommendation; Cursor/Gemini host adapters; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Planned |

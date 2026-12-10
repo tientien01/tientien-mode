@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/skills/tientien-mode/hooks/scripts/session_state.py\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/skills/tientien-mode/hooks/scripts/tt_hook.sh\" session-state",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/skills/tientien-mode/hooks/scripts/context_budget.py\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/skills/tientien-mode/hooks/scripts/tt_hook.sh\" context-budget",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/skills/tientien-mode/hooks/scripts/context_budget.py\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/skills/tientien-mode/hooks/scripts/tt_hook.sh\" context-budget",
             "timeout": 10
           }
         ]
