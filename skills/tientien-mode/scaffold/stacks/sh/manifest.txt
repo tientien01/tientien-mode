@@ -1,0 +1,4 @@
+# Stack adapter sh: for a stack with no adapter yet; a smoke check only.
+done      sh scripts/check.sh
+create    smoke.sh                     tests/smoke.sh
+create    check.sh                     scripts/check.sh

@@ -1,0 +1,13 @@
+# Base scaffold (SPEC R15), read by scripts/tt_scaffold.sh.
+# kind    source (in this folder)      target (in the project; {{...}} from the profile)
+# create: write only when the target is missing; never replace it
+# block:  keep one TIENTIEN:BEGIN/END block in the target, text outside it is the user's
+# line:   append each line the target lacks
+block     AGENTS.block.md              AGENTS.md
+block     CLAUDE.block.md              CLAUDE.md
+block     docs-README.block.md         docs/README.md
+create    decisions-README.md          {{decisions}}/README.md
+create    plans-active-README.md       {{plans}}/README.md
+create    plans-completed-README.md    {{plans_parent}}/completed/README.md
+create    README.md                    README.md
+line      gitignore.lines              .gitignore

@@ -1,0 +1,6 @@
+# Stack adapter python-uv: done command, package file, test runner (SPEC R15).
+done      bash scripts/check.sh
+create    pyproject.toml               pyproject.toml
+create    test_smoke.py.in             tests/test_smoke.py
+create    check.sh                     scripts/check.sh
+line      gitignore.lines              .gitignore

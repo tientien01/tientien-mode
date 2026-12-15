@@ -1,0 +1,6 @@
+# Stack adapter node: done command, package file, test runner (SPEC R15).
+done      bash scripts/check.sh
+create    package.json                 package.json
+create    smoke.test.js                tests/smoke.test.js
+create    check.sh                     scripts/check.sh
+line      gitignore.lines              .gitignore

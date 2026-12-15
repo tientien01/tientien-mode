@@ -1,0 +1,7 @@
+"""Smoke test from the scaffold: proves the test runner works.
+
+Replace it with the first real test of the first user story."""
+
+
+def test_runner_works() -> None:
+    assert 1 + 1 == 2

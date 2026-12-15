@@ -55,6 +55,7 @@ Host specifics: `adapters/claude-code.md`. Add the profile's `routes` rows.
 
 | Task | Capability | Fallback |
 |---|---|---|
+| Empty repo, or "I want to build X" (S1) | - | `playbooks/start.md` |
 | New capability | `cap:add-feature` | plan, failing test, implement, done command, self-review |
 | Something broken | `cap:fix-defect` | failing regression test, fix, done command |
 | Works, but should behave differently | `cap:change-feature` | update tests to the new behavior, change, done command |
