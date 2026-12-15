@@ -1,13 +1,13 @@
 """tt_guard flags files a role may not touch; tt_run picks sandbox and worktree."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/tientien-mode/scripts"
-sys.path.insert(0, str(SCRIPTS))
-from tt_run import copy_uncommitted
+from conftest import find_sh
 
 LEVELS = {
     "scout": "read-only",
@@ -51,16 +51,9 @@ def _repo(tmp_path: Path, roles: str = "roles: {}\n", consent: str = "[codex]") 
 
 
 def _script(name: str, root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    runner = [find_sh()] if name.endswith(".sh") else [sys.executable]
     return subprocess.run(
-        [sys.executable, str(SCRIPTS / name), *args, "--skill", str(root / "skill")]
-        if name == "tt_run.py"
-        else [
-            sys.executable,
-            str(SCRIPTS / name),
-            "--skill",
-            str(root / "skill"),
-            *args,
-        ],
+        [*runner, str(SCRIPTS / name), *args, "--skill", str(root / "skill")],
         cwd=root,
         capture_output=True,
         text=True,
@@ -70,8 +63,10 @@ def _script(name: str, root: Path, *args: str) -> subprocess.CompletedProcess[st
 
 
 def _snapshot(root: Path) -> Path:
-    before = root.parent / "before.json"
-    before.write_text(_script("tt_guard.py", root, "snapshot").stdout, "utf-8")
+    before = root.parent / "before.txt"
+    snap = _script("tt_guard.sh", root, "snapshot")
+    assert snap.returncode == 0, snap.stderr
+    before.write_text(snap.stdout, "utf-8")
     return before
 
 
@@ -81,7 +76,7 @@ def test_read_only_role_may_not_touch_files(tmp_path: Path) -> None:
     before = _snapshot(root)
     (root / "notes.md").write_text("scratch\n", encoding="utf-8")
 
-    result = _script("tt_guard.py", root, "check", "scout", str(before))
+    result = _script("tt_guard.sh", root, "check", "scout", str(before))
 
     assert result.returncode == 1
     assert "notes.md: a read-only role may not change files" in result.stdout
@@ -93,9 +88,9 @@ def test_tests_only_role_stays_in_tests(tmp_path: Path) -> None:
     before = _snapshot(root)
     (root / "tests" / "test_new.py").write_text("def test(): ...\n", "utf-8")
 
-    ok = _script("tt_guard.py", root, "check", "test-author", str(before))
+    ok = _script("tt_guard.sh", root, "check", "test-author", str(before))
     (root / "src" / "app.py").write_text("x = 3\n", encoding="utf-8")
-    bad = _script("tt_guard.py", root, "check", "test-author", str(before))
+    bad = _script("tt_guard.sh", root, "check", "test-author", str(before))
 
     assert ok.returncode == 0, ok.stdout
     assert bad.returncode == 1
@@ -110,8 +105,8 @@ def test_builder_commit_to_protected_tests_is_caught(tmp_path: Path) -> None:
     _git(root, "commit", "-q", "-am", "builder")
 
     args = ["check", "builder", str(before), "--allow", "src/*"]
-    ok = _script("tt_guard.py", root, *args)
-    bad = _script("tt_guard.py", root, *args, "--protect", "tests/*")
+    ok = _script("tt_guard.sh", root, *args)
+    bad = _script("tt_guard.sh", root, *args, "--protect", "tests/*")
 
     assert "src/app.py" not in bad.stdout
     assert "tests/test_app.py: protected" in bad.stdout
@@ -129,7 +124,7 @@ def test_run_read_only_with_model_and_effort(tmp_path: Path) -> None:
     card = root.parent / "card.md"
     card.write_text("Find X.\n", encoding="utf-8")
 
-    cmd = _cmd(_script("tt_run.py", root, "scout", str(card), "--dry-run"))
+    cmd = _cmd(_script("tt_run.sh", root, "scout", str(card), "--dry-run"))
 
     assert cmd[1:5] == ["exec", "-s", "read-only", "-C"]
     assert Path(cmd[5]).resolve() == root.resolve()
@@ -143,13 +138,13 @@ def test_run_write_role_needs_linked_worktree(tmp_path: Path) -> None:
     tree = tmp_path / "wt"
     _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/builder")
 
-    no_cwd = _script("tt_run.py", root, "builder", str(card), "--dry-run")
+    no_cwd = _script("tt_run.sh", root, "builder", str(card), "--dry-run")
     main = _script(
-        "tt_run.py", root, "builder", str(card), "--cwd", str(root), "--dry-run"
+        "tt_run.sh", root, "builder", str(card), "--cwd", str(root), "--dry-run"
     )
     cmd = _cmd(
         _script(
-            "tt_run.py", root, "builder", str(card), "--cwd", str(tree), "--dry-run"
+            "tt_run.sh", root, "builder", str(card), "--cwd", str(tree), "--dry-run"
         )
     )
 
@@ -165,7 +160,7 @@ def test_run_only_uses_a_throwaway_worktree(tmp_path: Path) -> None:
     card = root.parent / "card.md"
     card.write_text("Attack X.\n", encoding="utf-8")
 
-    cmd = _cmd(_script("tt_run.py", root, "skeptic", str(card), "--dry-run"))
+    cmd = _cmd(_script("tt_run.sh", root, "skeptic", str(card), "--dry-run"))
 
     assert cmd[2:4] == ["-s", "workspace-write"]
     assert "tt-run-" in cmd[5]
@@ -178,12 +173,57 @@ def test_run_needs_data_consent(tmp_path: Path) -> None:
     card = root.parent / "card.md"
     card.write_text("Find X.\n", encoding="utf-8")
 
-    result = _script("tt_run.py", root, "scout", str(card), "--dry-run")
+    result = _script("tt_run.sh", root, "scout", str(card), "--dry-run")
 
     assert result.returncode == 2
     assert "not in the profile's `data_consent`" in result.stderr
     assert "Traceback" not in result.stderr
     assert result.stdout == ""  # no command was built
+
+
+FAKE_CODEX = """#!/bin/sh
+# stand-in for codex: records what the role would see, optionally writes
+dir=""
+while [ $# -gt 0 ]; do [ "$1" = -C ] && dir=$2; shift; done
+cat >"$FAKE_OUT/prompt.txt"
+cat "$dir/src/app.py" >"$FAKE_OUT/app.txt"
+cat "$dir/src/new.py" >"$FAKE_OUT/new.txt" 2>/dev/null
+[ -f "$dir/debug.log" ] && echo yes >"$FAKE_OUT/log.txt"
+[ -n "$FAKE_WRITE" ] && echo x >"$dir/written.txt"
+printf '%s' "$dir" >"$FAKE_OUT/dir.txt"
+exit 0
+"""
+
+
+def _run_with_fake(
+    root: Path, tmp: Path, role: str, write: bool = False
+) -> subprocess.CompletedProcess[str]:
+    fake = tmp / "fake_codex.sh"
+    fake.write_text(FAKE_CODEX, encoding="utf-8", newline="\n")
+    out = tmp / "out"
+    out.mkdir(exist_ok=True)
+    card = tmp / "card.md"
+    card.write_text("Attack X.\n", encoding="utf-8")
+    env = {**os.environ, "TT_CODEX": str(fake), "FAKE_OUT": str(out)}
+    env.pop("FAKE_WRITE", None)
+    if write:
+        env["FAKE_WRITE"] = "1"
+    return subprocess.run(
+        [
+            find_sh(),
+            str(SCRIPTS / "tt_run.sh"),
+            role,
+            str(card),
+            "--skill",
+            str(root / "skill"),
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
+        check=False,
+    )
 
 
 def test_run_only_worktree_sees_uncommitted_work(tmp_path: Path) -> None:
@@ -193,24 +233,64 @@ def test_run_only_worktree_sees_uncommitted_work(tmp_path: Path) -> None:
     (root / "src" / "new.py").write_text("y = 1\n", encoding="utf-8")  # untracked
     (root / ".gitignore").write_text("*.log\n", encoding="utf-8")
     (root / "debug.log").write_text("noise\n", encoding="utf-8")  # ignored
-    tree = tmp_path / "throwaway"
-    _git(root, "worktree", "add", "-q", "--detach", str(tree), "HEAD")
 
-    copy_uncommitted(root, tree)
+    result = _run_with_fake(root, tmp_path, "skeptic")
 
-    assert (tree / "src" / "app.py").read_text(encoding="utf-8") == "x = 99\n"
-    assert (tree / "src" / "new.py").read_text(encoding="utf-8") == "y = 1\n"
-    assert not (tree / "debug.log").exists()
+    out = tmp_path / "out"
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "tt-guard: ok (skeptic" in result.stdout
+    assert (out / "app.txt").read_text(encoding="utf-8") == "x = 99\n"
+    assert (out / "new.txt").read_text(encoding="utf-8") == "y = 1\n"
+    assert not (out / "log.txt").exists()
+    assert "## Task card" in (out / "prompt.txt").read_text(encoding="utf-8")
+    assert not Path((out / "dir.txt").read_text(encoding="utf-8")).exists()  # removed
+    assert (root / "src" / "app.py").read_text(encoding="utf-8") == "x = 99\n"
+
+
+def test_run_only_role_that_writes_is_caught(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    result = _run_with_fake(root, tmp_path, "skeptic", write=True)
+    assert result.returncode == 1
+    assert "written.txt: a run-only role may not change files" in result.stdout
 
 
 def test_guard_bad_snapshot_is_one_line(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    before = root.parent / "before.json"
-    before.write_text("{not json", encoding="utf-8")
+    before = root.parent / "before.txt"
+    before.write_text("{not a snapshot", encoding="utf-8")
 
-    result = _script("tt_guard.py", root, "check", "scout", str(before))
+    result = _script("tt_guard.sh", root, "check", "scout", str(before))
 
     assert result.returncode == 2
     assert result.stderr.startswith("tt-guard: ")
-    assert "invalid JSON" in result.stderr
+    assert "not a tt_guard snapshot" in result.stderr
     assert len(result.stderr.strip().splitlines()) == 1
+
+
+def test_guard_unknown_role_is_one_line(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    result = _script("tt_guard.sh", root, "check", "nobody", str(_snapshot(root)))
+    assert result.returncode == 2
+    assert "unknown role `nobody`" in result.stderr
+
+
+def test_guard_paths_with_spaces_and_renames(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    before = _snapshot(root)
+    (root / "src" / "my file.py").write_text("z = 1\n", encoding="utf-8")
+    _git(root, "mv", "src/app.py", "src/renamed.py")
+
+    result = _script("tt_guard.sh", root, "check", "scout", str(before))
+
+    assert result.returncode == 1
+    assert "src/my file.py: a read-only role" in result.stdout
+    assert "src/renamed.py: a read-only role" in result.stdout
+    assert "src/app.py: a read-only role" in result.stdout  # the old name is gone
+
+
+def test_guard_ok_reports_count(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    (root / "src" / "app.py").write_text("x = 2\n", encoding="utf-8")  # WIP before
+    result = _script("tt_guard.sh", root, "check", "scout", str(_snapshot(root)))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout == "tt-guard: ok (scout, 0 files touched)\n"

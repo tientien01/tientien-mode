@@ -1,12 +1,13 @@
 """gen_roles keeps per-vendor agents in sync with roles/ and maps tools and models."""
 
 import subprocess
-import sys
 import tomllib
 from pathlib import Path
 
+from conftest import find_sh
+
 REPO = Path(__file__).resolve().parents[1]
-GEN = REPO / "skills/tientien-mode/scripts/gen_roles.py"
+GEN = REPO / "skills/tientien-mode/scripts/gen_roles.sh"
 
 ROLE = """---
 name: {name}
@@ -21,7 +22,7 @@ Job: {name}.
 def _run(
     root: Path, *extra: str, skill: Path | None = None
 ) -> subprocess.CompletedProcess[str]:
-    args = [sys.executable, str(GEN), str(root), *extra]
+    args = [find_sh(), str(GEN), "--root", str(root), *extra]
     if skill:
         args += ["--skill", str(skill)]
     return subprocess.run(
@@ -133,3 +134,25 @@ def test_rejects_unknown_tools_level(tmp_path: Path) -> None:
 
     assert result.returncode != 0
     assert "need name, description, tools" in result.stderr
+
+
+def test_runtime_subcommand(tmp_path: Path) -> None:
+    _fixture(
+        tmp_path,
+        {"skeptic": "run-only"},
+        "roles:\n  skeptic: [claude, codex:gpt-x@high]\n",
+    )
+    out = _run(tmp_path, "runtime", "skeptic", "codex")
+    assert out.returncode == 0, out.stderr
+    assert out.stdout == "gpt-x high\n"
+    assert _run(tmp_path, "runtime", "skeptic", "claude").stdout == "- -\n"
+    assert _run(tmp_path, "runtime", "scout", "codex").stdout == "\n"  # no entry
+
+
+def test_no_front_matter_is_one_line(tmp_path: Path) -> None:
+    skill = _fixture(tmp_path, {"scout": "read-only"}, "roles: {}\n")
+    (skill / "roles" / "scout.md").write_text("Just text.\n", encoding="utf-8")
+    result = _run(tmp_path, skill=skill)
+    assert result.returncode == 2
+    assert "no front matter" in result.stderr
+    assert len(result.stderr.strip().splitlines()) == 1

@@ -24,7 +24,7 @@ extend-select = ["I", "UP", "B", "RUF"]
 
 [tool.mypy]
 strict = true
-mypy_path = "skills/tientien-mode/scripts"
+mypy_path = "scripts,tests"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]

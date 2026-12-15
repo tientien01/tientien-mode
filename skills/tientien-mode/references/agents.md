@@ -75,23 +75,24 @@ the tier is high).
   and stop.
 
 Scout, Test-author, Builder, Reviewer and Skeptic have files in `roles/`
-(vendor-free). `scripts/gen_roles.py` turns them into subagents named
+(vendor-free). `scripts/gen_roles.sh` turns them into subagents named
 `tt-<role>`, one agent file per runtime (`adapters/claude-code.md`,
 `adapters/codex.md`), with models taken from the profile's `roles`. Edit
 `roles/`, then rerun the script; a test fails when the generated files are
 stale. When a brick offers the role (e.g. `cap:explore` for Scout), either
 may be used.
 
-Scripts in this skill declare their dependencies inline (PEP 723): run
-them as `uv run <skill folder>/scripts/<name>.py`, from the project root.
+Scripts in this skill are POSIX `sh` with `git` (SPEC R54): run them as
+`sh <skill folder>/scripts/<name>.sh` from the project root; on Windows
+`sh` comes with Git for Windows.
 
 Enforcing permissions (a role file is only an instruction):
 - A role on a runtime without its own sandbox starts through its
-  launcher (`adapters/codex.md`: `scripts/tt_run.py`), which picks the
+  launcher (`adapters/codex.md`: `scripts/tt_run.sh`), which picks the
   sandbox from the role's level (read-only; run-only in a throwaway
   worktree; writers only in a linked worktree) and the model and effort
   from the profile.
-- Every role on any vendor ends with `scripts/tt_guard.py`: take
+- Every role on any vendor ends with `scripts/tt_guard.sh`: take
   `snapshot` before the kickoff, run `check <role> <snapshot>` after
   (`--allow` the card's scope, `--protect` the Test-author's tests). A
   violation discards the result; the guard only reports, the Lead reverts.

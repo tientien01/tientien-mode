@@ -6,7 +6,7 @@ Read before any Codex call. The policy for any second model is in
 - Data: Codex sends diffs to OpenAI (provider `openai` in the catalog).
   It runs only when the profile's `data_consent` lists `openai`; otherwise
   say "Codex: no data consent in the profile" and continue without it.
-  `scripts/tt_run.py` refuses to start without it. Never `.env*` or
+  `scripts/tt_run.sh` refuses to start without it. Never `.env*` or
   credentials.
 - Plugin commands (catalog brick `codex`): the model cannot invoke slash
   commands, so ask the user to type
@@ -18,9 +18,9 @@ Read before any Codex call. The policy for any second model is in
   after the user's OK, like `cap:arena-build`, which also runs in its own
   worktree.
 - Roles: a role mapped to `codex` in the profile starts through
-  `scripts/tt_run.py <role> <card>`, never a bare `codex exec`: it sets the
+  `sh scripts/tt_run.sh <role> <card>`, never a bare `codex exec`: it sets the
   sandbox from the role's level and the model and effort from the profile.
-  `scripts/gen_roles.py` writes `.codex/agents/tt-<role>.toml`.
+  `scripts/gen_roles.sh` writes `.codex/agents/tt-<role>.toml`.
 - Background: start the companion with `--wait` inside a background shell
   call (`adapters/claude-code.md`) and keep working until its completion
   notice. Never `task --background` (detached worker) on Windows.

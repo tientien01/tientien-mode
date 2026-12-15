@@ -1,62 +1,19 @@
-"""Helpers shared by the tientien-mode scripts. Stdlib only at import time.
+"""Helpers for this repo's Python dev tooling (doctor). Not shipped (R54).
 
-- find_sh: the POSIX `sh` the hooks run with (SPEC R36).
-- default_branch: the repository's default branch, read from git (SPEC R8).
 - load_yaml / load_json / load_profile: parse a file or raise ScriptError.
 - run_main: turn a ScriptError (or a bad file) into one stderr line, exit 2.
 """
 
 import json
-import shutil
 import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-GIT_BASH_HELP = (
-    "hooks need POSIX sh; on Windows install Git for Windows (Git Bash), "
-    "https://git-scm.com/downloads/win, then restart the agent"
-)
-
 
 class ScriptError(Exception):
     """A user-facing failure: printed as one line, no traceback."""
-
-
-def _run(*cmd: str, cwd: Path | None = None) -> str | None:
-    try:
-        out = subprocess.run(
-            list(cmd), cwd=cwd, capture_output=True, text=True, check=True
-        )
-    except (OSError, subprocess.CalledProcessError):
-        return None
-    return out.stdout.strip()
-
-
-def find_sh() -> str | None:
-    """`sh` on PATH, else Git for Windows' copy (what Claude Code uses there)."""
-    found = shutil.which("sh")
-    if found:
-        return found
-    git = shutil.which("git")
-    exec_path = (
-        _run(git, "--exec-path") if git else None
-    )  # <Git>/mingw64/libexec/git-core
-    if not exec_path or len(Path(exec_path).parents) < 3:
-        return None
-    candidate = Path(exec_path).parents[2] / "bin" / "sh.exe"
-    return str(candidate) if candidate.is_file() else None
-
-
-def default_branch(root: Path) -> str | None:
-    """`origin/HEAD`'s branch, else the current branch, else None (no git)."""
-    remote = _run(
-        "git", "symbolic-ref", "--short", "refs/remotes/origin/HEAD", cwd=root
-    )
-    if remote and "/" in remote:
-        return remote.split("/", 1)[1]
-    return _run("git", "branch", "--show-current", cwd=root) or None
 
 
 def one_line(err: BaseException) -> str:

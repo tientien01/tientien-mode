@@ -18,10 +18,10 @@ task still has a built-in fallback.
 
 ## Install
 
-Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/) (the skill's
-scripts declare their dependencies inline), git. The hooks need only POSIX
-`sh` (macOS, Linux; on Windows, Git Bash from Git for Windows); without it
-they do not run and nothing else breaks.
+Requirements: git and POSIX `sh` (macOS, Linux; on Windows, Git Bash from
+Git for Windows). No Python, Node or uv: every script a user runs is `sh`
+(SPEC R54). Without `sh` the hooks and role scripts do not run and nothing
+else breaks.
 
 **Claude Code** (plugin, this repo is its own marketplace):
 
@@ -37,10 +37,10 @@ Start it with `/tientien-mode:tientien-mode [solo|team] [task]`.
 ```
 git clone https://github.com/tientien01/tientien-mode
 cd <your project>
-python <path to clone>/scripts/install.py codex      # -> .agents/skills/tientien-mode
+sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/tientien-mode
 ```
 
-**Cursor** (Agent Skill, personal): `python <clone>/scripts/install.py cursor`
+**Cursor** (Agent Skill, personal): `sh <clone>/scripts/install.sh cursor`
 (copies to `~/.cursor/skills/tientien-mode`). Hooks and role launchers are
 Claude Code and Codex only in v0.
 
@@ -53,7 +53,7 @@ In a project without `.tientien/profile.yaml`, the skill runs
    done-command candidate, and other agent CLIs on your PATH;
 2. asks at most five questions, each with a recommended answer;
 3. writes `.tientien/profile.yaml` (engines `[]`, mode `solo`) and runs
-   `scripts/doctor.py`.
+   `scripts/tt_check.sh`.
 
 You do not need to choose an engine. When a fallback is used often, add a
 skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
@@ -72,7 +72,7 @@ skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
 
 The portable core (`SKILL.md`, `worker.md`, `core/`, `roles/`,
 `references/`, `playbooks/`, `fallbacks/`) names no engine, host or
-project; `scripts/doctor.py` fails if one leaks in.
+project; this repo's dev check `scripts/doctor.py` fails if one leaks in.
 
 Per project, tientien-mode keeps `.tientien/profile.yaml` (committed),
 `.tientien/state/friction.md` (committed: evidence for improving the
@@ -82,7 +82,7 @@ harness) and `.tientien/state/mode` (personal solo/team choice, gitignored).
 
 ```
 uv sync
-bash scripts/check.sh   # ruff, mypy, pytest, tt-doctor on this repo, plugin validation
+bash scripts/check.sh   # ruff, mypy, pytest, tt-doctor, tt-check, plugin validation
 ```
 
 Specification (product authority): [`SPEC.md`](SPEC.md). Design notes:

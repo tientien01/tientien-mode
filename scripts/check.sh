@@ -3,9 +3,10 @@
 set -e
 uv run ruff format .
 uv run ruff check .
-uv run mypy skills tests scripts
+uv run mypy tests scripts
 uv run pytest -q
-uv run python skills/tientien-mode/scripts/doctor.py .
+uv run python scripts/doctor.py .
+sh skills/tientien-mode/scripts/tt_check.sh --root .
 if command -v claude >/dev/null 2>&1; then
   claude plugin validate .
 else

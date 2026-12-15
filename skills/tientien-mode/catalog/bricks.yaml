@@ -1,6 +1,6 @@
 # Capability -> candidate bricks. The router, playbooks and references name
 # capabilities as `cap:<id>`; only this file (and adapters/) names engines.
-# tt-doctor fails when a brick name or host term leaks into a portable file.
+# This repo's dev check (tt-doctor) fails when a brick name or host term leaks.
 #
 # bricks.<name>.names: prefixes that mark this brick's skills or agents
 # bricks.<name>.second_model: true when the brick runs another vendor's model

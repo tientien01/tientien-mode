@@ -71,7 +71,7 @@ def test_not_yet_cells_name_an_open_defect() -> None:
     ("cell", "expected"),
     [
         ("`core/autonomy.md` (text only)", []),
-        ("`tt_guard.py` checks role scope", []),  # bare name: found in the skill
+        ("`tt_guard.sh` checks role scope", []),  # bare name: found in the skill
         ("`scripts/nope.py` fails on leaks", ["scripts/nope.py"]),
         ("`fallbacks/gone/`", ["fallbacks/gone/"]),
     ],

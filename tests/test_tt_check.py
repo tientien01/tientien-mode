@@ -1,0 +1,228 @@
+"""tt_check.sh: a user's project checks in POSIX sh (SPEC R15, R35, R54)."""
+
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from conftest import find_sh
+
+REPO = Path(__file__).resolve().parents[1]
+SKILL = REPO / "skills/tientien-mode"
+CHECK = SKILL / "scripts/tt_check.sh"
+
+PROFILE = """\
+language: {chat: vi, files: en}
+authority: [AGENTS.md]
+done: make check  # the done command
+plans: plans
+workflow: AGENTS.md
+templates: {plan: AGENTS.md}
+bricks: []
+project_terms: [acme]
+"""
+SETTINGS = (
+    '{"hooks": {"Stop": [{"hooks": [{"type": "command",'
+    ' "command": "sh \\"$CLAUDE_PROJECT_DIR/h.sh\\""}]}]}}'
+)
+
+
+def _run(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [find_sh(), str(CHECK), *args, "--root", str(root), "--skill", str(SKILL)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+
+
+def _profile(root: Path, old: str, new: str) -> None:
+    path = root / ".tientien" / "profile.yaml"
+    text = path.read_text(encoding="utf-8")
+    assert old in text, old
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def _fixture(tmp: Path) -> Path:
+    (tmp / ".tientien").mkdir()
+    (tmp / ".tientien" / "profile.yaml").write_text(PROFILE, encoding="utf-8")
+    (tmp / "AGENTS.md").write_text("", encoding="utf-8")
+    (tmp / "plans").mkdir()
+    (tmp / ".claude").mkdir()
+    (tmp / ".claude" / "settings.json").write_text(SETTINGS, encoding="utf-8")
+    (tmp / "h.sh").write_text("", encoding="utf-8")
+    return tmp
+
+
+def _spaced_plans(root: Path) -> None:
+    (root / "my plans").mkdir()
+    _profile(root, "plans: plans", 'plans: "my plans"')
+
+
+def test_clean_fixture_passes(tmp_path: Path) -> None:
+    result = _run(_fixture(tmp_path))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout == "tt-check: ok\n"
+
+
+def test_shipped_template_on_a_fresh_project_passes(tmp_path: Path) -> None:
+    """What init writes: the shipped profile template, AGENTS.md, plan folders."""
+    template = (SKILL / "templates/profile.yaml").read_text(encoding="utf-8")
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien/profile.yaml").write_text(template, encoding="utf-8")
+    (tmp_path / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (tmp_path / "docs/plans/active").mkdir(parents=True)
+    (tmp_path / "docs/decisions").mkdir()
+    result = _run(tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_this_repo_profile_passes() -> None:
+    result = _run(REPO)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_block_style_profile_passes(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    (root / ".tientien/profile.yaml").write_text(
+        "language:\n  chat: vi\n  files: en\nauthority:\n  - AGENTS.md\n"
+        "done: 'make check'\nplans: \"plans\"\nbricks: []\n"
+        "hooks:\n  session_state: off # quiet\n  context_budget: on\n"
+        "context_window: 1m\ncontext_budget: 400_000\n"
+        "data_consent: [openai]\nroles:\n  reviewer: 'codex:gpt-x@high'\n"
+        "  builder: [codex, claude]\n",
+        encoding="utf-8",
+    )
+    result = _run(root)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    _profile(root, "bricks: []", "bricks: []\nroles:\n  builder: [codex, claude]")
+    out = _run(root, "profile").stdout.splitlines()
+    assert "language.chat=vi" in out
+    assert "authority[]=AGENTS.md" in out
+    assert "done=make check" in out  # trailing comment dropped
+    assert "bricks=[]" in out
+    assert "roles.builder[]=codex" in out
+    assert "@roles=map" in out
+
+
+@pytest.mark.parametrize(
+    ("break_it", "message"),
+    [
+        (lambda r: (r / "AGENTS.md").unlink(), "path not found `AGENTS.md`"),
+        (
+            lambda r: (r / ".tientien/profile.yaml").write_text("plans: plans\n"),
+            "missing `done`",
+        ),
+        (lambda r: (r / "h.sh").unlink(), "hook script not found `h.sh`"),
+        (
+            lambda r: _profile(r, "templates: {plan: AGENTS.md}", "templates: {}"),
+            "missing `templates.plan`",
+        ),
+        (
+            lambda r: _profile(r, "authority: [AGENTS.md]", "authority:"),
+            "`authority` must be a list",
+        ),
+        (
+            lambda r: _profile(r, "language: {chat: vi, files: en}", "language: {}"),
+            "`language` needs `chat` and `files`",
+        ),
+        (
+            lambda r: _profile(r, "plans: plans", "plans: AGENTS.md"),
+            "`plans` must be a directory",
+        ),
+        (_spaced_plans, "session hook cannot read"),
+        (
+            lambda r: (r / ".claude/settings.json").write_text(
+                SETTINGS.replace(
+                    "$CLAUDE_PROJECT_DIR/h.sh", "${CLAUDE_PROJECT_DIR}/x.sh"
+                )
+            ),
+            "hook script not found `x.sh`",
+        ),
+        (
+            lambda r: _profile(
+                r, "bricks: []", "bricks: []\nhooks: {session_sate: off}"
+            ),
+            "unknown hook",
+        ),
+        (
+            lambda r: _profile(
+                r, "bricks: []", "bricks: []\nhooks: {session_state: maybe}"
+            ),
+            "on or off",
+        ),
+        (
+            lambda r: _profile(r, "bricks: []", "bricks: []\ncontext_window: lots"),
+            "token count",
+        ),
+        (
+            lambda r: _profile(r, "bricks: []", "bricks: []\ndata_consent: openai"),
+            "`data_consent` must be a list",
+        ),
+        (
+            lambda r: _profile(r, "bricks: []", "bricks: []\nroles: {reviewer: codex}"),
+            "`openai` is not in `data_consent`",
+        ),
+        (
+            lambda r: (r / "AGENTS.md").write_text(
+                "<!-- TIENTIEN:BEGIN -->\nx\n"
+                "<!-- TIENTIEN:BEGIN -->\n<!-- TIENTIEN:END -->\n"
+            ),
+            "exactly one TIENTIEN:BEGIN",
+        ),
+        (
+            lambda r: (r / "AGENTS.md").write_text(
+                "<!-- TIENTIEN:END -->\nx\n<!-- TIENTIEN:BEGIN -->\n"
+            ),
+            "END comes before",
+        ),
+    ],
+)
+def test_planted_break_fails(
+    tmp_path: Path, break_it: Callable[[Path], object], message: str
+) -> None:
+    root = _fixture(tmp_path)
+    break_it(root)
+    result = _run(root)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert message in result.stdout
+
+
+def test_markers_in_order_pass(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    (root / "AGENTS.md").write_text(
+        "mine\n<!-- TIENTIEN:BEGIN -->\nx\n<!-- TIENTIEN:END -->\nmine\n"
+    )
+    assert _run(root).returncode == 0
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("done: [unclosed\n", "must close on the same line"),
+        ("roles:\n  reviewer:\n    model: x\n", "deeper than one level"),
+        ("  - stray\n", "no key above it"),
+        ("- a\n- b\n", "expected `key: value`"),
+    ],
+)
+def test_outside_the_yaml_subset_is_one_line(
+    tmp_path: Path, text: str, message: str
+) -> None:
+    root = _fixture(tmp_path)
+    (root / ".tientien/profile.yaml").write_text(text, encoding="utf-8")
+    result = _run(root)
+    assert result.returncode == 2
+    assert result.stderr.startswith("tt-check: .tientien/profile.yaml line ")
+    assert message in result.stderr
+    assert len(result.stderr.strip().splitlines()) == 1
+
+
+def test_no_profile(tmp_path: Path) -> None:
+    result = _run(tmp_path)
+    assert result.returncode == 1
+    assert "missing .tientien/profile.yaml (run init)" in result.stdout

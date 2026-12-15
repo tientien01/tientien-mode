@@ -13,7 +13,7 @@ Host specifics the portable files leave out. Read with
   absolute path in the kickoff.
 - Background work: a Bash call with `run_in_background: true`; the harness
   notifies when it exits, so never poll it.
-- Role files: `scripts/gen_roles.py` writes `.claude/agents/tt-<role>.md`
+- Role files: `scripts/gen_roles.sh` writes `.claude/agents/tt-<role>.md`
   with the model from the profile's `roles`.
 - Built-in agents when no brick offers the capability: `Explore` for
   `cap:explore`, `web-fetch` for web pages.
@@ -24,6 +24,6 @@ Host specifics the portable files leave out. Read with
   `hooks:` block turns one hook off; the host's `disableAllHooks` turns
   off every hook. A new hook starts in `.claude/settings.json` (SPEC R53). Copied into a project, the project's
   `.claude/settings.json` runs them through `$CLAUDE_PROJECT_DIR`, and
-  tt-doctor checks that those paths exist.
+  `scripts/tt_check.sh` checks that those paths exist.
 - Transcripts for `playbooks/harness-improvement.md`:
   `~/.claude/projects/<project>/*.jsonl`.

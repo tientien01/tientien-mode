@@ -2,24 +2,24 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""tt-doctor: check tientien-mode's invariants for one project.
+"""tt-doctor: this repo's checks over the skill it ships (dev tooling, R54).
+
+A user's project is checked by the shipped `scripts/tt_check.sh`; this file
+checks the shipped files themselves, run by scripts/check.sh and CI:
 
 1. The router SKILL.md stays <= 100 lines.
-2. Every path the tientien-mode files name in backticks exists.
-3. The profile is valid YAML, has its required keys, and its paths exist;
-   `hooks`, `context_window`, `context_budget` and `data_consent` are
-   well formed; a role on a second model needs that provider's consent.
-4. Portable files (router, worker, core, skills, roles, references,
-   playbooks) name no project term and no brick name from
-   catalog/bricks.yaml: those live in the profile, the catalog or adapters/.
-5. Hook commands in .claude/settings.json point at existing scripts.
-6. Every `cap:<id>` the files name is a capability in the catalog, and
+2. Every path the skill files name in backticks exists (`.tientien/...`
+   paths only when the checked root has a profile).
+3. Portable files (router, worker, core, fallbacks, roles, references,
+   playbooks) name no project term from the profile and no brick name
+   from catalog/bricks.yaml: those live in the profile, the catalog or
+   adapters/.
+4. Every `cap:<id>` the files name is a capability in the catalog, and
    every catalog candidate names a declared brick.
-7. SPEC R40, over every shipped text file: no default branch name; no one
+5. SPEC R40, over every shipped text file: no default branch name; no one
    user's consent or home folder; a host's terms only in that host's
    adapter; no second-model candidate with `start: model` (R18).
-
-Notes (printed, never a failure): no POSIX `sh` for the hooks (R36).
+6. SPEC R54: nothing shipped needs a language runtime (no `.py` files).
 
 Usage: doctor.py [repo_root] [--skill DIR]. Exit 1 and list problems on
 failure; exit 2 with one line when a file cannot be read.
@@ -31,15 +31,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from common import (
-    GIT_BASH_HELP,
-    ScriptError,
-    find_sh,
-    load_json,
-    load_profile,
-    load_yaml,
-    run_main,
-)
+from common import ScriptError, load_profile, load_yaml, run_main
 
 ROUTER_MAX_LINES = 100
 SKILL_REF = re.compile(
@@ -48,22 +40,6 @@ SKILL_REF = re.compile(
 )
 CAP_REF = re.compile(r"`cap:([\w-]+)`")
 ROOT_REF = re.compile(r"`(\.tientien/[\w./-]+)`")
-PROJECT_DIR = r"\$\{?CLAUDE_PROJECT_DIR\}?/"
-# quoted path (may hold spaces) or bare path; both `$VAR` and `${VAR}` forms
-HOOK_PATH = re.compile(rf'"{PROJECT_DIR}([^"]+)"|{PROJECT_DIR}(\S+)')
-HOOK_UNREADABLE = re.compile(r"[\s#'\"]")  # `plans` stays one token for tt_hook.sh
-# `workflow` and `templates` are optional: AGENTS.md and the skill's templates/
-REQUIRED = (
-    "done",
-    "authority",
-    "plans",
-    "language",
-    "bricks",
-    "project_terms",
-)
-HOOKS = ("session_state", "context_budget")  # subcommands of hooks/scripts/tt_hook.sh
-HOOK_STATES = ("on", "off", True, False)  # YAML reads a bare on/off as a boolean
-TOKENS = re.compile(r"^[0-9][0-9_,]*[kKmM]?$")  # what tt_hook.sh's `count` reads
 # R40: a branch name written as the default branch (R8 reads it from git)
 DEFAULT_BRANCH = re.compile(
     r"`(?:main|master)`|--base (?:main|master)\b"
@@ -112,7 +88,7 @@ def read_catalog(skill: Path) -> dict[str, Any]:
 
 
 def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
-    """Engine and host names stay in catalog/ and adapters/ (checks 4, 6, 7)."""
+    """Engine and host names stay in catalog/ and adapters/ (checks 3, 4, 5)."""
     bricks: dict[str, dict[str, Any]] = catalog.get("bricks") or {}
     hosts: dict[str, list[str]] = catalog.get("hosts") or {}
     caps: dict[str, list[dict[str, str]]] = catalog.get("capabilities") or {}
@@ -160,7 +136,7 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
 
 
 def leak_problems(skill: Path) -> list[str]:
-    """R40: no default branch, no one user's consent or home folder (check 7)."""
+    """R40: no default branch, no one user's consent or home folder (check 5)."""
     problems = []
     for doc in shipped_texts(skill):
         name = doc.relative_to(skill).as_posix()
@@ -179,95 +155,6 @@ def leak_problems(skill: Path) -> list[str]:
     return problems
 
 
-def profile_problems(
-    root: Path, profile: dict[str, Any], catalog: dict[str, Any]
-) -> list[str]:
-    problems = [f"profile: missing `{key}`" for key in REQUIRED if key not in profile]
-    for key, kind in (
-        ("authority", list),
-        ("project_terms", list),
-        ("templates", dict),
-        ("data_consent", list),
-        ("hooks", dict),
-        ("roles", dict),
-    ):
-        if key in profile and not isinstance(profile[key], kind):
-            problems.append(f"profile: `{key}` must be a {kind.__name__}")
-            profile[key] = kind()
-    templates = profile.get("templates", {})
-    if "templates" in profile and "plan" not in templates:
-        problems.append("profile: missing `templates.plan`")
-    language = profile.get("language")
-    if "language" in profile and not (
-        isinstance(language, dict) and language.get("chat") and language.get("files")
-    ):
-        problems.append("profile: `language` needs `chat` and `files`")
-    plans = str(profile.get("plans", ""))
-    if HOOK_UNREADABLE.search(plans):
-        problems.append(f"profile: session hook cannot read `plans: {plans}`")
-    elif plans and (root / plans).is_file():
-        problems.append("profile: `plans` must be a directory")
-    paths = [*profile.get("authority", []), *templates.values()]
-    paths += [profile[k] for k in ("plans", "decisions", "workflow") if k in profile]
-    problems += [
-        f"profile: path not found `{p}`" for p in paths if not (root / str(p)).exists()
-    ]
-
-    for hook, state in (profile.get("hooks") or {}).items():
-        if hook not in HOOKS:
-            problems.append(
-                f"profile: unknown hook `{hook}` (known: {', '.join(HOOKS)})"
-            )
-        elif state not in HOOK_STATES:
-            problems.append(f"profile: hook `{hook}` must be on or off, not `{state}`")
-    for key in ("context_window", "context_budget"):
-        if key in profile and not TOKENS.match(str(profile[key])):
-            problems.append(
-                f"profile: `{key}` must be a token count like 200000 or 1m,"
-                f" not `{profile[key]}`"
-            )
-
-    # R35: a role on a second model sends diffs to that provider
-    consent = {str(p) for p in profile.get("data_consent") or []}
-    providers = {
-        name: str(b.get("provider") or name)
-        for name, b in (catalog.get("bricks") or {}).items()
-        if isinstance(b, dict) and b.get("second_model")
-    }
-    for role, entries in (profile.get("roles") or {}).items():
-        for entry in entries if isinstance(entries, list) else [entries]:
-            vendor = re.split(r"[-:@]", str(entry), maxsplit=1)[0]
-            if vendor in providers and providers[vendor] not in consent:
-                problems.append(
-                    f"profile: role `{role}` runs on `{vendor}`, but"
-                    f" `{providers[vendor]}` is not in `data_consent` (SPEC R35)"
-                )
-    return problems
-
-
-def settings_problems(root: Path) -> list[str]:
-    settings = root / ".claude" / "settings.json"
-    if not settings.is_file():
-        return []
-    try:
-        config = load_json(settings)
-    except ScriptError as err:
-        return [f"settings.json: {str(err).split(': ', 1)[1]}"]
-    hooks = config.get("hooks", {}) if isinstance(config, dict) else {}
-    commands = [
-        hook.get("command", "")
-        for groups in hooks.values()
-        for group in groups
-        for hook in group.get("hooks", [])
-    ]
-    refs = [a or b for a, b in HOOK_PATH.findall("\n".join(commands))]
-    return [
-        f"settings.json: hook script not found `{ref}`"
-        for ref in refs
-        if not (root / ref).is_file()
-    ]
-
-
 def check(root: Path, skill: Path) -> list[str]:
     problems: list[str] = []
     router = skill / "SKILL.md"
@@ -278,6 +165,11 @@ def check(root: Path, skill: Path) -> list[str]:
         problems.append(f"SKILL.md has {lines} lines > {ROUTER_MAX_LINES}")
     if not (skill / "worker.md").is_file():
         problems.append("missing `worker.md` (every subagent kickoff reads it)")
+    problems += [
+        f"{p.relative_to(skill).as_posix()}: shipped Python file; user-run"
+        " scripts are POSIX sh (SPEC R54)"
+        for p in sorted(skill.rglob("*.py"))
+    ]
 
     has_profile = (root / ".tientien" / "profile.yaml").is_file()
     for doc in sorted(skill.rglob("*.md")):
@@ -295,33 +187,26 @@ def check(root: Path, skill: Path) -> list[str]:
     problems += leak_problems(skill)
 
     if not has_profile:
-        return [*problems, "missing .tientien/profile.yaml (run init)"]
-    profile = load_profile(root)
-    problems += profile_problems(root, profile, catalog)
+        return problems
+    terms = load_profile(root).get("project_terms") or []
     for doc in portable_files(skill):
         if not doc.is_file():
             continue
         text = doc.read_text(encoding="utf-8")
-        for term in profile.get("project_terms", []):
-            if term in text:
+        for term in terms if isinstance(terms, list) else []:
+            if str(term) in text:
                 name = doc.relative_to(skill).as_posix()
                 problems.append(f"{name}: project term `{term}` in a portable file")
-    problems += settings_problems(root)
     return problems
 
 
-def notes() -> list[str]:
-    return [] if find_sh() else [f"no POSIX sh, so hooks do not run: {GIT_BASH_HELP}"]
-
-
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check tientien-mode invariants.")
+    parser = argparse.ArgumentParser(description="Check the shipped skill.")
     parser.add_argument("root", nargs="?", default=".", type=Path)
-    parser.add_argument("--skill", type=Path, default=Path(__file__).parents[1])
+    default_skill = Path(__file__).resolve().parents[1] / "skills" / "tientien-mode"
+    parser.add_argument("--skill", type=Path, default=default_skill)
     args = parser.parse_args()
     problems = check(args.root.resolve(), args.skill.resolve())
-    for note in notes():
-        print(f"tt-doctor: note: {note}")
     for problem in problems:
         print(f"tt-doctor: {problem}")
     if not problems:

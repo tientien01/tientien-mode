@@ -66,3 +66,6 @@ a requirement also changes `SPEC.md` in the same commit.
   as optional (users still meet it), everything in `sh` (YAML checks in
   awk are hard to keep right).
 - 2026-12-16 (user): open the v0.2 plan.
+- 2026-12-16 (user): v0.2 plan approved, with R15's marker check in
+  `tt_check.sh`; acceptance on Claude Code first, Codex when its quota
+  returns; R30 thresholds 3 and 10 files.

@@ -78,10 +78,10 @@ no enforcement is a wish, not a rule.
 | P2 | **Contract, not engine.** The portable core names no engine, host, project or individual user: no one user's consent, machine or limits. Those live in the profile. | `scripts/doctor.py` fails on leaks (R40) |
 | P3 | **Route, don't rebuild.** Each task maps to a capability; an installed engine serves it, else a fallback playbook does. | `catalog/bricks.yaml`, router table |
 | P4 | **Clear precedence.** Project `AGENTS.md` and authority files > tientien-mode core > engine defaults (including an engine's own approval gates). | `SKILL.md`, `core/autonomy.md` |
-| P5 | **Autonomy with gates.** Reversible work proceeds and is logged (PROCEED); scope, authority, cost and data questions are parked (PARK); push, PR, merge and outward actions stop (HALT). | `core/autonomy.md` (text only; `tt_guard.py` checks role file scope, not push/PR/merge) |
+| P5 | **Autonomy with gates.** Reversible work proceeds and is logged (PROCEED); scope, authority, cost and data questions are parked (PARK); push, PR, merge and outward actions stop (HALT). | `core/autonomy.md` (text only; `tt_guard.sh` checks role file scope, not push/PR/merge) |
 | P6 | **Evidence-based done.** Done = the profile's done command passes, plus acceptance tests the builder did not write (team mode). Review findings count only with evidence. | `core/principles.md`, `references/agents.md` |
 | P7 | **State in files, not vendor memory.** Plans, decisions, inbox, friction live in the repo, so any agent from any vendor can resume. | `.tientien/`, `docs/plans/` |
-| P8 | **Roles, not vendors.** Builder, Test-author, Reviewer, Skeptic, Scout are contracts; the profile maps each to a vendor/model. | `roles/`, `gen_roles.py` |
+| P8 | **Roles, not vendors.** Builder, Test-author, Reviewer, Skeptic, Scout are contracts; the profile maps each to a vendor/model. | `roles/`, `gen_roles.sh` |
 | P9 | **Grow as you go.** Start with a minimal skeleton; suggest new structure only when a trigger fires; never more than 3 suggestions per reply. | Triggers table (section 6.5) |
 | P10 | **The human still understands.** Large or authority-touching changes come with a short explanation before shipping. | `fallbacks/explain/` |
 | P11 | **Improve from evidence.** Friction is logged; a lesson becomes a test, script or hook first, prose last; the user approves every change to the harness. | `friction.md`, `playbooks/harness-improvement.md` |
@@ -89,10 +89,10 @@ no enforcement is a wish, not a rule.
 | P13 | **Defaults are not authority; inspection is not permission.** A default value in code or config does not settle a product choice, and a request to read or explain does not authorize edits. | `core/autonomy.md` (first rule and ask gate; text only) |
 | P14 | **Label every claim.** One label set, used the same in SPEC and `core/`: `measured` (a command or tool output seen), `inferred` (reasoned from what was read), `guess`. Never promote a label silently. | `core/principles.md` (Reply); `tests/test_spec_enforced.py` keeps this set and `core/` the same |
 | P15 | **Evidence has levels.** A local command, a hook, a CI file, a CI run that passed, and branch protection are separate levels; one never proves another. | `core/principles.md` (text only) |
-| P16 | **Current truth only.** Docs describe the product as it is now; history lives in git and tags, so agents do not retrieve stale authority. An "Enforced by" cell names a real check or says "text only". | `tests/test_spec_enforced.py` (every file a cell names exists; a "Not yet" cell names an open defect); `doctor.py` (R40) |
+| P16 | **Current truth only.** Docs describe the product as it is now; history lives in git and tags, so agents do not retrieve stale authority. An "Enforced by" cell names a real check or says "text only". | `tests/test_spec_enforced.py` (every file a cell names exists; a "Not yet" cell names an open defect); `scripts/doctor.py` (R40) |
 | P17 | **Confirm intent before building.** Work of medium size or higher risk starts with a playback of goal, non-goals and acceptance, and waits for the user's "ok". Product, scope, UX, data and cost questions are never settled by "it can be reverted with git". | R29, R6 |
 | P18 | **Plugins first; fallback is the floor.** An installed brick that serves a phase is used, with its intent and design gates kept. When a fallback runs, the reply says so and names what would serve it better. | R3, R9–R10, R33 |
-| P19 | **One host is the base case.** Everything works with a single host; host specifics live in one adapter per host; a second model is optional and needs the profile's data consent. | R34–R35, `doctor.py` (R40), `tt_run.py` refuses without `data_consent` |
+| P19 | **One host is the base case.** Everything works with a single host; host specifics live in one adapter per host; a second model is optional and needs the profile's data consent. | R34–R35, `scripts/doctor.py` (R40), `tt_run.sh` refuses without `data_consent` |
 | P20 | **Workflow is ours, domain skill is the host's.** tientien-mode orchestrates phases (clarify … finish). Domain skills (UI, database, a language) are left to the host's own skill matching and never suppressed. | R9, R31 |
 
 ## 4. Prior art
@@ -112,7 +112,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 | Host | Level | Meaning |
 |---|---|---|
 | Claude Code | **Full** | Plugin install, hooks, role agent files, adapter, tests |
-| Codex CLI | **Partial** | Skill install, role agent files, `tt_run.py`, tests. No host adapter yet (today's `adapters/codex.md` covers Codex as a second model); argument passing and implicit invocation unverified. Full after R34 |
+| Codex CLI | **Partial** | Skill install, role agent files, `tt_run.sh`, tests. No host adapter yet (today's `adapters/codex.md` covers Codex as a second model); argument passing and implicit invocation unverified. Full after R34 |
 | Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters in v0.4 (R34) |
 
 ### 5.2 Engines
@@ -188,7 +188,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   R47): the router picks the work type first, then the chain.
 - R10. A candidate is one skill, agent or command **or an ordered chain**
   of them, and declares `kind` (skill | agent | command), `hosts` it runs
-  on, and an optional `when` (e.g. `{stack: go}`, from `detect.py`). A
+  on, and an optional `when` (e.g. `{stack: go}`, from init's detection step). A
   capability resolves to the first candidate whose brick is in the
   profile's `bricks`, runs on the current host, matches `when`, and is
   available in the session; review capabilities run **every** matching
@@ -249,7 +249,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   - `AGENTS.md`: the tientien-mode part sits between
     `<!-- TIENTIEN:BEGIN -->` and `<!-- TIENTIEN:END -->` (≤ 15 lines);
     text outside the markers belongs to the user and is never changed.
-    `doctor.py` fails on a missing, duplicated or out-of-order marker pair.
+    `tt_check.sh` (R54) fails on a missing, duplicated or out-of-order
+    marker pair.
   - `CLAUDE.md` holds only `@AGENTS.md` (inside the same markers), so every
     vendor reads one instruction source.
   - `docs/README.md`: a map of which document is authoritative for what,
@@ -287,7 +288,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   solo (a second-model candidate is `start: user` or `ask`).
 - R19. `team`: roles from the profile's `roles`; Test-author writes tests
   without reading the implementation; Builder may not edit them
-  (`tt_guard.py`); ≤ 2 review-fix rounds, then report both sides.
+  (`tt_guard.sh`); ≤ 2 review-fix rounds, then report both sides.
   Read-only roles can run read-only commands (`git diff`); the Reviewer
   and Skeptic see the working-tree diff, including uncommitted changes.
   Merge rule, one for all files: the Lead merges a worker's worktree into
@@ -358,7 +359,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
     steps the agent does by reading files and running `git`; no script.
   - This repo's own development (tests, the R40 checks over the shipped
     files): Python, run by `scripts/check.sh` and CI; never shipped as a
-    step a user's project depends on.
+    step a user's project depends on. `scripts/doctor.py` fails on any
+    `.py` file under `skills/`.
 
 ### 6.10 Intent and spec-driven flow (prior art 4.3)
 
@@ -467,7 +469,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   model runs only for a provider listed there. No portable file states a
   consent.
 - R37. **Uninstall and upgrade**: the profile carries a schema version;
-  `doctor.py` reports an old schema and proposes the migration; an
+  `tt_check.sh` reports an old schema and proposes the migration; an
   uninstall path removes the marker blocks and `.tientien/` after a dry
   run and the user's yes.
 - R38. **Teammate joins (S13)**: a profile exists but no personal mode
@@ -547,7 +549,7 @@ host's skills and installed bricks (P20).
 | M Performance | US-123–131 | W8; US-128 W4 | S9 | ✔ | Load testing left to domain skills |
 | N Migration | US-132–140 | W1 (preserving) + compat; US-135 W7 | S20 | ✗ | No situation; highest-risk type has no step for compatibility |
 | O Learning | US-141–149 | W2; US-144 W3; US-146–148 W1 | S7 | ◐ | Comparing technologies, translating code have no step |
-| P AI-assisted | US-150–162 | gates of every type | all | ◐ | US-161: push/PR/merge stop is text only (`tt_guard.py` does not check it); US-159: drift detected only by "two failed fixes" |
+| P AI-assisted | US-150–162 | gates of every type | all | ◐ | US-161: push/PR/merge stop is text only (`tt_guard.sh` does not check it); US-159: drift detected only by "two failed fixes" |
 
 ### 6.14 Context budget for specs
 
@@ -648,7 +650,8 @@ commit.
 - Codex ignoring `disable-model-invocation` (it reads
   `allow_implicit_invocation` in `agents/openai.yaml`): from Codex docs,
   not yet tried.
-- R30 thresholds (3 and 10 files) are a proposal; confirm after use.
+- R30 thresholds (3 and 10 files): in use since 2026-12-16 (user); revisit
+  after real use.
 - Who maintains the R32 allowlist, and how often it is re-pinned.
 - Where large-feature folders live (`<specs>`): `specs/` like Spec Kit, or
   `docs/specs/`; a profile key either way.
