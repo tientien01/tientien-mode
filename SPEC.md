@@ -86,13 +86,13 @@ no enforcement is a wish, not a rule.
 | P10 | **The human still understands.** Large or authority-touching changes come with a short explanation before shipping. | `fallbacks/explain/` |
 | P11 | **Improve from evidence.** Friction is logged; a lesson becomes a test, script or hook first, prose last; the user approves every change to the harness. | `friction.md`, `playbooks/harness-improvement.md` |
 | P12 | **Never self-grant autonomy.** A change that lets the agent do more unasked is printed for the user to apply. | `core/autonomy.md` |
-| P13 | **Defaults are not authority; inspection is not permission.** A default value in code or config does not settle a product choice, and a request to read or explain does not authorize edits. | Not yet: `core/autonomy.md` ask gate does not state it (section 10, D5) |
-| P14 | **Label every claim.** One label set, used the same in SPEC and `core/` (which set: section 9). Never promote a label silently. | `core/principles.md` (Reply); today it uses a different set from this table (section 10, D5) |
-| P15 | **Evidence has levels.** A local command, a hook, a CI file, a CI run that passed, and branch protection are separate levels; one never proves another. | Not yet: no file states it (section 10, D5) |
-| P16 | **Current truth only.** Docs describe the product as it is now; history lives in git and tags, so agents do not retrieve stale authority. An "Enforced by" cell names a real check or says "text only". | Repo convention; `doctor.py` (R40) |
+| P13 | **Defaults are not authority; inspection is not permission.** A default value in code or config does not settle a product choice, and a request to read or explain does not authorize edits. | `core/autonomy.md` (first rule and ask gate; text only) |
+| P14 | **Label every claim.** One label set, used the same in SPEC and `core/`: `measured` (a command or tool output seen), `inferred` (reasoned from what was read), `guess`. Never promote a label silently. | `core/principles.md` (Reply); `tests/test_spec_enforced.py` keeps this set and `core/` the same |
+| P15 | **Evidence has levels.** A local command, a hook, a CI file, a CI run that passed, and branch protection are separate levels; one never proves another. | `core/principles.md` (text only) |
+| P16 | **Current truth only.** Docs describe the product as it is now; history lives in git and tags, so agents do not retrieve stale authority. An "Enforced by" cell names a real check or says "text only". | `tests/test_spec_enforced.py` (every file a cell names exists; a "Not yet" cell names an open defect); `doctor.py` (R40) |
 | P17 | **Confirm intent before building.** Work of medium size or higher risk starts with a playback of goal, non-goals and acceptance, and waits for the user's "ok". Product, scope, UX, data and cost questions are never settled by "it can be reverted with git". | R29, R6 |
 | P18 | **Plugins first; fallback is the floor.** An installed brick that serves a phase is used, with its intent and design gates kept. When a fallback runs, the reply says so and names what would serve it better. | R3, R9–R10, R33 |
-| P19 | **One host is the base case.** Everything works with a single host; host specifics live in one adapter per host; a second model is optional and needs the profile's data consent. | R34–R35, `doctor.py` (R40) |
+| P19 | **One host is the base case.** Everything works with a single host; host specifics live in one adapter per host; a second model is optional and needs the profile's data consent. | R34–R35, `doctor.py` (R40), `tt_run.py` refuses without `data_consent` |
 | P20 | **Workflow is ours, domain skill is the host's.** tientien-mode orchestrates phases (clarify … finish). Domain skills (UI, database, a language) are left to the host's own skill matching and never suppressed. | R9, R31 |
 
 ## 4. Prior art
@@ -264,7 +264,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
     adopt-repo.
   - A stack adapter (python-uv, node first) fills only the done command,
     package file and test runner. Commands it proposes are labelled
-    Observed or Decision required until the done command passes.
+    `guess` (P14) until the done command passes them, then `measured`.
 - R16. **Write only after yes**: onboarding first prints a dry run (files to
   create, files that exist, files to merge between markers) and writes only
   after the user's yes, unless the profile turns on auto-scaffold. Existing
@@ -472,6 +472,11 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   (every host gets a term list); an "Enforced by" cell naming a file or
   check that does not exist; a second-model candidate with `start: model`.
   Each check ships with a positive and a negative proof (R28).
+  Where each runs today: `doctor.py` (run by `scripts/check.sh` and CI on
+  this repo) checks the default branch, consent phrases and home-folder
+  paths, host terms (lists in `catalog/bricks.yaml`, one per host) and
+  `start: model`; a user's limits are text only. `tests/test_spec_enforced.py`
+  checks the "Enforced by" cells. Proofs: `tests/test_tt_doctor.py`.
 
 ### 6.13 Work types and evidence contracts
 
@@ -577,8 +582,8 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 | Version | Content | Status |
 |---|---|---|
 | v0.1 | Router, autonomy, roles, solo/team, catalog + doctor, init, hooks, Claude Code plugin, Codex/Cursor install, CI | Done (2026-12-02) |
-| **v0.1.1** | **Fixes from the 2026-12-10 review** (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Next |
-| v0.2 | **Onboarding and intent**: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes | Planned |
+| v0.1.1 | Fixes from the 2026-12-10 review (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Done (2026-12-16) |
+| **v0.2** | **Onboarding and intent**: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes | Next |
 | v0.3 | **Spec-driven flow and routing**: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Planned |
 | v0.4 | Spec Kit and a second engine mapped to the phases; R32 plugin recommendation; Cursor/Gemini host adapters; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Planned |
 | v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | After feature set is judged complete |
@@ -629,8 +634,11 @@ commit.
 - Codex ignoring `disable-model-invocation` (it reads
   `allow_implicit_invocation` in `agents/openai.yaml`): from Codex docs,
   not yet tried.
-- P14 label set: the five SPEC labels, or `measured / inferred / guess`
-  (recommended: simpler for beginners, already used in `core/`).
+- Runtime for the scripts the agent runs at init and in team mode
+  (`detect.py`, `doctor.py`, `gen_roles.py`, `tt_guard.py`, `tt_run.py`):
+  they need Python and `uv` today (D17). Options: keep Python, move to
+  Node/TypeScript like many agent plugins, POSIX `sh` like the hooks, or
+  steps the agent does by reading files; research pending.
 - R30 thresholds (3 and 10 files) are a proposal; confirm after use.
 - Who maintains the R32 allowlist, and how often it is re-pinned.
 - Where large-feature folders live (`<specs>`): `specs/` like Spec Kit, or
@@ -638,7 +646,10 @@ commit.
 
 ## 10. Known defects
 
-Execution state, not product truth (P16, R51): defects D1–D16 from the
-2026-12-10 review, with what fixes each, are tracked in the v0.1.1 plan,
-[`docs/plans/active/v0.1.1-fixes.md`](docs/plans/active/v0.1.1-fixes.md).
+Execution state, not product truth (P16, R51): open defects from the
+2026-12-10 review and later (D9–D12, D14–D17), with what fixes each, are
+tracked in
+[`docs/plans/active/known-defects.md`](docs/plans/active/known-defects.md)
+(D1–D8 and D13 fixed in v0.1.1,
+[`docs/plans/completed/v0.1.1-fixes.md`](docs/plans/completed/v0.1.1-fixes.md)).
 IDs never change; a fixed defect is removed from that list.

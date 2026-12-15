@@ -51,3 +51,10 @@ a requirement also changes `SPEC.md` in the same commit.
   (Chroma "Context Rot", Anthropic context engineering) gives no number.
 - 2026-12-10 (user): a new hook starts in the project's host config and
   moves to the plugin only after it proves itself (R53).
+- 2026-12-16 (user): P14 label set is `measured / inferred / guess`, the
+  one `core/` already used; SPEC P14 states it.
+- 2026-12-16 (user): D17 (agent-run scripts need Python and uv) is not
+  decided; research how other agent plugins pick a runtime (many use
+  Node/TypeScript) before choosing. Not part of v0.1.1.
+- 2026-12-16 (user): v0.1.1 closes on its own; v0.2 opens only after the
+  user reviews the result.

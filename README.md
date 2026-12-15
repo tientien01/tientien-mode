@@ -19,7 +19,9 @@ task still has a built-in fallback.
 ## Install
 
 Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/) (the skill's
-scripts declare their dependencies inline), git.
+scripts declare their dependencies inline), git. The hooks need only POSIX
+`sh` (macOS, Linux; on Windows, Git Bash from Git for Windows); without it
+they do not run and nothing else breaks.
 
 **Claude Code** (plugin, this repo is its own marketplace):
 
@@ -62,6 +64,8 @@ skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
 |---|---|
 | Who plays each role (e.g. Test-author on Codex) | `.tientien/profile.yaml` → `roles` |
 | Turn an engine on or off | `.tientien/profile.yaml` → `bricks` |
+| Allow a second model to receive your diffs | `.tientien/profile.yaml` → `data_consent` (empty by default) |
+| Turn one tientien-mode hook off | `.tientien/profile.yaml` → `hooks` |
 | Which skill serves a capability | `skills/tientien-mode/catalog/bricks.yaml` |
 | Host specifics (Claude Code, Codex) | `skills/tientien-mode/adapters/` |
 | Review, evidence and risk rules (all projects) | `skills/tientien-mode/references/agents.md` |
@@ -78,15 +82,14 @@ harness) and `.tientien/state/mode` (personal solo/team choice, gitignored).
 
 ```
 uv sync
-bash scripts/check.sh   # ruff, mypy, pytest, plugin validation
+bash scripts/check.sh   # ruff, mypy, pytest, tt-doctor on this repo, plugin validation
 ```
 
 Specification (product authority): [`SPEC.md`](SPEC.md). Design notes:
 [`docs/design.md`](docs/design.md). Milestones: `SPEC.md` section 7; active
-plans in `docs/plans/active/` (now
-[`v0.1.1-fixes.md`](docs/plans/active/v0.1.1-fixes.md), which also holds
-the known defects), finished ones (e.g.
-[`v0-plugin.md`](docs/plans/completed/v0-plugin.md)) in
+plans in `docs/plans/active/` (open defects:
+[`known-defects.md`](docs/plans/active/known-defects.md)), finished ones
+(e.g. [`v0.1.1-fixes.md`](docs/plans/completed/v0.1.1-fixes.md)) in
 `docs/plans/completed/`. Decisions:
 [`docs/decisions/log.md`](docs/decisions/log.md); research notes on prior
 art: [`docs/research/prior-art.md`](docs/research/prior-art.md).
