@@ -11,6 +11,7 @@ permissions:
 jobs:
   check:
     strategy:
+      fail-fast: false # every OS reports; the sh scripts differ per OS
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest] # macos: BSD awk and sed for the sh hooks
     runs-on: ${{ matrix.os }}

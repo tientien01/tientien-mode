@@ -200,6 +200,7 @@ def _run_with_fake(
 ) -> subprocess.CompletedProcess[str]:
     fake = tmp / "fake_codex.sh"
     fake.write_text(FAKE_CODEX, encoding="utf-8", newline="\n")
+    fake.chmod(0o755)  # tt_run runs it as a command (exit 126 otherwise)
     out = tmp / "out"
     out.mkdir(exist_ok=True)
     card = tmp / "card.md"
