@@ -155,7 +155,7 @@ fi
 for key in done authority plans language bricks; do
   [ -n "$(type_of "$key")" ] || problem "profile: missing \`$key\`"
 done
-for pair in authority:list templates:map data_consent:list hooks:map roles:map tests:list bricks:list; do
+for pair in authority:list templates:map data_consent:list hooks:map roles:map tests:list bricks:list size_tiers:map; do
   key=${pair%%:*}
   want=${pair#*:}
   t=$(type_of "$key")
@@ -208,6 +208,19 @@ for key in context_window context_budget; do
     problem "profile: \`$key\` must be a token count like 200000 or 1m, not \`$v\`"
   fi
 done
+
+# SPEC R30: size tier file counts, small below large.
+if [ "$(type_of size_tiers)" = map ]; then
+  small=$(get size_tiers.small)
+  large=$(get size_tiers.large)
+  for k in $(subkeys size_tiers); do
+    case $k in small | large) ;; *) problem "profile: unknown size tier \`$k\` (known: small, large)" ;; esac
+  done
+  case "$small$large" in
+    *[!0-9]* | '') problem "profile: \`size_tiers\` needs whole numbers \`small\` and \`large\`" ;;
+    *) [ "$small" -lt "$large" ] || problem "profile: \`size_tiers.small\` must be below \`size_tiers.large\`" ;;
+  esac
+fi
 
 # SPEC R35: a role on a second model sends diffs to its provider.
 CATALOG="$SKILL/catalog/bricks.yaml"

@@ -16,6 +16,13 @@ Rules that hold for every task, whatever the route. "Profile" means
   that passed, branch protection. Each is its own level; one never proves
   another (a CI file is not a passing run; a local pass is not CI). Name
   the level you have.
+- Specs are read by index (SPEC R52): from a project `SPEC.md`, read the
+  Principles, the active milestone and the active feature's spec folder;
+  any other part only when the task touches it (a requirement ID, a file,
+  a named feature). Say in the first reply what was read. A shipped
+  milestone's folder is not read by default. When `SPEC.md` passes one
+  screen (about 60 lines of detail outside the index sections), propose
+  moving the detail into a spec folder; move nothing without a yes.
 - Work that spans sessions gets one file in the profile's `plans` folder from
   plan template (`SKILL.md`, Start). A lasting decision goes in the `decisions` folder.
 - Never read `.env*` or credentials. Follow the profile's `tooling` rules.

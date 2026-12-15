@@ -32,6 +32,10 @@ The smallest coherent sequence of steps. Update it when evidence changes it.
 
 - Risk, mitigation, and how to roll back.
 
+## Unknowns
+
+- What is not known yet, and how it will be found out (probe, test, ask).
+
 ## Progress
 
 - [ ] Step.

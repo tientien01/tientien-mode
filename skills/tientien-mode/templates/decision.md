@@ -14,9 +14,10 @@ The problem and the forces that make a decision necessary.
 
 What was decided, in one or two sentences.
 
-## Options considered
+## Alternatives Considered
 
-- Option: why it was or was not chosen.
+- Option: why it was or was not chosen, against the criteria above and the
+  project `SPEC.md` Principles.
 
 ## Consequences
 

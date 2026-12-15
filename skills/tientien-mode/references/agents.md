@@ -50,6 +50,20 @@ The highest matching row wins.
 | Medium | new logic, several files, untested code | + one independent review |
 | High | numbers that get reported (metrics, gold data, splits), security or secrets, data loss, authority-governed behavior | + Test-author first, + cross-model review |
 
+## Size tiers
+
+Name the size tier beside the risk tier in the first message (SPEC R30).
+Count the files the change will touch; recount after planning. The first
+matching row wins.
+
+| Tier | Signals | Artifacts and gate |
+|---|---|---|
+| Large | ≥ 10 files, or any schema or migration, public interface, new user-facing dependency, security-sensitive area, or authority file | a plan file; Gate 1 (plan approval) |
+| Small | ≤ 3 files, and none of the large signals | the task, its acceptance and the done command; no plan file |
+| Medium | everything else | one plan file in the profile's `plans` folder |
+
+The profile's `size_tiers` (`{small: 3, large: 10}`) overrides the counts.
+
 ## Evidence
 
 A finding is accepted when it carries one of: a test or reproducible

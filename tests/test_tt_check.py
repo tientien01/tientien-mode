@@ -90,6 +90,7 @@ def test_block_style_profile_passes(tmp_path: Path) -> None:
         "done: 'make check'\nplans: \"plans\"\nbricks: []\n"
         "hooks:\n  session_state: off # quiet\n  context_budget: on\n"
         "context_window: 1m\ncontext_budget: 400_000\n"
+        "size_tiers: {small: 2, large: 8}\n"
         "data_consent: [openai]\nroles:\n  reviewer: 'codex:gpt-x@high'\n"
         "  builder: [codex, claude]\n",
         encoding="utf-8",
@@ -159,6 +160,16 @@ def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
         (
             lambda r: _profile(r, "bricks: []", "bricks: []\ncontext_window: lots"),
             "token count",
+        ),
+        (
+            lambda r: _profile(
+                r, "bricks: []", "bricks: []\nsize_tiers: {small: 10, large: 3}"
+            ),
+            "must be below",
+        ),
+        (
+            lambda r: _profile(r, "bricks: []", "bricks: []\nsize_tiers: {small: x}"),
+            "whole numbers",
         ),
         (
             lambda r: _profile(r, "bricks: []", "bricks: []\ndata_consent: openai"),

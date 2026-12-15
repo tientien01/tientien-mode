@@ -29,6 +29,7 @@ roles:
   skeptic: claude
   scout: claude
 routes: [] # project-only router rows: {task, route}
+# size_tiers: {small: 3, large: 10} # optional: file counts for the size tier
 context_window: 200000 # tokens in your model's window, e.g. 1000000 for a 1M model
 # context_budget: 400000 # optional: warn at this many tokens, not 40 % of the window
 hooks: # on | off for each tientien-mode hook (needs sh: Git Bash on Windows)
