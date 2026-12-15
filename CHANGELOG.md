@@ -28,6 +28,9 @@
 - A fallback file for every work type (R33): `decide`, `debug`, `audit`,
   `document`, `operate`, `explore`, `session`; every fallback ends in a
   done check, and the dev check fails without one.
+- The router picks a work type first (R47): W1 change … W8 measure, with
+  situations S1–S21 in `references/work-types.md`; every final report ends
+  in "Done evidence" for its type, or says `not done: <gap>` (R48).
 
 ## 0.2.0 — 2026-12-16
 

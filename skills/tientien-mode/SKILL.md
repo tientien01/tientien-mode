@@ -22,7 +22,7 @@ over anything here.
 - Before resuming work, read the active plan for the task in the profile's
   `plans` folder; injected session state only lists the plans.
 - First reply (SPEC R3), one short line each, then proceed: mode; goal;
-  smallest change that meets it; route (table below); size tier and risk
+  smallest change that meets it; work type and route (table below); size tier and risk
   tier (`references/agents.md`); intent check (ran, or why skipped); what
   serves the route (the brick's skill, or `fallback` and what would serve
   it better); what was read from the specs (R52).
@@ -48,38 +48,36 @@ else `solo`.
 
 ## Routing
 
-Pick the row, then resolve its capability in `catalog/bricks.yaml` (the
-rule is at its top): brick in the profile's `bricks`, current host in
-`hosts`, `when` matching the profile's `stack` and the task, listed in this
-session; the profile's `overrides` win. `runs: all` starts every match.
-None, or no capability → the fallback, which needs no engine.
-Host specifics: the current host's file in `adapters/hosts/` only. Add the profile's `routes` rows.
+Pick the work type first (`references/work-types.md`: situations S1–S21,
+phases, evidence, gate), then run its phases. Resolve each capability in
+`catalog/bricks.yaml` (rule at its top): brick in the profile's `bricks`,
+current host in `hosts`, `when` matching the profile's `stack` and the
+task, listed in this session; the profile's `overrides` win; `runs: all`
+starts every match. None → its fallback, which needs no engine. Host
+specifics: the current host's file in `adapters/hosts/` only. Add the
+profile's `routes` rows.
 
-| Task | Capability | Fallback |
+| Task | Type | Route |
 |---|---|---|
-| Empty repo, or "I want to build X" (S1) | - | `playbooks/start.md` |
-| Code but no profile, or "what is this repo, where do I start?" (S2) | - | `playbooks/adopt.md` |
+| Empty repo, or "I want to build X" (S1) | W3 → W1 | `playbooks/start.md` |
+| Code but no profile, or "what is this repo?" (S2) | W2 | `playbooks/adopt.md` |
 | "What next?", or no task in a repo with a profile (S11) | - | `playbooks/next.md` |
-| New capability | `cap:implement` (change) | plan, failing test, implement, done command, self-review |
-| Something broken | `cap:debug`, then `cap:implement` (change) | failing regression test, fix, done command |
-| Works, but should behave differently | `cap:implement` (change) | update tests to the new behavior, change, done command |
-| Same behavior, better structure | `cap:implement` (preserving) | done command green before and after each move |
-| Understand code / "how does X work" | `cap:explore` | read-only subagent, summary with `file:line` |
-| Explain for the human / before shipping a large diff | - | `fallbacks/explain/SKILL.md` |
-| Unclear requirement or acceptance criteria; medium or larger feature or behavior change | `cap:clarify` | `fallbacks/clarify/SKILL.md` |
-| Improve a metric | `cap:improve-metric` | `fallbacks/measure/SKILL.md` |
-| Design fork an experiment can settle | - | prototype the options, measure, then pick; don't ask the user |
-| Large or multi-phase work | `cap:plan`, then save its plan as a file from the plan template in the profile's `plans` folder | one plan file from the plan template; plan only, no code |
-| Pause or stop mid-task | `cap:session` (save) | update the active plan's Progress |
-| Resume earlier work | `cap:session` (resume) | read the active plan |
-| Review a diff | by risk tier (`references/agents.md`): self-review, independent review, Skeptic; whole branch: `cap:branch-review` | read-only reviewer subagent |
-| Stuck after two failed fixes | - | `fallbacks/root-cause/SKILL.md`; its second opinion is `cap:rescue` (diagnosis only) |
+| Build, change, refactor, upgrade, add tests (S4–S6, S20, S21) | W1 | `cap:clarify` by size → `cap:specify` … `cap:finish` |
+| Something broken, flaky, slow, "which commit?" (S3, S16) | W4 → W1 | `cap:debug`, then W1 |
+| How does X work, what does a change affect, why (S7, S13) | W2 | `cap:explore`; for the human `cap:explain` |
+| X or Y, architecture, estimate, a design fork (S15) | W3 | `cap:decide` |
+| Review a branch, audit, "is this safe?" (S8, S17) | W5 | `cap:review` (a diff) or `cap:audit` (code) |
+| Docs, guides, diagrams (S18) | W6 | `cap:document` |
+| Deploy, roll back, secrets, monitoring (S19) | W7 | `cap:operate` (HALT before acting) |
+| Improve a metric (S9) | W8 | `cap:improve-metric` |
+| Pause, or resume earlier work (S10) | - | `cap:session` |
+| Stuck after two failed fixes | - | `fallbacks/root-cause/SKILL.md`; second opinion `cap:rescue` (diagnosis only) |
 | Milestone done / open its PR | - | `playbooks/milestone-ship.md` |
-| Agent repeats a mistake / "improve the harness" | - | `playbooks/harness-improvement.md` |
+| Agent repeats a mistake / "improve the harness" (S12) | - | `playbooks/harness-improvement.md` |
 | Pick an agent or subagent | - | `references/agents.md` |
 | Shell or file work on a Windows machine | - | `references/windows.md`, once per session |
 | Nothing fits | - | the profile's `workflow` file, else `AGENTS.md`; say no route fit |
 
-Add a security review (`cap:security-review`; fallback: a read-only
-reviewer subagent on input, external calls, file paths and secrets) whenever
-the diff touches user input, external API calls, file paths, or secrets.
+A diff touching user input, external calls, file paths or secrets adds
+`cap:security-review`. Every final report ends in "Done evidence" for its
+type; a missing item makes it `not done: <gap>`.

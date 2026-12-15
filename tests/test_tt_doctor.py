@@ -43,6 +43,12 @@ def _helper(name: str, fields: str) -> str:
     return CATALOG + HELPER.format(name=name, fields=fields)
 
 
+WORK_TYPES = "".join(
+    f"| {x} | row |\n"
+    for x in [f"S{n}" for n in range(1, 22)] + [f"W{n}" for n in range(1, 9)]
+)
+
+
 def _run(root: Path, skill: Path | None = None) -> subprocess.CompletedProcess[str]:
     args = [sys.executable, str(DOCTOR), str(root)]
     if skill:
@@ -67,6 +73,7 @@ def _fixture(tmp: Path) -> tuple[Path, Path]:
         skill / "fallbacks" / "explore" / "SKILL.md",
         "Read.\n\n## Done check\n\nCited.\n",
     )
+    _write(skill / "references" / "work-types.md", WORK_TYPES)
     _write(tmp / ".tientien" / "state" / "f.md", "")
     _write(tmp / ".tientien" / "profile.yaml", PROFILE)
     return tmp, skill
@@ -333,3 +340,14 @@ def test_fallback_without_done_check_fails(tmp_path: Path) -> None:
     result = _run(root, skill)
     assert result.returncode == 1
     assert "has no `## Done check`" in result.stdout
+
+
+def test_missing_situation_row_fails(tmp_path: Path) -> None:
+    """SPEC R2, R47 (acceptance B1): S1-S21 and W1-W8 each have a row."""
+    root, skill = _fixture(tmp_path)
+    _write(
+        skill / "references" / "work-types.md", WORK_TYPES.replace("| S17 |", "| SX |")
+    )
+    result = _run(root, skill)
+    assert result.returncode == 1
+    assert "no row for S17" in result.stdout

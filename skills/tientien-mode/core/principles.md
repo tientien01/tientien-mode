@@ -10,8 +10,11 @@ Rules that hold for every task, whatever the route. "Profile" means
   reading always goes to a subagent.
 - Behavior change: read the relevant part of the profile's `authority` files
   first. A conflict with them is reported, never silently resolved.
-- Done means the profile's `done` command passes. Paste the result lines; a
-  plan or checklist is not proof.
+- Done means the profile's `done` command passes, plus the evidence the
+  task's work type requires (`references/work-types.md`). Paste the result
+  lines; a plan or checklist is not proof. The final report ends in "Done
+  evidence", each item labelled; a missing item makes the status
+  `not done: <gap>`, never "done".
 - Evidence has levels: a command run locally, a hook, a CI file, a CI run
   that passed, branch protection. Each is its own level; one never proves
   another (a CI file is not a passing run; a local pass is not CI). Name

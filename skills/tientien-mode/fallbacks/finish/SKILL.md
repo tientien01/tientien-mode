@@ -8,7 +8,7 @@ description: Close a task or milestone - final report with Done evidence, plan R
 1. Plan: every task `[X]` or marked with a reason; the plan's `## Result`
    drafted (verified outcome, limits, follow-up).
 2. Done evidence: the final report ends with it, one item per evidence
-   the work type requires (SPEC R47), each labelled `measured`,
+   the work type requires (`references/work-types.md`), each labelled `measured`,
    `inferred` or `guess`. A missing item makes the status
    `not done: <gap>`, never "done".
 3. Large or authority-touching diff: the brief from

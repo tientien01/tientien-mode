@@ -1,0 +1,58 @@
+# Work types
+
+Read when routing (`SKILL.md`, Routing) and when writing the final
+report. Every task is one work type, or a chain of them (W4 → W1:
+investigate, then fix). The type decides the phases, the evidence that
+counts as done, and the gate (SPEC R47–R48). Each `cap:<id>` resolves in
+`catalog/bricks.yaml`; with no brick it runs its fallback file.
+
+## Types
+
+| Type | The user wants | Phases | Done = this evidence | Not evidence | Gate |
+|---|---|---|---|---|---|
+| W1 Change | code that behaves as intended: build, fix, change, refactor, upgrade, migrate, add tests | `cap:clarify` (by size) → `cap:specify` → `cap:plan` → `cap:tasks` → `cap:analyze` (large) → `cap:implement` → `cap:verify` → `cap:review` → `cap:finish` | done command green; each acceptance scenario passing; preserving work: same behavior before and after, plus a compatibility check for upgrades and migrations | "it compiles", a file changed, the agent says so | Gate 1 by size, Gate 2 |
+| W2 Understand | an answer: how it works, where it is used, what a change affects, why it was decided | `cap:explore` → `cap:explain` | every claim cites `file:line`, a command run or a commit, labelled; traces walked | plausible prose without a location | read-only |
+| W3 Decide | a choice: architecture, technology, trade-off, estimate | `cap:decide` | a decision record with alternatives, criteria and reasons, approved by the user | the agent's preference alone | always the user's call |
+| W4 Investigate | a proven cause: bug, incident, flaky test, regression commit, bottleneck | `cap:debug` → W1 | a reproduction, and an experiment showing the cause | a likely cause; a fix that hides the symptom | production access: HALT |
+| W5 Audit | findings: security, smells, duplication, conventions, vulnerable dependencies | `cap:audit` | each finding with location, evidence and severity; false positives checked | a list of generic best practices | read-only |
+| W6 Document | docs, guides, diagrams that match the code | `cap:document` | every command in the doc ran; every name and path exists; diagram edges match real calls | docs that read well but were not checked | authority files: Gate 1 |
+| W7 Operate | a change in a real environment: deploy, rollback, secrets, monitoring, backups | `cap:operate` | the observed state of the environment, and a recorded rollback path | "the command exited 0" | HALT before every action |
+| W8 Measure | a better number | `cap:improve-metric` (baseline → W1 → re-measure) | before and after with the same method, noise stated | one run; a different method | Gate 2 |
+
+By size (`references/agents.md`): small W1 skips specify, plan, tasks and
+analyze (the task and its acceptance are the spec); medium keeps them in
+one plan file; large adds a spec folder and runs analyze before
+implement.
+
+## Situations
+
+| # | User says something like | Type |
+|---|---|---|
+| S1 | "I want to build X" (empty repo) | `playbooks/start.md`: W3 → W1 |
+| S2 | "I just cloned this, where do I start?" | `playbooks/adopt.md`: W2 |
+| S3 | "X is broken" | W4 → W1 |
+| S4 | "Add X" | W1 (change) |
+| S5 | "X should do Y instead" | W1 (change) |
+| S6 | "Clean up X, keep behavior" | W1 (preserving) |
+| S7 | "How does X work?", "Explain this diff" | W2 |
+| S8 | "Review my branch" | W5, scoped to the branch diff (`cap:review`) |
+| S9 | "Make X faster / more accurate" | W8 |
+| S10 | "Continue where we left off" | `cap:session` (resume), then the paused type |
+| S11 | "What should I do now?" | `playbooks/next.md` |
+| S12 | "Stop doing X", "improve the harness" | `playbooks/harness-improvement.md` |
+| S13 | "I'm new on this team, how do we work here?" | W2 over the profile, plans and `AGENTS.md` |
+| S14 | "Undo the choice you made" | W1 on the decision's commits, after the user's yes |
+| S15 | "Monolith or microservices?", "Estimate this" | W3 |
+| S16 | "Prod is down", "this test is flaky", "which commit broke X?" | W4 (production: HALT) |
+| S17 | "Check for vulnerabilities", "is this API safe?" | W5 |
+| S18 | "Document this module", "draw the architecture" | W6 |
+| S19 | "Deploy to staging", "roll back" | W7 |
+| S20 | "Upgrade React", "migrate this data" | W1 (preserving) with a compatibility check; a live data move is W7 |
+| S21 | "Add tests for X", "raise coverage" | W1 (preserving, tests only: no production code changes) |
+
+## Done evidence
+
+The final report of every task ends with a "Done evidence" list: one item
+per evidence its type requires (a chain: every type in it), each labelled
+`measured`, `inferred` or `guess`. A missing item makes the status
+`not done: <gap>`, never "done".

@@ -140,7 +140,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 
 - R1. One command: `/tientien-mode [solo|team] <plain-language task>` in
   Claude Code, `$tientien-mode ...` in Codex.
-- R2. The router detects the situation (S1–S14) from the task text and the
+- R2. The router detects the situation (S1–S21) from the task text and the
   repo state (empty repo, no profile, has code, has active plan) and picks
   the route without the user naming it.
 - R3. The first reply states: mode, goal, smallest change, route, size tier
@@ -539,17 +539,17 @@ host's skills and installed bricks (P20).
 | A Project setup | US-001–010 | W3 → W1; US-010 W6 | S1 | ◐ | Scaffold R15 is v0.2; Docker, CI, hooks left to domain skills |
 | B Codebase understanding | US-011–022 | W2; US-022 W6 | S2, S7, S13 | ◐ | Impact analysis (US-020), decision lookup (US-021) have no step |
 | C Requirements, planning | US-023–032 | W1 clarify/specify/plan/tasks; US-028 W3 | S1, S4, S5 | ◐ | R29, R41–R44 are v0.2–v0.3; no estimate step (US-028) |
-| D Architecture | US-033–043 | W3 | S15 | ✗ | No route; `cap:design` has candidates but no router row (D14) |
+| D Architecture | US-033–043 | W3 | S15 | ◐ | Route and `fallbacks/decide` since v0.3; not yet accepted (B5) |
 | E Feature work | US-044–054 | W1 | S4, S5 | ✔ | Phase chain is v0.3 |
 | F Debugging | US-055–065 | W4 → W1 | S3, S16 | ◐ | Flaky tests, incidents, memory leaks have no step; production access unstated |
-| G Testing | US-066–075 | W1 (tests only); US-071, US-074 W5 | S21 | ✗ | Tests exist only inside a build; no route for "add tests" alone |
+| G Testing | US-066–075 | W1 (tests only); US-071, US-074 W5 | S21 | ◐ | S21 routes to W1 preserving, tests only (v0.3); not yet accepted |
 | H Review, refactor | US-076–085 | W5; refactor W1 (preserving) | S6, S8, S17 | ✔ | Breaking-change detection (US-084) not explicit |
-| I Documentation | US-086–094 | W6; US-092–093 W2 | S18 | ✗ | Only `explain`; no check of docs against code |
+| I Documentation | US-086–094 | W6; US-092–093 W2 | S18 | ◐ | `fallbacks/document` checks docs against code (v0.3); not yet accepted (B5) |
 | J Git, collaboration | US-095–103 | W1 finish; US-101 W2; US-102 W4; US-103 team mode | — | ◐ | Merge conflicts, branch sync, bisect have no step |
-| K DevOps | US-104–113 | W7 | S19 | ✗ | Only HALT; no plan / observe / rollback flow |
+| K DevOps | US-104–113 | W7 | S19 | ◐ | `fallbacks/operate`: plan, dry run, HALT, observe, rollback (v0.3); not yet accepted (B5) |
 | L Security | US-114–122 | W5; US-120 W3; US-121 W7 | S17 | ◐ | Security review runs only beside a diff; no audit route |
 | M Performance | US-123–131 | W8; US-128 W4 | S9 | ✔ | Load testing left to domain skills |
-| N Migration | US-132–140 | W1 (preserving) + compat; US-135 W7 | S20 | ✗ | No situation; highest-risk type has no step for compatibility |
+| N Migration | US-132–140 | W1 (preserving) + compat; US-135 W7 | S20 | ◐ | S20 and a compatibility step in `fallbacks/implement` (v0.3); not yet accepted |
 | O Learning | US-141–149 | W2; US-144 W3; US-146–148 W1 | S7 | ◐ | Comparing technologies, translating code have no step |
 | P AI-assisted | US-150–162 | gates of every type | all | ◐ | US-161: push/PR/merge stop is text only (`tt_guard.sh` does not check it); US-159: drift detected only by "two failed fixes" |
 
@@ -690,7 +690,7 @@ commit.
 ## 10. Known defects
 
 Execution state, not product truth (P16, R51): open defects from the
-2026-12-10 review and later (D14–D16), with what fixes each, are
+2026-12-10 review and later (D16), with what fixes each, are
 tracked in
 [`docs/plans/active/known-defects.md`](docs/plans/active/known-defects.md)
 (D1–D8 and D13 fixed in v0.1.1,

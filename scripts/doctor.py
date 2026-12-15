@@ -25,6 +25,8 @@ checks the shipped files themselves, run by scripts/check.sh and CI:
    for a runtime whose provider is p, R34); no second-model candidate with
    `start: model` (R18).
 6. SPEC R54: nothing shipped needs a language runtime (no `.py` files).
+7. SPEC R2, R47: `references/work-types.md` has a row for every situation
+   S1-S21 and every work type W1-W8.
 
 Usage: doctor.py [repo_root] [--skill DIR]. Exit 1 and list problems on
 failure; exit 2 with one line when a file cannot be read.
@@ -264,6 +266,27 @@ def leak_problems(skill: Path) -> list[str]:
     return problems
 
 
+SITUATIONS = [f"S{n}" for n in range(1, 22)]
+WORK_TYPES = [f"W{n}" for n in range(1, 9)]
+
+
+def work_type_problems(skill: Path) -> list[str]:
+    """SPEC R2, R47: every situation and work type has a row (acceptance B1)."""
+    doc = skill / "references" / "work-types.md"
+    if not doc.is_file():
+        return ["missing `references/work-types.md` (SPEC R47)"]
+    rows = {
+        line.split("|")[1].strip().split(" ")[0]
+        for line in doc.read_text(encoding="utf-8").splitlines()
+        if line.startswith("| ")
+    }
+    return [
+        f"references/work-types.md: no row for {x} (SPEC R2, R47)"
+        for x in SITUATIONS + WORK_TYPES
+        if x not in rows
+    ]
+
+
 def check(root: Path, skill: Path) -> list[str]:
     problems: list[str] = []
     router = skill / "SKILL.md"
@@ -294,6 +317,7 @@ def check(root: Path, skill: Path) -> list[str]:
     catalog = read_catalog(skill)
     problems += catalog_problems(skill, catalog)
     problems += leak_problems(skill)
+    problems += work_type_problems(skill)
 
     if not has_profile:
         return problems
