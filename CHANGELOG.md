@@ -31,6 +31,10 @@
 - The router picks a work type first (R47): W1 change … W8 measure, with
   situations S1–S21 in `references/work-types.md`; every final report ends
   in "Done evidence" for its type, or says `not done: <gap>` (R48).
+- Roadmap loop (R50): milestones in `SPEC.md` carry a Status (planned,
+  active, shipped); shipping one hands to what-next, which opens the next
+  whose dependencies shipped; a wrong `SPEC.md` is amended only after the
+  user's yes, with a version bump.
 
 ## 0.2.0 — 2026-12-16
 

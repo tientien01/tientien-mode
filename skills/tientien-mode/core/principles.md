@@ -26,6 +26,11 @@ Rules that hold for every task, whatever the route. "Profile" means
   milestone's folder is not read by default. When `SPEC.md` passes one
   screen (about 60 lines of detail outside the index sections), propose
   moving the detail into a spec folder; move nothing without a yes.
+- Amending the project `SPEC.md` (SPEC R50): when work shows it is wrong
+  or missing something, PARK; propose the change with a version bump
+  (`Last amended`) and the milestones it touches; edit only after the
+  user's yes, then run `cap:analyze` on those milestones' specs. Never
+  edit the authority silently.
 - Work that spans sessions gets one file in the profile's `plans` folder from
   plan template (`SKILL.md`, Start). A lasting decision goes in the `decisions` folder.
 - Never read `.env*` or credentials. Follow the profile's `tooling` rules.

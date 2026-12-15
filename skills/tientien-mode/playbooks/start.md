@@ -29,11 +29,13 @@ steps into the todo list. Each "yes" is the user's; never assume one.
 7. Check: `sh <skill folder>/scripts/tt_check.sh --root .` passes.
 8. Milestones (SPEC R50): propose the list for `SPEC.md`'s Milestones
    section, MVP first, then by dependency, then by value over risk; each
-   names its stories, `Done when` from their acceptance, a size tier and
-   what it depends on. Wait for one "ok"; write it, bump `Last amended`.
-9. First milestone: its size tier decides the artifact (one plan file for
-   medium, a plan and Gate 1 for large; small needs none). Open it, then
-   say the next step in one line and wait for "go".
+   names its stories, `Done when` from their acceptance, a size tier,
+   what it depends on, and Status `planned`. Wait for one "ok"; write it,
+   bump `Last amended`.
+9. First milestone: set its Status to `active`; its size tier decides
+   the artifact (`references/work-types.md`: small none, medium one plan
+   file, large a plan, a spec folder and Gate 1). Open it, then say the
+   next step in one line and wait for "go".
 10. Commit per Gate 2 (`core/autonomy.md`): on the default branch, branch
     first; one commit for the spec, one for the scaffold.
 

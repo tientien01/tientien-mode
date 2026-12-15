@@ -38,9 +38,11 @@ Non-goals:
 
 ## Milestones
 
-| Milestone | Stories | Done when | Size | Depends on |
-|---|---|---|---|---|
-| M1 MVP | US1 | Given … When … Then … | medium | — |
+| Milestone | Stories | Done when | Size | Depends on | Status |
+|---|---|---|---|---|---|
+| M1 MVP | US1 | Given … When … Then … | medium | — | planned |
+
+Status: planned → active (one at a time) → shipped (tag or PR).
 
 ## Clarifications
 

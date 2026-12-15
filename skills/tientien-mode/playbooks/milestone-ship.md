@@ -5,7 +5,8 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
 `skip: <reason>`.
 
 1. Plan: every Progress item checked or marked with a reason; draft `## Result`
-   (verified outcome, limitations, follow-up).
+   (verified outcome, limitations, follow-up). Each `Done when` scenario
+   of the milestone in `SPEC.md` is shown passing (`fallbacks/verify/SKILL.md`).
 2. Review: `cap:branch-review` when a brick offers it; otherwise run a
    read-only reviewer subagent on the branch diff. Act only on findings
    with evidence; stop per `references/agents.md` (Stopping a review loop).
@@ -19,4 +20,6 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
    push the tag (user's OK); delete the local branch (`git branch -D`, it was
    squash-merged; state the rollback `git branch <name> <sha>`).
 6. On a new branch from the default branch: move the plan to `docs/plans/completed/` with
-   Status `Completed <date> (PR #, commit, tag)`; push and open its PR.
+   Status `Completed <date> (PR #, commit, tag)`; set the milestone's
+   Status in `SPEC.md` to `shipped`; push and open its PR.
+7. Next: `playbooks/next.md` proposes the next milestone (SPEC R50).
