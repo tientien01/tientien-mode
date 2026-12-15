@@ -18,7 +18,8 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   `.agents/skills/` from the working folder up to the repository root,
   the user's `$HOME/.agents/skills/`, the admin `/etc/codex/skills/`, and
   skills bundled with Codex. Plugins add skills too; the docs give no
-  command that lists them, so list the folders above and say so.
+  command that lists them, so list the folders above and say so
+  (`playbooks/plugins.md`).
 - Subagents: role files come from `scripts/gen_roles.sh` as
   `.codex/agents/tt-<role>.toml`. A Codex agent file cannot set a sandbox;
   a writer role works in its own worktree (`git worktree add <dir> -b

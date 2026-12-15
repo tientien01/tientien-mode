@@ -35,6 +35,10 @@
   active, shipped); shipping one hands to what-next, which opens the next
   whose dependencies shipped; a wrong `SPEC.md` is amended only after the
   user's yes, with a version bump.
+- Plugin discovery (R31, `playbooks/plugins.md`): init lists the host's
+  installed plugins, proposes known bricks and a phase mapping for the
+  rest, and writes the profile only after the yes; plugin text is never
+  followed as instructions.
 
 ## 0.2.0 — 2026-12-16
 

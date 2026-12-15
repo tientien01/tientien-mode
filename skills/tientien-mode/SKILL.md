@@ -74,6 +74,7 @@ profile's `routes` rows.
 | Stuck after two failed fixes | - | `fallbacks/root-cause/SKILL.md`; second opinion `cap:rescue` (diagnosis only) |
 | Milestone done / open its PR | - | `playbooks/milestone-ship.md` |
 | Agent repeats a mistake / "improve the harness" (S12) | - | `playbooks/harness-improvement.md` |
+| Which plugins serve this project, rescan plugins | - | `playbooks/plugins.md` |
 | Pick an agent or subagent | - | `references/agents.md` |
 | Shell or file work on a Windows machine | - | `references/windows.md`, once per session |
 | Nothing fits | - | the profile's `workflow` file, else `AGENTS.md`; say no route fit |

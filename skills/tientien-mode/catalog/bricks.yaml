@@ -5,6 +5,8 @@
 #
 # bricks.<name>.names: prefixes or skill names that mark this brick's
 #   skills or agents (never a folder: SPEC R34)
+# bricks.<name>.plugin: the plugin's manifest name, matched by
+#   playbooks/plugins.md (SPEC R31)
 # bricks.<name>.second_model: true when the brick runs another vendor's model
 #   (no candidate starts it with `start: model`: SPEC R18, checked by tt-doctor)
 # bricks.<name>.provider: who receives the diffs; the brick runs only when the
@@ -39,6 +41,7 @@
 
 bricks:
   ecc:
+    plugin: ecc
     names: ["ecc:", "gateguard"]
     notes: >-
       ECC's gateguard hook denies the first Write/Edit of every new or
@@ -50,6 +53,7 @@ bricks:
       gates are replaced by core/autonomy.md; its intent and design gates
       are kept (SPEC R6, P18).
   codex-plugin:
+    plugin: codex
     names: ["codex:", "/codex:"]
     second_model: true
     provider: openai

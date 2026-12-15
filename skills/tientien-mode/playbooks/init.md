@@ -23,8 +23,9 @@ are for intent, not setup.
    - `tests`: `["tests/*"]` when a `tests/` folder exists;
    - authority: the spec found plus `AGENTS.md`;
    - languages: chat in the language the user writes in, files in English;
-   - bricks: catalog bricks (`catalog/bricks.yaml`) whose skills are listed
-     in this session; none → `[]`;
+   - bricks: installed plugins, listed and mapped per
+     `playbooks/plugins.md` (steps 1–3; its table rides in step 2's
+     dry run); none → `[]`;
    - other agent CLIs on PATH (`claude`, `codex`, `cursor-agent`, `gemini`);
    - `sh`: whether `sh -c 'echo ok'` runs (hooks and the role scripts need
      it; on Windows it comes with Git for Windows);

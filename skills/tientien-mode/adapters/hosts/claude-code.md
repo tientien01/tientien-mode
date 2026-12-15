@@ -29,5 +29,11 @@ Host specifics the portable files leave out. Read with
   no one can approve a read, so pass `--add-dir <skill folder>`; without
   it the router cannot read its own playbooks and stops (seen in the
   v0.2 acceptance run).
+- Installed plugins (`playbooks/plugins.md`): `claude plugin list --json`
+  (checked on 2.1.340): each entry's `id` is `<name>@<marketplace>`; use
+  the entries with `enabled: true` (a `local` scope one only for its
+  `projectPath`); `mcpServers` shows what it adds. Its skills, agents and
+  commands are the `SKILL.md`, `agents/*.md` and `commands/*.md` under
+  `installPath`; read their front matter only.
 - Transcripts for `playbooks/harness-improvement.md`:
   `~/.claude/projects/<project>/*.jsonl`.
