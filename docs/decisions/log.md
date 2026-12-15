@@ -69,3 +69,15 @@ a requirement also changes `SPEC.md` in the same commit.
 - 2026-12-16 (user): v0.2 plan approved, with R15's marker check in
   `tt_check.sh`; acceptance on Claude Code first, Codex when its quota
   returns; R30 thresholds 3 and 10 files.
+- 2026-12-16 (user): v0.3 plan approved with acceptance B1–B9 (`SPEC.md`
+  section 7.2); acceptance on Claude Code first, Codex later.
+- 2026-12-16 (user): large-feature folders live in `docs/specs/` (profile
+  key `specs`). Rejected: `specs/` at the root like Spec Kit — one docs
+  tree, and the scaffold already makes `docs/`.
+- 2026-12-16 (user): ECC is mapped per phase (`ecc:plan` for plan, its
+  reviewers for review, ...); its `orch-*` skills leave the catalog, so
+  this mode's phase chain and gates run for every user (R9, P4, P20).
+  Conditions: fallbacks stay a short floor, never a rival engine (P3,
+  section 5.3); an ECC skill's own intent and design gates are kept
+  (P18). Rejected: `orch-*` as a whole-W1 chain — a second set of plan
+  and commit gates, and a different flow for users with and without ECC.

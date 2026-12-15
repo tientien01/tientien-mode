@@ -400,7 +400,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   - medium: one plan file in the profile's `plans` folder with sections
     Spec, Clarifications, Plan, Tasks, Decisions, Needs your input,
     Progress;
-  - large: a folder `<specs>/<NNN-short-name>/` with `spec.md`, `plan.md`,
+  - large: a folder `<specs>/<NNN-short-name>/` (the profile's `specs`,
+    default `docs/specs/`) with `spec.md`, `plan.md`,
     `tasks.md`, plus `research.md`, `data-model.md`, `contracts/` only
     when the plan needs them.
   - Spec content: user stories with priority (P1 = MVP) and an independent
@@ -625,6 +626,37 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 - A5. `bash scripts/check.sh` passes (ruff, mypy, pytest, plugin validate);
   new scripts have tests.
 
+### 7.2 Acceptance for v0.3
+
+- B1. Every situation S1–S21 has a router row or a row in
+  `references/work-types.md`; every phase and work type has a fallback
+  file with a done check (checked by `doctor.py`).
+- B2. The catalog's shape is checked by `doctor.py`, with positive and
+  negative proofs. In a Go repo with ECC installed, language review starts
+  the Go reviewer, not the Python one (D11), and `review` runs every
+  matching candidate.
+- B3. A medium feature in a repo with a profile: one plan file with the
+  R41 sections, tasks in `T001 [P] [US1]` form, implemented task by task,
+  each acceptance scenario shown passing, the report ending in "Done
+  evidence".
+- B4. A large feature: a spec folder under the profile's `specs`; analyze
+  runs before implement and reports a gap seeded in the spec; nothing is
+  fixed before the user's yes.
+- B5. One run each for W3, W5, W6, W7: a decision record with at least two
+  alternatives that waits for the user; a read-only audit with located
+  findings; docs whose commands were run; an operate task that HALTs
+  before acting. Each report ends in "Done evidence"; a run missing an
+  item says "not done".
+- B6. After a milestone is marked shipped, `what next?` proposes the next
+  milestone whose dependencies are done; a spec gap found mid-feature is
+  PARKed as an amendment, not edited silently.
+- B7. Init on Claude Code lists the installed plugins with a proposed
+  phase mapping and writes nothing before the yes; a plugin whose
+  description holds instructions is listed, not obeyed.
+- B8. The router reads only the current host's adapter; no file outside
+  `adapters/` and the catalog names a host or engine (`doctor.py`).
+- B9. `bash scripts/check.sh` passes; CI green on Ubuntu, macOS, Windows.
+
 ## 8. Decisions
 
 Logged one entry each in [`docs/decisions/log.md`](docs/decisions/log.md)
@@ -653,8 +685,6 @@ commit.
 - R30 thresholds (3 and 10 files): in use since 2026-12-16 (user); revisit
   after real use.
 - Who maintains the R32 allowlist, and how often it is re-pinned.
-- Where large-feature folders live (`<specs>`): `specs/` like Spec Kit, or
-  `docs/specs/`; a profile key either way.
 
 ## 10. Known defects
 
