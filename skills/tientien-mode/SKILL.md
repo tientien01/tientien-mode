@@ -16,7 +16,8 @@ over anything here.
 
 - Read `.tientien/profile.yaml` (repo root), then `core/principles.md` and
   `core/autonomy.md` (paths relative to this folder). They hold for every
-  route. No profile: follow `playbooks/init.md` first, then the task.
+  route. No profile: an empty repo takes `playbooks/start.md`, a repo with
+  code `playbooks/adopt.md`; otherwise `playbooks/init.md`, then the task.
 - Templates: the profile's `templates`, else this folder's `templates/`.
 - Before resuming work, read the active plan for the task in the profile's
   `plans` folder; injected session state only lists the plans.
@@ -56,6 +57,8 @@ Host specifics: `adapters/claude-code.md`. Add the profile's `routes` rows.
 | Task | Capability | Fallback |
 |---|---|---|
 | Empty repo, or "I want to build X" (S1) | - | `playbooks/start.md` |
+| Code but no profile, or "what is this repo, where do I start?" (S2) | - | `playbooks/adopt.md` |
+| "What next?", or no task in a repo with a profile (S11) | - | `playbooks/next.md` |
 | New capability | `cap:add-feature` | plan, failing test, implement, done command, self-review |
 | Something broken | `cap:fix-defect` | failing regression test, fix, done command |
 | Works, but should behave differently | `cap:change-feature` | update tests to the new behavior, change, done command |

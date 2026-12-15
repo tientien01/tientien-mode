@@ -1,0 +1,24 @@
+# What next (S11)
+
+Read when the user asks what to do now, or gives no task in a repo that
+has a profile. SPEC R14. Read-only: it proposes, the user picks.
+
+1. Read, and label what each source said:
+   - the active plans in the profile's `plans` folder: open Progress
+     steps, and open items under `## Needs your input`;
+   - `.tientien/state/friction.md`: entries since the last harness review;
+   - `git status` and the current branch: uncommitted work, unpushed
+     commits;
+   - the last CI run when the host can read it (for example `gh run list
+     --limit 1`); otherwise "CI: unknown";
+   - the Milestones section of `SPEC.md`: the first unfinished milestone
+     whose dependencies are done (SPEC R50).
+2. Rank three moves by value over risk. Each is one line: the move, its
+   source (plan step, parked question, milestone, CI run, branch state),
+   and the reason. A parked question that blocks most open steps comes
+   first. With no active plan, move 1 is the next milestone; with no
+   milestones either, move 1 is to define them (`playbooks/start.md`
+   step 8 on the existing `SPEC.md`).
+3. End with "Reply 1, 2 or 3, or name another task." Change nothing.
+
+Done check: three moves, each tied to a source read in step 1.
