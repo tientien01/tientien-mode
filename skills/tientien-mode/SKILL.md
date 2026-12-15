@@ -61,7 +61,7 @@ Host specifics: `adapters/claude-code.md`. Add the profile's `routes` rows.
 | Same behavior, better structure | `cap:refine-code` | done command green before and after each move |
 | Understand code / "how does X work" | `cap:explore` | read-only subagent, summary with `file:line` |
 | Explain for the human / before shipping a large diff | - | `fallbacks/explain/SKILL.md` |
-| Unclear requirement or acceptance criteria | `cap:clarify-intent` | ask gate (`core/autonomy.md`), PARK what survives |
+| Unclear requirement or acceptance criteria; medium or larger feature or behavior change | `cap:clarify-intent` | `fallbacks/clarify/SKILL.md` |
 | Improve a metric | `cap:improve-metric` | `fallbacks/measure/SKILL.md` |
 | Design fork an experiment can settle | - | prototype the options, measure, then pick; don't ask the user |
 | Large or multi-phase work | `cap:plan`, then save its plan as a file from the plan template in the profile's `plans` folder | one plan file from the plan template; plan only, no code |
