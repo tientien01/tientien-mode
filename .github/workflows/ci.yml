@@ -24,3 +24,4 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy skills tests scripts
       - run: uv run pytest -q
+      - run: uv run python skills/tientien-mode/scripts/doctor.py .

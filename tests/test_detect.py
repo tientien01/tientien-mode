@@ -72,3 +72,34 @@ def test_runtimes_is_a_list_of_known_names(tmp_path: Path) -> None:
     runtimes = _detect(tmp_path)["runtimes"]
     assert isinstance(runtimes, list)
     assert set(runtimes) <= {"claude", "codex", "cursor-agent", "gemini"}
+
+
+def test_precheck_target_is_not_make_check(tmp_path: Path) -> None:
+    """D13: `precheck:` is another target, not `check:`."""
+    (tmp_path / "Makefile").write_text("precheck:\n\ttrue\n", encoding="utf-8")
+    assert "make check" not in _detect(tmp_path)["done_candidates"]  # type: ignore[operator]
+    (tmp_path / "Makefile").write_text("lint:\n\ttrue\ncheck: lint\n", encoding="utf-8")
+    assert "make check" in _detect(tmp_path)["done_candidates"]  # type: ignore[operator]
+
+
+def test_broken_package_json_is_one_line(tmp_path: Path) -> None:
+    (tmp_path / "package.json").write_text("{oops", encoding="utf-8")
+    out = subprocess.run(
+        [sys.executable, str(DETECT), str(tmp_path)],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert json.loads(out.stdout)["stacks"] == ["node"]
+    assert out.stderr.startswith("detect: ")
+    assert "invalid JSON" in out.stderr
+    assert "Traceback" not in out.stderr
+
+
+def test_reports_sh_and_default_branch(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", "-b", "trunk"], cwd=tmp_path, check=True)
+    found = _detect(tmp_path)
+    assert isinstance(found["sh"], bool)
+    assert (found["sh_help"] is None) == found["sh"]
+    assert found["default_branch"] == "trunk"  # read from git, never assumed

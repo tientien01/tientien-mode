@@ -1,10 +1,15 @@
 """The session-state hook summarizes active plans and friction, silent when none."""
 
 import json
+import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
+import pytest
+
 RunHook = Callable[..., str]  # the `run_hook` fixture in conftest.py
+# the `run_hook_raw` fixture: (hook name, raw stdin, cwd) -> CompletedProcess
+RunHookRaw = Callable[[str, str, Path], subprocess.CompletedProcess[str]]
 
 PLAN = """# Execution Plan: Demo
 
@@ -146,3 +151,13 @@ def test_unknown_mode_falls_back_to_profile(tmp_path: Path, run_hook: RunHook) -
     (tmp_path / ".tientien" / "state" / "mode").write_text("turbo\n", "utf-8")
 
     assert "- mode: team" in _context(run_hook, tmp_path)
+
+
+@pytest.mark.parametrize("name", ["session-state", "context-budget"])
+@pytest.mark.parametrize("stdin", ["", "not json", "{}"])
+def test_empty_or_bad_input_is_silent(
+    tmp_path: Path, run_hook_raw: RunHookRaw, name: str, stdin: str
+) -> None:
+    """D13: a hook never fails or prints on input it cannot read."""
+    result = run_hook_raw(name, stdin, tmp_path)
+    assert (result.returncode, result.stdout, result.stderr) == (0, "", "")

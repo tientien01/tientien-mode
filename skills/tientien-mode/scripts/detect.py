@@ -2,18 +2,32 @@
 
 Prints JSON: whether the repo is empty, has a profile, SPEC-like files,
 AGENTS.md; the stacks found; done-command candidates (best first); test
-globs; agent CLIs on PATH (a second runtime makes team mode possible).
+globs; agent CLIs on PATH (a second runtime makes team mode possible);
+whether POSIX `sh` exists for the hooks (SPEC R36); the default branch
+read from git (SPEC R8). A file it cannot read is skipped with one line on
+stderr, never a traceback.
 
 Usage: detect.py [repo_root]
 """
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
 
+from common import (
+    GIT_BASH_HELP,
+    ScriptError,
+    default_branch,
+    find_sh,
+    load_json,
+    run_main,
+)
+
 RUNTIMES = ("claude", "codex", "cursor-agent", "gemini")
 SPECS = ("SPEC.md", "spec.md", "docs/SPEC.md", "PRD.md", "docs/PRD.md")
+MAKE_CHECK = re.compile(r"^check\s*:", re.MULTILINE)
 
 
 def stacks(root: Path) -> list[str]:
@@ -34,15 +48,20 @@ def done_candidates(root: Path, found: list[str]) -> list[str]:
     if (root / "scripts" / "check.sh").is_file():
         out.append("bash scripts/check.sh")
     makefile = root / "Makefile"
-    if makefile.is_file() and "check:" in makefile.read_text(errors="replace"):
+    if makefile.is_file() and MAKE_CHECK.search(makefile.read_text(errors="replace")):
         out.append("make check")
     if "python-uv" in found:
         out.append("uv run pytest")
     elif "python" in found:
         out.append("python -m pytest")
     if "node" in found:
-        package = json.loads((root / "package.json").read_text(encoding="utf-8"))
-        if "test" in (package.get("scripts") or {}):
+        try:
+            package = load_json(root / "package.json")
+        except ScriptError as err:
+            print(f"detect: {err}; skipped", file=sys.stderr)
+            package = {}
+        scripts = package.get("scripts") if isinstance(package, dict) else None
+        if isinstance(scripts, dict) and "test" in scripts:
             out.append("npm test")
     if "rust" in found:
         out.append("cargo test")
@@ -58,6 +77,7 @@ def detect(root: Path) -> dict[str, object]:
     for name in SPECS:
         if (root / name).is_file():
             specs.setdefault(name.lower(), name)
+    sh = find_sh() is not None
     return {
         "empty": not entries,
         "profile": (root / ".tientien" / "profile.yaml").is_file(),
@@ -67,6 +87,9 @@ def detect(root: Path) -> dict[str, object]:
         "done_candidates": done_candidates(root, found),
         "tests": ["tests/*"] if (root / "tests").is_dir() else [],
         "runtimes": [r for r in RUNTIMES if shutil.which(r)],
+        "sh": sh,
+        "sh_help": None if sh else GIT_BASH_HELP,
+        "default_branch": default_branch(root) if root.is_dir() else None,
     }
 
 
@@ -77,4 +100,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_main("detect", main))

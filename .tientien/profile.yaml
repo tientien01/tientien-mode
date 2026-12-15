@@ -1,0 +1,29 @@
+# tientien-mode profile for this repo (dogfooding: the plugin develops itself).
+project: tientien-mode
+language:
+  chat: vi
+  files: en
+explain_level: senior
+authority: # SPEC.md is the product authority (README: "this file wins")
+  - SPEC.md
+done: bash scripts/check.sh
+plans: docs/plans/active
+decisions: docs/decisions
+tooling: ["Use uv; never pip install"]
+bricks: [ecc]
+mode: solo
+data_consent: []
+tests: ["tests/*"]
+roles:
+  lead: claude
+  builder: claude
+  test-author: claude
+  reviewer: claude
+  skeptic: claude
+  scout: claude
+routes: []
+context_window: 1000000
+hooks:
+  session_state: on
+  context_budget: on
+project_terms: [LuatGT]

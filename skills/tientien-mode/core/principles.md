@@ -12,6 +12,10 @@ Rules that hold for every task, whatever the route. "Profile" means
   first. A conflict with them is reported, never silently resolved.
 - Done means the profile's `done` command passes. Paste the result lines; a
   plan or checklist is not proof.
+- Evidence has levels: a command run locally, a hook, a CI file, a CI run
+  that passed, branch protection. Each is its own level; one never proves
+  another (a CI file is not a passing run; a local pass is not CI). Name
+  the level you have.
 - Work that spans sessions gets one file in the profile's `plans` folder from
   plan template (`SKILL.md`, Start). A lasting decision goes in the `decisions` folder.
 - Never read `.env*` or credentials. Follow the profile's `tooling` rules.
@@ -35,5 +39,7 @@ Rules that hold for every task, whatever the route. "Profile" means
 
 Short declarative sentences in the profile's `language.chat`; files and docs
 in `language.files`. Lead with what changed for the user. Label each claim
-measured, inferred, or guess. Never hand the user a check you could run. End
-with what was not verified.
+with one label set, everywhere: `measured` (a command or tool output you
+saw), `inferred` (reasoned from what you read), `guess`. A label moves up
+only with new evidence, said in the reply; never promote one silently.
+Never hand the user a check you could run. End with what was not verified.

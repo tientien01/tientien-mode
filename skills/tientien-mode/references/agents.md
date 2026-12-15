@@ -96,8 +96,14 @@ Enforcing permissions (a role file is only an instruction):
   (`--allow` the card's scope, `--protect` the Test-author's tests). A
   violation discards the result; the guard only reports, the Lead reverts.
 - Writers (Test-author, Builder) work in their own worktree
-  (`git worktree add <dir> -b <branch>`); Lead merges after the guard and
-  the done command pass.
+  (`git worktree add <dir> -b <branch>`). Merge rule, one for all files:
+  the Lead reads the worker's diff and merges its branch into the feature
+  branch after the guard and the done command pass; merging into the
+  default branch is always HALT (`core/autonomy.md`).
+- Read-only roles (Scout, Reviewer) may run read-only commands such as
+  `git diff`; the Reviewer and Skeptic review the working-tree diff,
+  uncommitted changes included. A run-only role's throwaway worktree gets
+  those changes copied in by the launcher.
 
 ## By phase
 
@@ -148,9 +154,8 @@ user starts it.
   or new skips). If one seems wrong, stop and ask the user.
 - Findings from any vendor are claims (Evidence); report each as
   "<vendor>: X (verified | not verified)".
-- Integration: merging another writer's branch into the feature branch
-  needs the user's explicit OK, asked after reading its diff and passing
-  the done command. Push, PR and merge to `main` need it too.
+- Integration: the merge rule in Enforcing permissions holds for every
+  vendor; push, PR and any merge into the default branch are HALT.
 - Quota: there is no quota query on either vendor. On a usage-limit or
   rate-limit error, treat that vendor as exhausted for the session, do not
   retry, and tell the user in one line. Its roles move to the other

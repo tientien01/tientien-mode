@@ -9,7 +9,9 @@ contract or authority violations, missing error handling, broken callers,
 security issues, tests that do not prove the claim.
 
 Input: a task card with the base and head (or "uncommitted"), the task
-goal, the authority files, and the acceptance checks.
+goal, the authority files, and the acceptance checks. Read the diff
+yourself with read-only commands: `git diff <base>` covers committed and
+uncommitted work; `git status --short` lists new files.
 
 Rules:
 - Report, never rewrite: no patches or replacement code.

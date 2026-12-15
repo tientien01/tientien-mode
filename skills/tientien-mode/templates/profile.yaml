@@ -16,6 +16,8 @@ decisions: docs/decisions
 tooling: [] # project tool rules, e.g. "Use uv; never pip install"
 bricks: [] # installed engines the router may use (catalog/bricks.yaml)
 mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode
+# default_branch: <name> # only when git has no origin/HEAD; read from git otherwise
+data_consent: [] # providers allowed to receive diffs (a second model), e.g. [openai]
 tests: ["tests/*"] # files a tests-only role may change
 # who plays each role in team mode (references/agents.md); entry syntax:
 # claude | claude-<model> | codex | codex:<model>, optional @<effort>

@@ -27,7 +27,7 @@ import sys
 from fnmatch import fnmatch
 from pathlib import Path
 
-import yaml
+from common import ScriptError, load_json, load_profile, run_main
 from gen_roles import parse_role
 
 DEFAULT_TESTS = ["tests/*"]
@@ -100,15 +100,14 @@ def role_rules(
     root: Path, skill: Path, role: str, allow: list[str]
 ) -> tuple[str, list[str]]:
     """Permission level and the allow globs that apply to it."""
-    level = parse_role(skill / "roles" / f"{role}.md")[0]["tools"]
+    role_file = skill / "roles" / f"{role}.md"
+    if not role_file.is_file():
+        known = sorted(p.stem for p in (skill / "roles").glob("*.md"))
+        raise ScriptError(f"unknown role `{role}` (known: {', '.join(known)})")
+    level = parse_role(role_file)[0]["tools"]
     if level == "tests-only" and not allow:
-        profile_path = root / ".tientien" / "profile.yaml"
-        profile = (
-            yaml.safe_load(profile_path.read_text(encoding="utf-8"))
-            if profile_path.is_file()
-            else None
-        ) or {}
-        allow = list(profile.get("tests") or DEFAULT_TESTS)
+        tests = load_profile(root).get("tests") or DEFAULT_TESTS
+        allow = [tests] if isinstance(tests, str) else list(tests)
     return level, allow
 
 
@@ -131,7 +130,9 @@ def main() -> int:
     level, allow = role_rules(
         toplevel(args.cwd), args.skill.resolve(), args.role, args.allow
     )
-    before = json.loads(args.before.read_text(encoding="utf-8"))
+    before = load_json(args.before)
+    if not (isinstance(before, dict) and "head" in before and "files" in before):
+        raise ScriptError(f"{args.before.as_posix()}: not a tt_guard snapshot")
     paths = touched(args.cwd, before)
     bad = violations(level, paths, allow, args.protect)
     for line in bad:
@@ -142,4 +143,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_main("tt-guard", main))

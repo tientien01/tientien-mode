@@ -27,14 +27,57 @@ import sys
 import tempfile
 from pathlib import Path
 
-import yaml
+from common import ScriptError, load_profile, load_yaml, run_main
 from gen_roles import parse_role, role_text, runtime
 from tt_guard import git, role_rules, snapshot, toplevel, touched, violations
+
+BRICK = "codex"  # the catalog brick this launcher runs
 
 
 def main_worktree(cwd: Path) -> Path:
     first = git(cwd, "worktree", "list", "--porcelain").splitlines()[0]
     return Path(first.removeprefix("worktree ")).resolve()
+
+
+def provider(skill: Path) -> str:
+    """The data provider of BRICK, from catalog/bricks.yaml (default: its name)."""
+    path = skill / "catalog" / "bricks.yaml"
+    catalog = load_yaml(path) if path.is_file() else None
+    brick = ((catalog or {}).get("bricks") or {}).get(BRICK) or {}
+    return str(brick.get("provider") or BRICK)
+
+
+def check_consent(profile: dict[str, object], name: str) -> None:
+    """SPEC R35: diffs go to a provider only when the profile lists it."""
+    consent = profile.get("data_consent") or []
+    if name not in (consent if isinstance(consent, list) else [consent]):
+        raise ScriptError(
+            f"`{name}` is not in the profile's `data_consent`, so no diff is sent"
+            f" to it; add `data_consent: [{name}]` to .tientien/profile.yaml if"
+            " you allow it"
+        )
+
+
+def copy_uncommitted(root: Path, target: Path) -> None:
+    """Bring the working tree's uncommitted changes into `target` (a worktree
+    at HEAD): the tracked diff, then untracked files that git does not ignore.
+    A run-only role (Skeptic) then sees the work, not only HEAD (SPEC R19)."""
+    diff = subprocess.run(
+        ["git", "diff", "HEAD", "--binary"], cwd=root, capture_output=True, check=True
+    ).stdout
+    if diff:
+        subprocess.run(
+            ["git", "apply", "--whitespace=nowarn"],
+            cwd=target,
+            input=diff,
+            capture_output=True,
+            check=True,
+        )
+    others = git(root, "ls-files", "--others", "--exclude-standard", "-z")
+    for rel in filter(None, others.split("\0")):
+        dest = target / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / rel, dest)
 
 
 def main() -> int:
@@ -52,10 +95,10 @@ def main() -> int:
     skill = args.skill.resolve()
     meta, body = parse_role(skill / "roles" / f"{args.role}.md")
     level, allow = role_rules(root, skill, args.role, args.allow)
-    profile = yaml.safe_load(
-        (root / ".tientien" / "profile.yaml").read_text(encoding="utf-8")
-    )
-    entry = (profile.get("roles") or {}).get(args.role)
+    profile = load_profile(root)
+    check_consent(profile, provider(skill))
+    roles = profile.get("roles") or {}
+    entry = roles.get(args.role) if isinstance(roles, dict) else None
     model, effort = runtime(entry, "codex") or (None, None)
 
     temp: Path | None = None
@@ -92,6 +135,7 @@ def main() -> int:
     try:
         if temp:
             git(root, "worktree", "add", "--detach", str(temp), "HEAD")
+            copy_uncommitted(root, temp)
         before = snapshot(workdir)
         run = subprocess.run(
             cmd, input=prompt, text=True, encoding="utf-8", check=False
@@ -110,4 +154,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_main("tt-run", main))

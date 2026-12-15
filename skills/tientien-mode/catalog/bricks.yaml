@@ -4,7 +4,10 @@
 #
 # bricks.<name>.names: prefixes that mark this brick's skills or agents
 # bricks.<name>.second_model: true when the brick runs another vendor's model
-#   (solo mode never starts it; the user may type its commands)
+#   (no candidate starts it with `start: model`: SPEC R18, checked by tt-doctor)
+# bricks.<name>.provider: who receives the diffs; the brick runs only when the
+#   profile's `data_consent` lists it (SPEC R35)
+# hosts.<host>: terms only that host's adapter (adapters/<host>.md) may use
 # capabilities.<id>: candidates in preference order
 #   brick: a key of `bricks`; it must also be in the profile's `bricks`
 #   use:   the skill, agent or command to start
@@ -24,6 +27,7 @@ bricks:
   codex:
     names: ["codex:", "/codex:"]
     second_model: true
+    provider: openai
     notes: See adapters/codex.md.
   repository-harness:
     names: [".agents/skills/"]
@@ -32,7 +36,10 @@ bricks:
       as skills, so read the SKILL.md file directly.
 
 hosts:
-  claude-code: ["isolation:", "run_in_background", "~/.claude/"]
+  claude-code: ["isolation:", "run_in_background", "~/.claude/", ".claude/", "CLAUDE_PLUGIN_ROOT", "CLAUDE_PROJECT_DIR"]
+  codex: [".codex/", "codex exec", "openai.yaml"]
+  cursor: [".cursor/"]
+  gemini: [".gemini/", "GEMINI.md"]
 
 capabilities:
   add-feature:
@@ -71,11 +78,11 @@ capabilities:
   hook-authoring:
     - {brick: ecc, use: "ecc:hookify", start: ask}
   branch-review:
-    - {brick: codex, use: "/codex:review --base main --background", start: user}
+    - {brick: codex, use: "/codex:review --base <default branch> --background", start: user}
   adversarial-review:
     - {brick: codex, use: "/codex:adversarial-review <focus>", start: user}
   rescue: # diagnosis only, edit nothing
-    - {brick: codex, use: "codex:codex-rescue --fresh", start: model}
+    - {brick: codex, use: "codex:codex-rescue --fresh", start: ask}
   arena-build: # build option B in its own worktree
     - {brick: codex, use: "codex:codex-rescue", start: ask}
   harness-lesson:

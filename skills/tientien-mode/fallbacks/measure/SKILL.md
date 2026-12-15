@@ -6,7 +6,8 @@ description: Explain the number. Use when improving a metric (accuracy, recall, 
 # Measure
 
 1. Fix the yardstick before changing anything: the metric, the dataset or
-   workload, the command that produces it, and the seed. Commit it.
+   workload, the command that produces it, and the seed. Commit it per
+   Gate 2 (`core/autonomy.md`).
 2. Baseline: run it on the current code; record value, run count and spread.
 3. One change per measurement. Rerun the same command.
 4. Keep the change only if it beats the baseline by more than the spread;

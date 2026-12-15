@@ -17,9 +17,13 @@ task to its fallback.
    - bricks: catalog bricks (`catalog/bricks.yaml`) whose skills are listed
      in this session; none → `[]`;
    - mode: `solo`; offer `team` roles only when `runtimes` lists a second
-     agent CLI.
+     agent CLI. A role on a second model also needs its provider in
+     `data_consent`: ask, default empty.
+   `sh` false: tell the user in one line that the hooks will not run and
+   how to fix it (`sh_help`); nothing else depends on it.
 3. Write `.tientien/profile.yaml` from `templates/profile.yaml` with the
-   answers and `tests` from step 1. Create the `plans` and `decisions`
+   answers and `tests` from step 1, and `default_branch` from step 1 only
+   when git has no `origin/HEAD` yet. Create the `plans` and `decisions`
    folders if missing, copy `templates/friction.md` to
    `.tientien/state/friction.md`, and add the personal mode file (`mode`
    in `.tientien/state/`) to `.gitignore`.
@@ -30,5 +34,5 @@ task to its fallback.
 5. Run `uv run <skill folder>/scripts/doctor.py`; fix every problem it
    reports. With `team` roles, run `scripts/gen_roles.py` too.
 6. Report the profile in five lines, what was created, and one suggested
-   first task (from the authority files, or "describe your idea"). Do not
-   commit unless the user asks.
+   first task (from the authority files, or "describe your idea"). Commit
+   per Gate 2 (`core/autonomy.md`): on the default branch, branch first.

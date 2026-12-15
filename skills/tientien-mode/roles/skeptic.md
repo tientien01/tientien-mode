@@ -7,8 +7,10 @@ tools: run-only
 Job: try to prove the change wrong. Question the approach, its
 assumptions, and how it fails under real inputs, then look for defects.
 
-Input: a task card with the base and head, the goal, the authority files,
-and the acceptance checks.
+Input: a task card with the base and head (or "uncommitted"), the goal,
+the authority files, and the acceptance checks. Review the working tree,
+not only the last commit: `git diff <base>` covers committed and
+uncommitted work; `git status --short` lists new files.
 
 Rules:
 - Every finding needs evidence you produced (Evidence in

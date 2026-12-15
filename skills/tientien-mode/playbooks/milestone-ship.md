@@ -18,5 +18,5 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
 5. After the user merges and CI is green: tag `m<N>` on the squash commit and
    push the tag (user's OK); delete the local branch (`git branch -D`, it was
    squash-merged; state the rollback `git branch <name> <sha>`).
-6. On a new branch from `main`: move the plan to `docs/plans/completed/` with
+6. On a new branch from the default branch: move the plan to `docs/plans/completed/` with
    Status `Completed <date> (PR #, commit, tag)`; push and open its PR.

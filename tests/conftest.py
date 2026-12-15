@@ -51,3 +51,27 @@ def run_hook() -> RunHook:
         ).stdout
 
     return run
+
+
+RunHookRaw = Callable[[str, str, Path], "subprocess.CompletedProcess[str]"]
+
+
+@pytest.fixture
+def run_hook_raw() -> RunHookRaw:
+    """Run a hook with raw stdin in `cwd`, no project dir: the whole result."""
+    sh = find_sh()
+    base = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+
+    def run(name: str, stdin: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sh, str(HOOK), name],
+            input=stdin,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            cwd=cwd,
+            env=base,
+            check=False,
+        )
+
+    return run

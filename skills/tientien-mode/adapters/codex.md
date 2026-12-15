@@ -3,16 +3,20 @@
 Read before any Codex call. The policy for any second model is in
 `references/agents.md` (Second model); this file holds the Codex specifics.
 
-- Data: Codex runs on the user's ChatGPT subscription. The user approved
-  sending this repo's diffs to OpenAI for review, rescue and roles (never
-  `.env*` or credentials).
+- Data: Codex sends diffs to OpenAI (provider `openai` in the catalog).
+  It runs only when the profile's `data_consent` lists `openai`; otherwise
+  say "Codex: no data consent in the profile" and continue without it.
+  `scripts/tt_run.py` refuses to start without it. Never `.env*` or
+  credentials.
 - Plugin commands (catalog brick `codex`): the model cannot invoke slash
-  commands, so ask the user to type `/codex:review --base main --background`
-  (`cap:branch-review`) or `/codex:adversarial-review <focus>`
-  (`cap:adversarial-review`). `codex:codex-rescue` is an agent the model
-  may start with `--fresh`, diagnosis only, edit nothing (`cap:rescue`);
-  for `cap:arena-build` ask the user first, every time, and run it in its
-  own worktree.
+  commands, so ask the user to type
+  `/codex:review --base <default branch> --background`
+  (`cap:branch-review`; the default branch per Gate 2 in
+  `core/autonomy.md`) or `/codex:adversarial-review <focus>`
+  (`cap:adversarial-review`). `codex:codex-rescue` is an agent; start it
+  with `--fresh`, diagnosis only, edit nothing (`cap:rescue`), and only
+  after the user's OK, like `cap:arena-build`, which also runs in its own
+  worktree.
 - Roles: a role mapped to `codex` in the profile starts through
   `scripts/tt_run.py <role> <card>`, never a bare `codex exec`: it sets the
   sandbox from the role's level and the model and effort from the profile.

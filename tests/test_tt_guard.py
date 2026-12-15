@@ -6,6 +6,9 @@ import sys
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/tientien-mode/scripts"
+sys.path.insert(0, str(SCRIPTS))
+from tt_run import copy_uncommitted
+
 LEVELS = {
     "scout": "read-only",
     "skeptic": "run-only",
@@ -24,7 +27,7 @@ def _git(root: Path, *args: str) -> str:
     ).stdout
 
 
-def _repo(tmp_path: Path, roles: str = "roles: {}\n") -> Path:
+def _repo(tmp_path: Path, roles: str = "roles: {}\n", consent: str = "[codex]") -> Path:
     root = tmp_path / "repo"
     (root / "skill" / "roles").mkdir(parents=True)
     (root / "skill" / "worker.md").write_text("rules\n", encoding="utf-8")
@@ -34,7 +37,9 @@ def _repo(tmp_path: Path, roles: str = "roles: {}\n") -> Path:
             encoding="utf-8",
         )
     (root / ".tientien").mkdir()
-    (root / ".tientien" / "profile.yaml").write_text(roles, encoding="utf-8")
+    (root / ".tientien" / "profile.yaml").write_text(
+        f"data_consent: {consent}\n{roles}", encoding="utf-8"
+    )
     (root / "src").mkdir()
     (root / "src" / "app.py").write_text("x = 1\n", encoding="utf-8")
     (root / "tests").mkdir()
@@ -165,3 +170,47 @@ def test_run_only_uses_a_throwaway_worktree(tmp_path: Path) -> None:
     assert cmd[2:4] == ["-s", "workspace-write"]
     assert "tt-run-" in cmd[5]
     assert not Path(cmd[5]).parent.exists()  # dry run leaves no temp dir
+
+
+def test_run_needs_data_consent(tmp_path: Path) -> None:
+    """SPEC R35: no provider in `data_consent`, no diff leaves the machine."""
+    root = _repo(tmp_path, consent="[]")
+    card = root.parent / "card.md"
+    card.write_text("Find X.\n", encoding="utf-8")
+
+    result = _script("tt_run.py", root, "scout", str(card), "--dry-run")
+
+    assert result.returncode == 2
+    assert "not in the profile's `data_consent`" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert result.stdout == ""  # no command was built
+
+
+def test_run_only_worktree_sees_uncommitted_work(tmp_path: Path) -> None:
+    """SPEC R19: the Skeptic reviews the working tree, not only HEAD."""
+    root = _repo(tmp_path)
+    (root / "src" / "app.py").write_text("x = 99\n", encoding="utf-8")  # tracked WIP
+    (root / "src" / "new.py").write_text("y = 1\n", encoding="utf-8")  # untracked
+    (root / ".gitignore").write_text("*.log\n", encoding="utf-8")
+    (root / "debug.log").write_text("noise\n", encoding="utf-8")  # ignored
+    tree = tmp_path / "throwaway"
+    _git(root, "worktree", "add", "-q", "--detach", str(tree), "HEAD")
+
+    copy_uncommitted(root, tree)
+
+    assert (tree / "src" / "app.py").read_text(encoding="utf-8") == "x = 99\n"
+    assert (tree / "src" / "new.py").read_text(encoding="utf-8") == "y = 1\n"
+    assert not (tree / "debug.log").exists()
+
+
+def test_guard_bad_snapshot_is_one_line(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    before = root.parent / "before.json"
+    before.write_text("{not json", encoding="utf-8")
+
+    result = _script("tt_guard.py", root, "check", "scout", str(before))
+
+    assert result.returncode == 2
+    assert result.stderr.startswith("tt-guard: ")
+    assert "invalid JSON" in result.stderr
+    assert len(result.stderr.strip().splitlines()) == 1
