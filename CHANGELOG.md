@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0 — 2026-12-16
+
+Onboarding and intent (SPEC section 7, v0.2). Accepted on Claude Code;
+A4 on Codex is still open.
+
+- No language runtime for users (R54): the guard, role launcher, role-file
+  generator, installer and project checks are POSIX `sh`
+  (`tt_check.sh`, `tt_guard.sh`, `tt_run.sh`, `gen_roles.sh`,
+  `install.sh`); init detects by reading files. Python is dev tooling only.
+- One entry point picks the situation (R2): an empty repo starts from an
+  idea (`playbooks/start.md`), a repo with code adopts it read-only
+  (`playbooks/adopt.md`), "what next?" ranks three moves
+  (`playbooks/next.md`).
+- Setup costs one "ok?" with a dry run (R5, R16); the first reply states
+  mode, route, size and risk tier, intent check and what serves it (R3).
+- Intent interview (R29, `fallbacks/clarify/SKILL.md`): one question with
+  a recommended answer, each answer saved at once, resumable.
+- Scaffold (R15): `tt_scaffold.sh` writes a project's `AGENTS.md` and
+  `CLAUDE.md` blocks, docs map, folders and a stack adapter (python-uv,
+  node, sh) with a passing smoke test; dry run first; running it twice
+  changes nothing.
+- Size tiers (R30), project spec and runbook templates, spec read rule
+  (R52).
+
 ## 0.1.1 — 2026-12-16
 
 Fixes from the 2026-12-10 review (SPEC section 7, v0.1.1).

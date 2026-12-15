@@ -9,12 +9,13 @@ steps into the todo list. Each "yes" is the user's; never assume one.
 2. Interview: `cap:clarify-intent`, else `fallbacks/clarify/SKILL.md`. It
    always runs here. The stack is a choice in it (constraints and
    trade-offs), with a recommended answer that fits the goal; record it.
-3. Spec draft: write the project `SPEC.md` from `templates/spec.md` with
+3. Spec draft: draft the project `SPEC.md` from `templates/spec.md` with
    the interview's answers: purpose, users, Principles (MUST / SHOULD),
    scope and non-goals, user stories with priorities (P1 is the MVP, each
    with an independent test), Clarifications, Assumptions. Show it whole
-   and wait for the yes; then it is the authority (version 0.1, ratified
-   today). Add `SPEC.md` to the profile's `authority`.
+   in the reply and wait for the yes; only then write the file (version
+   0.1, ratified today): it is the authority from then on. Add `SPEC.md`
+   to the profile's `authority`.
 4. Scaffold dry run: `sh <skill folder>/scripts/tt_scaffold.sh --root .
    --stack <python-uv | node | sh>`. Use `sh` when the chosen stack has no
    adapter yet, and say so. Show the output: what it creates, keeps and

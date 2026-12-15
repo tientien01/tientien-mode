@@ -11,3 +11,4 @@ create    plans-active-README.md       {{plans}}/README.md
 create    plans-completed-README.md    {{plans_parent}}/completed/README.md
 create    README.md                    README.md
 line      gitignore.lines              .gitignore
+line      gitattributes.lines          .gitattributes

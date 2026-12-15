@@ -25,5 +25,9 @@ Host specifics the portable files leave out. Read with
   off every hook. A new hook starts in `.claude/settings.json` (SPEC R53). Copied into a project, the project's
   `.claude/settings.json` runs them through `$CLAUDE_PROJECT_DIR`, and
   `scripts/tt_check.sh` checks that those paths exist.
+- Headless (`claude -p`): the plugin's files sit outside the project and
+  no one can approve a read, so pass `--add-dir <skill folder>`; without
+  it the router cannot read its own playbooks and stops (seen in the
+  v0.2 acceptance run).
 - Transcripts for `playbooks/harness-improvement.md`:
   `~/.claude/projects/<project>/*.jsonl`.

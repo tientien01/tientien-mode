@@ -3,7 +3,7 @@
 Execution state, not product truth (SPEC P16, R51). Defects found by the
 2026-12-10 review and later, with what fixes each. A fixed defect is
 removed from this table (P16); IDs never change. Fixed so far: D1–D8 and
-D13 in v0.1.1; D9, D10 in v0.2 ([plan](../completed/v0.1.1-fixes.md)).
+D13 in v0.1.1; D9, D10, D17 in v0.2 ([plan](../completed/v0.1.1-fixes.md)).
 
 | ID | Defect | Fixed by |
 |---|---|---|
@@ -12,4 +12,3 @@ D13 in v0.1.1; D9, D10 in v0.2 ([plan](../completed/v0.1.1-fixes.md)).
 | D14 | `cap:design` has candidates in `catalog/bricks.yaml` but no row in the `SKILL.md` router, so it is never reached | R47 (v0.3) |
 | D15 | "Done" is defined only for code changes (done command, acceptance); explore, decision, docs, audit, investigation and operate tasks have no done evidence | R47–R48 (v0.3) |
 | D16 | Nothing breaks the project `SPEC.md` into milestones: R12 names only the first one, `playbooks/milestone-ship.md` reads a "Done when" that nothing writes, and no step picks the next milestone or amends the spec. `templates/plan.md` has only a flat Progress list, no Spec or Tasks (R41, R43) | R50 (v0.3) |
-| D17 | Scripts the agent runs (`doctor.py`, `detect.py`, `gen_roles.py`, `tt_guard.py`, `tt_run.py`) need Python, and `playbooks/init.md` runs them with `uv run`, so a user without Python or uv cannot finish init | R54 (v0.2) |

@@ -82,6 +82,7 @@ def test_apply_writes_a_working_project(tmp_path: Path) -> None:
         "docs/plans/completed/README.md",
         "README.md",
         ".gitignore",
+        ".gitattributes",
         "scripts/check.sh",
         "tests/smoke.sh",
     ):
@@ -95,6 +96,8 @@ def test_apply_writes_a_working_project(tmp_path: Path) -> None:
     assert "@AGENTS.md" in (root / "CLAUDE.md").read_text(encoding="utf-8")
     assert "- `SPEC.md`: authority" in (root / "docs/README.md").read_text("utf-8")
     assert (root / "README.md").read_text(encoding="utf-8").startswith("# Demo App\n")
+    attributes = (root / ".gitattributes").read_text(encoding="utf-8")
+    assert "*.sh text eol=lf" in attributes  # found by the A1 acceptance run
     done = subprocess.run(
         [find_sh(), "scripts/check.sh"],
         cwd=root,
