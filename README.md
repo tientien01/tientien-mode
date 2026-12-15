@@ -87,7 +87,8 @@ bash scripts/check.sh   # ruff, mypy, pytest, tt-doctor on this repo, plugin val
 
 Specification (product authority): [`SPEC.md`](SPEC.md). Design notes:
 [`docs/design.md`](docs/design.md). Milestones: `SPEC.md` section 7; active
-plans in `docs/plans/active/` (open defects:
+plans in `docs/plans/active/` (now
+[`v0.2-onboarding.md`](docs/plans/active/v0.2-onboarding.md); open defects:
 [`known-defects.md`](docs/plans/active/known-defects.md)), finished ones
 (e.g. [`v0.1.1-fixes.md`](docs/plans/completed/v0.1.1-fixes.md)) in
 `docs/plans/completed/`. Decisions:

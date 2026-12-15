@@ -319,7 +319,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   correct case passes) and a negative proof (the past mistake fails with a
   message naming the rule and its source).
 
-### 6.9 Hooks
+### 6.9 Hooks and scripts
 
 - R26. Hooks are thin shims over scripts; every hook has a non-hook fallback;
   hooks are silent in projects without `.tientien/`.
@@ -345,6 +345,20 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   it targets in real use and the same friction is logged in two or more
   projects, or the user asks; then R25 and R28 apply. Same rule as for
   principles (section 4).
+
+- R54. **Nothing a user runs needs a language runtime** (D17; user
+  decision 2026-12-16: the hybrid). Claude Code and Codex now install as
+  native binaries without Node (their docs, read 2026-12-16), so neither
+  Python nor Node can be assumed on a user's machine. Three kinds:
+  - What runs on its own, without the agent judging (hooks, the role
+    guard, the role launcher, role-file generation, install for hosts
+    without plugins): POSIX `sh` with `git`, `awk`, `sed`, `grep`, like
+    R36. Without `sh` they do not run and the reply says how to get it.
+  - What needs judgment (detect the repo, check the profile): playbook
+    steps the agent does by reading files and running `git`; no script.
+  - This repo's own development (tests, the R40 checks over the shipped
+    files): Python, run by `scripts/check.sh` and CI; never shipped as a
+    step a user's project depends on.
 
 ### 6.10 Intent and spec-driven flow (prior art 4.3)
 
@@ -583,7 +597,7 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 |---|---|---|
 | v0.1 | Router, autonomy, roles, solo/team, catalog + doctor, init, hooks, Claude Code plugin, Codex/Cursor install, CI | Done (2026-12-02) |
 | v0.1.1 | Fixes from the 2026-12-10 review (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Done (2026-12-16) |
-| **v0.2** | **Onboarding and intent**: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes | Next |
+| **v0.2** | **Onboarding and intent**: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Next |
 | v0.3 | **Spec-driven flow and routing**: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Planned |
 | v0.4 | Spec Kit and a second engine mapped to the phases; R32 plugin recommendation; Cursor/Gemini host adapters; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Planned |
 | v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | After feature set is judged complete |
@@ -634,11 +648,6 @@ commit.
 - Codex ignoring `disable-model-invocation` (it reads
   `allow_implicit_invocation` in `agents/openai.yaml`): from Codex docs,
   not yet tried.
-- Runtime for the scripts the agent runs at init and in team mode
-  (`detect.py`, `doctor.py`, `gen_roles.py`, `tt_guard.py`, `tt_run.py`):
-  they need Python and `uv` today (D17). Options: keep Python, move to
-  Node/TypeScript like many agent plugins, POSIX `sh` like the hooks, or
-  steps the agent does by reading files; research pending.
 - R30 thresholds (3 and 10 files) are a proposal; confirm after use.
 - Who maintains the R32 allowlist, and how often it is re-pinned.
 - Where large-feature folders live (`<specs>`): `specs/` like Spec Kit, or

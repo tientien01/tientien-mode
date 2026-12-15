@@ -58,3 +58,11 @@ a requirement also changes `SPEC.md` in the same commit.
   Node/TypeScript) before choosing. Not part of v0.1.1.
 - 2026-12-16 (user): v0.1.1 closes on its own; v0.2 opens only after the
   user reviews the result.
+- 2026-12-16 (user): D17 takes the hybrid (R54): what runs on its own
+  (hooks, guard, launcher, role files, install) in POSIX `sh`; detect and
+  the profile check become agent steps; Python stays as this repo's dev
+  tooling. Rejected: Node/TypeScript (Claude Code and Codex install
+  without Node now, so it is the same missing-runtime risk), Python kept
+  as optional (users still meet it), everything in `sh` (YAML checks in
+  awk are hard to keep right).
+- 2026-12-16 (user): open the v0.2 plan.
