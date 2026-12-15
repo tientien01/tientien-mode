@@ -401,9 +401,10 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
     Spec, Clarifications, Plan, Tasks, Decisions, Needs your input,
     Progress;
   - large: a folder `<specs>/<NNN-short-name>/` (the profile's `specs`,
-    default `docs/specs/`) with `spec.md`, `plan.md`,
-    `tasks.md`, plus `research.md`, `data-model.md`, `contracts/` only
-    when the plan needs them.
+    default `docs/specs/`) with `spec.md` and `tasks.md`, plus
+    `research.md`, `data-model.md`, `contracts/` only when the plan needs
+    them; the plan file stays in the `plans` folder and links the folder,
+    so resume and what-next find it.
   - Spec content: user stories with priority (P1 = MVP) and an independent
     test each; acceptance scenarios as Given / When / Then; `FR-001`
     requirements with MUST; measurable, technology-agnostic `SC-001`

@@ -20,6 +20,11 @@
   `language-review`, `focused-review`) are gone; `tt_check.sh` names the
   new id in a profile's `overrides`. ECC serves single phases; its
   `orch-*` skills are no longer candidates.
+- Spec-driven W1 flow (R41–R46): fallbacks `specify`, `plan`, `tasks`,
+  `analyze`, `implement`, `verify`, `review`, `finish`; templates
+  `feature-spec.md`, `tasks.md`; the plan template gains Spec,
+  Clarifications, Plan and Tasks (R50). Large features get a spec folder
+  in the profile's new `specs` (default `docs/specs/`).
 
 ## 0.2.0 — 2026-12-16
 

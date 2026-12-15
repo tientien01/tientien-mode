@@ -58,9 +58,9 @@ matching row wins.
 
 | Tier | Signals | Artifacts and gate |
 |---|---|---|
-| Large | ≥ 10 files, or any schema or migration, public interface, new user-facing dependency, security-sensitive area, or authority file | a plan file; Gate 1 (plan approval) |
+| Large | ≥ 10 files, or any schema or migration, public interface, new user-facing dependency, security-sensitive area, or authority file | a plan file plus a spec folder in the profile's `specs` (`spec.md`, `tasks.md`); analyze before implement; Gate 1 (plan approval) |
 | Small | ≤ 3 files, and none of the large signals | the task, its acceptance and the done command; no plan file |
-| Medium | everything else | one plan file in the profile's `plans` folder |
+| Medium | everything else | one plan file in the profile's `plans` folder, spec and tasks inside it |
 
 The profile's `size_tiers` (`{small: 3, large: 10}`) overrides the counts.
 

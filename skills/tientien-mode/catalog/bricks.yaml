@@ -76,15 +76,20 @@ capabilities:
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:intent-driven-development", start: model, hosts: [claude-code]}
   specify:
+    fallback: fallbacks/specify/SKILL.md
     candidates: []
   plan:
+    fallback: fallbacks/plan/SKILL.md
     candidates:
       - {brick: ecc, kind: command, use: "ecc:plan", start: model, hosts: [claude-code], notes: "Its wait-for-confirm is replaced by Gate 1 (core/autonomy.md)."}
   tasks:
+    fallback: fallbacks/tasks/SKILL.md
     candidates: []
   analyze:
+    fallback: fallbacks/analyze/SKILL.md
     candidates: []
   implement:
+    fallback: fallbacks/implement/SKILL.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:tdd-workflow", start: model, hosts: [claude-code], when: {flag: change}, notes: "Skip its checkpoint commits; commit per Gate 2 after the done command passes."}
       - {brick: ecc, kind: agent, use: "ecc:refactor-cleaner", start: model, hosts: [claude-code], when: {flag: preserving}}
@@ -92,9 +97,11 @@ capabilities:
     fallback: fallbacks/root-cause/SKILL.md
     candidates: []
   verify:
+    fallback: fallbacks/verify/SKILL.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:verification-loop", start: model, hosts: [claude-code]}
   review:
+    fallback: fallbacks/review/SKILL.md
     runs: all
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:python-reviewer", start: model, hosts: [claude-code], when: {stack: python}}
@@ -106,10 +113,12 @@ capabilities:
       - {brick: ecc, kind: agent, use: "ecc:silent-failure-hunter", start: model, hosts: [claude-code]}
       - {brick: ecc, kind: agent, use: "ecc:pr-test-analyzer", start: model, hosts: [claude-code]}
   security-review:
+    fallback: fallbacks/review/SKILL.md
     runs: all
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:security-reviewer", start: model, hosts: [claude-code]}
   finish:
+    fallback: fallbacks/finish/SKILL.md
     candidates: []
   explore:
     candidates:

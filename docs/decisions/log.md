@@ -81,3 +81,8 @@ a requirement also changes `SPEC.md` in the same commit.
   section 5.3); an ECC skill's own intent and design gates are kept
   (P18). Rejected: `orch-*` as a whole-W1 chain — a second set of plan
   and commit gates, and a different flow for users with and without ECC.
+- 2026-12-16 (auto): a large feature's plan stays in the profile's
+  `plans` folder and links its spec folder (R41 changed: the folder holds
+  `spec.md` and `tasks.md`, not `plan.md`) — resume, what-next and the
+  session-state hook read only the `plans` folder; one plan location for
+  every size. Rejected: `plan.md` in the spec folder (two places to look).

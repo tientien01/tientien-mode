@@ -1,0 +1,38 @@
+---
+name: implement
+description: Build task by task in phase order - tests first where the spec has scenarios, done command at each checkpoint, one commit per logical step on a feature branch. Flag change (new or different behavior) or preserving (refactor, upgrade, migration).
+---
+
+# Implement (SPEC R45)
+
+Input: the tasks (small work: the task and its acceptance), the flag:
+`change` (new or different behavior) or `preserving` (same behavior:
+refactor, upgrade, migration).
+
+1. Branch: on the default branch, create a feature branch first
+   (`core/autonomy.md`, Gate 2).
+2. Baseline: run the done command before the first edit and keep its
+   result lines; a red baseline is reported, not fixed silently.
+3. Task by task in phase order; `[P]` tasks may run in parallel only on
+   separate files (`references/agents.md`).
+   - `change`: write the failing test for a scenario first, see it fail
+     for the right reason, then make it pass.
+   - `preserving`: the done command is green before and after each move;
+     no test changes its expected behavior. Upgrade or migration (S20):
+     add a compatibility check (old and new side by side, or the old
+     data read by the new code) before switching.
+4. Mark the task `[X]` when its check passes.
+5. Fix loop: a failing check gets at most three attempts; after two
+   failed fixes that share an assumption, `fallbacks/root-cause/SKILL.md`.
+   Still red → stop the line, PARK or HALT with the evidence.
+6. Checkpoint (end of a story phase): the done command passes, the
+   story's independent test passes; commit one logical step (Gate 2);
+   note the hash in the plan's Progress.
+7. A spec or plan that proves wrong mid-way: stop that task, PARK the
+   change (the project `SPEC.md` is amended only after the user's yes).
+
+## Done check
+
+Every task `[X]`; the done command green at each checkpoint with its lines
+shown; commits only on a feature branch after a green run; preserving
+work shows the same behavior before and after.
