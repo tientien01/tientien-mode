@@ -18,3 +18,8 @@ description: Attack the premise. Use after two failed fixes that share an assump
    report both positions.
 
 Report: assumption, probe, result (measured), fix, and what stays unverified.
+
+## Done check
+
+The shared assumption was written down and tested by a probe; the report
+names the probe's result (measured) and what stays unverified.

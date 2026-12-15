@@ -23,3 +23,8 @@ re-explanation of that part only, not a lecture.
 
 Save the brief to a file only when the user asks or it explains a whole
 milestone; otherwise answer in chat.
+
+## Done check
+
+The brief cites `file:line` for every claim about the code, says what was
+not traced, and fits one page.

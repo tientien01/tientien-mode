@@ -94,7 +94,7 @@ capabilities:
       - {brick: ecc, kind: skill, use: "ecc:tdd-workflow", start: model, hosts: [claude-code], when: {flag: change}, notes: "Skip its checkpoint commits; commit per Gate 2 after the done command passes."}
       - {brick: ecc, kind: agent, use: "ecc:refactor-cleaner", start: model, hosts: [claude-code], when: {flag: preserving}}
   debug:
-    fallback: fallbacks/root-cause/SKILL.md
+    fallback: fallbacks/debug/SKILL.md
     candidates: []
   verify:
     fallback: fallbacks/verify/SKILL.md
@@ -121,6 +121,7 @@ capabilities:
     fallback: fallbacks/finish/SKILL.md
     candidates: []
   explore:
+    fallback: fallbacks/explore/SKILL.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:code-explorer", start: model, hosts: [claude-code]}
   explain:
@@ -131,19 +132,24 @@ capabilities:
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:benchmark-optimization-loop", start: model, hosts: [claude-code]}
   session:
+    fallback: fallbacks/session/SKILL.md
     candidates:
       - {brick: ecc, kind: command, use: "ecc:save-session", start: model, hosts: [claude-code], when: {action: save}}
       - {brick: ecc, kind: command, use: "ecc:resume-session", start: model, hosts: [claude-code], when: {action: resume}}
   decide:
+    fallback: fallbacks/decide/SKILL.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:architect", start: model, hosts: [claude-code], notes: "Read-only design input; the choice stays the user's (W3)."}
   audit:
+    fallback: fallbacks/audit/SKILL.md
     runs: all
     candidates: []
   document:
+    fallback: fallbacks/document/SKILL.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:doc-updater", start: model, hosts: [claude-code]}
   operate:
+    fallback: fallbacks/operate/SKILL.md
     candidates: []
 
 helpers:

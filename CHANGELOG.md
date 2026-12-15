@@ -25,6 +25,9 @@
   `feature-spec.md`, `tasks.md`; the plan template gains Spec,
   Clarifications, Plan and Tasks (R50). Large features get a spec folder
   in the profile's new `specs` (default `docs/specs/`).
+- A fallback file for every work type (R33): `decide`, `debug`, `audit`,
+  `document`, `operate`, `explore`, `session`; every fallback ends in a
+  done check, and the dev check fails without one.
 
 ## 0.2.0 — 2026-12-16
 

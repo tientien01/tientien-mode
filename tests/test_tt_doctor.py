@@ -30,6 +30,7 @@ runtimes:
   codex: {provider: openai}
 capabilities:
   explore:
+    fallback: fallbacks/explore/SKILL.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:code-explorer", start: model, hosts: [claude-code]}
 helpers:
@@ -62,6 +63,10 @@ def _fixture(tmp: Path) -> tuple[Path, Path]:
     _write(skill / "worker.md", "Brief.\n")
     _write(skill / "core" / "principles.md", "Log to `.tientien/state/f.md`.\n")
     _write(skill / "catalog" / "bricks.yaml", CATALOG)
+    _write(
+        skill / "fallbacks" / "explore" / "SKILL.md",
+        "Read.\n\n## Done check\n\nCited.\n",
+    )
     _write(tmp / ".tientien" / "state" / "f.md", "")
     _write(tmp / ".tientien" / "profile.yaml", PROFILE)
     return tmp, skill
@@ -290,6 +295,10 @@ def _cap(body: str) -> str:
         (_cap("    runs: some\n    candidates: []\n"), "`runs` is `first` or `all`"),
         (_cap("    - {brick: ecc}\n"), "capability `review` must be a mapping"),
         (_cap("    candidates: []\n    cost: 3\n"), "unknown key `cost`"),
+        (
+            _cap("    candidates: []\n"),
+            "capability `review` has no `fallback` (SPEC R33)",
+        ),
     ],
 )
 def test_catalog_shape_mistake_fails(
@@ -304,7 +313,7 @@ def test_catalog_shape_mistake_fails(
 
 def test_catalog_chain_and_when_pass(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
-    _write(skill / "fallbacks" / "review" / "SKILL.md", "Review.\n")
+    _write(skill / "fallbacks" / "review" / "SKILL.md", "Review.\n## Done check\nok\n")
     body = (
         "    fallback: fallbacks/review/SKILL.md\n    runs: all\n    candidates:\n"
         "      - {brick: ecc, kind: agent, use: g, start: model, hosts: [claude-code],"
@@ -315,3 +324,12 @@ def test_catalog_chain_and_when_pass(tmp_path: Path) -> None:
     _write(skill / "catalog" / "bricks.yaml", _cap(body))
     result = _run(root, skill)
     assert result.returncode == 0, result.stdout
+
+
+def test_fallback_without_done_check_fails(tmp_path: Path) -> None:
+    """SPEC R33: a fallback is a file with steps and its own done check."""
+    root, skill = _fixture(tmp_path)
+    _write(skill / "fallbacks" / "explore" / "SKILL.md", "Read the code.\n")
+    result = _run(root, skill)
+    assert result.returncode == 1
+    assert "has no `## Done check`" in result.stdout

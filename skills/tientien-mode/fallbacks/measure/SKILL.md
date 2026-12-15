@@ -18,3 +18,8 @@ description: Explain the number. Use when improving a metric (accuracy, recall, 
 
 Every reported number states its baseline, n, and what limits it (small
 dataset, one seed, synthetic data). No baseline, no "better" claim.
+
+## Done check
+
+Baseline and after measured the same way, with n and the spread; each try
+logged as kept or reverted; no "better" claim without its baseline.

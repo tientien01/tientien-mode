@@ -16,8 +16,9 @@ checks the shipped files themselves, run by scripts/check.sh and CI:
    adapters/.
 4. Every `cap:<id>` the files name is a capability or helper in the
    catalog; the catalog's shape holds (SPEC R9, R10): known keys, `kind`,
-   `start`, `hosts`, `when` keys and values, chains, existing fallback
-   files, declared bricks.
+   `start`, `hosts`, `when` keys and values, chains, declared bricks;
+   every capability names a fallback file that exists and has a
+   `## Done check` (R33).
 5. SPEC R40, over every shipped text file: no default branch name; no one
    user's consent or home folder; a host's terms only in that host's
    adapter (`adapters/hosts/<host>.md`, or `adapters/second-model/<p>.md`
@@ -184,9 +185,16 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
         if entry.get("runs", "first") not in ("first", "all"):
             problems.append(f"catalog: capability `{cap}`: `runs` is `first` or `all`")
         fallback = entry.get("fallback")
-        if fallback is not None and not (skill / str(fallback)).is_file():
+        if fallback is None:
+            problems.append(f"catalog: capability `{cap}` has no `fallback` (SPEC R33)")
+        elif not (skill / str(fallback)).is_file():
             problems.append(
                 f"catalog: capability `{cap}`: fallback `{fallback}` does not exist"
+            )
+        elif "## Done check" not in (skill / str(fallback)).read_text(encoding="utf-8"):
+            problems.append(
+                f"catalog: capability `{cap}`: fallback `{fallback}` has no"
+                " `## Done check` (SPEC R33)"
             )
         candidates = entry.get("candidates")
         if not isinstance(candidates, list):
