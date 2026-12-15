@@ -125,10 +125,10 @@ Enforcing permissions (a role file is only an instruction):
 | Phase | Agent | Returns |
 |---|---|---|
 | Read many files, trace a flow | `cap:explore`, else the Scout role | Summary with `file:line`, never whole files |
-| Large task or design fork | `cap:design` | Draft the main thread copies into the plan |
-| Per-step review | Reviewer role, plus `cap:language-review` and `cap:focused-review` when relevant, in parallel | Findings; the main thread merges them |
+| Large task or design fork | `cap:decide` | Draft the main thread copies into the plan |
+| Per-step review | Reviewer role, plus `cap:review` (every candidate that matches the stack), in parallel | Findings; the main thread merges them |
 | Topic review | the profile's `routes`, `cap:security-review` (input, external calls, secrets) | Findings |
-| Branch review | `cap:branch-review` in the background plus one `cap:language-review` | Merged findings: act / consider / dismiss; the merger never edits |
+| Branch review | `cap:branch-review` in the background plus `cap:review` | Merged findings: act / consider / dismiss; the merger never edits |
 | Stuck after two failed fixes | `cap:rescue`, diagnosis only | Root-cause hypothesis |
 | Two viable designs | Arena: main thread builds A, `cap:arena-build` builds B in its own worktree | Both measured against one rubric, then pick |
 | Library docs, web pages | `cap:docs-lookup`, a web-fetch agent | Short answer with sources |

@@ -11,6 +11,15 @@
   the host is `hosts.codex`. Bricks are named by skill, not by folder
   (D12). The Codex copy ships `agents/openai.yaml` turning off implicit
   invocation.
+- Capabilities are workflow phases and work types (R9–R10):
+  `clarify` … `operate`, each with candidates (`kind`, `hosts`, `when`,
+  chains) and a fallback; `review` runs every matching candidate and picks
+  language reviewers by the profile's new `stack` (D11). **Old ids**
+  (`add-feature`, `fix-defect`, `change-feature`, `refine-code`,
+  `clarify-intent`, `design`, `save-session`, `resume-session`,
+  `language-review`, `focused-review`) are gone; `tt_check.sh` names the
+  new id in a profile's `overrides`. ECC serves single phases; its
+  `orch-*` skills are no longer candidates.
 
 ## 0.2.0 — 2026-12-16
 

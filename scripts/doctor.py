@@ -14,8 +14,10 @@ checks the shipped files themselves, run by scripts/check.sh and CI:
    playbooks) name no project term from the profile and no brick name
    from catalog/bricks.yaml: those live in the profile, the catalog or
    adapters/.
-4. Every `cap:<id>` the files name is a capability in the catalog, and
-   every catalog candidate names a declared brick.
+4. Every `cap:<id>` the files name is a capability or helper in the
+   catalog; the catalog's shape holds (SPEC R9, R10): known keys, `kind`,
+   `start`, `hosts`, `when` keys and values, chains, existing fallback
+   files, declared bricks.
 5. SPEC R40, over every shipped text file: no default branch name; no one
    user's consent or home folder; a host's terms only in that host's
    adapter (`adapters/hosts/<host>.md`, or `adapters/second-model/<p>.md`
@@ -96,24 +98,114 @@ def read_catalog(skill: Path) -> dict[str, Any]:
     return catalog
 
 
+CANDIDATE_KEYS = {"brick", "kind", "use", "start", "hosts", "when", "chain", "notes"}
+CAPABILITY_KEYS = {"fallback", "runs", "candidates"}
+KINDS = {"skill", "agent", "command"}
+STARTS = {"model", "user", "ask"}
+# SPEC R10: `when` keys and the values the router can match them against
+WHEN = {"stack": None, "flag": {"change", "preserving"}, "action": {"save", "resume"}}
+
+
+def candidate_problems(
+    where: str, c: Any, bricks: dict[str, Any], hosts: dict[str, Any]
+) -> list[str]:
+    """One candidate's shape (SPEC R10) and its second-model start (R18)."""
+    if not isinstance(c, dict):
+        return [f"catalog: {where}: a candidate must be a mapping"]
+    problems = [
+        f"catalog: {where}: unknown key `{k}`" for k in sorted(set(c) - CANDIDATE_KEYS)
+    ]
+    brick = c.get("brick")
+    if brick not in bricks:
+        problems.append(f"catalog: {where} names unknown brick `{brick}`")
+    elif (bricks[brick] or {}).get("second_model") and c.get("start") == "model":
+        problems.append(
+            f"catalog: {where} starts second-model brick `{brick}` with "
+            "`start: model`; use `user` or `ask` (SPEC R18)"
+        )
+    if c.get("start") not in STARTS:
+        problems.append(f"catalog: {where}: `start` must be one of {sorted(STARTS)}")
+    steps = c.get("chain")
+    if steps is None:
+        steps = [c]
+    elif not isinstance(steps, list) or not steps or "use" in c:
+        problems.append(f"catalog: {where}: `chain` is a non-empty list, without `use`")
+        steps = []
+    for step in steps:
+        if (
+            not isinstance(step, dict)
+            or step.get("kind") not in KINDS
+            or not step.get("use")
+        ):
+            problems.append(
+                f"catalog: {where}: needs `kind` ({'|'.join(sorted(KINDS))}) and `use`"
+            )
+    on = c.get("hosts")
+    if not isinstance(on, list) or not on:
+        problems.append(f"catalog: {where}: `hosts` lists where it was checked")
+    else:
+        problems += [
+            f"catalog: {where}: unknown host `{h}`" for h in on if h not in hosts
+        ]
+    when = c.get("when") or {}
+    if not isinstance(when, dict):
+        problems.append(f"catalog: {where}: `when` must be a mapping")
+        when = {}
+    for key, value in when.items():
+        if key not in WHEN:
+            problems.append(
+                f"catalog: {where}: `when` key `{key}` is not one of {sorted(WHEN)}"
+            )
+        elif WHEN[key] is not None and value not in (WHEN[key] or set()):
+            problems.append(f"catalog: {where}: `when.{key}` cannot be `{value}`")
+    return problems
+
+
+def capability_ids(catalog: dict[str, Any]) -> set[str]:
+    return set(catalog.get("capabilities") or {}) | set(catalog.get("helpers") or {})
+
+
 def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
-    """Engine and host names stay in catalog/ and adapters/ (checks 3, 4, 5)."""
+    """The catalog's shape (SPEC R9, R10, R33); engine and host names stay in
+    catalog/ and adapters/ (checks 3, 4, 5)."""
     bricks: dict[str, dict[str, Any]] = catalog.get("bricks") or {}
     hosts: dict[str, list[str]] = catalog.get("hosts") or {}
-    caps: dict[str, list[dict[str, str]]] = catalog.get("capabilities") or {}
+    caps: dict[str, Any] = catalog.get("capabilities") or {}
+    helpers: dict[str, Any] = catalog.get("helpers") or {}
     problems = []
-    for cap, candidates in caps.items():
-        for c in candidates or []:
-            brick = c.get("brick")
-            if brick not in bricks:
-                problems.append(f"catalog: `{cap}` names unknown brick `{brick}`")
-            elif (bricks[brick] or {}).get("second_model") and c.get(
-                "start"
-            ) == "model":
-                problems.append(
-                    f"catalog: `{cap}` starts second-model brick `{brick}` with "
-                    "`start: model`; use `user` or `ask` (SPEC R18)"
-                )
+    for cap, entry in caps.items():
+        if not isinstance(entry, dict):
+            problems.append(f"catalog: capability `{cap}` must be a mapping")
+            continue
+        problems += [
+            f"catalog: capability `{cap}`: unknown key `{k}`"
+            for k in sorted(set(entry) - CAPABILITY_KEYS)
+        ]
+        if entry.get("runs", "first") not in ("first", "all"):
+            problems.append(f"catalog: capability `{cap}`: `runs` is `first` or `all`")
+        fallback = entry.get("fallback")
+        if fallback is not None and not (skill / str(fallback)).is_file():
+            problems.append(
+                f"catalog: capability `{cap}`: fallback `{fallback}` does not exist"
+            )
+        candidates = entry.get("candidates")
+        if not isinstance(candidates, list):
+            problems.append(f"catalog: capability `{cap}`: `candidates` must be a list")
+            continue
+        for i, c in enumerate(candidates, 1):
+            problems += candidate_problems(f"`{cap}` candidate {i}", c, bricks, hosts)
+    for helper, candidates in helpers.items():
+        if not isinstance(candidates, list):
+            problems.append(f"catalog: helper `{helper}` must be a list")
+            continue
+        for i, c in enumerate(candidates, 1):
+            problems += candidate_problems(
+                f"`{helper}` candidate {i}", c, bricks, hosts
+            )
+    problems += [
+        f"catalog: `{h}` is both a capability and a helper"
+        for h in sorted(set(caps) & set(helpers))
+    ]
     names = [n for b in bricks.values() for n in (b or {}).get("names") or []]
     for doc in portable_files(skill):
         if not doc.is_file():
@@ -139,7 +231,7 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
         problems += [
             f"{name}: unknown capability `{cap}`"
             for cap in CAP_REF.findall(text)
-            if cap not in caps
+            if cap not in capability_ids(catalog)
         ]
     return problems
 

@@ -48,10 +48,11 @@ else `solo`.
 
 ## Routing
 
-Pick the row, then look its capability up in `catalog/bricks.yaml`: use
-the first candidate whose brick is in the profile's `bricks` and whose
-skill or agent is listed in this session, started as its `start` says.
-None available, or no capability → the fallback, which needs no engine.
+Pick the row, then resolve its capability in `catalog/bricks.yaml` (the
+rule is at its top): brick in the profile's `bricks`, current host in
+`hosts`, `when` matching the profile's `stack` and the task, listed in this
+session; the profile's `overrides` win. `runs: all` starts every match.
+None, or no capability → the fallback, which needs no engine.
 Host specifics: the current host's file in `adapters/hosts/` only. Add the profile's `routes` rows.
 
 | Task | Capability | Fallback |
@@ -59,18 +60,18 @@ Host specifics: the current host's file in `adapters/hosts/` only. Add the profi
 | Empty repo, or "I want to build X" (S1) | - | `playbooks/start.md` |
 | Code but no profile, or "what is this repo, where do I start?" (S2) | - | `playbooks/adopt.md` |
 | "What next?", or no task in a repo with a profile (S11) | - | `playbooks/next.md` |
-| New capability | `cap:add-feature` | plan, failing test, implement, done command, self-review |
-| Something broken | `cap:fix-defect` | failing regression test, fix, done command |
-| Works, but should behave differently | `cap:change-feature` | update tests to the new behavior, change, done command |
-| Same behavior, better structure | `cap:refine-code` | done command green before and after each move |
+| New capability | `cap:implement` (change) | plan, failing test, implement, done command, self-review |
+| Something broken | `cap:debug`, then `cap:implement` (change) | failing regression test, fix, done command |
+| Works, but should behave differently | `cap:implement` (change) | update tests to the new behavior, change, done command |
+| Same behavior, better structure | `cap:implement` (preserving) | done command green before and after each move |
 | Understand code / "how does X work" | `cap:explore` | read-only subagent, summary with `file:line` |
 | Explain for the human / before shipping a large diff | - | `fallbacks/explain/SKILL.md` |
-| Unclear requirement or acceptance criteria; medium or larger feature or behavior change | `cap:clarify-intent` | `fallbacks/clarify/SKILL.md` |
+| Unclear requirement or acceptance criteria; medium or larger feature or behavior change | `cap:clarify` | `fallbacks/clarify/SKILL.md` |
 | Improve a metric | `cap:improve-metric` | `fallbacks/measure/SKILL.md` |
 | Design fork an experiment can settle | - | prototype the options, measure, then pick; don't ask the user |
 | Large or multi-phase work | `cap:plan`, then save its plan as a file from the plan template in the profile's `plans` folder | one plan file from the plan template; plan only, no code |
-| Pause or stop mid-task | `cap:save-session` | update the active plan's Progress |
-| Resume earlier work | `cap:resume-session` | read the active plan |
+| Pause or stop mid-task | `cap:session` (save) | update the active plan's Progress |
+| Resume earlier work | `cap:session` (resume) | read the active plan |
 | Review a diff | by risk tier (`references/agents.md`): self-review, independent review, Skeptic; whole branch: `cap:branch-review` | read-only reviewer subagent |
 | Stuck after two failed fixes | - | `fallbacks/root-cause/SKILL.md`; its second opinion is `cap:rescue` (diagnosis only) |
 | Milestone done / open its PR | - | `playbooks/milestone-ship.md` |

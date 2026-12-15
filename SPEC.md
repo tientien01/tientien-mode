@@ -689,7 +689,7 @@ commit.
 ## 10. Known defects
 
 Execution state, not product truth (P16, R51): open defects from the
-2026-12-10 review and later (D9–D12, D14–D17), with what fixes each, are
+2026-12-10 review and later (D14–D16), with what fixes each, are
 tracked in
 [`docs/plans/active/known-defects.md`](docs/plans/active/known-defects.md)
 (D1–D8 and D13 fixed in v0.1.1,

@@ -91,6 +91,7 @@ def test_block_style_profile_passes(tmp_path: Path) -> None:
         "hooks:\n  session_state: off # quiet\n  context_budget: on\n"
         "context_window: 1m\ncontext_budget: 400_000\n"
         "size_tiers: {small: 2, large: 8}\n"
+        "stack: [python, go]\noverrides:\n  review: my-reviewer\n  docs-lookup: d\n"
         "bricks: [ecc, codex-plugin]\n"
         "data_consent: [openai]\nroles:\n  reviewer: 'codex:gpt-x@high'\n"
         "  builder: [codex, claude]\n",
@@ -187,6 +188,20 @@ def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
         (
             lambda r: _profile(r, "bricks: []", "bricks: [superpowerz]"),
             "brick `superpowerz` is not in catalog/bricks.yaml",
+        ),
+        (  # SPEC R9: capability ids renamed to phases
+            lambda r: _profile(
+                r, "bricks: []", "bricks: []\noverrides: {add-feature: x}"
+            ),
+            "`overrides.add-feature` is now `overrides.implement`",
+        ),
+        (
+            lambda r: _profile(r, "bricks: []", "bricks: []\noverrides: {nope: x}"),
+            "`overrides.nope` is not a capability",
+        ),
+        (
+            lambda r: _profile(r, "bricks: []", "bricks: []\nstack: python"),
+            "`stack` must be a list",
         ),
         (
             lambda r: (r / "AGENTS.md").write_text(

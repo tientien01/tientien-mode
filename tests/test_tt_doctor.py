@@ -30,8 +30,16 @@ runtimes:
   codex: {provider: openai}
 capabilities:
   explore:
-    - {brick: ecc, use: "ecc:code-explorer", start: model}
+    candidates:
+      - {brick: ecc, kind: agent, use: "ecc:code-explorer", start: model, hosts: [claude-code]}
+helpers:
 """
+# appended to CATALOG: one helper with one candidate (fields as in the catalog)
+HELPER = "  {name}:\n    - {{{fields}, kind: agent, hosts: [claude-code]}}\n"
+
+
+def _helper(name: str, fields: str) -> str:
+    return CATALOG + HELPER.format(name=name, fields=fields)
 
 
 def _run(root: Path, skill: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -113,7 +121,7 @@ def test_planted_break_fails(
         ("SKILL.md", "Route `cap:nope`.\n", "unknown capability `nope`"),
         (
             "catalog/bricks.yaml",
-            CATALOG + "  plan:\n    - {brick: zzz, use: z}\n",
+            _helper("plan", "brick: zzz, use: z, start: model"),
             "unknown brick `zzz`",
         ),
     ],
@@ -162,9 +170,9 @@ def test_r40_correct_text_passes(tmp_path: Path, rel: str, text: str) -> None:
         ("core/autonomy.md", "Never commit to `main`; branch first.\n", "SPEC R8"),
         (
             "catalog/bricks.yaml",
-            CATALOG
-            + '  review:\n    - {brick: codex, use: "/codex:review --base main",'
-            " start: user}\n",
+            _helper(
+                "review", 'brick: codex, use: "/codex:review --base main", start: user'
+            ),
             "default branch written as `--base main`",
         ),
         ("playbooks/ship.md", "6. On a new branch from master: move it.\n", "SPEC R8"),
@@ -183,7 +191,7 @@ def test_r40_correct_text_passes(tmp_path: Path, rel: str, text: str) -> None:
         ("adapters/codex.md", "Run codex exec.\n", "outside the `codex`"),
         (
             "catalog/bricks.yaml",
-            CATALOG + '  rescue:\n    - {brick: codex, use: "codex:r", start: model}\n',
+            _helper("rescue", 'brick: codex, use: "codex:r", start: model'),
             "SPEC R18",
         ),
     ],
@@ -202,7 +210,7 @@ def test_second_model_with_start_ask_passes(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
     _write(
         skill / "catalog" / "bricks.yaml",
-        CATALOG + '  rescue:\n    - {brick: codex, use: "codex:r", start: ask}\n',
+        _helper("rescue", 'brick: codex, use: "codex:r", start: ask'),
     )
     result = _run(root, skill)
     assert result.returncode == 0, result.stdout
@@ -216,3 +224,94 @@ def test_invalid_catalog_yaml_is_one_line(tmp_path: Path) -> None:
     assert result.stderr.startswith("tt-doctor: ")
     assert "invalid YAML line" in result.stderr
     assert len(result.stderr.strip().splitlines()) == 1
+
+
+# SPEC R9, R10, R33: the catalog's shape. Positive proof: this repo's catalog
+# and the fixture pass (above). Negative proofs: each past or likely mistake.
+SHAPE = CATALOG.replace("helpers:\n", "")
+
+
+def _cap(body: str) -> str:
+    return SHAPE.replace("helpers:", "") + "  review:\n" + body + "helpers:\n"
+
+
+@pytest.mark.parametrize(
+    ("catalog", "message"),
+    [
+        (  # D11: a reviewer picked by position, not by stack
+            _cap(
+                "    candidates:\n      - {brick: ecc, kind: agent, use: r, start: model,"
+                " hosts: [claude-code], when: {language: go}}\n"
+            ),
+            "`when` key `language`",
+        ),
+        (
+            _cap(
+                "    candidates:\n      - {brick: ecc, kind: agent, use: r, start: model,"
+                " hosts: [claude-code], when: {flag: rewrite}}\n"
+            ),
+            "`when.flag` cannot be `rewrite`",
+        ),
+        (
+            _cap(
+                "    candidates:\n      - {brick: ecc, kind: plugin, use: r, start: model, hosts: [claude-code]}\n"
+            ),
+            "needs `kind`",
+        ),
+        (
+            _cap(
+                "    candidates:\n      - {brick: ecc, kind: agent, use: r, start: model}\n"
+            ),
+            "`hosts` lists where it was checked",
+        ),
+        (
+            _cap(
+                "    candidates:\n      - {brick: ecc, kind: agent, use: r, start: model, hosts: [vscode]}\n"
+            ),
+            "unknown host `vscode`",
+        ),
+        (
+            _cap(
+                "    candidates:\n      - {brick: ecc, kind: agent, use: r, start: now, hosts: [claude-code]}\n"
+            ),
+            "`start` must be one of",
+        ),
+        (
+            _cap(
+                "    candidates:\n      - {brick: ecc, use: r, start: model, hosts: [claude-code],"
+                " chain: [{kind: agent, use: a}]}\n"
+            ),
+            "`chain` is a non-empty list, without `use`",
+        ),
+        (
+            _cap("    fallback: fallbacks/nope/SKILL.md\n    candidates: []\n"),
+            "fallback `fallbacks/nope/SKILL.md` does not exist",
+        ),
+        (_cap("    runs: some\n    candidates: []\n"), "`runs` is `first` or `all`"),
+        (_cap("    - {brick: ecc}\n"), "capability `review` must be a mapping"),
+        (_cap("    candidates: []\n    cost: 3\n"), "unknown key `cost`"),
+    ],
+)
+def test_catalog_shape_mistake_fails(
+    tmp_path: Path, catalog: str, message: str
+) -> None:
+    root, skill = _fixture(tmp_path)
+    _write(skill / "catalog" / "bricks.yaml", catalog)
+    result = _run(root, skill)
+    assert result.returncode == 1
+    assert message in result.stdout
+
+
+def test_catalog_chain_and_when_pass(tmp_path: Path) -> None:
+    root, skill = _fixture(tmp_path)
+    _write(skill / "fallbacks" / "review" / "SKILL.md", "Review.\n")
+    body = (
+        "    fallback: fallbacks/review/SKILL.md\n    runs: all\n    candidates:\n"
+        "      - {brick: ecc, kind: agent, use: g, start: model, hosts: [claude-code],"
+        " when: {stack: go}}\n"
+        "      - {brick: ecc, start: model, hosts: [claude-code, codex],"
+        " chain: [{kind: skill, use: a}, {kind: agent, use: b}]}\n"
+    )
+    _write(skill / "catalog" / "bricks.yaml", _cap(body))
+    result = _run(root, skill)
+    assert result.returncode == 0, result.stdout

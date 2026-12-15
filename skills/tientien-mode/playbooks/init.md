@@ -10,8 +10,11 @@ are for intent, not setup.
 1. Detect, read-only, by looking (no script needs a runtime, SPEC R54):
    - repo state: empty (only `.git`), a spec (`SPEC.md`, `docs/SPEC.md`,
      `PRD.md`), `AGENTS.md`, `CLAUDE.md`;
-   - stack: `pyproject.toml` (with `uv.lock`: python-uv), `package.json`,
-     `Cargo.toml`, `go.mod`;
+   - stack, written to the profile's `stack` (the catalog's `when` reads
+     it): `pyproject.toml` or `requirements.txt` → `python` (with
+     `uv.lock`: the python-uv scaffold); `package.json` → `typescript` with
+     a `tsconfig.json`, else `javascript`; `go.mod` → `go`; `Cargo.toml` →
+     `rust`; `pom.xml` or `build.gradle*` → `java`;
    - done command, best first: `./scripts/check.sh` → `bash
      scripts/check.sh`; a Makefile `check:` target → `make check`; then
      `uv run pytest`, `python -m pytest`, `npm test` (only with a `test`
@@ -29,7 +32,7 @@ are for intent, not setup.
      without `origin/`, else `git branch --show-current`.
 2. One message, one "ok?" (SPEC R5, R16):
    - the setup line: `Setup: done <cmd> · authority <files> · chat <lang>,
-     files <lang> · bricks <list> · mode solo — ok?`;
+     files <lang> · stack <list> · bricks <list> · mode solo — ok?`;
    - the dry run: files to create (`.tientien/profile.yaml`,
      `.tientien/state/friction.md`, the `plans` and `decisions` folders,
      the `.gitignore` line for the personal `mode` file in `.tientien/state/`),

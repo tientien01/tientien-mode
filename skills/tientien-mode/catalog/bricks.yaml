@@ -1,8 +1,10 @@
 # Capability -> candidate bricks. The router, playbooks and references name
 # capabilities as `cap:<id>`; only this file (and adapters/) names engines.
-# This repo's dev check (tt-doctor) fails when a brick name or host term leaks.
+# This repo's dev check (tt-doctor) checks this file's shape and fails when a
+# brick name or host term leaks.
 #
-# bricks.<name>.names: prefixes that mark this brick's skills or agents
+# bricks.<name>.names: prefixes or skill names that mark this brick's
+#   skills or agents (never a folder: SPEC R34)
 # bricks.<name>.second_model: true when the brick runs another vendor's model
 #   (no candidate starts it with `start: model`: SPEC R18, checked by tt-doctor)
 # bricks.<name>.provider: who receives the diffs; the brick runs only when the
@@ -11,10 +13,29 @@
 #   `roles` entries `<name>` / `<name>:<model>`); provider as for bricks
 # hosts.<host>: terms only that host's adapter (adapters/hosts/<host>.md)
 #   may use; a runtime's terms also in adapters/second-model/<provider>.md
-# capabilities.<id>: candidates in preference order
-#   brick: a key of `bricks`; it must also be in the profile's `bricks`
-#   use:   the skill, agent or command to start
-#   start: model (invoke it) | user (ask the user to type it) | ask (ask first)
+#
+# capabilities.<id>: a workflow phase or work type (SPEC R9, R47).
+#   fallback:   the file that serves it with no brick (SPEC R33)
+#   runs:       first (default: the first candidate that resolves) | all
+#               (every candidate that resolves: review, SPEC R10)
+#   candidates: in preference order, each one of
+#     brick: a key of `bricks`; it must also be in the profile's `bricks`
+#     kind:  skill | agent | command
+#     use:   the skill, agent or command to start
+#     start: model (invoke it) | user (ask the user to type it) | ask (ask first)
+#     hosts: hosts it was checked on (keys of `hosts`)
+#     when:  optional; every key must match: stack (one of the profile's
+#            `stack`), flag (implement: change | preserving), action
+#            (session: save | resume)
+#     chain: optional, instead of kind/use: [{kind, use}, ...] run in order
+#     notes: optional, how this mode's gates apply to it
+# helpers.<id>: tools a route or role may call that are not phases; same
+#   candidate fields, no fallback.
+#
+# Resolution is an agent step (SPEC R10): a candidate resolves when its brick
+# is in the profile's `bricks`, the current host is in `hosts`, `when`
+# matches, and its skill, agent or command is listed in this session. The
+# profile's `overrides` (capability -> use) wins for that project.
 
 bricks:
   ecc:
@@ -25,8 +46,9 @@ bricks:
       beforehand. Answer the facts it lists (who reads/calls the file,
       effect, user's instruction) and resend the same call. Send first-touch
       writes one file per call, never in a parallel batch (a partly denied
-      batch leaves half-applied changes). ECC's own approval gates (e.g. its
-      orch-* skills) are overridden by core/autonomy.md.
+      batch leaves half-applied changes). ECC's plan-approval and commit
+      gates are replaced by core/autonomy.md; its intent and design gates
+      are kept (SPEC R6, P18).
   codex-plugin:
     names: ["codex:", "/codex:"]
     second_model: true
@@ -49,48 +71,84 @@ hosts:
   gemini: [".gemini/", "GEMINI.md"]
 
 capabilities:
-  add-feature:
-    - {brick: ecc, use: "ecc:orch-add-feature", start: model}
-  fix-defect:
-    - {brick: ecc, use: "ecc:orch-fix-defect", start: model}
-  change-feature:
-    - {brick: ecc, use: "ecc:orch-change-feature", start: model}
-  refine-code:
-    - {brick: ecc, use: "ecc:orch-refine-code", start: model}
-  explore:
-    - {brick: ecc, use: "ecc:code-explorer", start: model}
-  clarify-intent:
-    - {brick: ecc, use: "ecc:intent-driven-development", start: model}
-  improve-metric:
-    - {brick: ecc, use: "ecc:benchmark-optimization-loop", start: model}
+  clarify:
+    fallback: fallbacks/clarify/SKILL.md
+    candidates:
+      - {brick: ecc, kind: skill, use: "ecc:intent-driven-development", start: model, hosts: [claude-code]}
+  specify:
+    candidates: []
   plan:
-    - {brick: ecc, use: "ecc:plan", start: model}
-  design:
-    - {brick: ecc, use: "ecc:planner", start: model}
-    - {brick: ecc, use: "ecc:architect", start: model}
-  save-session:
-    - {brick: ecc, use: "ecc:save-session", start: model}
-  resume-session:
-    - {brick: ecc, use: "ecc:resume-session", start: model}
+    candidates:
+      - {brick: ecc, kind: command, use: "ecc:plan", start: model, hosts: [claude-code], notes: "Its wait-for-confirm is replaced by Gate 1 (core/autonomy.md)."}
+  tasks:
+    candidates: []
+  analyze:
+    candidates: []
+  implement:
+    candidates:
+      - {brick: ecc, kind: skill, use: "ecc:tdd-workflow", start: model, hosts: [claude-code], when: {flag: change}, notes: "Skip its checkpoint commits; commit per Gate 2 after the done command passes."}
+      - {brick: ecc, kind: agent, use: "ecc:refactor-cleaner", start: model, hosts: [claude-code], when: {flag: preserving}}
+  debug:
+    fallback: fallbacks/root-cause/SKILL.md
+    candidates: []
+  verify:
+    candidates:
+      - {brick: ecc, kind: skill, use: "ecc:verification-loop", start: model, hosts: [claude-code]}
+  review:
+    runs: all
+    candidates:
+      - {brick: ecc, kind: agent, use: "ecc:python-reviewer", start: model, hosts: [claude-code], when: {stack: python}}
+      - {brick: ecc, kind: agent, use: "ecc:typescript-reviewer", start: model, hosts: [claude-code], when: {stack: typescript}}
+      - {brick: ecc, kind: agent, use: "ecc:go-reviewer", start: model, hosts: [claude-code], when: {stack: go}}
+      - {brick: ecc, kind: agent, use: "ecc:rust-reviewer", start: model, hosts: [claude-code], when: {stack: rust}}
+      - {brick: ecc, kind: agent, use: "ecc:java-reviewer", start: model, hosts: [claude-code], when: {stack: java}}
+      - {brick: ecc, kind: agent, use: "ecc:code-reviewer", start: model, hosts: [claude-code]}
+      - {brick: ecc, kind: agent, use: "ecc:silent-failure-hunter", start: model, hosts: [claude-code]}
+      - {brick: ecc, kind: agent, use: "ecc:pr-test-analyzer", start: model, hosts: [claude-code]}
   security-review:
-    - {brick: ecc, use: "ecc:security-reviewer", start: model}
-  language-review: # pick the one for the code's language
-    - {brick: ecc, use: "ecc:python-reviewer", start: model}
-    - {brick: ecc, use: "ecc:typescript-reviewer", start: model}
-  focused-review: # when relevant, beside language-review
-    - {brick: ecc, use: "ecc:silent-failure-hunter", start: model}
-    - {brick: ecc, use: "ecc:pr-test-analyzer", start: model}
+    runs: all
+    candidates:
+      - {brick: ecc, kind: agent, use: "ecc:security-reviewer", start: model, hosts: [claude-code]}
+  finish:
+    candidates: []
+  explore:
+    candidates:
+      - {brick: ecc, kind: agent, use: "ecc:code-explorer", start: model, hosts: [claude-code]}
+  explain:
+    fallback: fallbacks/explain/SKILL.md
+    candidates: []
+  improve-metric:
+    fallback: fallbacks/measure/SKILL.md
+    candidates:
+      - {brick: ecc, kind: skill, use: "ecc:benchmark-optimization-loop", start: model, hosts: [claude-code]}
+  session:
+    candidates:
+      - {brick: ecc, kind: command, use: "ecc:save-session", start: model, hosts: [claude-code], when: {action: save}}
+      - {brick: ecc, kind: command, use: "ecc:resume-session", start: model, hosts: [claude-code], when: {action: resume}}
+  decide:
+    candidates:
+      - {brick: ecc, kind: agent, use: "ecc:architect", start: model, hosts: [claude-code], notes: "Read-only design input; the choice stays the user's (W3)."}
+  audit:
+    runs: all
+    candidates: []
+  document:
+    candidates:
+      - {brick: ecc, kind: agent, use: "ecc:doc-updater", start: model, hosts: [claude-code]}
+  operate:
+    candidates: []
+
+helpers:
   docs-lookup:
-    - {brick: ecc, use: "ecc:docs-lookup", start: model}
+    - {brick: ecc, kind: agent, use: "ecc:docs-lookup", start: model, hosts: [claude-code]}
   hook-authoring:
-    - {brick: ecc, use: "ecc:hookify", start: ask}
+    - {brick: ecc, kind: command, use: "ecc:hookify", start: ask, hosts: [claude-code]}
   branch-review:
-    - {brick: codex-plugin, use: "/codex:review --base <default branch> --background", start: user}
+    - {brick: codex-plugin, kind: command, use: "/codex:review --base <default branch> --background", start: user, hosts: [claude-code]}
   adversarial-review:
-    - {brick: codex-plugin, use: "/codex:adversarial-review <focus>", start: user}
+    - {brick: codex-plugin, kind: command, use: "/codex:adversarial-review <focus>", start: user, hosts: [claude-code]}
   rescue: # diagnosis only, edit nothing
-    - {brick: codex-plugin, use: "codex:codex-rescue --fresh", start: ask}
+    - {brick: codex-plugin, kind: agent, use: "codex:codex-rescue --fresh", start: ask, hosts: [claude-code]}
   arena-build: # build option B in its own worktree
-    - {brick: codex-plugin, use: "codex:codex-rescue", start: ask}
+    - {brick: codex-plugin, kind: agent, use: "codex:codex-rescue", start: ask, hosts: [claude-code]}
   harness-lesson:
-    - {brick: repository-harness, use: ".agents/skills/improve-harness/SKILL.md", start: model}
+    - {brick: repository-harness, kind: skill, use: "improve-harness", start: model, hosts: [claude-code]}

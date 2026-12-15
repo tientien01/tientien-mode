@@ -155,7 +155,7 @@ fi
 for key in done authority plans language bricks; do
   [ -n "$(type_of "$key")" ] || problem "profile: missing \`$key\`"
 done
-for pair in authority:list templates:map data_consent:list hooks:map roles:map tests:list bricks:list size_tiers:map; do
+for pair in authority:list templates:map data_consent:list hooks:map roles:map tests:list bricks:list size_tiers:map stack:list overrides:map; do
   key=${pair%%:*}
   want=${pair#*:}
   t=$(type_of "$key")
@@ -238,6 +238,28 @@ if [ -f "$CATALOG" ]; then
     /^[^ \t#]/ { inside = ($0 ~ /^bricks:/) }
     inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
   ' "$CATALOG")
+  # SPEC R9-R10: `overrides` names capabilities the catalog has.
+  caps=$(awk '
+    { sub(/\r$/, "") }
+    /^[^ \t#]/ { inside = ($0 ~ /^(capabilities|helpers):/) }
+    inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
+  ' "$CATALOG")
+  for cap in $(subkeys overrides); do
+    printf '%s\n' "$caps" | grep -qxF "$cap" && continue
+    case $cap in
+      add-feature | fix-defect | change-feature | refine-code) new=implement ;;
+      clarify-intent) new=clarify ;;
+      design) new=decide ;;
+      save-session | resume-session) new=session ;;
+      language-review | focused-review) new=review ;;
+      *) new= ;;
+    esac
+    if [ -n "$new" ]; then
+      problem "profile: \`overrides.$cap\` is now \`overrides.$new\` (SPEC R9)"
+    else
+      problem "profile: \`overrides.$cap\` is not a capability in catalog/bricks.yaml"
+    fi
+  done
   for brick in $(items bricks); do
     printf '%s\n' "$known" | grep -qxF "$brick" && continue
     case $brick in

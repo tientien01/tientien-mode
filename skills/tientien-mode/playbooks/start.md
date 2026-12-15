@@ -6,7 +6,7 @@ steps into the todo list. Each "yes" is the user's; never assume one.
 
 1. Setup: no profile → `playbooks/init.md` (one "ok?"; the done command
    stays empty until step 5).
-2. Interview: `cap:clarify-intent`, else `fallbacks/clarify/SKILL.md`. It
+2. Interview: `cap:clarify`, else `fallbacks/clarify/SKILL.md`. It
    always runs here. The stack is a choice in it (constraints and
    trade-offs), with a recommended answer that fits the goal; record it.
 3. Spec draft: draft the project `SPEC.md` from `templates/spec.md` with
