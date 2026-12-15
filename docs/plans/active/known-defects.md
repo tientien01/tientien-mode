@@ -3,11 +3,10 @@
 Execution state, not product truth (SPEC P16, R51). Defects found by the
 2026-12-10 review and later, with what fixes each. A fixed defect is
 removed from this table (P16); IDs never change. Fixed so far: D1–D8 and
-D13 in v0.1.1; D9 in v0.2 ([plan](../completed/v0.1.1-fixes.md)).
+D13 in v0.1.1; D9, D10 in v0.2 ([plan](../completed/v0.1.1-fixes.md)).
 
 | ID | Defect | Fixed by |
 |---|---|---|
-| D10 | Init asks 6 questions (5 + AGENTS.md) and only about setup | R5, R29 (v0.2) |
 | D11 | Capabilities mirror one engine; `language-review` picks the Python reviewer in a Go repo ("first candidate") | R9–R10 (v0.3) |
 | D12 | `.agents/skills/` marks the repository-harness brick and is also the Codex install target | R34 (v0.3) |
 | D14 | `cap:design` has candidates in `catalog/bricks.yaml` but no row in the `SKILL.md` router, so it is never reached | R47 (v0.3) |

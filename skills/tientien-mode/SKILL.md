@@ -16,13 +16,15 @@ over anything here.
 
 - Read `.tientien/profile.yaml` (repo root), then `core/principles.md` and
   `core/autonomy.md` (paths relative to this folder). They hold for every
-  route. No profile: follow `playbooks/init.md` first.
+  route. No profile: follow `playbooks/init.md` first, then the task.
 - Templates: the profile's `templates`, else this folder's `templates/`.
 - Before resuming work, read the active plan for the task in the profile's
   `plans` folder; injected session state only lists the plans.
-- First message: state the mode, restate the goal and the smallest change
-  that meets it, name the route you picked (table below), the size tier
-  and the risk tier (`references/agents.md`), then proceed.
+- First reply (SPEC R3), one short line each, then proceed: mode; goal;
+  smallest change that meets it; route (table below); size tier and risk
+  tier (`references/agents.md`); intent check (ran, or why skipped); what
+  serves the route (the brick's skill, or `fallback` and what would serve
+  it better); what was read from the specs (R52).
 
 ## Mode
 
