@@ -25,6 +25,9 @@ bricks:
   codex: {names: ["codex:", "/codex:"], second_model: true}
 hosts:
   claude-code: ["isolation:"]
+  codex: ["codex exec"]
+runtimes:
+  codex: {provider: openai}
 capabilities:
   explore:
     - {brick: ecc, use: "ecc:code-explorer", start: model}
@@ -63,7 +66,9 @@ def test_this_repo_is_healthy() -> None:
 
 def test_clean_fixture_passes(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
-    _write(skill / "adapters" / "claude-code.md", "Use isolation: worktree.\n")
+    _write(
+        skill / "adapters" / "hosts" / "claude-code.md", "Use isolation: worktree.\n"
+    )
     result = _run(root, skill)
     assert result.returncode == 0, result.stdout
 
@@ -138,7 +143,9 @@ def test_capability_without_catalog_fails(tmp_path: Path) -> None:
     [
         ("core/autonomy.md", "The Lead runs in the main thread.\n"),
         ("core/autonomy.md", "Never commit on the default branch; read it from git.\n"),
-        ("adapters/claude-code.md", "Use isolation: worktree.\n"),  # own adapter
+        ("adapters/hosts/claude-code.md", "Use isolation: worktree.\n"),  # own host
+        # a runtime's terms in its provider's second-model adapter (R34)
+        ("adapters/second-model/openai.md", "Never a bare codex exec.\n"),
         ("references/agents.md", "Ask the user before sending diffs.\n"),
     ],
 )
@@ -162,16 +169,18 @@ def test_r40_correct_text_passes(tmp_path: Path, rel: str, text: str) -> None:
         ),
         ("playbooks/ship.md", "6. On a new branch from master: move it.\n", "SPEC R8"),
         (
-            "adapters/codex.md",
+            "adapters/second-model/openai.md",
             "The user approved sending this repo's diffs to OpenAI.\n",
             "one user's consent",
         ),
         ("references/windows.md", "Logs live in C:\\Users\\tien\\logs.\n", "SPEC P2"),
         (
-            "adapters/codex.md",
+            "adapters/second-model/openai.md",
             "Set isolation: worktree.\n",
             "outside the `claude-code`",
         ),
+        # R34: a flat adapters/<host>.md is no longer any host's adapter
+        ("adapters/codex.md", "Run codex exec.\n", "outside the `codex`"),
         (
             "catalog/bricks.yaml",
             CATALOG + '  rescue:\n    - {brick: codex, use: "codex:r", start: model}\n',

@@ -9,7 +9,7 @@
 #   tests-only       -s workspace-write in --cwd, which must be a linked
 #   write-own-scope  worktree (git worktree add), never the main working tree
 #
-# Runs only when the profile's `data_consent` lists the codex brick's
+# Runs only when the profile's `data_consent` lists the codex runtime's
 # provider (SPEC R35). Model and effort come from the profile's `roles`
 # (`codex:<model>@<effort>`). After the run, tt_guard.sh checks what the
 # role touched; exit 1 on a violation, 2 with one line on bad input.
@@ -65,10 +65,10 @@ role_file="$SKILL/roles/$ROLE.md"
 [ -f "$role_file" ] || die "unknown role \`$ROLE\`"
 LEVEL=$(awk '{ sub(/\r$/, "") } NR > 1 && $0 == "---" { exit } /^tools:/ { sub(/^tools:[ \t]*/, ""); print; exit }' "$role_file")
 
-# SPEC R35: the codex brick's provider must be in the profile's data_consent.
+# SPEC R35: the codex runtime's provider must be in the profile's data_consent.
 provider=$(awk '
   { sub(/\r$/, "") }
-  /^[^ \t#]/ { inside = ($0 ~ /^bricks:/) }
+  /^[^ \t#]/ { inside = ($0 ~ /^runtimes:/) }
   inside && /^  codex:/ { codex = 1; next }
   inside && /^  [A-Za-z0-9_-]+:/ { codex = 0 }
   codex && /^    provider:/ { v = $0; sub(/^    provider:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); print v; exit }

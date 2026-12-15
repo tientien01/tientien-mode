@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (v0.3)
+
+- One adapter per host (R34): `adapters/hosts/claude-code.md`,
+  `adapters/hosts/codex.md`; OpenAI as a second model in
+  `adapters/second-model/openai.md`. "codex" now names one thing per
+  place: the review plugin is the brick `codex-plugin` (**rename `codex`
+  to `codex-plugin` in a profile's `bricks`**; `tt_check.sh` says so), the
+  role runtime is `runtimes.codex` (profile `roles` entries unchanged),
+  the host is `hosts.codex`. Bricks are named by skill, not by folder
+  (D12). The Codex copy ships `agents/openai.yaml` turning off implicit
+  invocation.
+
 ## 0.2.0 — 2026-12-16
 
 Onboarding and intent (SPEC section 7, v0.2). Accepted on Claude Code;

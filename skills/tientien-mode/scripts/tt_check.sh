@@ -222,17 +222,29 @@ if [ "$(type_of size_tiers)" = map ]; then
   esac
 fi
 
-# SPEC R35: a role on a second model sends diffs to its provider.
+# SPEC R35: a role on another runtime (catalog `runtimes`) sends diffs to
+# its provider. SPEC R34: bricks the profile lists are catalog bricks.
 CATALOG="$SKILL/catalog/bricks.yaml"
 if [ -f "$CATALOG" ]; then
   second=$(awk '
     { sub(/\r$/, "") }
-    /^[^ \t#]/ { inside = ($0 ~ /^bricks:/) }
+    /^[^ \t#]/ { inside = ($0 ~ /^runtimes:/) }
     inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); prov[name] = name }
-    inside && /^    second_model:[ \t]*true/ { sm[name] = 1 }
     inside && /^    provider:/ { v = $0; sub(/^    provider:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); prov[name] = v }
-    END { for (n in sm) print n "=" prov[n] }
+    END { for (n in prov) print n "=" prov[n] }
   ' "$CATALOG")
+  known=$(awk '
+    { sub(/\r$/, "") }
+    /^[^ \t#]/ { inside = ($0 ~ /^bricks:/) }
+    inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
+  ' "$CATALOG")
+  for brick in $(items bricks); do
+    printf '%s\n' "$known" | grep -qxF "$brick" && continue
+    case $brick in
+      codex) problem "profile: brick \`codex\` is now \`codex-plugin\` (SPEC R34); rename it in \`bricks\`" ;;
+      *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml" ;;
+    esac
+  done
   consent=$(items data_consent)
   for role in $(subkeys roles); do
     for entry in $(get "roles.$role") $(items "roles.$role"); do

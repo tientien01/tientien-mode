@@ -7,7 +7,10 @@
 #   (no candidate starts it with `start: model`: SPEC R18, checked by tt-doctor)
 # bricks.<name>.provider: who receives the diffs; the brick runs only when the
 #   profile's `data_consent` lists it (SPEC R35)
-# hosts.<host>: terms only that host's adapter (adapters/<host>.md) may use
+# runtimes.<name>: a role runtime other than the host's own (the profile's
+#   `roles` entries `<name>` / `<name>:<model>`); provider as for bricks
+# hosts.<host>: terms only that host's adapter (adapters/hosts/<host>.md)
+#   may use; a runtime's terms also in adapters/second-model/<provider>.md
 # capabilities.<id>: candidates in preference order
 #   brick: a key of `bricks`; it must also be in the profile's `bricks`
 #   use:   the skill, agent or command to start
@@ -24,16 +27,20 @@ bricks:
       writes one file per call, never in a parallel batch (a partly denied
       batch leaves half-applied changes). ECC's own approval gates (e.g. its
       orch-* skills) are overridden by core/autonomy.md.
-  codex:
+  codex-plugin:
     names: ["codex:", "/codex:"]
     second_model: true
     provider: openai
-    notes: See adapters/codex.md.
+    notes: The Codex plugin inside Claude Code; see adapters/second-model/openai.md.
   repository-harness:
-    names: [".agents/skills/"]
+    names: ["improve-harness"]
     notes: >-
-      Vendored skills under .agents/skills/; Claude Code does not load them
-      as skills, so read the SKILL.md file directly.
+      Its skills are vendored under .agents/skills/; Claude Code does not
+      load them as skills, so read the SKILL.md file directly.
+
+runtimes:
+  codex:
+    provider: openai
 
 hosts:
   claude-code: ["isolation:", "run_in_background", "~/.claude/", ".claude/", "CLAUDE_PLUGIN_ROOT", "CLAUDE_PROJECT_DIR"]
@@ -78,12 +85,12 @@ capabilities:
   hook-authoring:
     - {brick: ecc, use: "ecc:hookify", start: ask}
   branch-review:
-    - {brick: codex, use: "/codex:review --base <default branch> --background", start: user}
+    - {brick: codex-plugin, use: "/codex:review --base <default branch> --background", start: user}
   adversarial-review:
-    - {brick: codex, use: "/codex:adversarial-review <focus>", start: user}
+    - {brick: codex-plugin, use: "/codex:adversarial-review <focus>", start: user}
   rescue: # diagnosis only, edit nothing
-    - {brick: codex, use: "codex:codex-rescue --fresh", start: ask}
+    - {brick: codex-plugin, use: "codex:codex-rescue --fresh", start: ask}
   arena-build: # build option B in its own worktree
-    - {brick: codex, use: "codex:codex-rescue", start: ask}
+    - {brick: codex-plugin, use: "codex:codex-rescue", start: ask}
   harness-lesson:
     - {brick: repository-harness, use: ".agents/skills/improve-harness/SKILL.md", start: model}

@@ -52,7 +52,7 @@ Pick the row, then look its capability up in `catalog/bricks.yaml`: use
 the first candidate whose brick is in the profile's `bricks` and whose
 skill or agent is listed in this session, started as its `start` says.
 None available, or no capability → the fallback, which needs no engine.
-Host specifics: `adapters/claude-code.md`. Add the profile's `routes` rows.
+Host specifics: the current host's file in `adapters/hosts/` only. Add the profile's `routes` rows.
 
 | Task | Capability | Fallback |
 |---|---|---|

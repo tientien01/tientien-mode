@@ -27,6 +27,7 @@ def test_copies_the_whole_skill(tmp_path: Path) -> None:
         "worker.md",
         "scripts/tt_check.sh",
         "templates/profile.yaml",
+        "agents/openai.yaml",
     ):
         assert (skill / rel).is_file(), rel
     assert not list(skill.rglob("__pycache__"))

@@ -87,10 +87,11 @@ def test_block_style_profile_passes(tmp_path: Path) -> None:
     root = _fixture(tmp_path)
     (root / ".tientien/profile.yaml").write_text(
         "language:\n  chat: vi\n  files: en\nauthority:\n  - AGENTS.md\n"
-        "done: 'make check'\nplans: \"plans\"\nbricks: []\n"
+        "done: 'make check'\nplans: \"plans\"\n"
         "hooks:\n  session_state: off # quiet\n  context_budget: on\n"
         "context_window: 1m\ncontext_budget: 400_000\n"
         "size_tiers: {small: 2, large: 8}\n"
+        "bricks: [ecc, codex-plugin]\n"
         "data_consent: [openai]\nroles:\n  reviewer: 'codex:gpt-x@high'\n"
         "  builder: [codex, claude]\n",
         encoding="utf-8",
@@ -178,6 +179,14 @@ def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
         (
             lambda r: _profile(r, "bricks: []", "bricks: []\nroles: {reviewer: codex}"),
             "`openai` is not in `data_consent`",
+        ),
+        (  # SPEC R34: the review plugin's brick was renamed
+            lambda r: _profile(r, "bricks: []", "bricks: [ecc, codex]"),
+            "brick `codex` is now `codex-plugin`",
+        ),
+        (
+            lambda r: _profile(r, "bricks: []", "bricks: [superpowerz]"),
+            "brick `superpowerz` is not in catalog/bricks.yaml",
         ),
         (
             lambda r: (r / "AGENTS.md").write_text(

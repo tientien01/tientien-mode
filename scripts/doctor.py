@@ -18,7 +18,9 @@ checks the shipped files themselves, run by scripts/check.sh and CI:
    every catalog candidate names a declared brick.
 5. SPEC R40, over every shipped text file: no default branch name; no one
    user's consent or home folder; a host's terms only in that host's
-   adapter; no second-model candidate with `start: model` (R18).
+   adapter (`adapters/hosts/<host>.md`, or `adapters/second-model/<p>.md`
+   for a runtime whose provider is p, R34); no second-model candidate with
+   `start: model` (R18).
 6. SPEC R54: nothing shipped needs a language runtime (no `.py` files).
 
 Usage: doctor.py [repo_root] [--skill DIR]. Exit 1 and list problems on
@@ -71,10 +73,17 @@ def shipped_texts(skill: Path) -> list[Path]:
     return sorted(p for p in skill.rglob("*") if p.suffix in (".md", ".yaml"))
 
 
-def adapter_host(skill: Path, doc: Path) -> str | None:
-    """The host whose adapter `doc` is (adapters/<host>.md, adapters/hosts/<host>.md)."""
+def adapter_hosts(skill: Path, doc: Path, catalog: dict[str, Any]) -> set[str]:
+    """Hosts whose terms `doc` may use (SPEC R34): its own host for
+    adapters/hosts/<host>.md; for adapters/second-model/<provider>.md, every
+    runtime (named like its host) whose provider is that one."""
     parent = doc.parent.relative_to(skill).as_posix()
-    return doc.stem if parent in ("adapters", "adapters/hosts") else None
+    if parent == "adapters/hosts":
+        return {doc.stem}
+    if parent == "adapters/second-model":
+        runtimes: dict[str, dict[str, Any]] = catalog.get("runtimes") or {}
+        return {n for n, r in runtimes.items() if (r or {}).get("provider") == doc.stem}
+    return set()
 
 
 def read_catalog(skill: Path) -> dict[str, Any]:
@@ -119,11 +128,11 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
     for doc in sorted(skill.rglob("*.md")):
         text = doc.read_text(encoding="utf-8")
         name = doc.relative_to(skill).as_posix()
-        own = adapter_host(skill, doc)
+        own = adapter_hosts(skill, doc, catalog)
         problems += [
             f"{name}: host term `{t}` outside the `{host}` adapter (SPEC R40)"
             for host, terms in hosts.items()
-            if host != own
+            if host not in own
             for t in terms or []
             if t in text
         ]

@@ -90,8 +90,8 @@ the tier is high).
 
 Scout, Test-author, Builder, Reviewer and Skeptic have files in `roles/`
 (vendor-free). `scripts/gen_roles.sh` turns them into subagents named
-`tt-<role>`, one agent file per runtime (`adapters/claude-code.md`,
-`adapters/codex.md`), with models taken from the profile's `roles`. Edit
+`tt-<role>`, one agent file per runtime (`adapters/hosts/claude-code.md`,
+`adapters/second-model/openai.md`), with models taken from the profile's `roles`. Edit
 `roles/`, then rerun the script; a test fails when the generated files are
 stale. When a brick offers the role (e.g. `cap:explore` for Scout), either
 may be used.
@@ -102,7 +102,7 @@ Scripts in this skill are POSIX `sh` with `git` (SPEC R54): run them as
 
 Enforcing permissions (a role file is only an instruction):
 - A role on a runtime without its own sandbox starts through its
-  launcher (`adapters/codex.md`: `scripts/tt_run.sh`), which picks the
+  launcher (`adapters/second-model/openai.md`: `scripts/tt_run.sh`), which picks the
   sandbox from the role's level (read-only; run-only in a throwaway
   worktree; writers only in a linked worktree) and the model and effort
   from the profile.
@@ -140,19 +140,19 @@ Enforcing permissions (a role file is only an instruction):
   specialists. One Reviewer per 3-4 Builders. An agent stuck for 3 rounds
   is stopped and its task reassigned.
 - One file, one writer. Parallel writers each get their own worktree
-  (how: `adapters/claude-code.md`).
+  (how: the host's adapter in `adapters/hosts/`).
 - Every kickoff follows the `worker.md` rule in `SKILL.md`: goal, scope
   (file paths), success check. Ask for a summary, not raw output.
 - Cheaper models suit exploration and review; keep the main thread on
   the strongest model.
 - A second model runs in the background while the Lead keeps working
-  (`adapters/codex.md`).
+  (`adapters/second-model/`).
 - Skip delegation for small edits: a subagent starts cold and re-reads.
 
 ## Second model
 
 A second vendor's model (catalog bricks with `second_model`; specifics in
-the vendor's adapter, e.g. `adapters/codex.md`) is used where an
+the vendor's adapter in `adapters/second-model/`) is used where an
 independent model pays off, never as a blocker; in solo mode only when the
 user starts it.
 

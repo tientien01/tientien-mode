@@ -67,7 +67,7 @@ skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
 | Allow a second model to receive your diffs | `.tientien/profile.yaml` → `data_consent` (empty by default) |
 | Turn one tientien-mode hook off | `.tientien/profile.yaml` → `hooks` |
 | Which skill serves a capability | `skills/tientien-mode/catalog/bricks.yaml` |
-| Host specifics (Claude Code, Codex) | `skills/tientien-mode/adapters/` |
+| Host specifics (Claude Code, Codex) | `skills/tientien-mode/adapters/` (`hosts/`, `second-model/`) |
 | Review, evidence and risk rules (all projects) | `skills/tientien-mode/references/agents.md` |
 
 The portable core (`SKILL.md`, `worker.md`, `core/`, `roles/`,

@@ -1,0 +1,4 @@
+# Codex skill metadata (adapters/hosts/codex.md). Codex starts this skill
+# only when it is named ($tientien-mode), never on its own from a prompt.
+policy:
+  allow_implicit_invocation: false
