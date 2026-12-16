@@ -2,6 +2,11 @@
 
 ## Unreleased (v0.3)
 
+- Found by the v0.3 acceptance runs: a `runs: all` capability (review)
+  now starts every matching reviewer however small the diff; adopting a
+  repo now lists the installed plugins (init's detection step) before the
+  setup line.
+
 - One adapter per host (R34): `adapters/hosts/claude-code.md`,
   `adapters/hosts/codex.md`; OpenAI as a second model in
   `adapters/second-model/openai.md`. "codex" now names one thing per

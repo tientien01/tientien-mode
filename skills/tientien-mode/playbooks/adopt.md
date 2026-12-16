@@ -9,6 +9,9 @@ committed (acceptance A2). Copy the steps into the todo list.
    It returns, with `file:line`: stack and entry points; how to install,
    start and test; authority sources (spec, README, `AGENTS.md`,
    contributing guide, CI config); risks it saw.
+   Then the rest of `playbooks/init.md` step 1 (bricks: the installed
+   plugins per `playbooks/plugins.md` steps 1–3, agent CLIs, `sh`,
+   default branch); step 5's setup line and dry run need them.
 2. Run what is already runnable: the detected done command or test
    command, only when its dependencies are already installed. Otherwise
    it is not run, and the install command it needs goes under missing
@@ -35,4 +38,5 @@ committed (acceptance A2). Copy the steps into the todo list.
    (dry run shown first). Nothing else changes.
 
 Done check: the report has every part above with labels, three ranked
-moves, and no file changed before the yes (`git status` shows it).
+moves, the plugins table from `playbooks/plugins.md`, and no file changed
+before the yes (`git status` shows it).

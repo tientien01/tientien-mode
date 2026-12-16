@@ -34,6 +34,8 @@ Host specifics the portable files leave out. Read with
   the entries with `enabled: true` (a `local` scope one only for its
   `projectPath`); `mcpServers` shows what it adds. Its skills, agents and
   commands are the `SKILL.md`, `agents/*.md` and `commands/*.md` under
-  `installPath`; read their front matter only.
+  `installPath`; read their front matter only. Plugins loaded for one
+  session (`--plugin-dir`) are not in that list; take them from the
+  session's own skill list (the `<plugin>:<skill>` names) and say so.
 - Transcripts for `playbooks/harness-improvement.md`:
   `~/.claude/projects/<project>/*.jsonl`.

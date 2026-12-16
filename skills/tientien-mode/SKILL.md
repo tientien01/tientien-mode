@@ -53,7 +53,9 @@ phases, evidence, gate), then run its phases. Resolve each capability in
 `catalog/bricks.yaml` (rule at its top): brick in the profile's `bricks`,
 current host in `hosts`, `when` matching the profile's `stack` and the
 task, listed in this session; the profile's `overrides` win; `runs: all`
-starts every match. None → its fallback, which needs no engine. Host
+starts every match, however small the diff: the user asked for them by
+starting this skill, and their output is the evidence. None → its
+fallback, which needs no engine. Host
 specifics: the current host's file in `adapters/hosts/` only. Add the
 profile's `routes` rows.
 
