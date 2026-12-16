@@ -93,3 +93,11 @@ a requirement also changes `SPEC.md` in the same commit.
   named large signal. Found by v0.3 acceptance B3: a new CLI flag on a
   milestone sized medium went large. Rejected: keep R30 as written (most
   user-visible features become large).
+- 2026-12-17 (user): the Codex acceptance runs (v0.2 A4, v0.3 B1–B9 on
+  Codex) wait until the user has a Codex subscription again; the user
+  runs them. v0.4 does not wait for them.
+- 2026-12-17 (auto): v0.2 and v0.3 close on Claude Code and move to
+  `docs/plans/completed/`; every Codex run left open moves to one plan,
+  `docs/plans/active/codex-acceptance.md`, so the open work is in one
+  place and the finished plans stop showing as open. v0.3 ships as
+  0.3.0, as v0.2 shipped as 0.2.0 with A4 on Codex open.
