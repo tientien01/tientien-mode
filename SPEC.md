@@ -113,7 +113,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 |---|---|---|
 | Claude Code | **Full** | Plugin install, hooks, role agent files, adapter, tests |
 | Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; no hooks on this host. Argument passing and implicit invocation unverified: no acceptance run on Codex yet (`docs/plans/active/codex-acceptance.md`) |
-| Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters in v0.4 (R34) |
+| Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters (R34) not planned in a milestone yet |
 
 ### 5.2 Engines
 
@@ -608,7 +608,7 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 | v0.1.1 | Fixes from the 2026-12-10 review (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Done (2026-12-16) |
 | v0.2 | Onboarding and intent: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Done on Claude Code (2026-12-16); Codex runs open ([`codex-acceptance.md`](docs/plans/active/codex-acceptance.md)) |
 | v0.3 | Spec-driven flow and routing: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Done on Claude Code (2026-12-16); Codex runs open |
-| **v0.4** | **Spec Kit and a second engine mapped to the phases**; R32 plugin recommendation; Cursor/Gemini host adapters; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Next |
+| **v0.4** | **Spec Kit and a second engine mapped to the phases**; R32 plugin recommendation; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Next |
 | v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | After feature set is judged complete |
 
 ### 7.1 Acceptance for v0.2

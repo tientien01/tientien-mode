@@ -101,3 +101,5 @@ a requirement also changes `SPEC.md` in the same commit.
   `docs/plans/active/codex-acceptance.md`, so the open work is in one
   place and the finished plans stop showing as open. v0.3 ships as
   0.3.0, as v0.2 shipped as 0.2.0 with A4 on Codex open.
+- 2026-12-17 (user): Cursor and Gemini CLI host adapters leave v0.4; no
+  milestone holds them yet.
