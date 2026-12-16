@@ -86,3 +86,10 @@ a requirement also changes `SPEC.md` in the same commit.
   `spec.md` and `tasks.md`, not `plan.md`) — resume, what-next and the
   session-state hook read only the `plans` folder; one plan location for
   every size. Rejected: `plan.md` in the spec folder (two places to look).
+- 2026-12-16 (user): R30 counts only a breaking interface or schema
+  change as large (removed, renamed or changed in meaning; data needing a
+  migration); a compatible addition is medium unless another signal
+  fires. A milestone's `Size` is the starting tier, raised only for a
+  named large signal. Found by v0.3 acceptance B3: a new CLI flag on a
+  milestone sized medium went large. Rejected: keep R30 as written (most
+  user-visible features become large).

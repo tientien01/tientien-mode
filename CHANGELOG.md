@@ -2,6 +2,9 @@
 
 ## Unreleased (v0.3)
 
+- Size tier (R30): only a breaking interface or schema change makes work
+  large; a compatible addition is medium. A milestone's `Size` is the
+  starting tier, raised only for a named large signal.
 - Found by the v0.3 acceptance runs: a `runs: all` capability (review)
   now starts every matching reviewer however small the diff; adopting a
   repo now lists the installed plugins (init's detection step) before the

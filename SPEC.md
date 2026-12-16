@@ -388,10 +388,15 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
     `.tientien/state/interview.md`), so an interrupted interview resumes.
 - R30. **Size tier.** `small`: ≤ 3 files and no change to a public
   interface, schema, dependency or authority file. `large`: ≥ 10 files, or
-  any schema or migration, public interface, new user-facing dependency,
-  security-sensitive area, or authority file. `medium`: everything else.
-  The profile may override the thresholds (`size_tiers`). Gate 1 and R41
-  use it.
+  a breaking change to a public interface or schema (a command, flag,
+  endpoint or field removed, renamed or changed in meaning; stored data
+  that needs a migration), a new user-facing dependency, a
+  security-sensitive area, or an authority file. An addition that keeps
+  old callers and old data working is not breaking. `medium`: everything
+  else. A milestone's `Size` in the project `SPEC.md` is the starting
+  tier: the agent raises it only for a large signal it names, never lowers
+  it. The profile may override the thresholds (`size_tiers`). Gate 1 and
+  R41 use it.
 - R41. **Artifacts scale with size** (P9):
   - project: `SPEC.md` holds purpose, users, **Principles** (MUST/SHOULD,
     version line `Version | Ratified | Last amended`), scope and non-goals,
