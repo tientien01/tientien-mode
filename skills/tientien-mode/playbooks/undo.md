@@ -18,9 +18,10 @@ user's yes in step 3.
 3. Ask once: revert these commits on the feature branch, then apply
    `<Y>` as a W1 change? Never on the default branch (Gate 2): on it,
    create a feature branch first.
-4. After the yes: `git revert --no-edit <hash>…` newest first; on a
+4. After the yes: `git revert --no-commit <hash>…` newest first; on a
    conflict, stop, show it, and wait (`git revert --abort` restores).
-   Then run the done command.
+   Run the done command, then commit the revert (Gate 2: only after it
+   passes).
 5. Mark the decision line: append ` — overridden <YYYY-MM-DD> by the
    user: <Y>`; never delete it. Append to `.tientien/state/friction.md`
    (`templates/friction.md` format): `- <YYYY-MM-DD> | auto decision

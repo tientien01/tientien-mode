@@ -88,4 +88,5 @@ profile's `routes` rows.
 
 A diff touching user input, external calls, file paths or secrets adds
 `cap:security-review`. Every final report ends in "Done evidence" for its
-type; a missing item makes it `not done: <gap>`.
+type; a missing item makes it `not done: <gap>`. Before that report, read
+`core/triggers.md` and end with what a fired trigger suggests (≤ 3).
