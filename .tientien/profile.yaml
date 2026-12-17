@@ -1,4 +1,5 @@
 # tientien-mode profile for this repo (dogfooding: the plugin develops itself).
+schema: 1
 project: tientien-mode
 language:
   chat: vi

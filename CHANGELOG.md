@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased (v0.4)
+
+- **Upgrade step: add `schema: 1` as the first line of
+  `.tientien/profile.yaml`.** The profile now carries a format version
+  (R37); `tt_check.sh` names a missing or newer one and the line to add,
+  and never edits the profile.
+- `scripts/tt_uninstall.sh` (R37): a dry run lists what tientien-mode
+  wrote; `--apply` removes the marker blocks, `.tientien/` and the
+  `.gitignore` line for it, and keeps the user's text and `.env*`.
+- Engines as data: every pack is one catalog entry (`source`, `names`,
+  `gates`, `profile`, and a pinned commit to be recommended); Spec Kit
+  (`v1.5.1`) and Superpowers (`22f0b46`) are mapped. `when` gains `mode`.
+  Two bricks on one phase: the first in the profile's `bricks` wins.
+- `playbooks/recommend.md` (R32): at most 3 pinned catalog entries for
+  phases only a fallback serves; it never installs.
+- `GLOSSARY.md` for this repo, kept complete by `tests/test_glossary.py`.
+
 ## 0.3.0 — 2026-12-17
 
 Spec-driven flow and routing (SPEC section 7, v0.3). Accepted on Claude

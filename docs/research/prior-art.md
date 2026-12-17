@@ -128,3 +128,95 @@ Deliberate differences: artifacts scale with the size tier (P9, R41), so a
 small task writes no spec files; the interview has no fixed cap; a verify
 phase (R46) checks acceptance scenarios against the real behavior, which
 Spec Kit leaves to tests.
+
+## 4.4 Packs read for v0.4 (engines as data)
+
+Read 2026-12-17 from the sources, for the v0.4 plan's Phase B
+(`docs/plans/active/v0.4-engines-learning.md`). `verified` = read in the
+source at the commit named; `inferred` = reasoned from it, not run.
+Nothing below was installed or run on this machine.
+
+**Spec Kit** — github/spec-kit, release `v1.5.1` (commit `76b80b5`,
+2026-12-15); `main` at `3a826c9` (2026-12-16) differs only by one line of
+`templates/commands/analyze.md`.
+
+- Install (verified, `docs/installation.md`): `uv tool install
+  specify-cli --from git+https://github.com/github/spec-kit.git@v1.5.1`,
+  or PyPI `specify-cli`; needs Python 3.11+ and uv. Init:
+  `specify init --here --integration claude` (or `codex`, …). `--ai` is
+  gone (an old CLI fails on `--integration`); non-interactive runs default
+  to the Copilot integration unless `--integration` is given.
+- Shape on Claude Code (verified, `integrations/claude/__init__.py`):
+  **skills, not commands** — `.claude/skills/speckit-<step>/SKILL.md`,
+  invoked `/speckit-<step>`. Hosts in markdown-command mode still use
+  `/speckit.<step>`. The plan's guess (`kind: command`,
+  `.claude/commands/speckit.*.md`) was out of date.
+- Steps (verified, `templates/commands/`): constitution, specify, clarify,
+  plan, tasks, analyze, checklist, implement, **converge** (new since
+  2026-12-10: compares code with the artifacts and appends the tasks
+  still open; repeat implement + converge until "Converged").
+- Artifacts (verified): features in `specs/<NNN-name>/`, constitution in
+  `.specify/memory/constitution.md`, scripts in `.specify/scripts/<sh|
+  powershell|python>/`, extension hooks in `.specify/extensions.yml`.
+  Analyze treats the constitution as non-negotiable: conflicts are
+  CRITICAL.
+- Git (verified): branch creation is the **git extension**, opt-in since
+  the upgrade note in `docs/upgrade.md`; core commands do not create
+  branches, commit or push. The Claude integration can register event
+  hooks in `.claude/settings.json` (`events_config_file`) — an R32
+  "adds hooks" item when extensions use them.
+- No `verify`, `review`, `finish` step: converge is the nearest to
+  verify, but it compares code with artifacts, not acceptance scenarios
+  run against the app (inferred), so this mode's verify still runs.
+
+**Superpowers** — obra/superpowers at `22f0b46` (2026-11-03), the commit
+the official Claude Code marketplace pins on this machine (verified,
+`marketplace.json`); plugin `superpowers` version 7.0.2.
+
+- Shape (verified): a plugin of skills; on Claude Code invoked as
+  `superpowers:<skill>`. It adds one **SessionStart hook** (bash, via
+  `hooks/run-hook.cmd`) that injects `using-superpowers`, which tells the
+  agent to invoke a skill before any response; no MCP server, no `npx`
+  package, no network host (verified: `hooks/hooks.json`, no `.mcp.json`).
+- Phase skills and their own gates (verified, each `SKILL.md`):
+  - `brainstorming` — approaches, then a design doc in
+    `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed;
+    HARD-GATE: nothing is built until the user approves it; then it hands
+    off to `writing-plans` only. Serves clarify (and the spec content of
+    specify, inferred).
+  - `writing-plans` — plan in `docs/superpowers/plans/`, tasks with a
+    commit step each; the user reviews the plan, then picks
+    `subagent-driven-development` or `executing-plans`.
+  - `executing-plans` — inline, task by task with
+    `test-driven-development`, a ledger, commits per the plan's steps;
+    stops only for irreversible, security-sensitive or outward actions
+    (merge, push to a shared branch, publish).
+  - `subagent-driven-development` — implementer subagents that **commit**,
+    plus reviewer subagents. Conflicts with solo mode, where subagents are
+    read-only (R18) (inferred): team mode only.
+  - `systematic-debugging` → debug; `verification-before-completion` →
+    verify (evidence before claims, run and see a fail first);
+    `requesting-code-review` → review (a reviewer subagent on a SHA range).
+  - `finishing-a-development-branch` — runs the tests, then a menu: merge
+    into the base locally, push and open a PR, or keep; it **runs the
+    merge or push itself** after the user's pick and writes no Done
+    evidence or plan Result. It does not leave push and merge to this
+    mode, so it does not serve `finish` (the plan's rule).
+- Its commits (design doc, plan steps, per task) happen before this
+  mode's done command runs: Gate 2 replaces them (P18 keeps intent and
+  design gates, not commit gates).
+
+Mapping (filled; replaces the plan's proposal):
+
+| Phase | Spec Kit (`/speckit-<step>`) | Superpowers | Fallback |
+|---|---|---|---|
+| clarify | `speckit-clarify` | `brainstorming` | `fallbacks/clarify` |
+| specify | `speckit-specify` | — (`brainstorming`'s design doc, inferred) | `fallbacks/specify` |
+| plan | `speckit-plan` | `writing-plans` | `fallbacks/plan` |
+| tasks | `speckit-tasks` | — (inside `writing-plans`) | `fallbacks/tasks` |
+| analyze | `speckit-analyze` (+ `speckit-checklist`) | — | `fallbacks/analyze` |
+| implement | `speckit-implement`, then `speckit-converge` | `executing-plans` + `test-driven-development`; team: `subagent-driven-development` | `fallbacks/implement` |
+| debug | — | `systematic-debugging` | `fallbacks/debug` |
+| verify | — | `verification-before-completion` | `fallbacks/verify` |
+| review | — | `requesting-code-review` (beside other reviewers) | `fallbacks/review` |
+| finish | — | — (runs merge/push itself) | `fallbacks/finish` |

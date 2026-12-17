@@ -21,8 +21,8 @@ project_terms: [acme]
 """
 CATALOG = """\
 bricks:
-  ecc: {names: ["ecc:"]}
-  codex: {names: ["codex:", "/codex:"], second_model: true}
+  ecc: {source: repo, names: ["ecc:"]}
+  codex: {source: repo, names: ["codex:", "/codex:"], second_model: true}
 hosts:
   claude-code: ["isolation:"]
   codex: ["codex exec"]
@@ -33,6 +33,7 @@ capabilities:
     fallback: fallbacks/explore/SKILL.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:code-explorer", start: model, hosts: [claude-code]}
+      - {brick: codex, kind: command, use: "/codex:review", start: user, hosts: [claude-code]}
 helpers:
 """
 # appended to CATALOG: one helper with one candidate (fields as in the catalog)
@@ -331,6 +332,84 @@ def test_catalog_chain_and_when_pass(tmp_path: Path) -> None:
     _write(skill / "catalog" / "bricks.yaml", _cap(body))
     result = _run(root, skill)
     assert result.returncode == 0, result.stdout
+
+
+# Engines as data (v0.4, SPEC section 5.2, R32): a pack's entry is complete.
+PACK = '  newpack: {{source: plugin, plugin: newpack, names: ["np:"]{extra}}}\n'
+SERVE = '      - {brick: newpack, kind: skill, use: "np:plan", start: model, hosts: [claude-code]}\n'
+PINNED = (
+    ', repository: https://example.org/np, commit: 0123abc, install: "add np",'
+    " adds: {hooks: [], mcp: [], packages: [], network: [], files: []}"
+)
+
+
+def _pack(extra: str = "", serves: bool = True) -> str:
+    text = CATALOG.replace("hosts:\n", PACK.format(extra=extra) + "hosts:\n", 1)
+    if serves:
+        text = text.replace(
+            "start: model, hosts: [claude-code]}\n",
+            "start: model, hosts: [claude-code]}\n" + SERVE,
+            1,
+        )
+    return text
+
+
+def test_new_pack_as_data_passes(tmp_path: Path) -> None:
+    """C3: a pack added as catalog data only, recommendable, needs no code."""
+    root, skill = _fixture(tmp_path)
+    _write(
+        skill / "catalog" / "bricks.yaml",
+        _pack(PINNED + ", gates: {keeps: [design], replaced: [commit]}"),
+    )
+    result = _run(root, skill)
+    assert result.returncode == 0, result.stdout
+
+
+@pytest.mark.parametrize(
+    ("catalog", "message"),
+    [
+        (
+            CATALOG.replace('{source: repo, names: ["ecc:"]}', '{names: ["ecc:"]}'),
+            "brick `ecc`: `source` must be one of",
+        ),
+        (_pack().replace("plugin: newpack, ", ""), "`source: plugin` needs `plugin`"),
+        (
+            _pack().replace('names: ["np:"]', "names: []"),
+            "`names` lists how its skills are recognised",
+        ),
+        (
+            _pack(", gates: {kept: [design]}"),
+            "`gates` is {keeps: [...], replaced: [...]}",
+        ),
+        (
+            _pack(", commit: 0123abc"),
+            "recommendable needs all four; missing `repository`, `install`, `adds`",
+        ),
+        (
+            _pack(PINNED.replace("0123abc", "main")),
+            "`commit` must be a pinned hash, not `main`",
+        ),
+        (
+            _pack(PINNED.replace("files: [], ", "").replace(", files: []", "")),
+            "`adds` lists each of",
+        ),
+        (_pack(", cost: 3"), "brick `newpack`: unknown key `cost`"),
+        (_pack(serves=False), "brick `newpack` serves no capability or helper"),
+        (
+            _cap(
+                "    candidates:\n      - {brick: ecc, kind: agent, use: r, start: model,"
+                " hosts: [claude-code], when: {mode: pair}}\n"
+            ),
+            "`when.mode` cannot be `pair`",
+        ),
+    ],
+)
+def test_pack_entry_mistake_fails(tmp_path: Path, catalog: str, message: str) -> None:
+    root, skill = _fixture(tmp_path)
+    _write(skill / "catalog" / "bricks.yaml", catalog)
+    result = _run(root, skill)
+    assert result.returncode == 1
+    assert message in result.stdout
 
 
 def test_fallback_without_done_check_fails(tmp_path: Path) -> None:

@@ -12,6 +12,7 @@ SKILL = REPO / "skills/tientien-mode"
 CHECK = SKILL / "scripts/tt_check.sh"
 
 PROFILE = """\
+schema: 1
 language: {chat: vi, files: en}
 authority: [AGENTS.md]
 done: make check  # the done command
@@ -86,7 +87,7 @@ def test_this_repo_profile_passes() -> None:
 def test_block_style_profile_passes(tmp_path: Path) -> None:
     root = _fixture(tmp_path)
     (root / ".tientien/profile.yaml").write_text(
-        "language:\n  chat: vi\n  files: en\nauthority:\n  - AGENTS.md\n"
+        "schema: 1\nlanguage:\n  chat: vi\n  files: en\nauthority:\n  - AGENTS.md\n"
         "done: 'make check'\nplans: \"plans\"\n"
         "hooks:\n  session_state: off # quiet\n  context_budget: on\n"
         "context_window: 1m\ncontext_budget: 400_000\n"
@@ -226,6 +227,39 @@ def test_planted_break_fails(
     result = _run(root)
     assert result.returncode == 1, result.stdout + result.stderr
     assert message in result.stdout
+
+
+# SPEC R37 (C5): the profile's schema version and its upgrade line.
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        (
+            "schema: 1\n",
+            "",
+            "no `schema` (written before v0.4); upgrade: add `schema: 1`",
+        ),
+        (
+            "schema: 1",
+            "schema: 2",
+            "`schema: 2` is newer than this tientien-mode knows (1)",
+        ),
+        ("schema: 1", "schema: one", "`schema` must be a whole number"),
+    ],
+)
+def test_schema_problem_names_the_upgrade(
+    tmp_path: Path, old: str, new: str, message: str
+) -> None:
+    root = _fixture(tmp_path)
+    before = (root / ".tientien/profile.yaml").read_text(encoding="utf-8")
+    _profile(root, old, new)
+    after = (root / ".tientien/profile.yaml").read_text(encoding="utf-8")
+    result = _run(root)
+    assert result.returncode == 1
+    lines = [x for x in result.stdout.splitlines() if "schema" in x]
+    assert len(lines) == 1 and message in lines[0], result.stdout
+    assert (
+        before != after == (root / ".tientien/profile.yaml").read_text(encoding="utf-8")
+    )
 
 
 def test_markers_in_order_pass(tmp_path: Path) -> None:
