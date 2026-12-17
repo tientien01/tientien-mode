@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased (v0.3)
+## 0.3.0 — 2026-12-17
+
+Spec-driven flow and routing (SPEC section 7, v0.3). Accepted on Claude
+Code; the Codex runs are still open.
 
 - Size tier (R30): only a breaking interface or schema change makes work
   large; a compatible addition is medium. A milestone's `Size` is the

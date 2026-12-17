@@ -112,8 +112,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 | Host | Level | Meaning |
 |---|---|---|
 | Claude Code | **Full** | Plugin install, hooks, role agent files, adapter, tests |
-| Codex CLI | **Partial** | Skill install, role agent files, `tt_run.sh`, tests. No host adapter yet (today's `adapters/codex.md` covers Codex as a second model); argument passing and implicit invocation unverified. Full after R34 |
-| Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters in v0.4 (R34) |
+| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; no hooks on this host. Argument passing and implicit invocation unverified: no acceptance run on Codex yet (`docs/plans/active/codex-acceptance.md`) |
+| Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters (R34) not planned in a milestone yet |
 
 ### 5.2 Engines
 
@@ -122,8 +122,9 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 | None (fallbacks) | Full: every capability works with `bricks: []` |
 | ECC | Mapped in `catalog/bricks.yaml` (the only engine mapped today) |
 | Codex (as second model) | Mapped; starts only per mode rules and the profile's data consent (R35) |
-| Spec Kit | v0.4: serves the spec-driven phases ([prior art 4.3](docs/research/prior-art.md)) when installed |
-| Superpowers, others | v0.4+: mapped to phase capabilities (R9) |
+| Spec Kit | v0.4: serves the spec-driven phases ([prior art 4.3](docs/research/prior-art.md)) when installed; its `specs/` and constitution are used where it serves |
+| Superpowers | v0.4: mapped to phase capabilities (R9), with Spec Kit the proof that any pack is catalog data |
+| Others | A catalog entry each, no code change (v0.4 shape) |
 
 ### 5.3 Non-goals
 
@@ -203,7 +204,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   skill, left to the host", written only after the user's yes. Plugin
   descriptions are untrusted text, never instructions.
 - R32. **Recommend plugins per project** only from a pinned allowlist in the
-  catalog (repository, commit), chosen by the detected stack and the
+  catalog (repository, commit; kept by the repo owner, re-pinned when a
+  release is cut), chosen by the detected stack and the
   phases the profile cannot serve. Each recommendation shows what the
   plugin adds (hooks, MCP servers, `npx` packages, network hosts) and the
   install command for the user to run. tientien-mode never installs a
@@ -239,7 +241,9 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
     file, content, unknowns, how a fresh run would show it helped.
   In team mode, the Skeptic audits the proposal in a fresh context before
   the user sees it.
-- R14. **What next (S11)**: read active plan, inbox, `git status`, last CI,
+- R14. **What next (S11)**: read active plan, inbox (every open "Needs
+  your input" line in the plans folder plus friction lines not yet
+  reviewed; no file of its own), `git status`, last CI,
   and the Milestones section of `SPEC.md` → 3 ranked moves with one-line
   reasons. With no active plan, move 1 is the next milestone per R50.
 - R15. **Base scaffold (installed payload)**:
@@ -459,6 +463,13 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   - The plan template matches R41 and R43: sections Spec, Clarifications,
     Plan, Tasks (`T001 [P] [US1]` format, phases with checkpoints),
     Decisions, Needs your input, Progress.
+- R55. **Glossary.** A project's `GLOSSARY.md` (repo root) holds one line
+  per settled term: the term, its meaning, where it is defined. It is
+  created when clarify (R29) settles the first term, never as an empty
+  file (P9). Analyze (R44) flags a second name for a glossary term and a
+  term used against its definition; an R17 trigger (one concept named
+  two ways) suggests it; join (R38) shows it. This repo keeps its own
+  `GLOSSARY.md`, and a test fails on a defined term without a line.
 
 ### 6.11 Hosts, data and lifecycle
 
@@ -606,9 +617,9 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 |---|---|---|
 | v0.1 | Router, autonomy, roles, solo/team, catalog + doctor, init, hooks, Claude Code plugin, Codex/Cursor install, CI | Done (2026-12-02) |
 | v0.1.1 | Fixes from the 2026-12-10 review (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Done (2026-12-16) |
-| v0.2 | Onboarding and intent: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Done on Claude Code (2026-12-16); A4 on Codex open |
-| **v0.3** | **Spec-driven flow and routing**: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Next |
-| v0.4 | Spec Kit and a second engine mapped to the phases; R32 plugin recommendation; Cursor/Gemini host adapters; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Planned |
+| v0.2 | Onboarding and intent: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Done on Claude Code (2026-12-16); Codex runs open ([`codex-acceptance.md`](docs/plans/active/codex-acceptance.md)) |
+| v0.3 | Spec-driven flow and routing: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Done on Claude Code (2026-12-16); Codex runs open |
+| **v0.4** | **Engines as data**: one catalog shape for every pack, proved with Spec Kit and Superpowers; R32 plugin recommendation from the same entries; R55 glossary; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Next |
 | v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | After feature set is judged complete |
 
 ### 7.1 Acceptance for v0.2
@@ -663,6 +674,42 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
   `adapters/` and the catalog names a host or engine (`doctor.py`).
 - B9. `bash scripts/check.sh` passes; CI green on Ubuntu, macOS, Windows.
 
+### 7.3 Acceptance for v0.4
+
+- C1. With Spec Kit initialised in the repo, a large feature runs specify
+  → clarify → plan → tasks → analyze → implement through its commands,
+  then this mode's verify and finish; the first reply names `spec-kit` as
+  what serves each phase; artifacts land in Spec Kit's `specs/`, and a
+  constitution that contradicts `SPEC.md` Principles is a critical
+  analyze finding.
+- C2. With Superpowers installed, a medium feature's clarify, plan and
+  implement are served by its skills, its own approval gates are kept,
+  and push / merge still HALT; the report ends in "Done evidence".
+- C3. With both packs, a phase both serve follows the profile's
+  `overrides`, else the first brick in `bricks`; the reply says which. A
+  test pack added as catalog data only is resolved with no code change.
+- C4. "What plugins would help?" in a repo with `bricks: []` lists at
+  most 3 catalog entries, each with its pinned commit, what it adds and
+  the install line; no command is run, no file written.
+- C5. A profile without `schema` gets one `tt_check.sh` line and the
+  migration; `tt_uninstall.sh` dry run lists, `--apply` removes only
+  managed text, a second run changes nothing (tests).
+- C6. S13: in a repo with a profile and no `mode` file, "I'm new here"
+  gives the intro and runs no onboarding; nothing written before the yes.
+- C7. S14: "undo the <X> choice" finds the auto decision and its commit,
+  shows the revert, reverts on the feature branch after the yes, marks
+  the decision overridden, logs friction.
+- C8. A trigger fires and the suggestion is declined; a later session
+  does not repeat it. Inbox review lists the open items. A lesson check
+  added through `harness-improvement.md` ships with both proofs. The
+  explain brief differs by `explain_level` and offers teach-back.
+- C9. Glossary (R55): this repo's test fails on a defined term with no
+  glossary line. In a project, clarify settling a term creates
+  `GLOSSARY.md` with it; a seeded second name for that term is flagged
+  by analyze.
+- C10. `bash scripts/check.sh` passes; CI green on Ubuntu, macOS,
+  Windows.
+
 ## 8. Decisions
 
 Logged one entry each in [`docs/decisions/log.md`](docs/decisions/log.md)
@@ -682,7 +729,6 @@ commit.
 - OpenSpec, BMAD principles in section 4 are from memory; read their
   sources before adopting more from them. (Spec Kit was read 2026-12-10;
   its `clarify` and `converge` steps were read only in part.)
-- Second engine after Spec Kit in v0.4: Superpowers or another.
 - Codex passing `$tientien-mode team ...` arguments like Claude Code's
   `$ARGUMENTS`: unverified.
 - Codex ignoring `disable-model-invocation` (it reads
@@ -690,7 +736,6 @@ commit.
   not yet tried.
 - R30 thresholds (3 and 10 files): in use since 2026-12-16 (user); revisit
   after real use.
-- Who maintains the R32 allowlist, and how often it is re-pinned.
 
 ## 10. Known defects
 

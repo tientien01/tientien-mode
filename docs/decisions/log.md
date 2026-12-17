@@ -93,3 +93,31 @@ a requirement also changes `SPEC.md` in the same commit.
   named large signal. Found by v0.3 acceptance B3: a new CLI flag on a
   milestone sized medium went large. Rejected: keep R30 as written (most
   user-visible features become large).
+- 2026-12-17 (user): the Codex acceptance runs (v0.2 A4, v0.3 B1–B9 on
+  Codex) wait until the user has a Codex subscription again; the user
+  runs them. v0.4 does not wait for them.
+- 2026-12-17 (auto): v0.2 and v0.3 close on Claude Code and move to
+  `docs/plans/completed/`; every Codex run left open moves to one plan,
+  `docs/plans/active/codex-acceptance.md`, so the open work is in one
+  place and the finished plans stop showing as open. v0.3 ships as
+  0.3.0, as v0.2 shipped as 0.2.0 with A4 on Codex open.
+- 2026-12-17 (user): Cursor and Gemini CLI host adapters leave v0.4; no
+  milestone holds them yet.
+- 2026-12-17 (user): v0.4 plan approved (Gate 1) with acceptance C1–C10
+  (`SPEC.md` 7.3). Engines are data: one catalog shape for every pack,
+  proved with Spec Kit and Superpowers, and the same entries feed R32.
+  Rejected: picking one "second engine" — the goal is any pack plus a
+  recommendation when none fits.
+- 2026-12-17 (user): explain level (R23) stays; v0.4 only accepts it.
+- 2026-12-17 (user): glossary in two tiers — `GLOSSARY.md` for this repo
+  first, and R55 for users' projects (created at the first settled term,
+  checked by analyze). Source: Matt Pocock's domain-modeling skills.
+- 2026-12-17 (user): where Spec Kit serves, its `specs/` and constitution
+  are used; a constitution that contradicts `SPEC.md` Principles is a
+  critical analyze finding. Rejected: forcing Spec Kit into `docs/specs/`
+  (breaks on its upgrades; against P18).
+- 2026-12-17 (user): the inbox (R14) is the open "Needs your input" lines
+  plus unreviewed friction lines; no inbox file. Rejected: a separate
+  `inbox.md` (the same items in two places).
+- 2026-12-17 (user): the repo owner keeps R32's recommendable entries,
+  re-pinned when a release is cut; doctor fails on one without a commit.
