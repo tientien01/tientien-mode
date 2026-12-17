@@ -126,3 +126,10 @@ a requirement also changes `SPEC.md` in the same commit.
   Rejected: holding v0.4 until C2 passes (everything else had passed).
 - 2026-12-17 (auto): v0.4 closes on Claude Code as 0.4.0 and moves to
   `docs/plans/completed/`, as v0.3 did.
+- 2026-12-18 (auto): a brick's skill wins over the size tier's artifacts.
+  A park before the plan phase writes only the question, and resume
+  starts the first phase without its own artifact. Found in v0.4.1: after
+  a parked `SPEC.md` conflict, the template plan made Superpowers' plan
+  and implement look done (0 of 2 runs started them; 2 of 2 after).
+  Rejected: a Superpowers-only note in the catalog (any pack with its own
+  artifacts would hit it).

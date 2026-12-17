@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (v0.4.1)
+
+- Superpowers accepted on Claude Code (C2). A question parked before the
+  plan phase no longer fills the plan from the template, and resuming
+  starts the first phase without its own artifact with the brick's
+  skill. A brick's design doc and plan stand in for the size tier's.
+
 ## 0.4.0 — 2026-12-17
 
 Engines as data, lifecycle, learning, glossary (SPEC section 7, v0.4).
