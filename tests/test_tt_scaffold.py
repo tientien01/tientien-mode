@@ -14,6 +14,7 @@ SCRIPT = SKILL / "scripts/tt_scaffold.sh"
 CHECK = SKILL / "scripts/tt_check.sh"
 
 PROFILE = """\
+schema: 1
 project: Demo App
 language: {chat: vi, files: en}
 authority: [SPEC.md, AGENTS.md]

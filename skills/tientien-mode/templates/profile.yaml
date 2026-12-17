@@ -1,5 +1,6 @@
 # tientien-mode project profile: everything project-specific the portable
 # core needs. Written by playbooks/init.md; edit freely.
+schema: 1 # profile format version; tt_check.sh names the upgrade when it changes
 project: <name>
 language:
   chat: en # replies to the user

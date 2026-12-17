@@ -152,6 +152,17 @@ if ! load_profile; then
   exit 1
 fi
 
+# SPEC R37: the profile's format version. Never edits the profile: it names
+# the upgrade for the user (or the agent, after the user's yes) to apply.
+SCHEMA=1
+schema=$(get schema)
+case $schema in
+  '') problem "profile: no \`schema\` (written before v0.4); upgrade: add \`schema: $SCHEMA\` as the first line (SPEC R37)" ;;
+  "$SCHEMA") ;;
+  *[!0-9]*) problem "profile: \`schema\` must be a whole number, not \`$schema\`" ;;
+  *) [ "$schema" -gt "$SCHEMA" ] && problem "profile: \`schema: $schema\` is newer than this tientien-mode knows ($SCHEMA); update the plugin" ;;
+esac
+
 for key in done authority plans language bricks; do
   [ -n "$(type_of "$key")" ] || problem "profile: missing \`$key\`"
 done
