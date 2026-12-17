@@ -123,8 +123,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 | None (fallbacks) | Full: every capability works with `bricks: []` |
 | ECC | Mapped in `catalog/bricks.yaml` |
 | Codex (as second model) | Mapped; starts only per mode rules and the profile's data consent (R35) |
-| Spec Kit | Mapped (v0.4, `v1.5.1`): serves the spec-driven phases ([prior art 4.4](docs/research/prior-art.md)) when its skills are in the repo; its `specs/` and constitution are used where it serves. Not yet accepted (C1) |
-| Superpowers | Mapped (v0.4, `22f0b46`): clarify, plan, implement, debug, verify, review; not finish (it merges or pushes itself). Not yet accepted (C2) |
+| Spec Kit | Mapped (v0.4, `v1.5.1`): serves the spec-driven phases ([prior art 4.4](docs/research/prior-art.md)) when its skills are in the repo; its `specs/` and constitution are used where it serves. Accepted on Claude Code (C1); implement may still run by hand |
+| Superpowers | Mapped (v0.4, `22f0b46`): clarify, plan, implement, debug, verify, review; not finish (it merges or pushes itself). Not accepted: its skills were not started in the C2 runs |
 | Others | A catalog entry each, no code change: one entry shape for every pack, checked by `doctor.py` ([how to map a pack](docs/map-a-pack.md)) |
 
 ### 5.3 Non-goals
