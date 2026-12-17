@@ -101,7 +101,7 @@ bricks:
       network: [github.com]
       files: [.specify/, .claude/skills/speckit-*/]
     notes: >-
-      Read 2026-12-18 at v1.5.1 (docs/research/prior-art.md 4.4). Its
+      Read 2026-12-17 at v1.5.1 (docs/research/prior-art.md 4.4). Its
       features live in specs/<NNN-name>/ and its constitution in
       .specify/memory/constitution.md; both are kept where it serves (P18):
       the constitution must agree with SPEC.md Principles. It has no
@@ -123,7 +123,7 @@ bricks:
       network: []
       files: []
     notes: >-
-      Read 2026-12-18 at 22f0b46 (docs/research/prior-art.md 4.4). Its
+      Read 2026-12-17 at 22f0b46 (docs/research/prior-art.md 4.4). Its
       design docs and plans live in docs/superpowers/; the plan file in the
       profile's `plans` links them. Its SessionStart text asks for a skill
       before any reply; this mode's router still wins (P4).
