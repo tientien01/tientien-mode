@@ -23,4 +23,19 @@ has a profile. SPEC R14. Read-only: it proposes, the user picks.
    `SPEC.md`).
 3. End with "Reply 1, 2 or 3, or name another task." Change nothing.
 
-Done check: three moves, each tied to a source read in step 1.
+## Inbox review
+
+On "inbox", "what needs my input?" or `tt-inbox`: the inbox is every open
+item under `## Needs your input` in the profile's `plans` folder, plus the
+friction lines after the last `reviewed` line (SPEC R14); no file of its
+own. List them, count first. Then walk them one at a time, oldest first:
+the item, its options and recommendation; the user answers or skips.
+Record an answer on its line (`Answered YYYY-MM-DD: …`, the box ticked)
+and act on it only through the route it needs. Friction lines are only
+read here; when the walk ends, append the `reviewed` line
+(`templates/friction.md`) and offer `playbooks/harness-improvement.md`
+if a signal repeats.
+
+Done check: three moves, each tied to a source read in step 1; an inbox
+review answered or skipped every item and wrote only answers and the
+`reviewed` line.

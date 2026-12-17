@@ -7,8 +7,17 @@ Runs only when the user asks to improve the harness. Always Gate 1.
    adapter in `adapters/hosts/`) into Accepted / Rejected / Backlog.
    Keep a lesson only if it recurred at least twice and will still hold in six
    months. No transcript evidence → stop and ask for the failing example.
-2. For each accepted lesson, follow `cap:harness-lesson`; without it:
-   baseline, earliest gap, If/then hypothesis, one intervention per change.
+2. For each accepted lesson, follow `cap:harness-lesson`; without it,
+   write one proposal (SPEC R27) with every field:
+   - Baseline: the friction lines and transcript quotes, dated;
+   - Earliest gap, one of Context, Capability, Domain owner, Authority,
+     Proof, Environment;
+   - `If <change> at <owner>, then <observable effect>, because
+     <mechanism>`;
+   - Removal condition: when the change should be taken out;
+   - Status: `pending fresh rerun` until a rerun in a fresh session, then
+     `keep`, `revise` or `remove` with the rerun's evidence.
+   One intervention per change.
 3. Fix at the highest level that works: structure or types → a test or lint
    rule → a hook (`cap:hook-authoring`, only with the user's OK) → prose in
    `AGENTS.md` or this file, last and only for judgment calls.
@@ -18,6 +27,9 @@ Runs only when the user asks to improve the harness. Always Gate 1.
    Propose moving it into the plugin only when it has caught the mistake
    it targets in real use and the same friction is logged in two or more
    projects, or when the user asks; that move follows this playbook again.
-4. Proof: the new check fails on the real past mistake and passes on correct
-   code. Then report `pending fresh rerun`; never claim the harness improved
+4. Proof (SPEC R28): a lesson encoded as a check ships with a positive
+   proof (a correct case passes) and a negative proof (the past mistake
+   fails), and the failure message names the rule and its source (for
+   example `SPEC R8: commit on the default branch (friction 2026-12-10)`).
+   Then report `pending fresh rerun`; never claim the harness improved
    without a rerun in a fresh session.

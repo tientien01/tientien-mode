@@ -64,7 +64,7 @@ profile's `routes` rows.
 |---|---|---|
 | Empty repo, or "I want to build X" (S1) | W3 → W1 | `playbooks/start.md` |
 | Code but no profile, or "what is this repo?" (S2) | W2 | `playbooks/adopt.md` |
-| "What next?", or no task in a repo with a profile and a `mode` file (S11) | - | `playbooks/next.md` |
+| "What next?", "inbox", or no task in a repo with a profile and a `mode` file (S11) | - | `playbooks/next.md` |
 | Build, change, refactor, upgrade, add tests (S4–S6, S20, S21) | W1 | `cap:clarify` by size → `cap:specify` … `cap:finish` |
 | Something broken, flaky, slow, "which commit?" (S3, S16) | W4 → W1 | `cap:debug`, then W1 |
 | How does X work, what does a change affect, why (S7) | W2 | `cap:explore`; for the human `cap:explain` |
