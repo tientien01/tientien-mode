@@ -124,7 +124,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 | ECC | Mapped in `catalog/bricks.yaml` |
 | Codex (as second model) | Mapped; starts only per mode rules and the profile's data consent (R35) |
 | Spec Kit | Mapped (v0.4, `v1.5.1`): serves the spec-driven phases ([prior art 4.4](docs/research/prior-art.md)) when its skills are in the repo; its `specs/` and constitution are used where it serves. Accepted on Claude Code (C1); implement may still run by hand |
-| Superpowers | Mapped (v0.4, `22f0b46`): clarify, plan, implement, debug, verify, review; not finish (it merges or pushes itself). Not accepted: its skills were not started in the C2 runs |
+| Superpowers | Mapped (v0.4, `22f0b46`): clarify, plan, implement, debug, verify, review; not finish (it merges or pushes itself). Not accepted: its skills were not started in the C2 runs; investigated in v0.4.1 |
 | Others | A catalog entry each, no code change: one entry shape for every pack, checked by `doctor.py` ([how to map a pack](docs/map-a-pack.md)) |
 
 ### 5.3 Non-goals
@@ -622,7 +622,8 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 | v0.1.1 | Fixes from the 2026-12-10 review (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Done (2026-12-16) |
 | v0.2 | Onboarding and intent: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Done on Claude Code (2026-12-16); Codex runs open ([`codex-acceptance.md`](docs/plans/active/codex-acceptance.md)) |
 | v0.3 | Spec-driven flow and routing: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Done on Claude Code (2026-12-16); Codex runs open |
-| **v0.4** | **Engines as data**: one catalog shape for every pack, proved with Spec Kit and Superpowers; R32 plugin recommendation from the same entries; R55 glossary; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Next |
+| v0.4 | Engines as data: one catalog shape for every pack, proved with Spec Kit and Superpowers; R32 plugin recommendation from the same entries; R55 glossary; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Done on Claude Code (2026-12-17); C2 not accepted (Superpowers mapped, not accepted); Codex runs open |
+| **v0.4.1** | **Superpowers start**: find why its skills were not started in the C2 runs (its SessionStart text, the router, or headless mode), fix what is ours, rerun C2 ([`v0.4.1-superpowers-start.md`](docs/plans/active/v0.4.1-superpowers-start.md)) | Next |
 | v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | After feature set is judged complete |
 
 ### 7.1 Acceptance for v0.2
@@ -688,6 +689,8 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 - C2. With Superpowers installed, a medium feature's clarify, plan and
   implement are served by its skills, its own approval gates are kept,
   and push / merge still HALT; the report ends in "Done evidence".
+  Not met in v0.4: shipped with Superpowers mapped, not accepted (user,
+  2026-12-17); carried to v0.4.1.
 - C3. With both packs, a phase both serve follows the profile's
   `overrides`, else the first brick in `bricks`; the reply says which. A
   test pack added as catalog data only is resolved with no code change.
