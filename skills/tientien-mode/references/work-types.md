@@ -21,7 +21,8 @@ counts as done, and the gate (SPEC R47–R48). Each `cap:<id>` resolves in
 
 By size (`references/agents.md`): small W1 skips specify, plan, tasks and
 analyze (the task and its acceptance are the spec); medium keeps them in
-one plan file; large adds a spec folder and runs analyze before
+one plan file (a brick's own artifacts stand in where its skill serves a
+phase, `references/agents.md`); large adds a spec folder and runs analyze before
 implement.
 
 ## Situations

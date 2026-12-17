@@ -65,6 +65,12 @@ starting tier: raise it only for a large signal you name, never lower it.
 
 The profile's `size_tiers` (`{small: 3, large: 10}`) overrides the counts.
 
+These are the fallbacks' artifacts. When a brick's skill serves clarify,
+specify or plan, it is started and its own artifacts (its design doc, its
+plan) stand in for those sections; the plan file links them. Size never
+skips a resolved candidate, and an answer to a parked question is not
+that skill's clarify.
+
 ## Evidence
 
 A finding is accepted when it carries one of: a test or reproducible

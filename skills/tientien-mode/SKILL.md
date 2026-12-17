@@ -20,7 +20,10 @@ over anything here.
   code `playbooks/adopt.md`; otherwise `playbooks/init.md`, then the task.
 - Templates: the profile's `templates`, else this folder's `templates/`.
 - Before resuming work, read the active plan for the task in the profile's
-  `plans` folder; injected session state only lists the plans.
+  `plans` folder; injected session state only lists the plans. Resume
+  the chain at the first phase without its own artifact and start that
+  phase's resolved candidate; a plan file holding only a parked question
+  has done no phase.
 - First reply (SPEC R3), one short line each, then proceed: mode; goal;
   smallest change that meets it; work type and route (table below); size tier and risk
   tier (`references/agents.md`); intent check (ran, or why skipped); what
