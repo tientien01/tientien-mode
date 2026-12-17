@@ -3,10 +3,25 @@
 # This repo's dev check (tt-doctor) checks this file's shape and fails when a
 # brick name or host term leaks.
 #
+# A pack (engine, brick) is data: one entry under `bricks` plus its lines in
+# `capabilities` and `helpers`. Adding one needs no code (SPEC section 5.2,
+# docs/map-a-pack.md).
+#
+# bricks.<name>.source: plugin (installed into the host) | repo (skills or
+#   commands a tool writes into the project, e.g. by an init command)
 # bricks.<name>.names: prefixes or skill names that mark this brick's
-#   skills or agents (never a folder: SPEC R34)
+#   skills, agents or commands in the session (never a folder: SPEC R34)
 # bricks.<name>.plugin: the plugin's manifest name, matched by
-#   playbooks/plugins.md (SPEC R31)
+#   playbooks/plugins.md (SPEC R31); required for `source: plugin`
+# bricks.<name>.gates: {keeps: [...], replaced: [...]}: the pack's own gates
+#   kept (intent, design) and replaced by core/autonomy.md (commit, plan
+#   approval) (SPEC R6, P18)
+# bricks.<name>.profile: values init proposes when the brick is chosen
+#   (e.g. its specs folder, its constitution as an authority file)
+# Recommendable (SPEC R32), all four or none:
+#   repository, commit (pinned, re-pinned when a release is cut), install
+#   (the line the user runs; never run by the agent), adds (what it brings
+#   beyond skills: hooks, mcp, packages, network, files)
 # bricks.<name>.second_model: true when the brick runs another vendor's model
 #   (no candidate starts it with `start: model`: SPEC R18, checked by tt-doctor)
 # bricks.<name>.provider: who receives the diffs; the brick runs only when the
@@ -28,7 +43,7 @@
 #     hosts: hosts it was checked on (keys of `hosts`)
 #     when:  optional; every key must match: stack (one of the profile's
 #            `stack`), flag (implement: change | preserving), action
-#            (session: save | resume)
+#            (session: save | resume), mode (solo | team: the current mode)
 #     chain: optional, instead of kind/use: [{kind, use}, ...] run in order
 #     notes: optional, how this mode's gates apply to it
 # helpers.<id>: tools a route or role may call that are not phases; same
@@ -37,12 +52,16 @@
 # Resolution is an agent step (SPEC R10): a candidate resolves when its brick
 # is in the profile's `bricks`, the current host is in `hosts`, `when`
 # matches, and its skill, agent or command is listed in this session. The
-# profile's `overrides` (capability -> use) wins for that project.
+# profile's `overrides` (capability -> use) wins for that project. Two
+# bricks serving one phase: the one listed first in the profile's `bricks`
+# wins (its candidates in this file's order); the first reply names it.
 
 bricks:
   ecc:
+    source: plugin
     plugin: ecc
     names: ["ecc:", "gateguard"]
+    gates: {keeps: [intent, design], replaced: [plan approval, commit]}
     notes: >-
       ECC's gateguard hook denies the first Write/Edit of every new or
       untouched file once, by design, even when its facts were stated
@@ -53,16 +72,63 @@ bricks:
       gates are replaced by core/autonomy.md; its intent and design gates
       are kept (SPEC R6, P18).
   codex-plugin:
+    source: plugin
     plugin: codex
     names: ["codex:", "/codex:"]
     second_model: true
     provider: openai
     notes: The Codex plugin inside Claude Code; see adapters/second-model/openai.md.
   repository-harness:
+    source: repo
     names: ["improve-harness"]
     notes: >-
       Its skills are vendored under .agents/skills/; Claude Code does not
       load them as skills, so read the SKILL.md file directly.
+  spec-kit:
+    source: repo
+    names: ["speckit-", "speckit."]
+    gates:
+      keeps: [constitution (analyze conflicts are critical), clarify questions]
+      replaced: [commit]
+    profile: {specs: specs, authority: [.specify/memory/constitution.md]}
+    repository: https://github.com/github/spec-kit
+    commit: 76b80b5f439b7413978c2b28c752a09f92918b3e # v1.5.1
+    install: uvx --from git+https://github.com/github/spec-kit.git@v1.5.1 specify init --here --integration claude
+    adds:
+      hooks: [] # only extensions add hooks (.specify/extensions.yml)
+      mcp: []
+      packages: [specify-cli (uv, Python 3.11+)]
+      network: [github.com]
+      files: [.specify/, .claude/skills/speckit-*/]
+    notes: >-
+      Read 2026-12-18 at v1.5.1 (docs/research/prior-art.md 4.4). Its
+      features live in specs/<NNN-name>/ and its constitution in
+      .specify/memory/constitution.md; both are kept where it serves (P18):
+      the constitution must agree with SPEC.md Principles. It has no
+      verify, review or finish step; this mode's run after it.
+  superpowers:
+    source: plugin
+    plugin: superpowers
+    names: ["superpowers:"]
+    gates:
+      keeps: [brainstorming design approval (HARD-GATE), systematic-debugging phases]
+      replaced: [plan review (Gate 1), commit, finishing menu (merge, push)]
+    repository: https://github.com/obra/superpowers
+    commit: 22f0b463e7a5e579904dd6211a520321035526f7 # 7.0.2, official marketplace pin
+    install: /plugin install superpowers@claude-plugins-official
+    adds:
+      hooks: [SessionStart (injects its using-superpowers skill)]
+      mcp: []
+      packages: []
+      network: []
+      files: []
+    notes: >-
+      Read 2026-12-18 at 22f0b46 (docs/research/prior-art.md 4.4). Its
+      design docs and plans live in docs/superpowers/; the plan file in the
+      profile's `plans` links them. Its SessionStart text asks for a skill
+      before any reply; this mode's router still wins (P4).
+      finishing-a-development-branch runs merge or push itself, so it
+      serves no phase here.
 
 runtimes:
   codex:
@@ -79,31 +145,43 @@ capabilities:
     fallback: fallbacks/clarify/SKILL.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:intent-driven-development", start: model, hosts: [claude-code]}
+      - {brick: spec-kit, kind: skill, use: "speckit-clarify", start: model, hosts: [claude-code], notes: "Clarifies a written spec: runs after speckit-specify."}
+      - {brick: superpowers, kind: skill, use: "superpowers:brainstorming", start: model, hosts: [claude-code], notes: "Its design-doc approval (HARD-GATE) is kept; commit the doc per Gate 2; its hand-off goes to cap:plan."}
   specify:
     fallback: fallbacks/specify/SKILL.md
-    candidates: []
+    candidates:
+      - {brick: spec-kit, kind: skill, use: "speckit-specify", start: model, hosts: [claude-code], notes: "Feature folder in specs/; no branch unless its git extension is installed."}
   plan:
     fallback: fallbacks/plan/SKILL.md
     candidates:
       - {brick: ecc, kind: command, use: "ecc:plan", start: model, hosts: [claude-code], notes: "Its wait-for-confirm is replaced by Gate 1 (core/autonomy.md)."}
+      - {brick: spec-kit, kind: skill, use: "speckit-plan", start: model, hosts: [claude-code]}
+      - {brick: superpowers, kind: skill, use: "superpowers:writing-plans", start: model, hosts: [claude-code], notes: "Its plan review is Gate 1; its execution choice is cap:implement."}
   tasks:
     fallback: fallbacks/tasks/SKILL.md
-    candidates: []
+    candidates:
+      - {brick: spec-kit, kind: skill, use: "speckit-tasks", start: model, hosts: [claude-code]}
   analyze:
     fallback: fallbacks/analyze/SKILL.md
-    candidates: []
+    candidates:
+      - {brick: spec-kit, kind: skill, use: "speckit-analyze", start: model, hosts: [claude-code], notes: "Constitution conflicts are critical, as in R44."}
   implement:
     fallback: fallbacks/implement/SKILL.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:tdd-workflow", start: model, hosts: [claude-code], when: {flag: change}, notes: "Skip its checkpoint commits; commit per Gate 2 after the done command passes."}
       - {brick: ecc, kind: agent, use: "ecc:refactor-cleaner", start: model, hosts: [claude-code], when: {flag: preserving}}
+      - {brick: spec-kit, start: model, hosts: [claude-code], chain: [{kind: skill, use: "speckit-implement"}, {kind: skill, use: "speckit-converge"}], notes: "Repeat the chain until converge reports Converged; commit per Gate 2."}
+      - {brick: superpowers, kind: skill, use: "superpowers:executing-plans", start: model, hosts: [claude-code], when: {mode: solo}, notes: "Loads its test-driven-development; skip its per-step commits, commit per Gate 2."}
+      - {brick: superpowers, kind: skill, use: "superpowers:subagent-driven-development", start: model, hosts: [claude-code], when: {mode: team}, notes: "Its implementer subagents commit: team mode only (R18, R19)."}
   debug:
     fallback: fallbacks/debug/SKILL.md
-    candidates: []
+    candidates:
+      - {brick: superpowers, kind: skill, use: "superpowers:systematic-debugging", start: model, hosts: [claude-code]}
   verify:
     fallback: fallbacks/verify/SKILL.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:verification-loop", start: model, hosts: [claude-code]}
+      - {brick: superpowers, kind: skill, use: "superpowers:verification-before-completion", start: model, hosts: [claude-code]}
   review:
     fallback: fallbacks/review/SKILL.md
     runs: all
@@ -116,6 +194,7 @@ capabilities:
       - {brick: ecc, kind: agent, use: "ecc:code-reviewer", start: model, hosts: [claude-code]}
       - {brick: ecc, kind: agent, use: "ecc:silent-failure-hunter", start: model, hosts: [claude-code]}
       - {brick: ecc, kind: agent, use: "ecc:pr-test-analyzer", start: model, hosts: [claude-code]}
+      - {brick: superpowers, kind: skill, use: "superpowers:requesting-code-review", start: model, hosts: [claude-code]}
   security-review:
     fallback: fallbacks/review/SKILL.md
     runs: all

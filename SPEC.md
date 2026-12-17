@@ -121,11 +121,11 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 | Engine | Level |
 |---|---|
 | None (fallbacks) | Full: every capability works with `bricks: []` |
-| ECC | Mapped in `catalog/bricks.yaml` (the only engine mapped today) |
+| ECC | Mapped in `catalog/bricks.yaml` |
 | Codex (as second model) | Mapped; starts only per mode rules and the profile's data consent (R35) |
-| Spec Kit | v0.4: serves the spec-driven phases ([prior art 4.3](docs/research/prior-art.md)) when installed; its `specs/` and constitution are used where it serves |
-| Superpowers | v0.4: mapped to phase capabilities (R9), with Spec Kit the proof that any pack is catalog data |
-| Others | A catalog entry each, no code change (v0.4 shape) |
+| Spec Kit | Mapped (v0.4, `v1.5.1`): serves the spec-driven phases ([prior art 4.4](docs/research/prior-art.md)) when its skills are in the repo; its `specs/` and constitution are used where it serves. Not yet accepted (C1) |
+| Superpowers | Mapped (v0.4, `22f0b46`): clarify, plan, implement, debug, verify, review; not finish (it merges or pushes itself). Not yet accepted (C2) |
+| Others | A catalog entry each, no code change: one entry shape for every pack, checked by `doctor.py` ([how to map a pack](docs/map-a-pack.md)) |
 
 ### 5.3 Non-goals
 
@@ -195,7 +195,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   profile's `bricks`, runs on the current host, matches `when`, and is
   available in the session; review capabilities run **every** matching
   candidate. None → the fallback. The profile may override candidates per
-  project.
+  project. Two bricks serving one phase: the profile's `overrides`, else
+  the brick listed first in its `bricks`; the first reply names it (C3).
 - R11. Only `catalog/bricks.yaml` and the host / second-model adapters
   (R34) name engines or hosts; `doctor.py` fails otherwise (R40).
 - R31. **Discover installed plugins** at init and on request: per host

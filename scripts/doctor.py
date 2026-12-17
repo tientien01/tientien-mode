@@ -18,7 +18,9 @@ checks the shipped files themselves, run by scripts/check.sh and CI:
    catalog; the catalog's shape holds (SPEC R9, R10): known keys, `kind`,
    `start`, `hosts`, `when` keys and values, chains, declared bricks;
    every capability names a fallback file that exists and has a
-   `## Done check` (R33).
+   `## Done check` (R33). Each pack's entry is complete: `source`,
+   `names`, `plugin` for a plugin, `gates`, all of repository / commit /
+   install / adds or none (R32), and it serves something.
 5. SPEC R40, over every shipped text file: no default branch name; no one
    user's consent or home folder; a host's terms only in that host's
    adapter (`adapters/hosts/<host>.md`, or `adapters/second-model/<p>.md`
@@ -106,7 +108,67 @@ CAPABILITY_KEYS = {"fallback", "runs", "candidates"}
 KINDS = {"skill", "agent", "command"}
 STARTS = {"model", "user", "ask"}
 # SPEC R10: `when` keys and the values the router can match them against
-WHEN = {"stack": None, "flag": {"change", "preserving"}, "action": {"save", "resume"}}
+WHEN = {
+    "stack": None,
+    "flag": {"change", "preserving"},
+    "action": {"save", "resume"},
+    "mode": {"solo", "team"},
+}
+# A pack's entry (engines as data, SPEC section 5.2, R31, R32)
+BRICK_KEYS = {
+    "source",
+    "plugin",
+    "names",
+    "gates",
+    "profile",
+    "second_model",
+    "provider",
+    "notes",
+    *("repository", "commit", "install", "adds"),
+}
+SOURCES = {"plugin", "repo"}
+RECOMMEND = ("repository", "commit", "install", "adds")
+ADDS = {"hooks", "mcp", "packages", "network", "files"}
+COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
+
+
+def brick_problems(name: str, b: Any, served: set[str]) -> list[str]:
+    """One pack's entry: how it is recognised, its gates, and, when it may be
+    recommended (R32), its pinned commit, install line and what it adds."""
+    where = f"catalog: brick `{name}`"
+    if not isinstance(b, dict):
+        return [f"{where} must be a mapping"]
+    problems = [f"{where}: unknown key `{k}`" for k in sorted(set(b) - BRICK_KEYS)]
+    if b.get("source") not in SOURCES:
+        problems.append(f"{where}: `source` must be one of {sorted(SOURCES)}")
+    if b.get("source") == "plugin" and not b.get("plugin"):
+        problems.append(f"{where}: `source: plugin` needs `plugin` (its manifest name)")
+    names = b.get("names")
+    if not isinstance(names, list) or not names:
+        problems.append(f"{where}: `names` lists how its skills are recognised (R34)")
+    gates = b.get("gates")
+    if gates is not None and (
+        not isinstance(gates, dict) or set(gates) - {"keeps", "replaced"}
+    ):
+        problems.append(f"{where}: `gates` is {{keeps: [...], replaced: [...]}}")
+    present = [k for k in RECOMMEND if k in b]
+    if present and len(present) < len(RECOMMEND):
+        missing = ", ".join(f"`{k}`" for k in RECOMMEND if k not in b)
+        problems.append(
+            f"{where}: recommendable needs all four; missing {missing} (R32)"
+        )
+    if "commit" in b and not COMMIT.match(str(b["commit"])):
+        problems.append(f"{where}: `commit` must be a pinned hash, not `{b['commit']}`")
+    adds = b.get("adds")
+    if adds is not None and (
+        not isinstance(adds, dict)
+        or set(adds) != ADDS
+        or not all(isinstance(v, list) for v in adds.values())
+    ):
+        problems.append(f"{where}: `adds` lists each of {sorted(ADDS)} (R32)")
+    if name not in served:
+        problems.append(f"{where} serves no capability or helper")
+    return problems
 
 
 def candidate_problems(
@@ -216,6 +278,18 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
         f"catalog: `{h}` is both a capability and a helper"
         for h in sorted(set(caps) & set(helpers))
     ]
+    entries = [
+        *(
+            c
+            for e in caps.values()
+            if isinstance(e, dict)
+            for c in e.get("candidates") or []
+        ),
+        *(c for cs in helpers.values() if isinstance(cs, list) for c in cs),
+    ]
+    served = {str(c.get("brick")) for c in entries if isinstance(c, dict)}
+    for brick, b in bricks.items():
+        problems += brick_problems(brick, b, served)
     names = [n for b in bricks.values() for n in (b or {}).get("names") or []]
     for doc in portable_files(skill):
         if not doc.is_file():

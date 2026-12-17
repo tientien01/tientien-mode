@@ -38,7 +38,7 @@ exist. Add the line in the same commit as the term.
 | **phase** (also: workflow phases, capability) | A step of the workflow that a brick or a fallback serves, named `cap:<id>`. | `SPEC.md` R9, `S/catalog/bricks.yaml` |
 | **phase chain** (also: chain) | The phases a work type runs in order; a candidate may also be a chain of skills. | `SPEC.md` R9, R10 |
 | **catalog** | `bricks.yaml`: bricks, hosts, capabilities and their candidates; the only portable file that names engines. | `S/catalog/bricks.yaml`, `SPEC.md` R11 |
-| **brick** (also: engine, pack, skill pack) | An installed plugin or set of skills or commands that can serve phases. | `S/catalog/bricks.yaml`, `SPEC.md` section 5.2 |
+| **brick** (also: engine, pack, skill pack) | An installed plugin, or skills or commands written into the repo, that can serve phases; one catalog entry each, no code. | `S/catalog/bricks.yaml`, `SPEC.md` section 5.2, `docs/map-a-pack.md` |
 | **candidate** | One skill, agent, command or chain that may serve a capability, with `kind`, `hosts`, `when`. | `SPEC.md` R10 |
 | **resolve** | Pick the first candidate whose brick is in the profile, runs on this host, matches `when` and is in the session; review runs every match. | `SPEC.md` R10 |
 | **fallback** | The built-in playbook for a phase when no candidate resolves; the floor, never the goal. | `SPEC.md` R33, P18 |
