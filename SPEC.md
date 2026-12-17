@@ -3,7 +3,8 @@
 Status: Draft v3 (2026-12-10). Product authority for this repo: when code,
 README or design notes disagree with this file, this file wins until it is
 changed. Design rationale and history live in `docs/design.md`; the
-current execution plan lives in `docs/plans/active/`.
+current execution plan lives in `docs/plans/active/`; each term this file
+defines has one line in [`GLOSSARY.md`](GLOSSARY.md) (R55).
 
 ## 1. Purpose
 
@@ -469,7 +470,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   file (P9). Analyze (R44) flags a second name for a glossary term and a
   term used against its definition; an R17 trigger (one concept named
   two ways) suggests it; join (R38) shows it. This repo keeps its own
-  `GLOSSARY.md`, and a test fails on a defined term without a line.
+  `GLOSSARY.md`, and a test fails on a defined term without a line
+  (`tests/test_glossary.py`).
 
 ### 6.11 Hosts, data and lifecycle
 

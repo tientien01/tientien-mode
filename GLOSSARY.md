@@ -1,0 +1,111 @@
+# Glossary
+
+One line per term this repo defines: one name per concept, used the same
+in `SPEC.md`, plans, code and prompts (SPEC R55). `S/` stands for
+`skills/tientien-mode/`. `tests/test_glossary.py` fails when a term
+`SPEC.md` sections 2–6 defines in bold, or a capability id in the
+catalog, has no line here, and when a line names a file that does not
+exist. Add the line in the same commit as the term.
+
+## Contract and gates
+
+| Term | Meaning | Defined in |
+|---|---|---|
+| **principle** (also: P1–P20) | A rule of the core, each with what enforces it; one with no enforcement is a wish. | `SPEC.md` section 3 |
+| **Principles** (also: project principles) | The MUST/SHOULD section of a project's `SPEC.md`, with a version line; plan and analyze check against it. | `SPEC.md` R41 |
+| **authority** (also: authority file) | The files the profile's `authority` lists; they win over this core and engine defaults. | `S/core/autonomy.md`, `SPEC.md` P4 |
+| **PROCEED** | Reversible work done without asking, then logged as an auto decision. | `S/core/autonomy.md` |
+| **PARK** | A question for the user written to "Needs your input"; independent work continues. | `S/core/autonomy.md` |
+| **HALT** | Stop and wait: push, PR, merge, tags, outward messages, irreversible actions. | `S/core/autonomy.md` |
+| **ask gate** | The three checks a question must survive before it reaches the user. | `S/core/autonomy.md` |
+| **Gate 1** (also: plan approval) | The user approves the plan; only for authority-touching or `large` work. | `S/core/autonomy.md` |
+| **Gate 2** (also: commit rule) | Commit only on a feature branch, after the done command passes, one logical step each. | `S/core/autonomy.md`, `SPEC.md` R8 |
+| **auto decision** | A choice the agent took alone, logged as `YYYY-MM-DD (auto): …` with its commits so it can be undone. | `SPEC.md` R7, R39 |
+| **default branch** | The branch git names as `origin/HEAD`; never committed on, never assumed to be `main`. | `SPEC.md` R8 |
+| **label** (also: measured, inferred, guess) | The tag on every claim: seen in tool output, reasoned, or guessed. | `SPEC.md` P14, `S/core/principles.md` |
+| **evidence level** | Local command, hook, CI file, passing CI run, branch protection; one never proves another. | `SPEC.md` P15 |
+| **done command** | The profile's `done` command; done means it passes. | `SPEC.md` P6, `S/templates/profile.yaml` |
+| **Done evidence** | The closing section of a final report: each item the work type requires, labelled; a missing one makes it `not done: <gap>`. | `SPEC.md` R48 |
+
+## Routing and engines
+
+| Term | Meaning | Defined in |
+|---|---|---|
+| **router** | `SKILL.md`: reads the profile, picks the situation, work type and route. | `S/SKILL.md` |
+| **situation** (also: S1–S21) | What the user is trying to do, detected from the task text and repo state. | `SPEC.md` section 2 |
+| **work type** (also: W1–W8, work types) | The kind of output wanted, with its phase chain, evidence contract and gate. | `SPEC.md` R47, `S/references/work-types.md` |
+| **evidence contract** | What a work type counts as done, and what it does not. | `SPEC.md` R47 |
+| **phase** (also: workflow phases, capability) | A step of the workflow that a brick or a fallback serves, named `cap:<id>`. | `SPEC.md` R9, `S/catalog/bricks.yaml` |
+| **phase chain** (also: chain) | The phases a work type runs in order; a candidate may also be a chain of skills. | `SPEC.md` R9, R10 |
+| **catalog** | `bricks.yaml`: bricks, hosts, capabilities and their candidates; the only portable file that names engines. | `S/catalog/bricks.yaml`, `SPEC.md` R11 |
+| **brick** (also: engine, pack, skill pack) | An installed plugin or set of skills or commands that can serve phases. | `S/catalog/bricks.yaml`, `SPEC.md` section 5.2 |
+| **candidate** | One skill, agent, command or chain that may serve a capability, with `kind`, `hosts`, `when`. | `SPEC.md` R10 |
+| **resolve** | Pick the first candidate whose brick is in the profile, runs on this host, matches `when` and is in the session; review runs every match. | `SPEC.md` R10 |
+| **fallback** | The built-in playbook for a phase when no candidate resolves; the floor, never the goal. | `SPEC.md` R33, P18 |
+| **helper** | A tool a route may call that is not a phase; candidates, no fallback. | `S/catalog/bricks.yaml` |
+| **domain skill** | A skill about a domain (UI, a database, a language); left to the host, never a capability. | `SPEC.md` P20 |
+| **playbook** | A file of steps for a situation (start, adopt, init, next, …). | `S/playbooks/init.md` |
+| **adapter** (also: host adapter) | The one file per host or second-model provider that may use its terms. | `SPEC.md` R34 |
+| **host** | The coding agent the mode runs in. | `SPEC.md` section 5.1 |
+| **host level** (also: full, partial) | How much of the mode a host supports. | `SPEC.md` section 5.1 |
+| **second model** | Another vendor's model run as a brick or role runtime; optional, needs data consent. | `SPEC.md` P19, R35 |
+| **data consent** | The profile's `data_consent`: providers allowed to receive diffs; empty by default. | `SPEC.md` R35 |
+| **size tier** (also: small, medium, large) | How big a change is, by files touched and what it breaks; sets the artifacts and Gate 1. | `SPEC.md` R30, `S/references/agents.md` |
+| **risk tier** | How risky a change is (low, medium, high); decides which roles review it. | `S/references/agents.md` |
+
+## Capabilities
+
+| Term | Meaning | Defined in |
+|---|---|---|
+| **clarify** | The intent interview for a task or project. | `S/fallbacks/clarify/SKILL.md` |
+| **specify** | Write the spec: user stories, acceptance scenarios, requirements. | `S/fallbacks/specify/SKILL.md` |
+| **plan** | Technical plan with a principles check before and after design. | `S/fallbacks/plan/SKILL.md`, `SPEC.md` R42 |
+| **tasks** | `T001 [P] [US1]` task list in phases with checkpoints. | `S/fallbacks/tasks/SKILL.md`, `SPEC.md` R43 |
+| **analyze** | Read-only check across spec, plan and tasks. | `S/fallbacks/analyze/SKILL.md`, `SPEC.md` R44 |
+| **implement** | Task by task, tests first, flag `change` or `preserving`. | `S/fallbacks/implement/SKILL.md`, `SPEC.md` R45 |
+| **debug** | Reproduce, isolate and prove a cause. | `S/fallbacks/debug/SKILL.md` |
+| **verify** | Show each acceptance scenario passing. | `S/fallbacks/verify/SKILL.md`, `SPEC.md` R46 |
+| **review** | Review a diff by risk tier; every matching candidate runs. | `S/fallbacks/review/SKILL.md` |
+| **security-review** | Added when a diff touches input, external calls, paths or secrets. | `S/catalog/bricks.yaml` |
+| **finish** | Close a branch: report, then HALT before push, PR, merge. | `S/fallbacks/finish/SKILL.md` |
+| **explore** | Map code read-only, every claim located. | `S/fallbacks/explore/SKILL.md` |
+| **explain** | A brief for the human, at the profile's explain level. | `S/fallbacks/explain/SKILL.md` |
+| **improve-metric** | Baseline, change, re-measure with the same method. | `S/fallbacks/measure/SKILL.md` |
+| **session** | Save or resume work through files. | `S/fallbacks/session/SKILL.md` |
+| **decide** | Options, criteria, a decision record for the user. | `S/fallbacks/decide/SKILL.md` |
+| **audit** | Located, checked findings on code, not a diff. | `S/fallbacks/audit/SKILL.md` |
+| **document** | Docs checked against the code. | `S/fallbacks/document/SKILL.md` |
+| **operate** | Plan and dry run, HALT, then observe the real environment. | `S/fallbacks/operate/SKILL.md` |
+
+## Project, specs and state
+
+| Term | Meaning | Defined in |
+|---|---|---|
+| **profile** | `.tientien/profile.yaml`: the project's settings (done command, bricks, mode, roles, authority). | `S/templates/profile.yaml` |
+| **mode** (also: solo, team) | Who plays the roles; a personal file under `.tientien/state/`, never changed by the agent. | `SPEC.md` R18–R20, `S/SKILL.md` |
+| **role** (also: Builder, Test-author, Reviewer, Skeptic, Scout) | A contract for one part of the work, mapped to a vendor by the profile. | `SPEC.md` P8, `S/roles/builder.md` |
+| **Lead** | The session that assigns roles, merges workers' worktrees and commits. | `S/core/autonomy.md`, `SPEC.md` R19 |
+| **init** | Detect setup values, confirm them in one "ok?" line, write the profile. | `S/playbooks/init.md`, `SPEC.md` R5 |
+| **intent interview** (also: interview) | One question at a time over a coverage list until the user or the agent says enough. | `SPEC.md` R29 |
+| **intent check** | The first reply's line: the interview ran, or why it was skipped. | `SPEC.md` R3 |
+| **scaffold** (also: base scaffold) | The files onboarding writes, listed in one manifest, after a dry run and a yes. | `SPEC.md` R15, `S/scaffold/manifest.txt` |
+| **marker** (also: marker block) | `<!-- TIENTIEN:BEGIN -->` … `END`: the only text the mode owns in a user's file. | `SPEC.md` R15 |
+| **dry run** | The list of files a write would create, keep or merge, shown before the yes. | `SPEC.md` R16 |
+| **plan file** (also: active plan) | A plan in the profile's `plans` folder; holds Decisions, Needs your input, Progress. | `SPEC.md` R41, `S/templates/plan.md` |
+| **spec folder** | `<specs>/<NNN-short-name>/` for a `large` feature. | `SPEC.md` R41 |
+| **milestone** (also: roadmap, MVP) | A slice of the project `SPEC.md` with stories, `Done when`, size and dependencies; the MVP comes first. | `SPEC.md` R50 |
+| **user story** (also: US1, P1 story) | A story with priority and an independent test. | `SPEC.md` R41 |
+| **acceptance scenario** | Given / When / Then; verify shows each one passing. | `SPEC.md` R41, R46 |
+| **checkpoint** | The end of a task phase or plan phase, where the done command passes. | `SPEC.md` R43, R45 |
+| **Clarifications** | `Q → A` lines with dates, written as the interview goes. | `SPEC.md` R29 |
+| **Assumptions** | Answers the user left to the agent ("you decide"), stated in the spec. | `SPEC.md` R29 |
+| **Needs your input** | The plan section of parked questions, each with options and a recommendation. | `S/core/autonomy.md` |
+| **inbox** | Every open "Needs your input" line in the plans folder plus unreviewed friction; no file of its own. | `SPEC.md` R14 |
+| **friction** | One line per mistake signal in `.tientien/state/friction.md`. | `SPEC.md` R24, `S/templates/friction.md` |
+| **trigger** (also: grow-as-you-go trigger) | A signal that suggests new structure, at most 3 per reply. | `SPEC.md` R17, P9 |
+| **lesson check** | A mistake encoded as a test, script or hook, with a positive and a negative proof. | `SPEC.md` R28, P11 |
+| **explain level** (also: fresher, junior, senior) | The profile's `explain_level`: how the explain brief is pitched. | `SPEC.md` R23 |
+| **teach-back** | Optional questions after an explain brief that check the human understood. | `S/fallbacks/explain/SKILL.md` |
+| **coverage matrix** | The user-story map traced to work types and situations. | `SPEC.md` R49 |
+| **glossary** | This file; in a user's project, `GLOSSARY.md` grown from settled terms. | `SPEC.md` R55 |
+| **doctor** | `scripts/doctor.py`: this repo's checks over the shipped files. | `SPEC.md` R40 |
