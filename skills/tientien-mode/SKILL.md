@@ -64,10 +64,12 @@ profile's `routes` rows.
 |---|---|---|
 | Empty repo, or "I want to build X" (S1) | W3 → W1 | `playbooks/start.md` |
 | Code but no profile, or "what is this repo?" (S2) | W2 | `playbooks/adopt.md` |
-| "What next?", or no task in a repo with a profile (S11) | - | `playbooks/next.md` |
+| "What next?", or no task in a repo with a profile and a `mode` file (S11) | - | `playbooks/next.md` |
 | Build, change, refactor, upgrade, add tests (S4–S6, S20, S21) | W1 | `cap:clarify` by size → `cap:specify` … `cap:finish` |
 | Something broken, flaky, slow, "which commit?" (S3, S16) | W4 → W1 | `cap:debug`, then W1 |
-| How does X work, what does a change affect, why (S7, S13) | W2 | `cap:explore`; for the human `cap:explain` |
+| How does X work, what does a change affect, why (S7) | W2 | `cap:explore`; for the human `cap:explain` |
+| New here: profile, no `mode` file in `.tientien/state/`, no task or "how do we work?" (S13) | W2 | `playbooks/join.md` (no init rerun) |
+| "Undo the <X> choice" you took alone (S14) | W1 | `playbooks/undo.md` |
 | X or Y, architecture, estimate, a design fork (S15) | W3 | `cap:decide` |
 | Review a branch, audit, "is this safe?" (S8, S17) | W5 | `cap:review` (a diff) or `cap:audit` (code) |
 | Docs, guides, diagrams (S18) | W6 | `cap:document` |

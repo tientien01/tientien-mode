@@ -40,8 +40,8 @@ implement.
 | S10 | "Continue where we left off" | `cap:session` (resume), then the paused type |
 | S11 | "What should I do now?" | `playbooks/next.md` |
 | S12 | "Stop doing X", "improve the harness" | `playbooks/harness-improvement.md` |
-| S13 | "I'm new on this team, how do we work here?" | W2 over the profile, plans and `AGENTS.md` |
-| S14 | "Undo the choice you made" | W1 on the decision's commits, after the user's yes |
+| S13 | "I'm new on this team, how do we work here?" | W2 over the profile, plans, glossary and `AGENTS.md` (`playbooks/join.md`) |
+| S14 | "Undo the choice you made" | W1 on the decision's commits, after the user's yes (`playbooks/undo.md`) |
 | S15 | "Monolith or microservices?", "Estimate this" | W3 |
 | S16 | "Prod is down", "this test is flaky", "which commit broke X?" | W4 (production: HALT) |
 | S17 | "Check for vulnerabilities", "is this API safe?" | W5 |
