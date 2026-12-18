@@ -133,3 +133,5 @@ a requirement also changes `SPEC.md` in the same commit.
   and implement look done (0 of 2 runs started them; 2 of 2 after).
   Rejected: a Superpowers-only note in the catalog (any pack with its own
   artifacts would hit it).
+- 2026-12-18 (auto): v0.4.1 closes on Claude Code as 0.4.1 (C2 passes, CI
+  green on all three OS) and moves to `docs/plans/completed/`, as v0.4 did.

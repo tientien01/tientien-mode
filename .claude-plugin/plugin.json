@@ -1,6 +1,6 @@
 {
   "name": "tientien-mode",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A working contract for coding agents: routes each task to a capability (an installed engine or a built-in fallback), gates by risk, and counts only tool-checked evidence as done.",
   "author": {
     "name": "Vo Ngoc Tien",
