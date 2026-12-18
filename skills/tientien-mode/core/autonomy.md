@@ -36,7 +36,10 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   to the plan's `## Needs your input` with options and a recommendation, set
   dependent steps aside, keep working on independent ones. Parked questions
   open every report, before anything else. When most remaining steps depend
-  on a parked answer, HALT instead of building on a guess.
+  on a parked answer, HALT instead of building on a guess. A park before
+  the plan phase opens the plan file with only Status and the question:
+  its spec and tasks come later from the phase that serves them, a
+  brick's skill when one resolves, not from the template now.
 - **HALT** (stop and wait): push, PR, merge into the default branch,
   force-push, tags, messages to anyone outside the session, irreversible
   actions without a git safety net, failing checks you cannot fix within the
