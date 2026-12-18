@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (v0.4.1)
+## 0.4.1 — 2026-12-18
 
 - Superpowers accepted on Claude Code (C2). A question parked before the
   plan phase no longer fills the plan from the template, and resuming
