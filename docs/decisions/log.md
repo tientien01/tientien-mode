@@ -121,3 +121,8 @@ a requirement also changes `SPEC.md` in the same commit.
   `inbox.md` (the same items in two places).
 - 2026-12-17 (user): the repo owner keeps R32's recommendable entries,
   re-pinned when a release is cut; doctor fails on one without a commit.
+- 2026-12-17 (user): v0.4 ships with Superpowers mapped, not accepted
+  (C2 not met: its skills were never started); v0.4.1 investigates why.
+  Rejected: holding v0.4 until C2 passes (everything else had passed).
+- 2026-12-17 (auto): v0.4 closes on Claude Code as 0.4.0 and moves to
+  `docs/plans/completed/`, as v0.3 did.

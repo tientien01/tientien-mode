@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased (v0.4)
+## 0.4.0 — 2026-12-17
+
+Engines as data, lifecycle, learning, glossary (SPEC section 7, v0.4).
+Accepted on Claude Code except C2: Superpowers is mapped, not accepted
+(its skills were not started; v0.4.1 investigates). Codex runs are still
+open.
 
 - **Upgrade step: add `schema: 1` as the first line of
   `.tientien/profile.yaml`.** The profile now carries a format version
@@ -16,6 +21,17 @@
 - `playbooks/recommend.md` (R32): at most 3 pinned catalog entries for
   phases only a fallback serves; it never installs.
 - `GLOSSARY.md` for this repo, kept complete by `tests/test_glossary.py`.
+- Project glossary (R55): clarify creates `GLOSSARY.md` at the first
+  settled term; analyze flags a second name for a defined term.
+- `playbooks/join.md` (S13): an intro for a new teammate, no onboarding
+  rerun. `playbooks/undo.md` (S14): finds an auto decision and its
+  commit, reverts it on a feature branch after the yes.
+- Learning: `core/triggers.md` suggestions, with declines kept in
+  `.tientien/state/declined.md` and not repeated; inbox review in
+  `playbooks/next.md`; lesson proposals carry the R27–R28 fields.
+- Router: a resolved `start: model` candidate is started, not done by
+  hand; triggers are read before the final report; an undo commits only
+  after the done command passes.
 
 ## 0.3.0 — 2026-12-17
 

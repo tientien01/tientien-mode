@@ -132,7 +132,7 @@ Spec Kit leaves to tests.
 ## 4.4 Packs read for v0.4 (engines as data)
 
 Read 2026-12-17 from the sources, for the v0.4 plan's Phase B
-(`docs/plans/active/v0.4-engines-learning.md`). `verified` = read in the
+(`docs/plans/completed/v0.4-engines-learning.md`). `verified` = read in the
 source at the commit named; `inferred` = reasoned from it, not run.
 Nothing below was installed or run on this machine.
 
