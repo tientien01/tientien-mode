@@ -42,7 +42,9 @@ skill or a whole plugin does worse than the fallback.
   pstack ship Codex support).
 - C9. ECC pinned (`repository`, `commit`, `install`, `adds`); a dev
   script compares pins and skill names with upstream.
-- C10. `when: {risk: ...}` to bound `runs: all` review.
+  - C10. `when: {risk: ...}` to bound `runs: all` review. Moved
+  2026-12-19 (user) to `size-tier-v2.md` Z5, which gates every brick
+  by size and risk, not only review.
 - C11. Empty capabilities filled where an installed pack fits (`audit`,
   `explain`, stack reviewers beyond five languages).
 - C12. `docs/map-a-pack.md` gets a filled example block; long flow-style

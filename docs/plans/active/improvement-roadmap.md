@@ -125,6 +125,41 @@ Wave 5 — after the wave 1 evals:
 - [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
   kind; X2 result decides the lean medium fallback.
 
+## Priority of the open plans (2026-12-19)
+
+Order of work across every file in this folder. Criteria: protects a
+core promise, produces the evidence later items need, cost, and what it
+blocks. One plan open at a time; the evals measure the current version
+before rules change, so their baseline is not mixed.
+
+0. Merge `chore/scaffold-self` (push and PR: the user's HALT). Blocks:
+   `v0.4.2-friction-capture.md` T001 branches after this merge.
+1. Wave 1 quick fixes, one small plan `halt-guard.md`: AU1 (HALT hook,
+   `milestone-ship.md` step 6), AU3 (strict "Enforced by" test), the
+   `.env.example` line of AU16 (a bug, also in this repo's `.gitignore`).
+2. `v0.4.2-friction-capture.md` (already past Gate 1) with AU5 added:
+   both change `tt_hook.sh`, and friction lines are evidence the evals
+   and harness work need.
+3. `v0.5-evals-backlog.md`, first slice (AU2): baseline of the current
+   version, 5 scenarios, k = 3; X1 and X2 after it.
+4. `size-tier-v2.md` (Z1–Z5, AU7, AU8, AU15): then rerun the eval slice
+   to measure the change.
+5. `catalog-v2.md`, first half only: C1, C2 (AU17), C9, C12, plus AU6
+   (`after:`) and AU9 (`covers:`). C10 moved to `size-tier-v2.md` Z5.
+   C3–C8 and C11 wait for the eval results (C5 needs at least 5 runs a
+   side on one machine: check it can reach that before building it).
+6. `core-text-fixes.md`, fixes only: K3, K4, K5 widened to AU19. K1
+   (new principle P21), K2 and K6 add rules: after the evals.
+7. `modes-v2.md`: M1 (AU10) and M3; M2, M4–M6 after the evals.
+8. Wave 3 onboarding (AU13, AU14, rest of AU16) with
+   `docs-scaffold-v2.md` D3; D1, D2, D4, D5 later.
+9. Wave 4 subtraction (AU20–AU23) and `profile-v2.md` P1, P5, P7; P2–P4
+   and P6 after the evals.
+10. `harness-improvement-v2.md`: after v0.4.2 has collected lines; its
+    H1 metrics and H3 k ≥ 3 reuse the eval scripts of step 3.
+- Blocked outside the repo: `codex-acceptance.md` (the user's Codex
+  subscription). `known-defects.md`: none open.
+
 ## Experiments (run inside AU2)
 
 - X1. One pack per phase (today) against one pack's whole W1 flow with
