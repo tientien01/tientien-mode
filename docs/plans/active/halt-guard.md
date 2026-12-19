@@ -4,7 +4,7 @@ Date: 2026-12-19
 
 ## Status
 
-Active — waiting for Gate 1 (it changes the SPEC P5 "Enforced by" cell).
+Active — Gate 1 approved 2026-12-19 (user); building.
 Roadmap step 1, wave 1 (`improvement-roadmap.md` AU1, AU3, part of AU16).
 Branch `feat/halt-guard`, stacked on `chore/scaffold-self` (PR #6):
 rebase on the default branch after PR #6 merges, before this plan's PR.
@@ -204,14 +204,15 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 
 ## Needs your input
 
-- [ ] 2026-12-19 — Gate 1: approve this plan, including the SPEC P5
+- [x] 2026-12-19 — Gate 1: approve this plan, including the SPEC P5
   cell change in T007? Options: (a) yes; (b) yes but `deny` instead of
   `ask`; (c) changes. Recommend (a). Blocks: T002–T009 (T001 is a
-  read-only probe and may run first).
+  read-only probe and may run first). Answered 2026-12-19 (user): (a),
+  "tôi đồng ý như đã viết".
 
 ## Progress
 
-- [ ] Gate 1 approved.
+- [x] Gate 1 approved (2026-12-19, user).
 - [ ] US1 checkpoint, with its evidence.
 - [ ] US2, US3 done; `bash scripts/check.sh` green; CI green on the PR.
 
