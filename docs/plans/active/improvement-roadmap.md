@@ -1,0 +1,209 @@
+# Execution Plan: improvement roadmap from the 2026-12-19 audit
+
+Date: 2026-12-19
+
+## Status
+
+Active — the order of work for the audit findings; nothing built yet.
+Each item lands through the plan named in its row, one branch and one
+PR at a time; an item that touches `SPEC.md` passes Gate 1 in that plan.
+After wave 1, the eval results decide whether each later item still
+earns its place (an item may be dropped).
+
+## Outcome
+
+The 24 findings of the 2026-12-19 audit (AU1–AU24) are each closed by a
+check, a test, a hook or a measured result, or dropped with a reason in
+`## Decisions`. IDs carry the `AU` prefix so they do not collide with
+plan item IDs elsewhere (AU22).
+
+## Context
+
+- Source: six read-only audits run 2026-12-19 (newcomer user, daily use,
+  consistency, enforcement, excess, strategy). Key evidence re-read by
+  the Lead: `SPEC.md` P5 "text only"; `hooks/hooks.json` has no
+  `PreToolUse`; `catalog/bricks.yaml` speckit-clarify "runs after
+  speckit-specify"; `playbooks/milestone-ship.md` step 6 pushes without
+  HALT; `playbooks/adopt.md` step 6 "Nothing else changes";
+  `scaffold/gitignore.lines` `.env*`; `SPEC.md` R51 step 4 (about 400
+  lines) against 753 lines; SPEC R30 and `references/agents.md` define
+  small differently. Numbers marked (agent) were measured by an audit
+  agent and not rerun by the Lead.
+- Decisions: `docs/decisions/log.md` 2026-12-19 (user) entries.
+- Prior art named per row was read on 2026-12-19 unless marked guess.
+
+## Waves
+
+Wave 1 — protect and measure (first; the evals gate the rest):
+
+- [ ] AU1 HALT is text only: a `PreToolUse` hook on Bash denies
+  `git push`, `gh pr create|merge`, `git tag`, merges into the default
+  branch; starts in this repo's `.claude/settings.json` (R53), positive
+  and negative tests (R28); `milestone-ship.md` step 6 gets its HALT.
+  Prior art: Claude Code hook decision control; ECC gateguard. Plan: new
+  `halt-guard.md` when the wave opens.
+- [ ] AU2 No evidence the product helps: a small eval now, 5–10
+  scenarios from the R49 matrix, with and without the plugin, k ≥ 3,
+  grading script kept in the repo; carries experiments X1 and X2. Prior
+  art: `claude plugin eval` (no-plugin baseline; page not read), Inspect
+  AI, promptfoo. Plan: `v0.5-evals-backlog.md`.
+- [ ] AU3 "Enforced by" accepts prose: `tests/test_spec_enforced.py`
+  fails when a cell names only `.md` files or R-ids without "text only".
+- [ ] AU5 Hook robustness (agent): control characters in a plan title
+  give invalid JSON with exit 0; `context_window: 0800k` falls back to
+  200k silently; errors print nothing. Strip control characters and
+  leading zeros, log errors to `.tientien/state/hook.log`, tests both
+  ways.
+
+Wave 2 — less ceremony per task:
+
+- [ ] AU7 Size never gates bricks (`runs: all` "however small the
+  diff"): `size-tier-v2.md` Z5.
+- [ ] AU8 SPEC R30 and `references/agents.md` define small differently:
+  `size-tier-v2.md` Z4.
+- [ ] AU6 Phase order breaks Spec Kit (clarify before specify): an
+  `after:` or `needs:` field per candidate. Plan: `catalog-v2.md`.
+- [ ] AU9 A brick that half-serves a phase (brainstorming covers
+  specify): a `covers:` field; resume reads it. Plan: `catalog-v2.md`.
+- [ ] AU15 First reply: one header line for small and low risk; plain
+  words when `explain_level` is junior; full R3 from medium. Prior art:
+  GSD `fast`. Plan: `size-tier-v2.md` (R3 is in `SPEC.md`).
+- [ ] AU17 About 11.7k tokens read before the first reply (agent): a
+  short tiers reference and a resolver script so the catalog is not
+  read. Prior art: Anthropic skill authoring best practices (scripts for
+  deterministic work, load only what is needed). Plan: `catalog-v2.md` C2.
+- [ ] AU18 Context-budget hook runs on every prompt and Stop (about
+  0.7 s each on Windows, agent) and repeats its warning: one event, warn
+  once per threshold crossing.
+- [ ] AU10 Solo forbids the review subagent medium risk needs; writer
+  agents in the catalog have no `mode: team`. Plan: `modes-v2.md`.
+- [ ] AU11 Small work has no place for auto decisions, so undo finds
+  nothing: commit message or the `decisions` log.
+- [ ] AU12 No outcome for "no" at a gate; no pointer to the current
+  plan among many: gate outcomes (approved, changes requested,
+  rejected, withdrawn) and `.tientien/state/current`. Prior art: GSD
+  `STATE.md`; KEP status field (guess).
+- [ ] AU19 ECC resume reads state outside the repo (P7): resume reads
+  the plan's Progress only. Plan: `core-text-fixes.md` K5, widened.
+
+Wave 3 — onboarding:
+
+- [ ] AU13 In a repo with code, the user's first task is lost in adopt:
+  init's one "ok?", then the task; the adopt report only when asked
+  (S2). Prior art: Aider goes straight to the task.
+- [ ] AU14 Six approvals before code on an empty repo: one combined
+  approval and a "skip, just build it" route. Prior art: Superpowers
+  brainstorming, GSD `mode: yolo`, Cookiecutter `no_input`.
+- [ ] AU16 Scaffold hygiene: `.env`, `.env.*`, `!.env.example` (github
+  gitignore); all of `.tientien/state/` ignored by default; offer
+  `git init`; README "Remove" section; Windows `sh` note. Plan:
+  `docs-scaffold-v2.md`.
+
+Wave 4 — subtract:
+
+- [ ] AU20 Tables written two or three times and already drifted (W1,
+  W6 gates): the runtime file owns each rule; `SPEC.md` keeps the ID,
+  one sentence and a link; a test compares them until then.
+- [ ] AU21 `SPEC.md` past its own 400-line limit and holding history:
+  move sections 7.1–7.3 to `docs/plans/completed/`, drop version tags,
+  run R51 step 4. Prior art: OpenSpec archives a finished change.
+- [ ] AU22 About 188 concepts and colliding IDs (C1, P1, D1): plan item
+  IDs get the plan's prefix; S1–S21 per Q-C.
+- [ ] AU23 Backlog of plans built on three friction lines: not-started
+  plans move to `docs/plans/backlog/`, which the session-state hook and
+  what-next do not read; `docs/design.md` is deleted (git keeps it).
+
+Wave 5 — after the wave 1 evals:
+
+- [ ] AU4 Done evidence, first reply and Decisions format have no
+  check: a Stop hook that blocks once without "Done evidence" while a
+  plan is active; `tt_check` for the Decisions format.
+- [ ] AU24 Strategy: target user (Q-A), a lite mode (`AGENTS.md` block
+  plus AU1's hook), host-native features mapped as candidates (plugin
+  `relevance`, `dependencies`), Codex acceptance
+  (`codex-acceptance.md`).
+- [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
+  kind; X2 result decides the lean medium fallback.
+
+## Priority of the open plans (2026-12-19)
+
+Order of work across every file in this folder. Criteria: protects a
+core promise, produces the evidence later items need, cost, and what it
+blocks. One plan open at a time; the evals measure the current version
+before rules change, so their baseline is not mixed.
+
+0. Merge `chore/scaffold-self` (push and PR: the user's HALT). Blocks:
+   `v0.4.2-friction-capture.md` T001 branches after this merge.
+1. Wave 1 quick fixes, one small plan `halt-guard.md`: AU1 (HALT hook,
+   `milestone-ship.md` step 6), AU3 (strict "Enforced by" test), the
+   `.env.example` line of AU16 (a bug, also in this repo's `.gitignore`).
+2. `v0.4.2-friction-capture.md` (already past Gate 1) with AU5 added:
+   both change `tt_hook.sh`, and friction lines are evidence the evals
+   and harness work need.
+3. `v0.5-evals-backlog.md`, first slice (AU2): baseline of the current
+   version, 5 scenarios, k = 3; X1 and X2 after it.
+4. `size-tier-v2.md` (Z1–Z5, AU7, AU8, AU15): then rerun the eval slice
+   to measure the change.
+5. `catalog-v2.md`, first half only: C1, C2 (AU17), C9, C12, plus AU6
+   (`after:`) and AU9 (`covers:`). C10 moved to `size-tier-v2.md` Z5.
+   C3–C8 and C11 wait for the eval results (C5 needs at least 5 runs a
+   side on one machine: check it can reach that before building it).
+6. `core-text-fixes.md`, fixes only: K3, K4, K5 widened to AU19. K1
+   (new principle P21), K2 and K6 add rules: after the evals.
+7. `modes-v2.md`: M1 (AU10) and M3; M2, M4–M6 after the evals.
+8. Wave 3 onboarding (AU13, AU14, rest of AU16) with
+   `docs-scaffold-v2.md` D3; D1, D2, D4, D5 later.
+9. Wave 4 subtraction (AU20–AU23) and `profile-v2.md` P1, P5, P7; P2–P4
+   and P6 after the evals.
+10. `harness-improvement-v2.md`: after v0.4.2 has collected lines; its
+    H1 metrics and H3 k ≥ 3 reuse the eval scripts of step 3.
+- Blocked outside the repo: `codex-acceptance.md` (the user's Codex
+  subscription). `known-defects.md`: none open.
+
+## Experiments (run inside AU2)
+
+- X1. One pack per phase (today) against one pack's whole W1 flow with
+  tientien-mode keeping only gates and Done evidence; Superpowers as the
+  pack; needs AU1 first. Measure false "done" reports, gate violations,
+  tokens.
+- X2. Medium work: today's fallbacks (specify, plan, tasks as separate
+  passes) against one pass writing spec, plan and tasks in one file.
+  Measure tokens, turns, and whether verify still finds each scenario.
+
+## Decisions
+
+- 2026-12-19 (user): every audit finding and the Lead's proposals are
+  accepted, to be done gradually in the waves above.
+- 2026-12-19 (auto): where two proposals clashed, the Lead's
+  recommendation was recorded and the clash is in Needs your input:
+  merging capabilities (no: keep them as plug points, make the medium
+  fallback lean, X2), a whole-W1 pack flow (experiment X1, not a
+  decision), merging size and risk tiers (Q-B).
+
+## Needs your input
+
+- [ ] 2026-12-19 — Q-A: target user. `SPEC.md` says everyone, beginners
+  included (2026-12-10); the strategy audit says the product fits
+  developers running two or more packs or vendors. Options: (a) keep
+  everyone, with the lite mode and AU14 as the beginner path; (b)
+  narrow to multi-pack developers; (c) decide after the wave 1 evals.
+  Recommend (c): the evals show who it helps. Blocks: AU24.
+- [ ] 2026-12-19 — Q-B: merge the size and risk tiers into one (excess
+  audit) or keep two axes (scope vs stakes, as BMAD splits them)?
+  Recommend keep two; `size-tier-v2.md` removes the overlap. Blocks:
+  nothing now.
+- [ ] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
+  `doctor.py` checks a `work-types.md` row per S-ID, and the R49 matrix
+  uses them. Recommend: decide in wave 4 after AU20. Blocks: AU22.
+- [x] 2026-12-19 — Q-D: `LEARNING-PLAN.md` (982 lines, untracked) —
+  (a) keep it untracked as your study notes; (b) commit it; (c) move it
+  out of the repo. Recommend (a). Answered 2026-12-19 (user): (a), kept
+  on the user's machine, listed in `.git/info/exclude`.
+
+## Progress
+
+- [ ] Wave 1 opens when the user says go.
+
+## Result
+
+Written before the plan moves to the completed folder.

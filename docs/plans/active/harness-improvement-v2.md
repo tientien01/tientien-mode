@@ -1,0 +1,219 @@
+# Execution Plan: harness improvement v2 — measure, cluster, verify
+
+Date: 2026-12-18
+
+## Status
+
+Active — backlog, not started; the user starts it. Opens after v0.4.2
+(`docs/plans/active/v0.4.2-friction-capture.md`): without friction lines
+and their rule field there is little to cluster. Touches
+`playbooks/harness-improvement.md`, `SPEC.md` R27 and an adapter, so Gate 1
+when it opens. Size: large (authority file).
+
+## Outcome
+
+`playbooks/harness-improvement.md` finds waste the agent does not feel
+(tool calls, hook denials, oversized output) as well as the friction it
+does, groups both by kind, and proves a change helped with repeated runs
+against the old harness, not one rerun. Concretely, when this plan opens:
+
+- H1. Step 1 reads a fixed set of tool-call metrics from the host's
+  transcripts beside `friction.md`; a metric counts as a lesson only when
+  it is off in two or more sessions.
+- H2. Friction lines and metric findings carry one kind from a short list,
+  and triage reports them grouped by kind.
+- H3. A harness change is verified with k ≥ 3 runs on the old harness and
+  k ≥ 3 on the new, reported as counts and spread; one fresh rerun is no
+  longer enough to mark it `keep`.
+- H4. A change keeps the existing tests and gates green; a red one is
+  reverted by its commit before it is reported.
+- H5. On Claude Code, the host's `/insights` report is an optional input
+  the user runs; its suggestions are drafts, never rules.
+- H6. Automatic text optimization from traces stays in the backlog.
+- H7. H1's metrics include four waste detectors with one stated method:
+  retry loops, re-reads with no edit between, tool output carried
+  forward, and resend ratio.
+- H8. A repeated identical failing call, or a third read of an unchanged
+  file, is caught by a hook, not only by a line of text.
+
+## Baseline
+
+Measured 2026-12-18 on this repo's 14 transcripts; the full numbers are
+in `docs/plans/active/v0.5-evals-backlog.md` (Baseline). The ones this
+plan acts on: 14% of model turns call more than one tool; 136 of 152
+failed calls were hook denials; 154 tool results over 4 KB carry 68% of
+tool-output bytes; `friction.md` held 0 lines before 2026-12-18 although
+the done command failed about 20 times (inferred).
+
+## Spec
+
+- **H1 — tool-call metrics as a triage source.**
+  - Metrics, one fixed method: model turns, tool calls, % turns with more
+    than one call, hook-denied calls, failed calls by tool, results over
+    16 KB, re-reads of a file already read, done-command failures.
+  - Source: the transcripts where the host adapter says they are
+    (`adapters/hosts/claude-code.md` names `~/.claude/projects/...`).
+  - No runtime for users (R54): the agent reads and counts, or a POSIX
+    `sh` counter if one stays simple (`grep -c '"is_error":true'`). This
+    repo may keep a Python script under `scripts/` as dev tooling.
+  - Learned from: Anthropic "Writing effective tools for agents" (calls,
+    runtime, tokens, error types per task).
+- **H2 — kinds, then clusters.**
+  - Kinds: user correction, wrong approach, gate or check failed, tool
+    failed, hook denied, output too large, turns or tokens over budget, no
+    route fit. One kind per line, next to the rule field of v0.4.2 L2.
+  - Triage batches the lines and metric findings, then groups by kind and
+    rule, strongest group first.
+  - Learned from: Claude Code `/insights` (friction by type), Transluce
+    Docent (batch, extract, cluster).
+- **H3 — repeated runs with a baseline arm.**
+  - R27 changes: `keep` needs k ≥ 3 runs per arm (old harness from the
+    commit before the change, new harness), same scenario and model;
+    report counts (for example "3 of 3 vs 0 of 3") and tokens and turns
+    as mean and spread. Fewer runs stay `pending`.
+  - Learned from: ECC `harness-optimizer` (pass@k, pass^k, three trials),
+    skill-creator (with-skill and baseline launched together, tokens and
+    duration saved per run, mean ± stddev, flaky and non-discriminating
+    checks flagged). v0.4.1 used 2 runs per arm.
+- **H4 — regression and revert.**
+  - The done command and the existing hook tests pass after the change;
+    otherwise revert its commit and report it as `remove`.
+  - Learned from: ECC `harness-optimizer` (snapshot, regression evals,
+    restore on failure). Our equivalent is one commit per change (R25).
+- **H5 — `/insights` as an input.**
+  - `adapters/hosts/claude-code.md` names it; the playbook asks the user
+    to run it (`start: user`); each suggestion goes through triage like
+    any other evidence. Its write-ups warn that generated rules can encode
+    a bad habit.
+- **H6 — backlog: automatic optimization.**
+  - GEPA (gepa-ai/gepa, ICLR 2026) evolves any text, prompts or configs,
+    from execution traces with reflective mutation and a Pareto front.
+    Not now: P12 and R25 (the user approves every harness change), and
+    the cost of many runs. Revisit after v0.5 evals exist.
+
+- **H7 — waste detectors (added 2026-12-18, token-waste research).**
+  - Retry loops: join `tool_result` with `is_error: true` to its
+    `tool_use`; count the same command failing 2+ times per session and
+    the context resent by each repeat.
+  - Re-reads: per file path, in order, a Read after a Read with no Edit,
+    Write or MultiEdit between. Shell edits (`sed -i`) are missed, so
+    report it as a heuristic (P14).
+  - Carried output: result size (bytes / 4) × later requests in the
+    session, grouped by tool name; the largest carriers first.
+  - Resend ratio: input-side tokens summed over requests / peak single
+    request; also count cache rebuilds (a request where over half the
+    context is written to cache again).
+  - Counting rule: one API response spans several JSONL lines; dedupe by
+    message id plus request id before summing (the source shows a 23%
+    overcount without it).
+  - Learned from: Entelligence "Where AI coding agents waste tokens: 6
+    patterns" (dev.to, read 2026-12-18; its numbers come from synthetic
+    sessions); a preliminary Mini SWE Agent study put read-type
+    operations at 76.1% of tokens (secondary source, not verified).
+- **H8 — loop breaker hook (added 2026-12-18).**
+  - A PostToolUse hook keeps a per-session count of failing calls by
+    tool and input hash, and of reads by path since the last edit. Second
+    identical failure: a reminder to change the approach. Third: deny the
+    call and PARK with the two errors quoted. Same ladder for a third read
+    of an unchanged file.
+  - Starts in this repo's `.claude/settings.json` (R53); POSIX `sh`
+    (R54); proof with a positive and a negative case (R28).
+  - Covers the gap that "stuck after two failed fixes"
+    (`references/agents.md`) and "never re-read a range"
+    (`core/principles.md`) are text only.
+  - Learned from: claude-code issues #46968 (one subagent, 101,646 tokens
+    over 30 calls in an edit-retry loop), #72417, #53578; AutoForge PR
+    #312 (a hook that stops stale-file retries after two failures).
+
+Rejected:
+- A live event dashboard (disler multi-agent observability): transcripts
+  already hold the events on Claude Code; a server is out of scope
+  (SPEC 5.3: no server in v0.x).
+
+## Clarifications
+
+### 2026-12-18
+
+- Q: Should harness improvement measure tool calls and act on what is
+  not optimal? → A: create the plan (user); recommended answer recorded
+  in `v0.5-evals-backlog.md` Q2.
+
+## Plan
+
+- Principles check before design: P11 (structure before prose) kept: the
+  fixes found by H1 still follow the playbook's order. P12 and R25 kept:
+  nothing applies itself. P14, P15 kept: metrics carry labels and their
+  evidence level. R54 kept: no runtime for users. R34 kept: transcript
+  locations and `/insights` live in the host adapter.
+- Design: text changes in `playbooks/harness-improvement.md` (steps 1 and
+  4), `templates/friction.md` (kind field), `SPEC.md` R27 and R24,
+  `adapters/hosts/claude-code.md` (transcripts, `/insights`); tests in
+  `tests/test_learning_shape.py` for the playbook shape; optionally
+  `scripts/tool_metrics.py` for this repo.
+
+## Tasks
+
+- [ ] T001 Branch after v0.4.2 is merged; Gate 1.
+- [ ] T002 `docs/research/prior-art.md`: the sources above, each
+  `verified` or `inferred`, dated.
+- [ ] T003 H2: kind list in `templates/friction.md` and SPEC R24.
+- [ ] T004 H1: playbook step 1 and the adapter's transcript note; this
+  repo's metrics script if kept.
+- [ ] T005 H3, H4: SPEC R27 and playbook step 4; tests first in
+  `tests/test_learning_shape.py`.
+- [ ] T006 H5: adapter line.
+- [ ] T006a H7: the four detectors in this repo's metrics script (Q2),
+  tests first with a fixture transcript holding one case of each.
+- [ ] T006b H8: hook script and tests (repeat failure, re-read, and a
+  negative case where a retry follows an edit); this repo's
+  `.claude/settings.json` first.
+- [ ] T007 `bash scripts/check.sh`; CHANGELOG line.
+- [ ] T008 Dogfood: one harness-improvement run on this repo with H1–H4,
+  its report kept in this plan's Result.
+
+## Risks And Recovery
+
+- More runs cost tokens: k = 3 only for the change under test, on one
+  scenario that reproduces the friction.
+- Metrics from transcripts depend on the host's file format: the adapter
+  owns the parsing notes; a format change breaks only that adapter's step.
+- Transcripts hold private text: read only this project's folder, never
+  across projects (pstack reflect gives the same rule).
+
+## Unknowns
+
+- U1: does Codex keep transcripts in a form the agent can count? Check in
+  `adapters/hosts/codex.md` sources; until then H1 is Claude Code only.
+- U2: k = 3 enough? Decide from the spread seen in T008.
+
+## Decisions
+
+- 2026-12-18 (auto): one plan for H1–H6, after v0.4.2; E5 of the v0.5
+  backlog points here.
+- 2026-12-18 (user): H7 and H8 added from the token-waste research
+  (recorded only, not started). The output filter hook went to
+  `v0.5-evals-backlog.md` E6; cache rules to `core-text-fixes.md` K6.
+
+## Needs your input
+
+- [ ] 2026-12-18 — Q1: k for H3. Options: (a) 3 per arm; (b) 5 per arm;
+  (c) 2 per arm as in v0.4.1. Recommend (a): the smallest count that
+  shows spread, as ECC and skill-creator use. Blocks: T005.
+- [ ] 2026-12-18 — Q2: keep a Python metrics script in this repo's
+  `scripts/` (dev only, like `doctor.py`)? Recommend yes: the session's
+  ad-hoc script was rewritten twice to fix counting bugs (tags, parallel
+  turns); a tested script avoids that. Blocks: T004.
+
+## Progress
+
+- [ ] Gate 1 when the user opens this plan.
+
+## Validation
+
+- Focused proof: playbook shape tests; the metrics script's tests if kept.
+- End-to-end proof: T008's report.
+- Done command: `bash scripts/check.sh`.
+
+## Result
+
+Written before the plan moves to the completed folder.
