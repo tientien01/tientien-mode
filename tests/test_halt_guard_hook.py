@@ -38,8 +38,8 @@ def _asked(out: str) -> str:
     assert spec["hookEventName"] == "PreToolUse"
     assert spec["permissionDecision"] == "ask"
     reason: str = spec["permissionDecisionReason"]
-    assert reason.startswith("HALT (core/autonomy.md): ")
-    return reason.removeprefix("HALT (core/autonomy.md): ").split(".")[0]
+    assert reason.endswith("]") and " [HALT: " in reason
+    return reason.rsplit(" [HALT: ", 1)[1][:-1]
 
 
 @pytest.mark.parametrize(
@@ -63,6 +63,12 @@ def _asked(out: str) -> str:
         ("git tag -a v1 -m release", "tag"),
         ("git tag -d v1", "tag"),
         ("git status\ngit push", "push"),
+        ('bash -lc "git push origin x"', "push"),
+        ("pwsh -Command 'git push'", "push"),
+        ('eval "git push"', "push"),
+        ("echo `git push`", "push"),
+        ('echo "$(git push)"', "push"),
+        ("cat <<'EOF' > notes.txt\nhello\nEOF\ngit push", "push"),
     ],
 )
 def test_halt_commands_are_asked(
@@ -88,6 +94,12 @@ def test_halt_commands_are_asked(
         "git tag --list 'v*'",
         "git tag -n --sort=-v:refname",
         "ls ghost/git",
+        # quoted text and heredoc bodies are arguments, not commands
+        'git commit -m "fix: git push no longer asks twice"',
+        'echo "next: git push and gh pr create"',
+        "git commit -q -F - <<'EOF'\nfeat: guard git push\n\n- gh pr merge too\nEOF",
+        "python - <<'EOF'\nimport subprocess\nprint('git push')\nEOF",
+        "grep -n 'git push' docs/x.md",
     ],
 )
 def test_other_commands_are_silent(
@@ -99,6 +111,23 @@ def test_other_commands_are_silent(
 def test_powershell_tool_is_guarded_too(tmp_path: Path, run_hook: RunHook) -> None:
     out = _guard(run_hook, _project(tmp_path), "git push; Get-Date", "PowerShell")
     assert _asked(out) == "push"
+
+
+def _reason(out: str) -> str:
+    return str(json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"])
+
+
+def test_reason_is_plain_english_by_default(tmp_path: Path, run_hook: RunHook) -> None:
+    reason = _reason(_guard(run_hook, _project(tmp_path), "git push"))
+    assert reason.startswith("Push to the remote: others will see it")
+    assert "Approve only if you asked for this." in reason
+
+
+def test_reason_follows_the_chat_language(tmp_path: Path, run_hook: RunHook) -> None:
+    root = _project(tmp_path, "done: x\nlanguage:\n  chat: vi\n  files: en\n")
+    reason = _reason(_guard(run_hook, root, "gh pr create --title t"))
+    assert reason.startswith("Mở pull request: người khác sẽ thấy")
+    assert reason.endswith("[HALT: pr create]")
 
 
 def test_silent_outside_a_tientien_project(tmp_path: Path, run_hook: RunHook) -> None:

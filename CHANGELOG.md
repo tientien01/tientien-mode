@@ -8,6 +8,12 @@
   starts in this repo's `.claude/settings.json` (R53); the Claude Code
   adapter shows how to add it to a project, and a `permissions.ask`
   fallback. Turn it off with `hooks: halt_guard: off` in the profile.
+  It reads the command like a shell: text in quotes or a heredoc (a
+  commit message) never asks; `sh -c`, `eval`, `$(...)` do. The prompt
+  says what the command does in plain words, in the profile's
+  `language.chat` (Vietnamese or English).
+- `scripts/check.sh` and CI run the tests in parallel (`pytest -n
+  auto`, pytest-xdist).
 - `playbooks/milestone-ship.md` step 6: push and PR are HALT.
 - SPEC section 3: an "Enforced by" cell names a script or test, or says
   "text only" (`tests/test_spec_enforced.py`); twelve cells relabelled.

@@ -81,8 +81,10 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
   ignore `.env` and `.env.*` and keep `!.env.example`.
 - SC-001: every FR-001 case and its negative twin pass in pytest on the
   Linux, macOS and Windows CI legs.
-- Edge cases: `git push` in a quoted string (`echo "git push"`): asked
-  (a false ask is safe, a missed HALT is not); `sh -c 'git push'`: asked;
+- Edge cases: `git push` in quoted text or a heredoc body (a commit
+  message, `echo "git push"`): silent, it is an argument (changed
+  2026-12-19 after false asks reached the user); `sh -c 'git push'`,
+  `bash -lc`, `eval`, PowerShell `-Command`, `$(...)`, backticks: asked;
   `git push --dry-run`: asked (cheap to confirm, simpler rule);
   `git tag` and `git tag -l` alone (list): silent.
 - Not a goal: stopping an agent that tries to evade the guard (aliases,
@@ -211,6 +213,18 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 
 ## Decisions
 
+- 2026-12-19 (user asked: prompts only where needed, tests faster):
+  (1) the guard reads the command like a shell (quotes, heredocs,
+  wrappers, substitutions; prior art cc-safety-net, MIT, parses
+  wrappers too) so only real HALT invocations ask; (2) the prompt's
+  reason is plain words in the profile's `language.chat` (vi or
+  English) with `[HALT: <kind>]` at the end; (3) `check.sh` and CI run
+  pytest with `-n auto` (pytest-xdist): full check 81 s instead of
+  about 4.5 min on this machine (measured; two parallel runs, 244
+  passed each). Rejected: test selection by changed files (the tests
+  drive `sh` scripts, so coverage-based selection cannot see what
+  they depend on); remembering an approval to skip later asks (it
+  grants autonomy: the user's call, parked below).
 - 2026-12-19 (auto): `ask`, not `deny` — HALT means the user decides
   and may say yes in the same session; `deny` makes every approved push
   a copy-paste. Reversible in one line.
@@ -226,6 +240,16 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
   read-only probe and may run first). Answered 2026-12-19 (user): (a),
   "tôi đồng ý như đã viết".
 
+- [ ] 2026-12-19 — Remember an approval? After the user approves a
+  push of branch X, later pushes of the same branch in the next N
+  minutes pass without a prompt (a PostToolUse hook records the
+  approved command in `.tientien/state/`). Options: (a) no, every HALT
+  asks; (b) yes, same kind and same target only, 30 minutes; (c)
+  decide after counting real asks for a week (each ask logged to
+  `.tientien/state/`). Recommend (c): with false asks gone, real asks
+  may already be rare; (b) grants the agent autonomy, so it is the
+  user's call (P12). Blocks: nothing.
+
 ## Progress
 
 - [x] Gate 1 approved (2026-12-19, user).
@@ -233,8 +257,17 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
   (local, Git Bash); the settings command run by hand on a push event
   answers `ask` (2026-12-19). Open: the live proof. In the session that
   created `.claude/settings.json`, `git push --dry-run` ran with no
-  prompt seen by the agent; likely the host reads hooks at session
-  start (inferred). Rerun in a new session.
+  prompt seen by the agent. Not explained: the host docs say settings
+  files are watched and hooks reload in the running session, so "read
+  at session start" (guessed first) is contradicted. Open causes: the
+  user approved a prompt the agent cannot see, auto mode, or the hook
+  did not fire. Transcript timing (measured): the dry-run push took
+  24 s (1–3 s normal); a commit whose message said "git push" took
+  79 s; two read-only commands that only quoted "git push" took 33 s
+  and 35 s. So the hook most likely fired and the user answered
+  prompts, including false asks on quoted text (inferred; confirm with
+  the user). The user reported the prompt showed only a command they
+  could not read.
 - [x] US2, US3 done; `bash scripts/check.sh` green (231 passed, local,
   2026-12-19; commits 0050433, 20e54e4, 2882665).
 - [ ] CI green on the PR (macOS leg proves the awk on BSD tools); PR
