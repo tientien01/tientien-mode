@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- HALT guard: `tt_hook.sh halt-guard`, a `PreToolUse` hook on the shell
+  tools, makes the host ask the user before push, `gh pr create|merge`,
+  `gh release create`, a tag, and a merge on the default branch. It
+  starts in this repo's `.claude/settings.json` (R53); the Claude Code
+  adapter shows how to add it to a project, and a `permissions.ask`
+  fallback. Turn it off with `hooks: halt_guard: off` in the profile.
+- `playbooks/milestone-ship.md` step 6: push and PR are HALT.
+- SPEC section 3: an "Enforced by" cell names a script or test, or says
+  "text only" (`tests/test_spec_enforced.py`); twelve cells relabelled.
+- Scaffold `.gitignore`: `.env` and `.env.*` ignored, `.env.example`
+  kept (the `.env*` line hid it). Existing projects get the new lines
+  appended on the next scaffold run.
+
 ## 0.4.1 — 2026-12-18
 
 - Superpowers accepted on Claude Code (C2). A question parked before the

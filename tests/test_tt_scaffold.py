@@ -163,7 +163,35 @@ def test_existing_files_are_kept(tmp_path: Path) -> None:
     assert (root / "README.md").read_text(encoding="utf-8") == "# Mine\n"
     ignore = (root / ".gitignore").read_text(encoding="utf-8")
     assert ignore.count(".env*") == 1  # CRLF line still counts as present
-    assert ignore.endswith("build/\n.tientien/state/mode\n")
+    assert ignore.endswith(
+        "build/\n.env\n.env.*\n!.env.example\n.tientien/state/mode\n"
+    )
+
+
+def test_env_secrets_ignored_and_example_kept(tmp_path: Path) -> None:
+    """`.env` files stay out of git, `.env.example` stays in (positive and
+    negative proof, R28; github/gitignore's Node template does the same)."""
+    root = _project(tmp_path)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    assert _run(root, "--apply").returncode == 0
+    for name in (".env", ".env.local", ".env.production", ".env.example"):
+        (root / name).write_text("X=1\n", encoding="utf-8")
+    ignored = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "check-ignore",
+            ".env",
+            ".env.local",
+            ".env.production",
+            ".env.example",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.split()
+    assert ignored == [".env", ".env.local", ".env.production"]
 
 
 def test_broken_markers_stop_before_any_write(tmp_path: Path) -> None:

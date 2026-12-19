@@ -184,7 +184,7 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 
 ### Phase 4: US3 (P3)
 
-- [ ] T008 [P] [US3] `S/scaffold/gitignore.lines`, `.gitignore`,
+- [x] T008 [P] [US3] `S/scaffold/gitignore.lines`, `.gitignore`,
   `tests/test_tt_scaffold.py` case.
 
 ### Phase 5: Polish

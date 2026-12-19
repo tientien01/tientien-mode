@@ -83,7 +83,12 @@ def test_apply_removes_only_managed_text(tmp_path: Path) -> None:
     assert not (root / "CLAUDE.md").exists()
     assert not (root / ".tientien").exists()
     gitignore = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
-    assert gitignore == ["node_modules/", ".env*"], "secrets stay ignored"
+    assert gitignore == [
+        "node_modules/",
+        ".env",
+        ".env.*",
+        "!.env.example",
+    ], "secrets stay ignored"
     assert (root / "README.md").exists()
 
 
