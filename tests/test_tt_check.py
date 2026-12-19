@@ -90,6 +90,7 @@ def test_block_style_profile_passes(tmp_path: Path) -> None:
         "schema: 1\nlanguage:\n  chat: vi\n  files: en\nauthority:\n  - AGENTS.md\n"
         "done: 'make check'\nplans: \"plans\"\n"
         "hooks:\n  session_state: off # quiet\n  context_budget: on\n"
+        "  halt_guard: on\n  friction: off\n"
         "context_window: 1m\ncontext_budget: 400_000\n"
         "size_tiers: {small: 2, large: 8}\n"
         "stack: [python, go]\noverrides:\n  review: my-reviewer\n  docs-lookup: d\n"

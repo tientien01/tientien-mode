@@ -6,15 +6,20 @@
 #   sh tt_hook.sh session-state    SessionStart: mode, active plans, friction
 #   sh tt_hook.sh context-budget   Stop, UserPromptSubmit: context too large
 #   sh tt_hook.sh halt-guard       PreToolUse on shell tools: ask before HALT
+#   sh tt_hook.sh friction         PostToolUseFailure, UserPromptSubmit:
+#                                  record a failing done command, flag a
+#                                  correction (project hook, SPEC R24, R53)
 #
 # The host's hook event JSON arrives on stdin. Silent outside projects with
-# `.tientien/`, and when the profile has `hooks:` with `<name>: off`.
+# `.tientien/`, and when the profile has `hooks:` with `<name>: off`. Errors
+# go to `.tientien/state/hook.log`, never to the host.
 
 EVENT=$(cat)
 
-# First string value of "key" in the event JSON; `\\` becomes `/`.
+# First string value of "key" in the event JSON. Default: `\\` becomes `/`
+# (paths). With a second argument `text`: `\n` is a new line, `\t` a space.
 event_field() {
-  printf '%s' "$EVENT" | awk -v key="$1" '
+  printf '%s' "$EVENT" | awk -v key="$1" -v mode="${2:-}" '
     { text = text $0 }
     END {
       if (!match(text, "\"" key "\"[ \t]*:[ \t]*\"")) exit
@@ -25,7 +30,12 @@ event_field() {
         if (c == "\"") break
         if (c == "\\") {
           n = substr(rest, 2, 1)
-          out = out ((n == "\\") ? "/" : n)
+          if (mode == "text") {
+            if (n == "n") n = "\n"
+            else if (n == "t") n = " "
+            else if (n == "r") n = ""
+          } else if (n == "\\") n = "/"
+          out = out n
           rest = substr(rest, 3)
           continue
         }
@@ -39,6 +49,12 @@ event_field() {
 ROOT=${CLAUDE_PROJECT_DIR:-$(event_field cwd)}
 ROOT=$(printf '%s' "${ROOT:-.}" | tr '\\' '/')
 PROFILE="$ROOT/.tientien/profile.yaml"
+# Errors go to a temporary file, kept in hook.log only when there were any.
+if [ -d "$ROOT/.tientien/state" ]; then
+  ERRTMP="${TMPDIR:-/tmp}/tt_hook.$$"
+  exec 2>"$ERRTMP"
+  trap '[ -s "$ERRTMP" ] && cat "$ERRTMP" >>"$ROOT/.tientien/state/hook.log"; rm -f "$ERRTMP"' EXIT
+fi
 
 # Top-level `key: value` of the profile, without quotes or a trailing comment.
 profile_value() {
@@ -88,13 +104,35 @@ count() {
     *m | *M) mult=1000000 v=${v%?} ;;
   esac
   case $v in '' | *[!0-9]*) return 0 ;; esac
+  # A leading 0 would make the shell read the number as octal.
+  while [ "${#v}" -gt 1 ] && [ "${v#0}" != "$v" ]; do v=${v#0}; done
   printf '%s' $((v * mult))
 }
 
-# Lines on stdin -> one JSON string body (escaped, joined with \n).
+# Lines on stdin -> one JSON string body (escaped, joined with \n). Other
+# control characters are dropped: JSON forbids them raw.
 json_text() {
-  sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/	/\\t/g' |
+  tr -d '\001-\010\013-\037' |
+    sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/	/\\t/g' |
     awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }'
+}
+
+# Stdin -> one line of at most $1 characters, cut at a space so a cut never
+# splits a multibyte character; `|` (the friction field separator) -> `/`.
+one_line() {
+  tr '\n\t' '  ' | awk -v max="$1" '
+    {
+      gsub(/\|/, "/")
+      gsub(/  +/, " ")
+      sub(/^ /, "")
+      sub(/ $/, "")
+      if (length($0) > max) {
+        $0 = substr($0, 1, max)
+        sub(/ [^ ]*$/, "")
+        $0 = $0 " …"
+      }
+      print
+    }'
 }
 
 current_mode() {
@@ -105,6 +143,56 @@ current_mode() {
   case $m in solo | team) echo "$m" && return ;; esac
   m=$(profile_value mode)
   case $m in solo | team) echo "$m" ;; *) echo solo ;; esac
+}
+
+# Friction for the session start (SPEC R24, R17): the entry count, the
+# latest unreviewed lines (after the last `reviewed` line) and each
+# suspected rule two or more unreviewed lines name. A rule is a SPEC ID
+# (`R8`, `P14`) or a file path; `-` (unknown) never counts.
+friction_summary() {
+  awk '
+    { sub(/\r$/, "") }
+    !/^- [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] /  { next }
+    {
+      n = split($0, f, "|")
+      signal = f[2]
+      gsub(/^[ \t]+|[ \t]+$/, "", signal)
+      if (signal == "reviewed") {
+        k = 0; r = 0
+        split("", count); split("", order)
+        next
+      }
+      entries++
+      line[++k] = $0
+      rule = (n >= 4) ? f[n] : ""
+      gsub(/[`;,()]/, " ", rule)
+      m = split(rule, word, " ")
+      split("", seen)
+      for (i = 1; i <= m; i++) {
+        w = word[i]
+        sub(/[.:]$/, "", w)
+        if (w !~ /^[RP][0-9]+$/ && w !~ /\.(md|ya?ml|sh|json|py|toml)$/) continue
+        if (w in seen) continue
+        seen[w] = 1
+        if (!(w in count)) order[++r] = w
+        count[w]++
+      }
+    }
+    END {
+      printf "- .tientien/state/friction.md: %d entries, %d unreviewed\n", entries, k
+      for (i = (k > 5 ? k - 4 : 1); i <= k; i++) {
+        s = line[i]
+        if (length(s) > 160) {
+          s = substr(s, 1, 160)
+          sub(/ [^ ]*$/, "", s)
+          s = s " …"
+        }
+        print "  " s
+      }
+      for (i = 1; i <= r; i++)
+        if (count[order[i]] >= 2)
+          printf "- repeated suspected rule: %s (%d unreviewed lines); suggest playbooks/harness-improvement.md\n", order[i], count[order[i]]
+    }' "$1"
 }
 
 session_state() {
@@ -135,9 +223,8 @@ $line"
   done
   friction="$ROOT/.tientien/state/friction.md"
   if [ -f "$friction" ]; then
-    n=$(awk '/^- [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/ { n++ } END { print n + 0 }' "$friction")
     text="$text
-- .tientien/state/friction.md: $n entries"
+$(friction_summary "$friction")"
   fi
   body=$(printf '%s\n' "$text" | json_text)
   printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$body"
@@ -434,9 +521,59 @@ halt_guard() {
     "$(halt_reason "$kind")"
 }
 
+# Phrases that often open a correction of the agent (lower case, vi and en).
+# A match only reminds the agent: whether it is a correction needs judgment.
+CORRECTIONS='ý tôi là|ý của tôi là|ý mình là|không phải vậy|không phải thế|sai rồi|bạn sai|bạn nhầm|nhầm rồi|tôi đã nói|tôi đã bảo|chưa đúng|không đúng ý|làm lại|sao bạn lại|hoàn tác|tôi không yêu cầu|tôi không bảo|that'"'"'s not what|that is not what|not what i asked|not what i meant|i meant|i said|you were wrong|that'"'"'s wrong|revert|undo that|don'"'"'t do that|why did you'
+
+# A failing done command appends one friction line (objective: the exit
+# status); a message that may correct the agent gets a prefilled line to
+# write (SPEC R24; plan v0.4.2 Q1 (c)). Registered in the project's
+# settings, not in the plugin's hooks.json (R53).
+friction() {
+  [ -f "$PROFILE" ] || exit 0
+  hook_on friction || exit 0
+  file="$ROOT/.tientien/state/friction.md"
+  today=$(date +%Y-%m-%d)
+  case $(event_field hook_event_name) in
+    PostToolUseFailure)
+      done_cmd=$(profile_value done)
+      [ -n "$done_cmd" ] || exit 0
+      case $(event_field command text) in *"$done_cmd"*) ;; *) exit 0 ;; esac
+      error=$(event_field error text)
+      code=$(printf '%s\n' "$error" | awk 'NR == 1 && /^Exit code [0-9]+/ { print $3 }')
+      evidence=$(printf '%s\n' "$error" | awk '
+        NR == 1 && /^Exit code/ { next }
+        NF { last = $0 }
+        /FAIL|[Ee]rror|failed/ && !/PASSED/ && picked < 3 { out = out (picked++ ? " / " : "") $0 }
+        END { print (out != "" ? out : last) }' | one_line 200)
+      mkdir -p "$ROOT/.tientien/state"
+      [ -e "$file" ] || printf '# Friction log\n\nFormat: `- YYYY-MM-DD | signal | evidence | suspected rule (SPEC ID or file path)`\n\n' >"$file"
+      printf '%s %s | check failed | `%s` exit %s: %s | -\n' \
+        - "$today" "$done_cmd" "${code:-?}" "$evidence" >>"$file"
+      ;;
+    UserPromptSubmit)
+      prompt=$(event_field prompt text)
+      # `tr`, not awk tolower(): in a Latin-1 locale tolower() rewrites the
+      # bytes of UTF-8 letters such as "ý" (0xC3 -> 0xE3).
+      hit=$(printf '%s\n' "$prompt" | tr 'A-Z' 'a-z' | awk -v list="$CORRECTIONS" '
+        { text = text " " $0 }
+        END {
+          n = split(list, p, "|")
+          for (i = 1; i <= n; i++) if (index(text, p[i])) { print p[i]; exit }
+        }')
+      [ -n "$hit" ] || exit 0
+      quote=$(printf '%s' "$prompt" | one_line 100)
+      msg="Friction check: this message may correct you (it says \"$hit\"). If it does, append this line to .tientien/state/friction.md in this turn, naming the rule or file that failed: - $today | user corrected the agent | \"$quote\" | <SPEC ID or file path>. If it does not, ignore this."
+      printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' \
+        "$(printf '%s\n' "$msg" | json_text)"
+      ;;
+  esac
+}
+
 case ${1:-} in
   session-state) session_state ;;
   context-budget) context_budget ;;
   halt-guard) halt_guard ;;
-  *) exit 0 ;;
+  friction) friction ;;
 esac
+exit 0

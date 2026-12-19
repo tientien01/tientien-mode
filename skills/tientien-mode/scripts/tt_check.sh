@@ -202,13 +202,13 @@ rm -f "${TMPDIR:-/tmp}/tt_check.$$"
 
 for hook in $(subkeys hooks); do
   case $hook in
-    session_state | context_budget)
+    session_state | context_budget | halt_guard | friction)
       case $(get "hooks.$hook") in
         on | off | true | false | yes | no) ;;
         *) problem "profile: hook \`$hook\` must be on or off, not \`$(get "hooks.$hook")\`" ;;
       esac
       ;;
-    *) problem "profile: unknown hook \`$hook\` (known: session_state, context_budget)" ;;
+    *) problem "profile: unknown hook \`$hook\` (known: session_state, context_budget, halt_guard, friction)" ;;
   esac
 done
 
