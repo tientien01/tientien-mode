@@ -176,10 +176,10 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 
 ### Phase 3: US2 (P2)
 
-- [ ] T006 [US2] `tests/test_spec_enforced.py` FR-004 with R28 cases;
+- [x] T006 [US2] `tests/test_spec_enforced.py` FR-004 with R28 cases;
   run it against today's SPEC and fix or relabel each failing cell
   (every fix listed in `## Decisions`).
-- [ ] T007 [US2] `SPEC.md` P5 cell and `docs/decisions/log.md` (after
+- [x] T007 [US2] `SPEC.md` P5 cell and `docs/decisions/log.md` (after
   Gate 1).
 
 ### Phase 4: US3 (P3)

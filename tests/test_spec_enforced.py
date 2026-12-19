@@ -16,6 +16,7 @@ ROW = re.compile(r"^\| (P\d+) \|(.*)\|(.*)\|\s*$", re.MULTILINE)
 TICKED = re.compile(r"`([^`]+)`")
 PATHLIKE = re.compile(r"/|\.(?:md|py|sh|yaml|json)$")
 DEFECT = re.compile(r"\bD\d+\b")
+CHECK = re.compile(r"\.(?:py|sh)$")  # a script or test that runs
 LABELS = ("measured", "inferred", "guess")
 
 
@@ -54,6 +55,35 @@ def test_enforced_by_cells_name_real_files() -> None:
         pid: missing(cell) for pid, (_, cell) in principles().items() if missing(cell)
     }
     assert bad == {}
+
+
+def prose_only(cell: str) -> bool:
+    """A cell that names no script or test and does not admit "text only":
+    it claims enforcement that nothing runs (audit AU3)."""
+    return "text only" not in cell and not any(
+        CHECK.search(t) for t in TICKED.findall(cell)
+    )
+
+
+def test_enforced_by_cells_name_a_check_or_say_text_only() -> None:
+    bad = [pid for pid, (_, cell) in principles().items() if prose_only(cell)]
+    assert bad == [], f"name the script or test, or add 'text only': {bad}"
+
+
+@pytest.mark.parametrize(
+    ("cell", "expected"),
+    [
+        ("`SKILL.md`, `core/autonomy.md`", True),  # docs only
+        ("R29, R6", True),  # requirement ids only
+        ("Triggers table (section 6.5)", True),
+        ("`core/autonomy.md` (text only)", False),
+        ("`scripts/doctor.py` fails on leaks (R40)", False),
+        ("`roles/`, `gen_roles.sh`", False),
+    ],
+)
+def test_prose_only_finds_unbacked_cells(cell: str, expected: bool) -> None:
+    """Positive and negative proof of the check itself (R28)."""
+    assert prose_only(cell) is expected
 
 
 def test_not_yet_cells_name_an_open_defect() -> None:
