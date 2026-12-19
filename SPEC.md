@@ -612,9 +612,13 @@ problem for every user.
 
 ## 7. Milestones
 
-Rule (user decision 2026-12-10): **build features first**. Measurement and
-evals come after the user judges the feature set complete. Each feature
-still needs its own done check (tests pass, `scripts/check.sh` green).
+Rule (user decision 2026-12-19, replacing "build features first" of
+2026-12-10): **measure before adding rules**. A small eval with and
+without tientien-mode runs before further features; its results decide
+which planned items still earn their place
+([`improvement-roadmap.md`](docs/plans/active/improvement-roadmap.md)).
+Each feature still needs its own done check (tests pass,
+`scripts/check.sh` green).
 
 | Version | Content | Status |
 |---|---|---|
@@ -624,7 +628,7 @@ still needs its own done check (tests pass, `scripts/check.sh` green).
 | v0.3 | Spec-driven flow and routing: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Done on Claude Code (2026-12-16); Codex runs open |
 | v0.4 | Engines as data: one catalog shape for every pack, proved with Spec Kit and Superpowers; R32 plugin recommendation from the same entries; R55 glossary; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Done on Claude Code (2026-12-17); C2 not accepted (Superpowers mapped, not accepted); Codex runs open |
 | v0.4.1 | Superpowers start: find why its skills were not started in the C2 runs (its SessionStart text, the router, or headless mode), fix what is ours, rerun C2 ([`v0.4.1-superpowers-start.md`](docs/plans/completed/v0.4.1-superpowers-start.md)) | Done on Claude Code (2026-12-18): C2 passes, CI green |
-| v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | After feature set is judged complete |
+| v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | First slice next (roadmap wave 1, AU2) |
 
 ### 7.1 Acceptance for v0.2
 

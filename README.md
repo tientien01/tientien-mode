@@ -5,7 +5,7 @@ to stop and ask the human**, and **what evidence counts as done**. *How* is
 delegated to whatever you have installed; with nothing installed, every
 task still has a built-in fallback.
 
-- Routes each task to a **capability** (`cap:add-feature`, `cap:explore`,
+- Routes each task to a **capability** (`cap:implement`, `cap:explore`,
   `cap:security-review`, ...). An installed engine (skill pack) serves it
   when present; otherwise a plain playbook does.
 - **Autonomy with gates**: reversible work proceeds and is logged; authority,
@@ -51,7 +51,9 @@ In a project without `.tientien/profile.yaml`, the skill runs
 
 1. detects the repo (empty, has a `SPEC.md`, has code), the stack, a
    done-command candidate, and other agent CLIs on your PATH;
-2. asks at most five questions, each with a recommended answer;
+2. shows the detected setup and a dry run in one "ok?" line, and asks only
+   for a value it could not detect, one question at a time with a
+   recommended answer;
 3. writes `.tientien/profile.yaml` (engines `[]`, mode `solo`) and runs
    `scripts/tt_check.sh`.
 

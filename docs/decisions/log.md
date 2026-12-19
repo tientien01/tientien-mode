@@ -135,3 +135,38 @@ a requirement also changes `SPEC.md` in the same commit.
   artifacts would hit it).
 - 2026-12-18 (auto): v0.4.1 closes on Claude Code as 0.4.1 (C2 passes, CI
   green on all three OS) and moves to `docs/plans/completed/`, as v0.4 did.
+- 2026-12-19 (user): the catalog's role is three evidence layers
+  ([0001](0001-catalog-role.md), option B): discover the skills installed
+  on the user's machine, keep a user-approved card per skill with its
+  side effects, and choose candidates by measured outcomes against the
+  fallback. Reason: no dependence on one pack and no ranking that only
+  reflects the author's setup, while keeping the safety knowledge a
+  description lacks. Rejected: keeping the curated list (A: biased,
+  closed); discovery only (C: loses gates and side effects). The `SPEC.md`
+  wording (R10, R31, R32, P18, R33) is approved at Gate 1 of
+  `docs/plans/active/catalog-v2.md` and committed with this line.
+- 2026-12-19 (user): the 2026-12-19 audit (six read-only reviews) is
+  accepted; its 24 findings AU1–AU24 are done gradually in the waves of
+  `docs/plans/active/improvement-roadmap.md`: protect and measure, less
+  ceremony, onboarding, subtract, then strategy after the evals.
+- 2026-12-19 (user): evals start now, before more rules: a small eval
+  (5–10 scenarios, with and without the plugin, k ≥ 3) is wave 1.
+  Replaces the 2026-12-10 rule "build features first; measurement after
+  the feature set is complete" (`SPEC.md` section 7 changed). Reason:
+  nine backlog plans add rules on three friction lines and no measure
+  shows the product helps or hurts.
+- 2026-12-19 (user): specify, plan, tasks and analyze stay separate
+  capabilities, as plug points for packs that serve them one by one;
+  the medium fallback may write spec, plan and tasks in one pass if
+  experiment X2 supports it. Rejected: merging the capabilities (Spec
+  Kit users lose their plug points; the 2026-12-10 flow stands).
+- 2026-12-19 (user): a pack's whole-W1 flow, with tientien-mode keeping
+  only gates and Done evidence, is an experiment (X1), run after the
+  HALT hook (AU1) exists; the 2026-12-16 rejection of ECC `orch-*`
+  stands until X1 measures otherwise. Reason: v0.4.1 H4 showed the cost
+  of splitting packs per phase, after that rejection.
+- 2026-12-19 (user): size tier v2 as recommended in
+  `docs/plans/active/size-tier-v2.md`: scope signals only (Z1), artifacts
+  by signal (Z2), lean plan file (Z3), one definition of small (Z4), size
+  and risk gate the bricks (Z5); Q1 (a), Q2 (a), Q3 (b), Q4 (a). The
+  `SPEC.md` wording is approved at that plan's Gate 1.

@@ -1,0 +1,3 @@
+<!-- TIENTIEN:BEGIN -->
+@AGENTS.md
+<!-- TIENTIEN:END -->
