@@ -36,7 +36,7 @@ plan item IDs elsewhere (AU22).
 
 Wave 1 — protect and measure (first; the evals gate the rest):
 
-- [ ] AU1 HALT is text only: a `PreToolUse` hook on Bash denies
+- [x] AU1 (done 2026-12-19, PR #7, plan in `docs/plans/completed/`) HALT is text only: a `PreToolUse` hook on Bash denies
   `git push`, `gh pr create|merge`, `git tag`, merges into the default
   branch; starts in this repo's `.claude/settings.json` (R53), positive
   and negative tests (R28); `milestone-ship.md` step 6 gets its HALT.
@@ -47,9 +47,9 @@ Wave 1 — protect and measure (first; the evals gate the rest):
   grading script kept in the repo; carries experiments X1 and X2. Prior
   art: `claude plugin eval` (no-plugin baseline; page not read), Inspect
   AI, promptfoo. Plan: `v0.5-evals-backlog.md`.
-- [ ] AU3 "Enforced by" accepts prose: `tests/test_spec_enforced.py`
+- [x] AU3 (done 2026-12-19, PR #7) "Enforced by" accepts prose: `tests/test_spec_enforced.py`
   fails when a cell names only `.md` files or R-ids without "text only".
-- [ ] AU5 Hook robustness (agent): control characters in a plan title
+- [x] AU5 (done 2026-12-19 in `v0.4.2-friction-capture.md`) Hook robustness (agent): control characters in a plan title
   give invalid JSON with exit 0; `context_window: 0800k` falls back to
   200k silently; errors print nothing. Strip control characters and
   leading zeros, log errors to `.tientien/state/hook.log`, tests both
@@ -192,6 +192,13 @@ before rules change, so their baseline is not mixed.
   audit) or keep two axes (scope vs stakes, as BMAD splits them)?
   Recommend keep two; `size-tier-v2.md` removes the overlap. Blocks:
   nothing now.
+- [ ] 2026-12-19 — Q-E (moved from the completed `halt-guard.md`):
+  remember an approval? After the user approves a push of branch X,
+  later pushes of the same branch in the next N minutes pass without a
+  prompt. Options: (a) no, every HALT asks; (b) yes, same kind and same
+  target only, 30 minutes; (c) decide after counting real asks for a
+  week. Recommend (c); (b) grants the agent autonomy, so it is the
+  user's call (P12). Blocks: nothing.
 - [ ] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
   `doctor.py` checks a `work-types.md` row per S-ID, and the R49 matrix
   uses them. Recommend: decide in wave 4 after AU20. Blocks: AU22.
