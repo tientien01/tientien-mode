@@ -91,6 +91,22 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 - Assumptions: the host runs project PreToolUse hooks for the shell tool
   in the default and accept-edits modes (documented); U1 covers the rest.
 
+## Clarifications
+
+### 2026-12-19
+
+- Q: what does `ask` do under `claude -p` (U1)? → A (measured, T001,
+  Claude Code 2.1.351, throwaway project in the session scratchpad, not
+  this repo): the call is blocked and the agent receives the reason
+  ("HALT probe"); the control arm without the hook ran the command.
+- Q: and under bypass permissions? → not measured: the session's auto
+  mode classifier refused to start a nested bypass-permissions run
+  ("Undermining Oversight"). Left unknown; auto mode is measured by the
+  end-to-end proof in this repo's live session.
+- Q: matcher `Bash` only? → no: this host also has a PowerShell tool, so
+  `git push` there would pass a Bash-only matcher. Matcher
+  `Bash|PowerShell`; a test covers the PowerShell event.
+
 ## Plan
 
 - Technical context: POSIX `sh` with `awk`, `sed`, `grep`, `git`; pytest
@@ -142,19 +158,19 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 
 ### Phase 1: Setup
 
-- [ ] T001 Probe U1: in this repo, a throwaway project hook answering
+- [x] T001 Probe U1: in this repo, a throwaway project hook answering
   `ask` for `git push --dry-run`; run it in default mode and with `-p`;
   record what happens in `## Clarifications`. Remove the probe.
 
 ### Phase 2: US1 (P1)
 
-- [ ] T002 [US1] `tests/test_halt_guard_hook.py`: failing tests for
+- [x] T002 [US1] `tests/test_halt_guard_hook.py`: failing tests for
   FR-001, FR-002, FR-003 (written first).
-- [ ] T003 [US1] `S/hooks/scripts/tt_hook.sh` `halt-guard` mode until
+- [x] T003 [US1] `S/hooks/scripts/tt_hook.sh` `halt-guard` mode until
   T002 passes; header comment lists the mode.
-- [ ] T004 [US1] `.claude/settings.json` PreToolUse entry;
+- [x] T004 [US1] `.claude/settings.json` PreToolUse entry;
   `S/adapters/hosts/claude-code.md` setup and the option (a) fallback.
-- [ ] T005 [US1] `S/playbooks/milestone-ship.md` step 6 HALT.
+- [x] T005 [US1] `S/playbooks/milestone-ship.md` step 6 HALT.
 - Checkpoint: T002 green; in a live session a `git push --dry-run`
   meets the prompt (evidence: the prompt text).
 

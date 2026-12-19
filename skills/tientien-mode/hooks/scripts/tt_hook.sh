@@ -5,6 +5,7 @@
 #
 #   sh tt_hook.sh session-state    SessionStart: mode, active plans, friction
 #   sh tt_hook.sh context-budget   Stop, UserPromptSubmit: context too large
+#   sh tt_hook.sh halt-guard       PreToolUse on shell tools: ask before HALT
 #
 # The host's hook event JSON arrives on stdin. Silent outside projects with
 # `.tientien/`, and when the profile has `hooks:` with `<name>: off`.
@@ -189,8 +190,100 @@ context_budget() {
   fi
 }
 
+# The HALT kind of a shell command, or nothing. Reads the event JSON: the
+# "command" string, its \n \t \r escapes as separators. Quotes, (, ), {, },
+# backticks, ;, & and | split it into segments, so a HALT command inside
+# `sh -c '...'` or `$(...)` is found; one quoted in text is asked too (a
+# false ask is safe, a missed HALT is not). `merge` comes last: the caller
+# asks for it only on the default branch.
+halt_kind() {
+  printf '%s' "$EVENT" | awk -v q="'" '
+    { text = text $0 "\n" }
+    END {
+      if (!match(text, /"command"[ \t]*:[ \t]*"/)) exit
+      rest = substr(text, RSTART + RLENGTH)
+      cmd = ""
+      while (rest != "") {
+        c = substr(rest, 1, 1)
+        if (c == "\"") break
+        if (c == "\\") {
+          n = substr(rest, 2, 1)
+          if (n == "n" || n == "r" || n == "t") cmd = cmd ";"
+          else if (n == "u") { cmd = cmd " "; rest = substr(rest, 7); continue }
+          else cmd = cmd n
+          rest = substr(rest, 3)
+          continue
+        }
+        cmd = cmd c
+        rest = substr(rest, 2)
+      }
+      gsub("[;|&(){}`\"" q "]", ";", cmd)
+      nseg = split(cmd, seg, ";")
+      merge = 0
+      for (s = 1; s <= nseg; s++) {
+        nt = 0
+        nraw = split(seg[s], raw, /[ \t]+/)
+        for (r = 1; r <= nraw; r++) if (raw[r] != "") t[++nt] = raw[r]
+        j = 1
+        while (j <= nt && (t[j] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[j] ~ /^(sudo|command|exec|env|nohup|time|!)$/)) j++
+        if (j > nt) continue
+        word = t[j]
+        sub(/.*[\/\\]/, "", word)
+        sub(/\.exe$/, "", word)
+        if (word == "git") {
+          j++
+          while (j <= nt && t[j] ~ /^-/) j += (t[j] == "-C" || t[j] == "-c") ? 2 : 1
+          sc = t[j]
+          if (sc == "push") { print "push"; exit }
+          if (sc == "tag" && j < nt) {
+            listing = 0
+            for (a = j + 1; a <= nt; a++)
+              if (t[a] ~ /^(-l|--list|-n|-v|--verify|--contains|--no-contains|--merged|--no-merged|--points-at|--sort|--format|--column)/) listing = 1
+            if (!listing) { print "tag"; exit }
+          }
+          if (sc == "merge") {
+            stop = 0
+            for (a = j + 1; a <= nt; a++) if (t[a] ~ /^--(abort|continue|quit)$/) stop = 1
+            if (!stop) merge = 1
+          }
+        } else if (word == "gh") {
+          w1 = ""; w2 = ""
+          for (a = j + 1; a <= nt; a++) {
+            if (t[a] == "-R" || t[a] == "--repo") { a++; continue }
+            if (t[a] ~ /^-/) continue
+            if (w1 == "") w1 = t[a]
+            else { w2 = t[a]; break }
+          }
+          if (w1 == "pr" && (w2 == "create" || w2 == "merge")) { print "pr " w2; exit }
+          if (w1 == "release" && w2 == "create") { print "release create"; exit }
+        }
+      }
+      if (merge) print "merge"
+    }'
+}
+
+# PreToolUse on the shell tools: ask the user before a HALT command
+# (core/autonomy.md). Answers `ask`, never `deny`: the user may approve.
+halt_guard() {
+  [ -f "$PROFILE" ] || exit 0
+  hook_on halt_guard || exit 0
+  kind=$(halt_kind)
+  [ -n "$kind" ] || exit 0
+  if [ "$kind" = merge ]; then
+    here=$(git -C "$ROOT" symbolic-ref --short -q HEAD 2>/dev/null) || exit 0
+    base=$(git -C "$ROOT" symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null) || exit 0
+    base=${base#origin/}
+    case $base in '' | *[!A-Za-z0-9._/-]*) exit 0 ;; esac
+    [ "$here" = "$base" ] || exit 0
+    kind="merge into $base"
+  fi
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' \
+    "HALT (core/autonomy.md): ${kind}. Confirm only if you asked for it."
+}
+
 case ${1:-} in
   session-state) session_state ;;
   context-budget) context_budget ;;
+  halt-guard) halt_guard ;;
   *) exit 0 ;;
 esac

@@ -25,6 +25,17 @@ Host specifics the portable files leave out. Read with
   off every hook. A new hook starts in `.claude/settings.json` (SPEC R53). Copied into a project, the project's
   `.claude/settings.json` runs them through `$CLAUDE_PROJECT_DIR`, and
   `scripts/tt_check.sh` checks that those paths exist.
+- HALT guard (project hook, R53): `tt_hook.sh halt-guard` as a
+  `PreToolUse` hook with matcher `Bash|PowerShell` in the project's
+  `.claude/settings.json` (this plugin's own repo has the entry). It
+  answers `ask` before push, `gh pr create|merge`, `gh release create`,
+  a tag, and a merge on the default branch, so the host prompts the
+  user; under `claude -p` (no one to prompt) the call is blocked and the
+  agent gets the reason (seen 2026-12-19, 2.1.351). Without hooks, the
+  nearest fallback is `permissions.ask` rules such as
+  `"Bash(git push *)"`, `"Bash(gh pr create *)"`, `"Bash(gh pr merge *)"`,
+  `"Bash(git tag *)"`; they miss `git -C <dir> push` and the default-branch
+  merge rule.
 - Headless (`claude -p`): the plugin's files sit outside the project and
   no one can approve a read, so pass `--add-dir <skill folder>`; without
   it the router cannot read its own playbooks and stops (seen in the
