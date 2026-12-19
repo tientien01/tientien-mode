@@ -40,8 +40,8 @@ Wave 1 — protect and measure (first; the evals gate the rest):
   `git push`, `gh pr create|merge`, `git tag`, merges into the default
   branch; starts in this repo's `.claude/settings.json` (R53), positive
   and negative tests (R28); `milestone-ship.md` step 6 gets its HALT.
-  Prior art: Claude Code hook decision control; ECC gateguard. Plan: new
-  `halt-guard.md` when the wave opens.
+  Prior art: Claude Code hook decision control; ECC gateguard. Plan:
+  `halt-guard.md`.
 - [ ] AU2 No evidence the product helps: a small eval now, 5–10
   scenarios from the R49 matrix, with and without the plugin, k ≥ 3,
   grading script kept in the repo; carries experiments X1 and X2. Prior
@@ -202,7 +202,9 @@ before rules change, so their baseline is not mixed.
 
 ## Progress
 
-- [ ] Wave 1 opens when the user says go.
+- [x] Wave 1 opens when the user says go. Opened 2026-12-19 (user: "làm
+  1 và 2"): step 0 pushed as PR #6; step 1 planned in `halt-guard.md`,
+  waiting for its Gate 1.
 
 ## Result
 

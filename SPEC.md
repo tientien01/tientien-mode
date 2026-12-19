@@ -75,26 +75,26 @@ no enforcement is a wish, not a rule.
 
 | ID | Principle | Enforced by |
 |---|---|---|
-| P1 | **Easy first.** One command, plain-language input. Setup values are detected and confirmed in one "ok?" line; questions are spent on the user's intent (P17), one at a time, each with a recommended answer the user can accept with "ok". | Router, `playbooks/init.md`, R29 |
+| P1 | **Easy first.** One command, plain-language input. Setup values are detected and confirmed in one "ok?" line; questions are spent on the user's intent (P17), one at a time, each with a recommended answer the user can accept with "ok". | Router, `playbooks/init.md`, R29 (text only) |
 | P2 | **Contract, not engine.** The portable core names no engine, host, project or individual user: no one user's consent, machine or limits. Those live in the profile. | `scripts/doctor.py` fails on leaks (R40) |
-| P3 | **Route, don't rebuild.** Each task maps to a capability; an installed engine serves it, else a fallback playbook does. | `catalog/bricks.yaml`, router table |
-| P4 | **Clear precedence.** Project `AGENTS.md` and authority files > tientien-mode core > engine defaults (including an engine's own approval gates). | `SKILL.md`, `core/autonomy.md` |
-| P5 | **Autonomy with gates.** Reversible work proceeds and is logged (PROCEED); scope, authority, cost and data questions are parked (PARK); push, PR, merge and outward actions stop (HALT). | `core/autonomy.md` (text only; `tt_guard.sh` checks role file scope, not push/PR/merge) |
-| P6 | **Evidence-based done.** Done = the profile's done command passes, plus acceptance tests the builder did not write (team mode). Review findings count only with evidence. | `core/principles.md`, `references/agents.md` |
-| P7 | **State in files, not vendor memory.** Plans, decisions, inbox, friction live in the repo, so any agent from any vendor can resume. | `.tientien/`, `docs/plans/` |
+| P3 | **Route, don't rebuild.** Each task maps to a capability; an installed engine serves it, else a fallback playbook does. | `catalog/bricks.yaml`, router table; `scripts/doctor.py` checks every `cap:` id exists and has a fallback (R10, R33); routing itself is text only |
+| P4 | **Clear precedence.** Project `AGENTS.md` and authority files > tientien-mode core > engine defaults (including an engine's own approval gates). | `SKILL.md`, `core/autonomy.md` (text only) |
+| P5 | **Autonomy with gates.** Reversible work proceeds and is logged (PROCEED); scope, authority, cost and data questions are parked (PARK); push, PR, merge and outward actions stop (HALT). | `core/autonomy.md`; `tt_hook.sh` halt-guard asks the user before push, PR create or merge, release, tag and a merge on the default branch (project hook, R53); messages outside the session are text only |
+| P6 | **Evidence-based done.** Done = the profile's done command passes, plus acceptance tests the builder did not write (team mode). Review findings count only with evidence. | `core/principles.md`, `references/agents.md` (text only) |
+| P7 | **State in files, not vendor memory.** Plans, decisions, inbox, friction live in the repo, so any agent from any vendor can resume. | `.tientien/`, `docs/plans/` (text only) |
 | P8 | **Roles, not vendors.** Builder, Test-author, Reviewer, Skeptic, Scout are contracts; the profile maps each to a vendor/model. | `roles/`, `gen_roles.sh` |
-| P9 | **Grow as you go.** Start with a minimal skeleton; suggest new structure only when a trigger fires; never more than 3 suggestions per reply. | Triggers table (section 6.5) |
-| P10 | **The human still understands.** Large or authority-touching changes come with a short explanation before shipping. | `fallbacks/explain/` |
-| P11 | **Improve from evidence.** Friction is logged; a lesson becomes a test, script or hook first, prose last; the user approves every change to the harness. | `friction.md`, `playbooks/harness-improvement.md` |
-| P12 | **Never self-grant autonomy.** A change that lets the agent do more unasked is printed for the user to apply. | `core/autonomy.md` |
+| P9 | **Grow as you go.** Start with a minimal skeleton; suggest new structure only when a trigger fires; never more than 3 suggestions per reply. | Triggers table (section 6.5) (text only) |
+| P10 | **The human still understands.** Large or authority-touching changes come with a short explanation before shipping. | `fallbacks/explain/` (text only) |
+| P11 | **Improve from evidence.** Friction is logged; a lesson becomes a test, script or hook first, prose last; the user approves every change to the harness. | `friction.md`, `playbooks/harness-improvement.md` (text only) |
+| P12 | **Never self-grant autonomy.** A change that lets the agent do more unasked is printed for the user to apply. | `core/autonomy.md` (text only) |
 | P13 | **Defaults are not authority; inspection is not permission.** A default value in code or config does not settle a product choice, and a request to read or explain does not authorize edits. | `core/autonomy.md` (first rule and ask gate; text only) |
 | P14 | **Label every claim.** One label set, used the same in SPEC and `core/`: `measured` (a command or tool output seen), `inferred` (reasoned from what was read), `guess`. Never promote a label silently. | `core/principles.md` (Reply); `tests/test_spec_enforced.py` keeps this set and `core/` the same |
 | P15 | **Evidence has levels.** A local command, a hook, a CI file, a CI run that passed, and branch protection are separate levels; one never proves another. | `core/principles.md` (text only) |
 | P16 | **Current truth only.** Docs describe the product as it is now; history lives in git and tags, so agents do not retrieve stale authority. An "Enforced by" cell names a real check or says "text only". | `tests/test_spec_enforced.py` (every file a cell names exists; a "Not yet" cell names an open defect); `scripts/doctor.py` (R40) |
-| P17 | **Confirm intent before building.** Work of medium size or higher risk starts with a playback of goal, non-goals and acceptance, and waits for the user's "ok". Product, scope, UX, data and cost questions are never settled by "it can be reverted with git". | R29, R6 |
-| P18 | **Plugins first; fallback is the floor.** An installed brick that serves a phase is used, with its intent and design gates kept. When a fallback runs, the reply says so and names what would serve it better. | R3, R9–R10, R33 |
+| P17 | **Confirm intent before building.** Work of medium size or higher risk starts with a playback of goal, non-goals and acceptance, and waits for the user's "ok". Product, scope, UX, data and cost questions are never settled by "it can be reverted with git". | R29, R6 (text only) |
+| P18 | **Plugins first; fallback is the floor.** An installed brick that serves a phase is used, with its intent and design gates kept. When a fallback runs, the reply says so and names what would serve it better. | R3, R9–R10, R33; `scripts/doctor.py` checks every capability has a fallback with `## Done check` (the floor); using an installed brick is text only |
 | P19 | **One host is the base case.** Everything works with a single host; host specifics live in one adapter per host; a second model is optional and needs the profile's data consent. | R34–R35, `scripts/doctor.py` (R40), `tt_run.sh` refuses without `data_consent` |
-| P20 | **Workflow is ours, domain skill is the host's.** tientien-mode orchestrates phases (clarify … finish). Domain skills (UI, database, a language) are left to the host's own skill matching and never suppressed. | R9, R31 |
+| P20 | **Workflow is ours, domain skill is the host's.** tientien-mode orchestrates phases (clarify … finish). Domain skills (UI, database, a language) are left to the host's own skill matching and never suppressed. | R9, R31 (text only) |
 
 ## 4. Prior art
 

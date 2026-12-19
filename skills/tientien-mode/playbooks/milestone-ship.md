@@ -21,5 +21,6 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
    squash-merged; state the rollback `git branch <name> <sha>`).
 6. On a new branch from the default branch: move the plan to `docs/plans/completed/` with
    Status `Completed <date> (PR #, commit, tag)`; set the milestone's
-   Status in `SPEC.md` to `shipped`; push and open its PR.
+   Status in `SPEC.md` to `shipped`; push and open its PR (HALT: the
+   user's OK).
 7. Next: `playbooks/next.md` proposes the next milestone (SPEC R50).

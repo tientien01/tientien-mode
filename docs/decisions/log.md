@@ -170,3 +170,15 @@ a requirement also changes `SPEC.md` in the same commit.
   by signal (Z2), lean plan file (Z3), one definition of small (Z4), size
   and risk gate the bricks (Z5); Q1 (a), Q2 (a), Q3 (b), Q4 (a). The
   `SPEC.md` wording is approved at that plan's Gate 1.
+- 2026-12-19 (user): HALT gets a check. `tt_hook.sh halt-guard`, a
+  project `PreToolUse` hook on the shell tools, answers `ask` before
+  push, PR create or merge, release, tag and a merge on the default
+  branch; SPEC P5's "Enforced by" cell names it (Gate 1 of
+  `docs/plans/active/halt-guard.md`, approved as written). `ask`, not
+  `deny`, because the user may approve in the same session.
+- 2026-12-19 (auto): an "Enforced by" cell names a script or test or
+  says "text only" (`tests/test_spec_enforced.py`, audit AU3). Twelve
+  cells relabelled "text only" (P1, P4, P6, P7, P9–P12, P17, P20 whole;
+  P3 and P18 in part), P3 and P18 now name `scripts/doctor.py` for the
+  part it checks (capability ids and fallbacks, R10, R33). No principle
+  text changed.
