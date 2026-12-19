@@ -253,9 +253,14 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 ## Progress
 
 - [x] Gate 1 approved (2026-12-19, user).
-- [ ] US1 checkpoint, with its evidence. Done: 42 hook tests pass
-  (local, Git Bash); the settings command run by hand on a push event
-  answers `ask` (2026-12-19). Open: the live proof. In the session that
+- [x] US1 checkpoint. Live proof 2026-12-19 (user): in a new session
+  (permission mode `auto`, measured), `git push --dry-run origin
+  feat/halt-guard` showed one prompt asking to approve a push, with the
+  Vietnamese "khó rút lại" reason the hook writes; read-only commands in
+  that session asked nothing. Hooks reload mid-session (measured: a hook
+  added to a settings file fired at once). Earlier evidence: 42 hook
+  tests pass (local, Git Bash); the settings command run by hand on a
+  push event answers `ask`. History of the first try: in the session that
   created `.claude/settings.json`, `git push --dry-run` ran with no
   prompt seen by the agent. Not explained: the host docs say settings
   files are watched and hooks reload in the running session, so "read
@@ -272,8 +277,8 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
   2026-12-19; commits 0050433, 20e54e4, 2882665).
 - [x] Rebased onto `origin/main` after PR #6 merged (no conflict);
   `bash scripts/check.sh` green, 244 passed (local, 2026-12-19). A new
-  session ran `git push --dry-run origin feat/halt-guard`; whether the
-  user saw the prompt waits for the user's answer.
+  session ran `git push --dry-run origin feat/halt-guard`; the user saw
+  the prompt (US1 above).
 - [ ] CI green on the PR (macOS leg proves the awk on BSD tools); push
   and PR wait for the user (HALT).
 
