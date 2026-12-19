@@ -229,8 +229,16 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 ## Progress
 
 - [x] Gate 1 approved (2026-12-19, user).
-- [ ] US1 checkpoint, with its evidence.
-- [ ] US2, US3 done; `bash scripts/check.sh` green; CI green on the PR.
+- [ ] US1 checkpoint, with its evidence. Done: 42 hook tests pass
+  (local, Git Bash); the settings command run by hand on a push event
+  answers `ask` (2026-12-19). Open: the live proof. In the session that
+  created `.claude/settings.json`, `git push --dry-run` ran with no
+  prompt seen by the agent; likely the host reads hooks at session
+  start (inferred). Rerun in a new session.
+- [x] US2, US3 done; `bash scripts/check.sh` green (231 passed, local,
+  2026-12-19; commits 0050433, 20e54e4, 2882665).
+- [ ] CI green on the PR (macOS leg proves the awk on BSD tools); PR
+  after PR #6 merges and this branch is rebased (HALT).
 
 ## Validation
 
