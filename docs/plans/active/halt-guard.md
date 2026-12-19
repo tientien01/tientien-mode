@@ -270,8 +270,12 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
   could not read.
 - [x] US2, US3 done; `bash scripts/check.sh` green (231 passed, local,
   2026-12-19; commits 0050433, 20e54e4, 2882665).
-- [ ] CI green on the PR (macOS leg proves the awk on BSD tools); PR
-  after PR #6 merges and this branch is rebased (HALT).
+- [x] Rebased onto `origin/main` after PR #6 merged (no conflict);
+  `bash scripts/check.sh` green, 244 passed (local, 2026-12-19). A new
+  session ran `git push --dry-run origin feat/halt-guard`; whether the
+  user saw the prompt waits for the user's answer.
+- [ ] CI green on the PR (macOS leg proves the awk on BSD tools); push
+  and PR wait for the user (HALT).
 
 ## Validation
 
