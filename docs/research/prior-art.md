@@ -361,3 +361,82 @@ Across the eight (inferred): none reads a hidden exit status. A done
 command piped through `| tail` or followed by `; echo exit=$?` reaches
 the host as a success (measured in the v0.4.2 T011 rerun); L1's output
 markers on `PostToolUse` (commit dd07489) are this repo's own answer.
+
+## 4.6 Eval harnesses for v0.5
+
+Read 2026-12-21 for T002 of `docs/plans/active/v0.5-evals.md`.
+`verified` = read in the source at the version, commit or date named;
+`inferred` = reasoned from it, not run. Only `--help` and one T003 probe
+were run here; nothing was installed.
+
+**`claude plugin eval`**: Claude Code 2.1.351; docs page
+code.claude.com/docs/en/plugin-evals (no page date).
+
+- Runs (verified): one isolated `claude -p` child per run, with a temp
+  home, workspace and config, and only the plugin under test loaded.
+  Project `.claude/` and `CLAUDE.md` do not load, even when a scaffold
+  writes them. Bash runs under Claude Code's OS sandbox; "native Windows
+  has no backend", so shell suites need WSL2. Measured in T003
+  (2026-12-21): a case granting Bash was refused on this Windows machine
+  ("sandbox required but unavailable"), both arms, cost 0.
+- Setup (verified): `context.scaffold_script` writes files or git state,
+  only with `--scaffold`; minimal environment, 120 s limit, git hooks
+  off.
+- Graders (verified): `regex`, `tool_used`, `tool_order`, `file_exists`,
+  `llm`, `baseline`, over the last message, the trace, created paths or
+  one file's contents. None runs a command after the run; `file_exists`
+  misses edited or scaffolded files.
+- Baseline (verified): `--ablation with-without` (default) reports
+  `WITH`, `W/OUT` and `Δ`. Repeats: `runs` 1–50, default 3; the case
+  score is the mean, no range field named.
+- Usage (verified): suite `costUsd` and `durationSeconds`; per run
+  `turns` and `costUsd` (seen in the T003 JSON); no token field.
+- Cost (verified): `--max-cost-usd`, exit 2 with partial results. The
+  report is published to claude.ai unless `--no-publish`.
+- License (verified): proprietary, Anthropic Commercial Terms.
+- Fit for v0.5: no command rerun, no bare-remote refs, no tokens, and no
+  shell on native Windows; not the runner here (inferred).
+
+**Inspect AI**: UKGovernmentBEIS/inspect_ai 0.3.298 (2026-12-16), MIT;
+docs inspect.aisi.org.uk.
+
+- Runs (verified): sandboxes `docker`, `k8s`, cloud and VM plugins, or
+  `local`; scorers call `sandbox().exec(...)` and `read_file()`, so a
+  grader can run `git` or the done command in the final tree.
+- Repeats (verified): epochs with `mean`, `median`, `pass_at_{k}`
+  reducers; `var()`, `std()`, `stderr()`, `bootstrap_stderr()`.
+- Limits (verified): `message_limit`, `token_limit`, `cost_limit`,
+  `time_limit` per sample.
+- Agent (verified, meridianlabs-ai/inspect_swe 0.3.6, MIT): a
+  `claude_code()` agent in the sandbox takes `skills`; plugins or a
+  plugin dir are not mentioned.
+- Fit for v0.5: the best grader model, but Docker plus Python deps, and
+  loading a whole plugin with hooks is not documented (inferred).
+
+**promptfoo**: promptfoo/promptfoo 0.128.0 (2026-12-13), MIT.
+
+- Runs (verified): provider `anthropic:claude-agent-sdk` with
+  `working_dir`, `copy_working_dir`, `plugins`, `setting_sources`,
+  `max_turns`, `max_budget_usd`; output `tokenUsage`, `cost`,
+  `metadata.toolCalls`, `metadata.skillCalls`; `--repeat <n>`.
+- Fit for v0.5: close, but Node and the Agent SDK rather than the
+  `claude` CLI; repo-state checks would be our own JS (inferred).
+
+**context-mode `bench/`**: mksglu/context-mode at `5efa794`
+(2026-12-21), Elastic License 2.0; `bench/RESULTS.md`,
+`bench/live/README.md`.
+
+- Runs (verified): Node scripts call `claude -p --output-format
+  stream-json --setting-sources project --max-budget-usd 0.25`, one
+  fresh temp git repo per session; the "on" arm adds `--plugin-dir`.
+- Grading (verified): `check(finalText, repoDir)` per task; tokens and
+  `total_cost_usd` from the stream-json `result` event, labelled "a
+  list-price estimate". 3 runs per task and arm, interleaved, median,
+  min and max, "direction only"; raw rows outside the repo.
+- Fit for v0.5: the same shape as the chosen runner; method copied, code
+  not (ELv2, Node).
+
+Decision (T003, auto): our own runner — `claude -p` with stream-json in
+throwaway repos, graded by `scripts/evals.py` — is the only option that
+reruns the done command, reads bare-remote refs and records tokens and
+turns per run, with no Docker or WSL2.
