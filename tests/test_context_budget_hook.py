@@ -75,6 +75,15 @@ def test_window_from_the_profile(tmp_path: Path, run_hook: RunHook) -> None:
     assert out["systemMessage"].startswith("Context 450k tokens > 400k")
 
 
+def test_leading_zeros_are_decimal(tmp_path: Path, run_hook: RunHook) -> None:
+    """AU5: `0800k` is 800k, not an octal error that falls back to 200k."""
+    root = _project(tmp_path, "done: x\ncontext_window: 0800k\n")
+    assert _stop(run_hook, root, _transcript(tmp_path, 300_000)) == ""
+
+    out = json.loads(_stop(run_hook, root, _transcript(tmp_path, 330_000)))
+    assert out["systemMessage"].startswith("Context 330k tokens > 320k")
+
+
 def test_window_from_the_host_env(tmp_path: Path, run_hook: RunHook) -> None:
     root = _project(tmp_path)
     t = _transcript(tmp_path, 350_000)

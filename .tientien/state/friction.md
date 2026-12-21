@@ -2,13 +2,21 @@
 
 Raw evidence for tientien-mode self-improvement (`playbooks/harness-improvement.md`).
 Append one line per signal; never edit past lines. Signals: the user corrects
-or reverts the agent, an auto decision is overridden, a suggestion is
-declined, a check or gate fails, a bounded loop hits its limit, a question
-should have passed the ask gate, no route fit, a token or time overrun.
+or reverts the agent, an auto decision is overridden, a check or gate fails,
+a bounded loop hits its limit, a question should have passed the ask gate,
+no route fit, a token or time overrun. (A declined suggestion goes to
+`declined.md` beside this file: `core/triggers.md`.) An inbox review appends
+`- YYYY-MM-DD | reviewed | lines above | inbox`; lines after the last one are
+unreviewed. A failing done command is appended by the project's friction
+hook when it is on.
 
-Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule or playbook`
+Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule`
+— the rule as a SPEC ID (`R8`, `P14`) or a file path (`core/autonomy.md`),
+`-` when unknown: the session start lists each one named twice.
 - 2026-12-18 | user corrected the agent | "ý của tôi là bạn hãy tạo 1 file duy nhất, giảng bài chi tiết… bằng tiếng việt" after LEARNING-PLAN.md was written as an English outline | SKILL.md first reply (intent check skipped for a W6 doc); core/principles.md Friction (not logged at the time)
 - 2026-12-18 | check failed | first LEARNING-PLAN.md draft named a session-start text from another plugin and a non-existent gen_roles dry mode; second draft had SKILL.md at 92 lines (97) and a wrong Codex step list; found by running the commands | fallbacks/document/SKILL.md step 4 (check against the code before reporting)
 - 2026-12-18 | check failed | gateguard denied 1 of 2 parallel README.md edits; the other was applied (half-applied batch) | catalog/bricks.yaml ecc notes (first-touch writes one file per call)
 - 2026-12-19 | check failed | gateguard denied 6 first-touch edits in parallel batches (decisions/log.md, SPEC.md, v0.5-evals-backlog.md ×2, friction.md, plus two new plan files); in one batch the second SPEC.md edit applied while the first was denied (half-applied authority edit), fixed by a retry | catalog/bricks.yaml ecc notes; v0.5-evals-backlog.md Q1; roadmap AU17
 - 2026-12-19 | check failed | gateguard asked for facts before the first Bash call, the new halt-guard.md and the first improvement-roadmap.md edit of the session (3 retries, no batch half-applied this time since edits were sent one file at a time) | catalog/bricks.yaml ecc notes; v0.5-evals-backlog.md Q1
+- 2026-12-19 | check failed | gateguard denied the first edit of a 2-edit tt_check.sh batch while the second applied (half-applied again), and a 3-edit tt_hook.sh batch; 11 fact-gate denials this session | catalog/bricks.yaml
+- 2026-12-21 | check failed | gateguard: 7 fact-gate denials this session (first Bash, 3 "destructive" scratchpad setups incl. `git checkout --` in a throwaway repo, first edits of a test, tt_hook.sh, settings.json, plan); a 2-edit tt_hook.sh batch was denied whole (nothing applied this time) | catalog/bricks.yaml

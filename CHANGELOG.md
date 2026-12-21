@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.2 — 2026-12-21
 
 - HALT guard: `tt_hook.sh halt-guard`, a `PreToolUse` hook on the shell
   tools, makes the host ask the user before push, `gh pr create|merge`,
@@ -20,6 +20,26 @@
 - Scaffold `.gitignore`: `.env` and `.env.*` ignored, `.env.example`
   kept (the `.env*` line hid it). Existing projects get the new lines
   appended on the next scaffold run.
+- Friction capture: `tt_hook.sh friction`, a project hook in this
+  repo's `.claude/settings.json` (R53). A failing done command
+  (`PostToolUseFailure`) appends one line to
+  `.tientien/state/friction.md` with its exit code and failing lines;
+  so does one whose exit status a pipe or `; echo` hid (`PostToolUse`
+  with a failure marker in the output, such as "1 failed" or
+  "exit=1"). Only a command that runs the done command counts (at its
+  start or after `&&`, `;`, `|`), not one that quotes it; agent reports
+  and host notifications are never taken for a correction; a
+  message that may correct the agent (`UserPromptSubmit`, Vietnamese or
+  English phrases) gets a prefilled line to write. Turn it off with
+  `hooks: friction: off`.
+- Session start lists the unreviewed friction lines (the latest five)
+  and each suspected rule two or more of them name, with a pointer to
+  `playbooks/harness-improvement.md`. The friction template asks for the
+  rule as a SPEC ID or a file path so repeats can be counted.
+- Hooks: a control character in a plan title no longer breaks the JSON;
+  `context_window: 0800k` reads as 800k, not an octal error; errors go
+  to `.tientien/state/hook.log` (ignored by git) instead of nowhere.
+  `tt_check.sh` accepts `halt_guard` and `friction` under `hooks:`.
 
 ## 0.4.1 — 2026-12-18
 

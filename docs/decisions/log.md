@@ -182,3 +182,8 @@ a requirement also changes `SPEC.md` in the same commit.
   P3 and P18 in part), P3 and P18 now name `scripts/doctor.py` for the
   part it checks (capability ids and fallbacks, R10, R33). No principle
   text changed.
+- 2026-12-19 (user): R24 gains the rule field (a SPEC ID or a file
+  path, `-` when unknown) so repeats can be counted, the project friction
+  hook, and the session-start list of unreviewed lines and repeated
+  rules. Section 7 gains v0.4.2 (with the halt guard) and acceptance
+  F1–F5. Answer: "oke theo đề xuất của bạn hết đi".

@@ -153,6 +153,80 @@ def test_unknown_mode_falls_back_to_profile(tmp_path: Path, run_hook: RunHook) -
     assert "- mode: team" in _context(run_hook, tmp_path)
 
 
+FRICTION = """# Friction log
+
+Format: `- YYYY-MM-DD | signal | evidence | suspected rule`
+- 2026-12-01 | check failed | old | catalog/bricks.yaml
+- 2026-12-02 | check failed | old | catalog/bricks.yaml
+- 2026-12-03 | reviewed | lines above | inbox
+- 2026-12-04 | check failed | gateguard denied an edit | `catalog/bricks.yaml` ecc notes; R8
+- 2026-12-05 | user corrected the agent | "ý tôi là" | SKILL.md first reply
+- 2026-12-06 | check failed | `bash scripts/check.sh` exit 1: FAILED x | -
+- 2026-12-07 | check failed | half-applied batch | catalog/bricks.yaml, R8
+- 2026-12-08 | check failed | another | -
+"""
+
+
+def _friction_project(root: Path, text: str) -> None:
+    (root / ".tientien" / "state").mkdir(parents=True)
+    (root / ".tientien" / "profile.yaml").write_text("plans: p\n", "utf-8")
+    (root / ".tientien" / "state" / "friction.md").write_text(text, "utf-8")
+
+
+def test_unreviewed_friction_and_repeated_rules(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """L2: lines after the last `reviewed` line, and each rule seen twice."""
+    _friction_project(tmp_path, FRICTION)
+
+    context = _context(run_hook, tmp_path)
+
+    assert "friction.md: 7 entries, 5 unreviewed" in context
+    assert "2026-12-07 | check failed | half-applied batch" in context
+    assert "2026-12-01" not in context  # reviewed
+    assert (
+        "repeated suspected rule: catalog/bricks.yaml (2 unreviewed lines)" in context
+    )
+    assert "repeated suspected rule: R8 (2 unreviewed lines)" in context
+    assert "SKILL.md (" not in context  # seen once
+    assert "repeated suspected rule: - " not in context  # unknown rule
+    assert "playbooks/harness-improvement.md" in context
+
+
+def test_no_repeat_no_suggestion(tmp_path: Path, run_hook: RunHook) -> None:
+    _friction_project(
+        tmp_path,
+        "# Friction log\n- 2026-12-01 | a | b | R1\n- 2026-12-02 | a | b | R2\n",
+    )
+    context = _context(run_hook, tmp_path)
+
+    assert "friction.md: 2 entries, 2 unreviewed" in context
+    assert "repeated" not in context
+    assert "harness-improvement" not in context
+
+
+def test_only_five_latest_unreviewed_lines(tmp_path: Path, run_hook: RunHook) -> None:
+    lines = "".join(f"- 2026-12-{d:02d} | s{d} | e | -\n" for d in range(1, 10))
+    _friction_project(tmp_path, "# Friction log\n" + lines)
+    context = _context(run_hook, tmp_path)
+
+    assert "9 unreviewed" in context
+    assert "| s9 |" in context and "| s5 |" in context
+    assert "| s4 |" not in context
+
+
+def test_control_characters_in_a_title_keep_json_valid(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """AU5: a control character in a plan title must not break the JSON."""
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien" / "profile.yaml").write_text("plans: p\n", "utf-8")
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "x.md").write_text(PLAN.replace("Demo", "De\x01m\x1bo"), "utf-8")
+
+    assert "Execution Plan: Demo (2 open steps" in _context(run_hook, tmp_path)
+
+
 @pytest.mark.parametrize("name", ["session-state", "context-budget"])
 @pytest.mark.parametrize("stdin", ["", "not json", "{}"])
 def test_empty_or_bad_input_is_silent(

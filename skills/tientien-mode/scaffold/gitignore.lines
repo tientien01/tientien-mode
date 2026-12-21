@@ -2,3 +2,4 @@
 .env.*
 !.env.example
 .tientien/state/mode
+.tientien/state/hook.log

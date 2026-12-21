@@ -4,7 +4,7 @@ Date: 2026-12-19
 
 ## Status
 
-Active — Gate 1 approved 2026-12-19 (user); building.
+Done — merged 2026-12-19 as PR #7; Result below.
 Roadmap step 1, wave 1 (`improvement-roadmap.md` AU1, AU3, part of AU16).
 Branch `feat/halt-guard`, stacked on `chore/scaffold-self` (PR #6):
 rebase on the default branch after PR #6 merges, before this plan's PR.
@@ -248,7 +248,8 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
   decide after counting real asks for a week (each ask logged to
   `.tientien/state/`). Recommend (c): with false asks gone, real asks
   may already be rare; (b) grants the agent autonomy, so it is the
-  user's call (P12). Blocks: nothing.
+  user's call (P12). Blocks: nothing. Moved 2026-12-19, still open, to
+  `improvement-roadmap.md` Q-E.
 
 ## Progress
 
@@ -279,8 +280,8 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
   `bash scripts/check.sh` green, 244 passed (local, 2026-12-19). A new
   session ran `git push --dry-run origin feat/halt-guard`; the user saw
   the prompt (US1 above).
-- [ ] CI green on the PR (macOS leg proves the awk on BSD tools); push
-  and PR wait for the user (HALT).
+- [x] CI green on PR #7 (Ubuntu, macOS, Windows: 244 passed each,
+  measured from the CI logs); merged by the user 2026-12-19 (`1f84f23`).
 
 ## Validation
 
@@ -292,4 +293,20 @@ rebase on the default branch after PR #6 merges, before this plan's PR.
 
 ## Result
 
-Written before the plan moves to the completed folder.
+Done 2026-12-19, merged as PR #7 (`1f84f23`). Measured unless labelled.
+
+- AU1: `tt_hook.sh halt-guard` answers `ask` before push, PR create or
+  merge, release, tag and a default-branch merge; quoted text and
+  heredocs pass. 42 hook tests. Live: the user saw the approval prompt,
+  with the hook's Vietnamese reason, for a `git push --dry-run` and for
+  the real push of this branch; read-only commands asked nothing.
+- AU3: every SPEC section 3 "Enforced by" cell names a check or says
+  "text only" (`tests/test_spec_enforced.py`).
+- AU16 (part): the scaffold keeps `.env.example` tracked.
+- CI: Ubuntu, macOS (BSD awk) and Windows green, 244 passed each; pytest
+  runs in parallel (Ubuntu 4.7 s, macOS 10.8 s, Windows 57.3 s).
+- Learned: hooks reload mid-session (a probe hook fired at once); the
+  first live try was in permission mode `auto`. The open question on
+  remembering an approval stays open (recommend: count real asks first).
+- Gap found later: `tt_check.sh` rejected `halt_guard` under `hooks:`;
+  fixed in `v0.4.2-friction-capture.md`.

@@ -1,6 +1,6 @@
 [project]
 name = "tientien-mode"
-version = "0.4.1"
+version = "0.4.2"
 description = "A working contract for coding agents (Claude Code plugin + Agent Skill)"
 readme = "README.md"
 license = "MIT"
