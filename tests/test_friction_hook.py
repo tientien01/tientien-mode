@@ -153,6 +153,8 @@ def _success(root: Path, command: str, stdout: str) -> dict[str, object]:
         ("bash scripts/check.sh 2>&1 | grep rror", "Found 2 errors in 1 file", "?"),
         ("bash scripts/check.sh | tail -3", "FAILED tests/t.py::test_b - x", "?"),
         ('bash scripts/check.sh >log; echo "exit code $?"', "exit code 2", "2"),
+        ('cd "d:/p" && bash scripts/check.sh 2>&1 | tail', "3 failed", "?"),
+        ('cd "d:/p"; bash scripts/check.sh | tail', "ERROR: lint", "?"),
     ],
 )
 def test_masked_failing_done_command_appends_one_line(
@@ -179,6 +181,11 @@ def test_masked_failing_done_command_appends_one_line(
         "tests/test_x.py::test_error_handling PASSED",
         "Success: no issues found in 30 source files",
         "check: claude CLI not found; skipped plugin validation",
+        # False hits found by the branch review (2026-12-21):
+        "ERROR-free run",
+        "error_count=0",
+        "error cases covered",
+        "Error: something noisy\nexit 0",
     ],
 )
 def test_masked_passing_done_command_appends_nothing(
@@ -194,6 +201,26 @@ def test_other_command_with_failure_output_appends_nothing(
 ) -> None:
     friction = _project(tmp_path)
     run_hook("friction", _success(tmp_path, "uv run pytest | tail", "1 failed"))
+    assert _lines(friction) == []
+
+
+# A command that only names the done command (a grep, a probe of this
+# hook) is not a run of it: a review subagent's probes wrote two false
+# lines into this repo's friction file (measured 2026-12-21).
+@pytest.mark.parametrize(
+    "command",
+    [
+        'grep -rn "bash scripts/check.sh" docs',
+        'printf \'{"command":"bash scripts/check.sh"}\' | sh tt_hook.sh friction',
+        "echo run bash scripts/check.sh later; exit 1",
+    ],
+)
+def test_command_that_only_names_the_done_command_appends_nothing(
+    tmp_path: Path, run_hook: RunHook, command: str
+) -> None:
+    friction = _project(tmp_path)
+    run_hook("friction", _success(tmp_path, command, "x exit=1\n2 failed"))
+    run_hook("friction", _failure(tmp_path, command, FAILED))
     assert _lines(friction) == []
 
 
@@ -227,6 +254,10 @@ def _context(out: str) -> str:
         "That's not what I asked for",
         "No, I meant the other branch",
         "please revert that change",
+        # `tr` lower-cases ASCII only: a capital first letter that is not
+        # ASCII must still match (branch review, 2026-12-21).
+        "Ý tôi là file khác cơ",
+        "Ý của tôi là một file duy nhất",
     ],
 )
 def test_correction_gets_a_prefilled_line(
@@ -249,6 +280,11 @@ def test_correction_gets_a_prefilled_line(
         "đúng rồi, tiếp tục",
         "Add a test for the parser",
         "what does the wrong-file check do?",
+        # Host-delivered agent reports and notifications reach the hook as
+        # prompts; one quoting "Ý tôi là" fired it (measured 2026-12-21).
+        '<agent-message from="a1">\n[Subagent hand-back] prompt `Ý tôi là` …',
+        "<task-notification>\n<summary>revert done, sai rồi</summary>",
+        "[SYSTEM NOTIFICATION - NOT USER INPUT]\nundo that",
     ],
 )
 def test_ordinary_message_gets_nothing(

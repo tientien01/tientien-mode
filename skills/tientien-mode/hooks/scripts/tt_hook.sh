@@ -535,6 +535,18 @@ log_check_failed() { # done command, exit code or ?, evidence
   printf '%s %s | check failed | `%s` exit %s: %s | -\n' - "$today" "$1" "$2" "$3" >>"$file"
 }
 
+# True when the event's command runs the done command: at its start or
+# after `&&`, `;`, `|` or a new line, not merely quoting it (a grep, a
+# probe of this hook: two false lines, measured 2026-12-21).
+runs_done() { # done command
+  rd_cmd=$(event_field command text)
+  case $rd_cmd in
+    "$1"* | *"&& $1"* | *"&&$1"* | *"; $1"* | *";$1"* | *"| $1"* | *"
+$1"*) return 0 ;;
+  esac
+  return 1
+}
+
 friction() {
   [ -f "$PROFILE" ] || exit 0
   hook_on friction || exit 0
@@ -544,7 +556,7 @@ friction() {
     PostToolUseFailure)
       done_cmd=$(profile_value done)
       [ -n "$done_cmd" ] || exit 0
-      case $(event_field command text) in *"$done_cmd"*) ;; *) exit 0 ;; esac
+      runs_done "$done_cmd" || exit 0
       error=$(event_field error text)
       code=$(printf '%s\n' "$error" | awk 'NR == 1 && /^Exit code [0-9]+/ { print $3 }')
       evidence=$(printf '%s\n' "$error" | awk '
@@ -559,16 +571,17 @@ friction() {
       # status, so the host reports success: 5 of 6 failing runs in this
       # repo's transcripts (measured 2026-12-21). Look for objective markers
       # in the output instead: "N failed", "N errors", "exit=N", "Found N
-      # errors", a line starting FAIL/FAILED/ERROR. The markers are ASCII,
+      # errors", a line starting FAIL/FAILED/ERROR (upper case only: "Error:"
+      # and "ERROR-free" are not failures). The markers are ASCII,
       # so awk tolower() on a copy is safe; the original line is printed.
       done_cmd=$(profile_value done)
       [ -n "$done_cmd" ] || exit 0
-      case $(event_field command text) in *"$done_cmd"*) ;; *) exit 0 ;; esac
+      runs_done "$done_cmd" || exit 0
       found=$(printf '%s\n%s\n' "$(event_field stdout text)" "$(event_field stderr text)" | awk '
         { l = tolower($0); hit = 0 }
         l ~ /(^|[^0-9a-z])[1-9][0-9]* (failed|errors?)([^a-z]|$)/ { hit = 1 }
         l ~ /found [1-9][0-9]* errors?/ { hit = 1 }
-        l ~ /^(fail|failed|error)([^a-z]|$)/ { hit = 1 }
+        $0 ~ /^(FAIL|FAILED|ERROR)([:[:space:]]|$)/ { hit = 1 }
         match(l, /exit(ed)?( with)?( code| status)?[ =:]+[1-9][0-9]*/) {
           hit = 1; s = substr(l, RSTART, RLENGTH); sub(/.*[ =:]/, "", s); code = s
         }
@@ -579,9 +592,12 @@ friction() {
       ;;
     UserPromptSubmit)
       prompt=$(event_field prompt text)
+      # Agent reports and host notifications arrive as prompts too; they
+      # quote other text, so they are never the user correcting the agent.
+      case $prompt in "<agent-message"*|"<task-notification"*|"[SYSTEM NOTIFICATION"*) exit 0 ;; esac
       # `tr`, not awk tolower(): in a Latin-1 locale tolower() rewrites the
       # bytes of UTF-8 letters such as "ý" (0xC3 -> 0xE3).
-      hit=$(printf '%s\n' "$prompt" | tr 'A-Z' 'a-z' | awk -v list="$CORRECTIONS" '
+      hit=$(printf '%s\n' "$prompt" | tr 'A-Z' 'a-z' | sed 's/Ý/ý/g' | awk -v list="$CORRECTIONS" '
         { text = text " " $0 }
         END {
           n = split(list, p, "|")

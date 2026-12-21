@@ -26,7 +26,9 @@
   `.tientien/state/friction.md` with its exit code and failing lines;
   so does one whose exit status a pipe or `; echo` hid (`PostToolUse`
   with a failure marker in the output, such as "1 failed" or
-  "exit=1"); a
+  "exit=1"). Only a command that runs the done command counts (at its
+  start or after `&&`, `;`, `|`), not one that quotes it; agent reports
+  and host notifications are never taken for a correction; a
   message that may correct the agent (`UserPromptSubmit`, Vietnamese or
   English phrases) gets a prefilled line to write. Turn it off with
   `hooks: friction: off`.
