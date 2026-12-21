@@ -633,7 +633,7 @@ Each feature still needs its own done check (tests pass,
 | v0.4 | Engines as data: one catalog shape for every pack, proved with Spec Kit and Superpowers; R32 plugin recommendation from the same entries; R55 glossary; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Done on Claude Code (2026-12-17); C2 not accepted (Superpowers mapped, not accepted); Codex runs open |
 | v0.4.1 | Superpowers start: find why its skills were not started in the C2 runs (its SessionStart text, the router, or headless mode), fix what is ours, rerun C2 ([`v0.4.1-superpowers-start.md`](docs/plans/completed/v0.4.1-superpowers-start.md)) | Done on Claude Code (2026-12-18): C2 passes, CI green |
 | v0.4.2 | Friction capture: HALT guard hook (AU1), a project hook that records a failing done command and flags corrections, repeated rules at session start, hook robustness (AU5) ([`v0.4.2-friction-capture.md`](docs/plans/active/v0.4.2-friction-capture.md), [`halt-guard.md`](docs/plans/completed/halt-guard.md)) | Halt guard merged (PR #7, 2026-12-19); friction capture built, fresh-session rerun passed after one fix (2026-12-21); CI open |
-| v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | First slice planned ([`v0.5-evals.md`](docs/plans/active/v0.5-evals.md)), waiting for Gate 1 |
+| v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | First slice: plan approved 2026-12-21 ([`v0.5-evals.md`](docs/plans/active/v0.5-evals.md)), acceptance 7.5; probe and dry run next |
 
 ### 7.1 Acceptance for v0.2
 
@@ -740,6 +740,19 @@ Each feature still needs its own done check (tests pass,
   Windows.
 - F5. Each lesson carries its R27 status: `pending fresh rerun` until
   F1–F3 ran in a fresh session, then keep, revise or remove.
+
+### 7.5 Acceptance for v0.5 (first slice)
+
+- V1. `evals/` holds EV0–EV5, each with a setup script, a prompt and
+  objective checks that read the final repo state, and one command runs
+  them for a chosen arm and k.
+- V2. A run of 4 arms × k = 3 completes on Claude Code and its summary
+  (pass rate, tokens, turns, tool calls, failed and denied calls, false
+  done) is written in the plan's Result with the baseline next to it.
+- V3. The grader has positive and negative proofs in `tests/` (R28),
+  and `bash scripts/check.sh` passes; CI green.
+- V4. The roadmap records, per wave 2–4 item, keep, change or drop with
+  the eval number behind it.
 
 ## 8. Decisions
 

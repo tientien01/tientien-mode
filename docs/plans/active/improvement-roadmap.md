@@ -200,7 +200,7 @@ before rules change, so their baseline is not mixed.
   target only, 30 minutes; (c) decide after counting real asks for a
   week. Recommend (c); (b) grants the agent autonomy, so it is the
   user's call (P12). Blocks: nothing.
-- [ ] 2026-12-21 — Q-F (harness improvement, R27; Gate 1): narrow
+- [x] 2026-12-21 — Q-F (harness improvement, R27; Gate 1): narrow
   ECC's gateguard in this repo instead of turning it off.
   - Baseline (measured 2026-12-21, 19 transcripts of this repo): 264 of
     2,069 tool calls (12.8%) denied by gateguard; by target: skill
@@ -228,6 +228,9 @@ before rules change, so their baseline is not mixed.
   - Options: (a) apply as above; (b) as (a) without `tests/**`;
     (c) keep everything gated until the evals (backlog Q1 (c)).
     Recommend (a). Blocks: nothing.
+  - Answered 2026-12-21 (user): (a). The user pastes the `env` block
+    into `.claude/settings.json`; then a fresh-session rerun checks the
+    denial count (status `pending fresh rerun`).
 - [ ] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
   `doctor.py` checks a `work-types.md` row per S-ID, and the R49 matrix
   uses them. Recommend: decide in wave 4 after AU20. Blocks: AU22.

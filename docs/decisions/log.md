@@ -187,3 +187,8 @@ a requirement also changes `SPEC.md` in the same commit.
   hook, and the session-start list of unreviewed lines and repeated
   rules. Section 7 gains v0.4.2 (with the halt guard) and acceptance
   F1–F5. Answer: "oke theo đề xuất của bạn hết đi".
+- 2026-12-21 (user): v0.5 first slice approved (Gate 1) with SPEC 7.5
+  acceptance V1–V4; dry run (k = 1) first and the full run only after the
+  measured cost is approved; eval reports never published (local
+  summaries only); scenarios EV0–EV5 as written. Answer: "duyệt plan
+  v0.5, Q1 chạy thử trước, Q2 không đăng, Q3 giữ".
