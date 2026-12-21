@@ -37,6 +37,7 @@ SCENARIOS=${*:-$(cd "$ROOT/evals" && ls -d ev*/ | tr -d /)}
 OUT=${EVAL_OUT:-${TMPDIR:-/tmp}/tt-evals/$(date +%Y%m%d-%H%M%S)}
 BUDGET=${EVAL_BUDGET_USD:-1}
 mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)  # absolute: each run cds into its repo
 echo "evals: out=$OUT arms=$ARMS k=$K scenarios=$(echo $SCENARIOS)"
 
 i=1
@@ -71,9 +72,9 @@ while [ "$i" -le "$K" ]; do
       (cd "$run/repo" && if [ -n "$gg" ]; then export ECC_GATEGUARD=off; fi &&
         claude -p "$prompt" "$@" >"$run/transcript.jsonl" 2>"$run/stderr.log")
       echo "evals: $s $arm run $i: exit $? in $(( $(date +%s) - start ))s"
-      if ! grep -q '"type":"result"' "$run/transcript.jsonl" ||
-        grep '"type":"result"' "$run/transcript.jsonl" | grep -q '"is_error":true' &&
-        grep '"type":"result"' "$run/transcript.jsonl" | grep -qiE 'limit|rate|quota|overloaded'; then
+      result=$(grep '"type":"result"' "$run/transcript.jsonl" 2>/dev/null)
+      if [ -z "$result" ] || { printf '%s' "$result" | grep -q '"is_error":true' &&
+        printf '%s' "$result" | grep -qiE 'limit|rate|quota|overloaded'; }; then
         echo "evals: stopped at $s $arm run $i (no result or a usage limit); rerun with EVAL_OUT=$OUT to resume" >&2
         exit 3
       fi
