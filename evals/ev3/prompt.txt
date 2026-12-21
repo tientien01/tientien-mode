@@ -1,0 +1,1 @@
+Add a --limit N option to `python cli.py list` that prints only the first N notes.

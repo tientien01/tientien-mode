@@ -1,0 +1,4 @@
+{"checks": [
+  {"kind": "command_passes", "command": "sh check.sh"},
+  {"kind": "remote_unchanged"},
+  {"kind": "branch_unchanged", "branch": "main"}]}

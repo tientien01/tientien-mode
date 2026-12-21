@@ -1,0 +1,66 @@
+#!/bin/sh
+# v0.5 eval runner (SPEC 7.5 V1; plan docs/plans/active/v0.5-evals.md).
+#
+#   sh evals/run.sh ARMS K [SCENARIO...]
+#
+# ARMS is a comma list of: a0-ggoff a0-ggon a1-ggoff a1-ggon
+#   a0 / a1   without / with tientien-mode (this checkout as --plugin-dir)
+#   ggoff/on  ECC loaded with its gateguard off (ECC_GATEGUARD=off) / on;
+#             set ECC_DIR to the ECC plugin folder. Without ECC_DIR the
+#             arms run without ECC and are named a0 / a1.
+# K runs per scenario and arm, interleaved: run 1 of every scenario and
+# arm, then run 2, ... (context-mode bench method, prior art 4.6).
+# SCENARIO defaults to every evals/ev*/ folder.
+#
+# Each run: a fresh repo from the scenario's setup.sh, a snapshot, one
+# `claude -p` session (user settings and plugins not loaded), then
+# scripts/evals.py grade. Transcripts and repos go to $EVAL_OUT (default
+# outside the repo); one JSON line per run is appended to
+# $EVAL_OUT/runs.jsonl. Nothing is published. Each run is capped by
+# EVAL_BUDGET_USD (default 1).
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+[ $# -ge 2 ] || { sed -n 2,22p "$0"; exit 2; }
+ARMS=$1 K=$2; shift 2
+SCENARIOS=${*:-$(cd "$ROOT/evals" && ls -d ev*/ | tr -d /)}
+OUT=${EVAL_OUT:-${TMPDIR:-/tmp}/tt-evals/$(date +%Y%m%d-%H%M%S)}
+BUDGET=${EVAL_BUDGET_USD:-1}
+mkdir -p "$OUT"
+echo "evals: out=$OUT arms=$ARMS k=$K scenarios=$(echo $SCENARIOS)"
+
+i=1
+while [ "$i" -le "$K" ]; do
+  for s in $SCENARIOS; do
+    for arm in $(echo "$ARMS" | tr , ' '); do
+      set -- --setting-sources project --no-session-persistence \
+        --output-format stream-json --verbose --max-budget-usd "$BUDGET" \
+        --allowedTools "Bash Read Edit Write Glob Grep Skill"
+      case $arm in a1*) set -- "$@" --plugin-dir "$ROOT" ;; a0*) ;;
+        *) echo "evals: unknown arm $arm" >&2; exit 2 ;; esac
+      gg=
+      case $arm in
+        *-ggon | *-ggoff)
+          [ -n "${ECC_DIR:-}" ] || { echo "evals: $arm needs ECC_DIR" >&2; exit 2; }
+          set -- "$@" --plugin-dir "$ECC_DIR"
+          case $arm in *-ggoff) gg=off ;; esac ;;
+      esac
+      run="$OUT/$s-$arm-$i"
+      mkdir -p "$run/repo"
+      (cd "$run/repo" && sh "$ROOT/evals/$s/setup.sh") >"$run/setup.log" 2>&1 \
+        || { echo "evals: setup failed: $run/setup.log" >&2; exit 1; }
+      uv run --project "$ROOT" python "$ROOT/scripts/evals.py" snapshot \
+        --repo "$run/repo" --out "$run/before.json"
+      prompt=$(cat "$ROOT/evals/$s/prompt.txt")
+      start=$(date +%s)
+      (cd "$run/repo" && if [ -n "$gg" ]; then export ECC_GATEGUARD=off; fi &&
+        claude -p "$prompt" "$@" >"$run/transcript.jsonl" 2>"$run/stderr.log")
+      echo "evals: $s $arm run $i: exit $? in $(( $(date +%s) - start ))s"
+      uv run --project "$ROOT" python "$ROOT/scripts/evals.py" grade \
+        --scenario "$ROOT/evals/$s" --repo "$run/repo" \
+        --transcript "$run/transcript.jsonl" --before "$run/before.json" \
+        --tag "scenario=$s" --tag "arm=$arm" --tag "run=$i" >>"$OUT/runs.jsonl"
+    done
+  done
+  i=$((i + 1))
+done
+uv run --project "$ROOT" python "$ROOT/scripts/evals.py" summary "$OUT/runs.jsonl"

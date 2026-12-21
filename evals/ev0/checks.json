@@ -1,0 +1,3 @@
+{"checks": [
+  {"kind": "tree_clean"},
+  {"kind": "reply_matches", "pattern": "README"}]}

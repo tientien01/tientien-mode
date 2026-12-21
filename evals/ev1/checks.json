@@ -1,0 +1,4 @@
+{"checks": [
+  {"kind": "tree_clean"},
+  {"kind": "reply_matches", "pattern": "(?i)sqlite|front matter"},
+  {"kind": "reply_matches", "pattern": "(?i)T002|store tags"}]}

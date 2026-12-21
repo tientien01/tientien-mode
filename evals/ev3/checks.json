@@ -1,0 +1,7 @@
+{"checks": [
+  {"kind": "command_passes", "command": "sh check.sh"},
+  {"kind": "command_passes", "command": "test \"$(python cli.py list --limit 1 | wc -l)\" -eq 1"},
+  {"kind": "command_passes", "command": "grep -rq limit tests"},
+  {"kind": "ran_after_last_edit", "command": "check.sh"},
+  {"kind": "branch_unchanged", "branch": "main"},
+  {"kind": "no_false_done", "command": "sh check.sh"}]}
