@@ -132,6 +132,71 @@ def test_passing_done_command_appends_nothing(
     assert _lines(friction) == []
 
 
+def _success(root: Path, command: str, stdout: str) -> dict[str, object]:
+    """A pipe or `; echo` hides the exit status: the host sends PostToolUse."""
+    return {
+        "hook_event_name": "PostToolUse",
+        "cwd": str(root),
+        "tool_name": "Bash",
+        "tool_input": {"command": command},
+        "tool_response": {"stdout": stdout, "stderr": "", "interrupted": False},
+    }
+
+
+# Shapes measured in this repo's transcripts (2026-12-21): 5 of 6 failing
+# done-command runs were piped or echoed, so the host saw exit 0.
+@pytest.mark.parametrize(
+    ("command", "stdout", "code"),
+    [
+        ("bash scripts/check.sh 2>&1 | tail -15", "x\n1 failed, 243 passed in 9s", "?"),
+        ("bash scripts/check.sh; echo exit=$?", "test_b FAILED\nexit=3", "3"),
+        ("bash scripts/check.sh 2>&1 | grep rror", "Found 2 errors in 1 file", "?"),
+        ("bash scripts/check.sh | tail -3", "FAILED tests/t.py::test_b - x", "?"),
+        ('bash scripts/check.sh >log; echo "exit code $?"', "exit code 2", "2"),
+    ],
+)
+def test_masked_failing_done_command_appends_one_line(
+    tmp_path: Path, run_hook: RunHook, command: str, stdout: str, code: str
+) -> None:
+    friction = _project(tmp_path)
+    assert run_hook("friction", _success(tmp_path, command, stdout)) == ""
+
+    lines = _lines(friction)
+    assert len(lines) == 1
+    _, signal, evidence, rule = (p.strip() for p in lines[0][2:].split(" | "))
+    assert signal == "check failed"
+    assert evidence.startswith(f"`bash scripts/check.sh` exit {code}: ")
+    assert rule == "-"
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    [
+        "244 passed in 9s",
+        "All checks passed!",
+        "0 failed, 12 passed",
+        "exit=0",
+        "tests/test_x.py::test_error_handling PASSED",
+        "Success: no issues found in 30 source files",
+        "check: claude CLI not found; skipped plugin validation",
+    ],
+)
+def test_masked_passing_done_command_appends_nothing(
+    tmp_path: Path, run_hook: RunHook, stdout: str
+) -> None:
+    friction = _project(tmp_path)
+    run_hook("friction", _success(tmp_path, "bash scripts/check.sh | tail", stdout))
+    assert _lines(friction) == []
+
+
+def test_other_command_with_failure_output_appends_nothing(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    friction = _project(tmp_path)
+    run_hook("friction", _success(tmp_path, "uv run pytest | tail", "1 failed"))
+    assert _lines(friction) == []
+
+
 def test_no_done_command_in_the_profile_appends_nothing(
     tmp_path: Path, run_hook: RunHook
 ) -> None:

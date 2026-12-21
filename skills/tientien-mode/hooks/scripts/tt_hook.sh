@@ -6,7 +6,7 @@
 #   sh tt_hook.sh session-state    SessionStart: mode, active plans, friction
 #   sh tt_hook.sh context-budget   Stop, UserPromptSubmit: context too large
 #   sh tt_hook.sh halt-guard       PreToolUse on shell tools: ask before HALT
-#   sh tt_hook.sh friction         PostToolUseFailure, UserPromptSubmit:
+#   sh tt_hook.sh friction         PostToolUse(Failure), UserPromptSubmit:
 #                                  record a failing done command, flag a
 #                                  correction (project hook, SPEC R24, R53)
 #
@@ -529,6 +529,12 @@ CORRECTIONS='ý tôi là|ý của tôi là|ý mình là|không phải vậy|khô
 # status); a message that may correct the agent gets a prefilled line to
 # write (SPEC R24; plan v0.4.2 Q1 (c)). Registered in the project's
 # settings, not in the plugin's hooks.json (R53).
+log_check_failed() { # done command, exit code or ?, evidence
+  mkdir -p "$ROOT/.tientien/state"
+  [ -e "$file" ] || printf '# Friction log\n\nFormat: `- YYYY-MM-DD | signal | evidence | suspected rule (SPEC ID or file path)`\n\n' >"$file"
+  printf '%s %s | check failed | `%s` exit %s: %s | -\n' - "$today" "$1" "$2" "$3" >>"$file"
+}
+
 friction() {
   [ -f "$PROFILE" ] || exit 0
   hook_on friction || exit 0
@@ -546,10 +552,30 @@ friction() {
         NF { last = $0 }
         /FAIL|[Ee]rror|failed/ && !/PASSED/ && picked < 3 { out = out (picked++ ? " / " : "") $0 }
         END { print (out != "" ? out : last) }' | one_line 200)
-      mkdir -p "$ROOT/.tientien/state"
-      [ -e "$file" ] || printf '# Friction log\n\nFormat: `- YYYY-MM-DD | signal | evidence | suspected rule (SPEC ID or file path)`\n\n' >"$file"
-      printf '%s %s | check failed | `%s` exit %s: %s | -\n' \
-        - "$today" "$done_cmd" "${code:-?}" "$evidence" >>"$file"
+      log_check_failed "$done_cmd" "${code:-?}" "$evidence"
+      ;;
+    PostToolUse)
+      # A pipe (`| tail`), `; echo exit=$?` or a redirect hides the exit
+      # status, so the host reports success: 5 of 6 failing runs in this
+      # repo's transcripts (measured 2026-12-21). Look for objective markers
+      # in the output instead: "N failed", "N errors", "exit=N", "Found N
+      # errors", a line starting FAIL/FAILED/ERROR. The markers are ASCII,
+      # so awk tolower() on a copy is safe; the original line is printed.
+      done_cmd=$(profile_value done)
+      [ -n "$done_cmd" ] || exit 0
+      case $(event_field command text) in *"$done_cmd"*) ;; *) exit 0 ;; esac
+      found=$(printf '%s\n%s\n' "$(event_field stdout text)" "$(event_field stderr text)" | awk '
+        { l = tolower($0); hit = 0 }
+        l ~ /(^|[^0-9a-z])[1-9][0-9]* (failed|errors?)([^a-z]|$)/ { hit = 1 }
+        l ~ /found [1-9][0-9]* errors?/ { hit = 1 }
+        l ~ /^(fail|failed|error)([^a-z]|$)/ { hit = 1 }
+        match(l, /exit(ed)?( with)?( code| status)?[ =:]+[1-9][0-9]*/) {
+          hit = 1; s = substr(l, RSTART, RLENGTH); sub(/.*[ =:]/, "", s); code = s
+        }
+        hit && picked < 3 { out = out (picked++ ? " / " : "") $0 }
+        END { if (out != "") print (code != "" ? code : "?") " " out }')
+      [ -n "$found" ] || exit 0
+      log_check_failed "$done_cmd" "${found%% *}" "$(printf '%s\n' "${found#* }" | one_line 200)"
       ;;
     UserPromptSubmit)
       prompt=$(event_field prompt text)
