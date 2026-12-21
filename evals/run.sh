@@ -3,8 +3,10 @@
 #
 #   sh evals/run.sh ARMS K [SCENARIO...]
 #
-# ARMS is a comma list of: a0-ggoff a0-ggon a1-ggoff a1-ggon
+# ARMS is a comma list of: a0-ggoff a0-ggon a1-ggoff a1-ggon a1s-ggoff a1s-ggon
 #   a0 / a1   without / with tientien-mode (this checkout as --plugin-dir)
+#   a1s       with tientien-mode, the prompt started with its slash command
+#             (how the user runs it; a1 measures the plugin left unasked)
 #   ggoff/on  ECC loaded with its gateguard off (ECC_GATEGUARD=off) / on;
 #             set ECC_DIR to the ECC plugin folder. Without ECC_DIR the
 #             arms run without ECC and are named a0 / a1.
@@ -19,6 +21,10 @@
 # $EVAL_OUT/runs.jsonl. Nothing is published. Each run is capped by
 # EVAL_BUDGET_USD (default 1).
 set -u
+# Arms must not inherit the caller's gateguard settings (a project `env`
+# block reaches child processes: measured 2026-12-21).
+unset ECC_GATEGUARD GATEGUARD_DISABLED GATEGUARD_EXEMPT_GLOBS GATEGUARD_METRICS \
+  GATEGUARD_FACT_FORCE_MAX_DENIALS GATEGUARD_BASH_ROUTINE_DISABLED
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 [ $# -ge 2 ] || { sed -n 2,22p "$0"; exit 2; }
 ARMS=$1 K=$2; shift 2
@@ -51,6 +57,7 @@ while [ "$i" -le "$K" ]; do
       uv run --project "$ROOT" python "$ROOT/scripts/evals.py" snapshot \
         --repo "$run/repo" --out "$run/before.json"
       prompt=$(cat "$ROOT/evals/$s/prompt.txt")
+      case $arm in a1s*) prompt="/tientien-mode:tientien-mode $prompt" ;; esac
       start=$(date +%s)
       (cd "$run/repo" && if [ -n "$gg" ]; then export ECC_GATEGUARD=off; fi &&
         claude -p "$prompt" "$@" >"$run/transcript.jsonl" 2>"$run/stderr.log")
