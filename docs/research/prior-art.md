@@ -223,7 +223,7 @@ Mapping (filled; replaces the plan's proposal):
 
 ## 4.5 Friction capture and self-improvement (v0.4.2)
 
-Read 2026-12-21 for T002 of `docs/plans/active/v0.4.2-friction-capture.md`
+Read 2026-12-21 for T002 of `docs/plans/completed/v0.4.2-friction-capture.md`
 (the Backlog and Rejected items there cite these). `verified` = read in the
 source at the version, commit or date named; `inferred` = reasoned from
 it, not run. Nothing below was installed for this note or run.
