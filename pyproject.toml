@@ -31,3 +31,6 @@ explicit_package_bases = true
 [[tool.mypy.overrides]]
 module = "tests.*"
 disable_error_code = ["func-returns-value"] # side-effect tuples in lambdas
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
