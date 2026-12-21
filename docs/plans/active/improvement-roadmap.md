@@ -200,6 +200,34 @@ before rules change, so their baseline is not mixed.
   target only, 30 minutes; (c) decide after counting real asks for a
   week. Recommend (c); (b) grants the agent autonomy, so it is the
   user's call (P12). Blocks: nothing.
+- [ ] 2026-12-21 — Q-F (harness improvement, R27; Gate 1): narrow
+  ECC's gateguard in this repo instead of turning it off.
+  - Baseline (measured 2026-12-21, 19 transcripts of this repo): 264 of
+    2,069 tool calls (12.8%) denied by gateguard; by target: skill
+    `.md` 75, `docs/plans/` 39, routine Bash 30, root docs 29,
+    `tests/` 23, skill scripts and catalog 18, `.claude/` 12,
+    destructive Bash 10, `docs/research|decisions` and
+    `.tientien/state/` 6. Friction lines naming `catalog/bricks.yaml`:
+    5 (2026-12-18 to 2026-12-21). The catalog note ("first touch one
+    file per call") did not lower the rate.
+  - Earliest gap: Environment (the gate asks "who imports this" of
+    files nothing imports).
+  - If `GATEGUARD_EXEMPT_GLOBS` exempts `docs/plans/**`,
+    `docs/research/**`, `docs/decisions/**`, `.tientien/state/**` and
+    `tests/**` in this repo's `.claude/settings.json` `env`, then
+    first-touch denials drop by about 68 of 264 (26%) on the same work,
+    because those paths stop being first-touch gated; `SPEC.md`,
+    skills, scripts, settings and destructive Bash stay gated. With
+    `GATEGUARD_METRICS=1` the gate logs every decision (it never
+    changes one), which the eval slice reuses.
+  - Removal condition: a friction line or review finding traces a bad
+    edit to an exempted path, or the eval slice shows gateguard off
+    and on equal on those paths (then turn it off there entirely).
+  - Status: not applied — it removes a check, so it is the user's
+    paste (`core/autonomy.md`); then `pending fresh rerun`.
+  - Options: (a) apply as above; (b) as (a) without `tests/**`;
+    (c) keep everything gated until the evals (backlog Q1 (c)).
+    Recommend (a). Blocks: nothing.
 - [ ] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
   `doctor.py` checks a `work-types.md` row per S-ID, and the R49 matrix
   uses them. Recommend: decide in wave 4 after AU20. Blocks: AU22.
