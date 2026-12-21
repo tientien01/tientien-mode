@@ -220,3 +220,144 @@ Mapping (filled; replaces the plan's proposal):
 | verify | — | `verification-before-completion` | `fallbacks/verify` |
 | review | — | `requesting-code-review` (beside other reviewers) | `fallbacks/review` |
 | finish | — | — (runs merge/push itself) | `fallbacks/finish` |
+
+## 4.5 Friction capture and self-improvement (v0.4.2)
+
+Read 2026-12-21 for T002 of `docs/plans/active/v0.4.2-friction-capture.md`
+(the Backlog and Rejected items there cite these). `verified` = read in the
+source at the version, commit or date named; `inferred` = reasoned from
+it, not run. Nothing below was installed for this note or run.
+
+**ECC continuous-learning-v2** — skill `metadata.version` 2.1.0 in plugin
+`ecc` 2.2.3 (installed cache; `skills/continuous-learning-v2/`).
+
+- Captures (verified, `hooks/observe.sh`): every tool call as
+  `tool_start` / `tool_complete` JSONL, the response cut to 5000 chars;
+  `observe.sh` has no prompt field, although the skill says it captures
+  prompts.
+- When (verified, `hooks/hooks.json`, `posttooluse-dispatcher.js`): a
+  hook on PreToolUse and PostToolUse; a background Haiku observer, off by
+  default (`config.json`, `enabled: false`), mines corrections, error
+  resolutions and repeated workflows.
+- Where (verified): `${XDG_DATA_HOME:-~/.local/share}/ecc-homunculus/
+  projects/<hash>/observations.jsonl`, instincts beside it: outside the
+  repo.
+- Promotion (verified, `observer.md`, `instinct-cli.py`): confidence
+  0.3–0.85 by count, +0.05 per confirmation, −0.02 per week of decay;
+  `/evolve` clusters instincts into skills; project → global when seen in
+  2+ projects at ≥ 0.8.
+- Failure signal (verified): "Tool output contains error", read from the
+  text, no exit-code field. It is not registered on PostToolUseFailure,
+  so it likely never sees a failing Bash call, which the v0.4.2 U1 probe
+  measured arrives only there (inferred).
+- Relation to tientien-mode: confidence scores → backlog (two-repeat rule
+  first); store outside the repo → rejected (P7).
+
+**pstack `reflect`** — pstack 0.9.188 (installed cache).
+
+- Captures (verified, `skills/reflect/SKILL.md`): post hoc, on "reflect";
+  mines the whole transcript for corrections, discovered quirks, skipped
+  checks and skills that should have fired.
+- When (verified): on demand only; pstack's hooks are SessionStart and
+  PreToolUse routing, with no capture hook.
+- Promotion (verified): Accepted / Rejected / Backlog, then edits a copy
+  of an existing skill after the user's approval; "what a lint, script or
+  check could enforce goes to the backlog, not into prose".
+- Failure signal (inferred): whatever the transcript shows; no
+  exit-code logic.
+- Relation: adopted in spirit: the playbook's user-approved edit and
+  "check before prose" (R25, R28); no new capture.
+
+**claude-reflect** — BayramAnnakov/claude-reflect at `b6c4232`
+(2026-10-03), plugin 3.3.1.
+
+- Captures (verified, `hooks/hooks.json`, README): a UserPromptSubmit
+  hook (`capture_learning.py`) regex-matches corrections ("no, use X",
+  "actually…"), praise and `remember:`; a model check at `/reflect` adds
+  other languages; confidence 0.60–0.95.
+- Also (verified): a PreCompact backup, a SessionStart reminder, a
+  post-commit reminder, and `extract_tool_errors.py`, a post-hoc scan of
+  transcripts for repeated errors (default min count 2).
+- Where (verified, `reflect_utils.py`):
+  `~/.claude/projects/<encoded>/learnings-queue.json`.
+- Promotion (verified): `/reflect` human review → a bullet in
+  `CLAUDE.md` (global or project).
+- Failure signal (verified): tool results with `is_error == true` in the
+  transcript; no exit-code parsing.
+- Relation: correction phrase-match on UserPromptSubmit adopted (L1, our
+  own phrases); queue outside the repo rejected (P7).
+
+**Every compound-engineering** — EveryInc/compound-engineering-plugin at
+`0f34f50` (2026-12-21), plugin 3.41.0; `docs/guides/ce-compound.md`.
+
+- Captures (verified): `/ce-compound` after a verified fix that
+  "corrected a wrong belief"; agent-written, interactive or
+  `mode:non-interactive` from a standing instruction; no hook.
+- Where (verified): the cheapest form that stops the repeat: a test or
+  lint rule (proved to pass, and to fail on the defect), else
+  `CODING_STANDARDS.md`, else a learning in `docs/solutions/<category>/`.
+- Promotion (verified): "a lesson that came back" (overlap High with an
+  existing learning) forces a stronger form and trims the note;
+  `ce-plan` reads `docs/solutions/` back.
+- Failure signal (inferred): none; triggered by a solved problem.
+- Relation: check-before-prose matches R28 (adopted earlier); reading
+  lessons back during `cap:plan` → backlog (no lines yet); "a lesson
+  that came back forces a stronger form" → candidate for
+  `playbooks/harness-improvement.md`.
+
+**Cline Memory Bank** — docs.cline.bot/prompting/cline-memory-bank (no
+page date).
+
+- Captures (verified): six Markdown files in `memory-bank/`; the agent
+  updates them on "update memory bank", after significant changes or new
+  patterns.
+- When (verified): instruction-driven; no hook, no tool-output capture,
+  no failure detection described.
+- Relation: none adopted; same "state in the repo" choice as P7
+  (inferred), but no signal capture.
+
+**Google SRE book, "Postmortem Culture: Learning from Failure"** (Lunney,
+Lueder; sre.google/sre-book/postmortem-culture).
+
+- Captures (verified): a postmortem written after defined triggers
+  (downtime, data loss, on-call action, slow resolution, a monitoring
+  miss), blameless, from a template; reviewed, then kept in a team or
+  organization repository.
+- Promotion (verified): agreed follow-up actions; reviewers ask whether
+  "resulting bug fixes [are] at appropriate priority". The chapter names
+  no tracking system (inferred: a bug tracker).
+- Failure signal (verified): triggers set before an incident, not read
+  from tool output.
+- Relation: a status per friction line tracked to its fix → backlog
+  (the file is append-only); triggers fixed in advance match the listed
+  signals in `templates/friction.md` (inferred).
+
+**OpenAI, "Harness engineering"** (Lopopolo, 2026-02-11;
+openai.com/index/harness-engineering).
+
+- Captures (verified): "When the agent struggles, we treat it as a
+  signal"; review comments and bugs become doc updates "or encoded
+  directly into tooling"; "we promote the rule into code".
+- Where (verified): `AGENTS.md` as a ~100-line map; `docs/` as the
+  system of record; plans and tech debt versioned in the repo;
+  lint messages carry the fix.
+- Failure signal (verified): no exit-code or tool-output parsing
+  described; logs, metrics, traces for the app.
+- Relation: matches P11 and R28 (adopted before v0.4.2); no new item.
+
+**Reflexion** — Shinn et al., arXiv 2303.11366 v4 (2023-10-10).
+
+- Captures (verified): after each failed trial a self-reflection model
+  writes verbal feedback, appended to an episodic memory bounded to
+  Ω = 1–3 entries.
+- Failure signal (verified): an evaluator's score (binary or scalar);
+  for code, self-generated unit tests that fail; ALFWorld uses a
+  heuristic (same action 3 times, or more than 30 actions).
+- Relation: within one task only, nothing persists across sessions
+  (inferred); none adopted. It supports L1's choice of an objective
+  signal (a failing done command) over judgment.
+
+Across the eight (inferred): none reads a hidden exit status. A done
+command piped through `| tail` or followed by `; echo exit=$?` reaches
+the host as a success (measured in the v0.4.2 T011 rerun); L1's output
+markers on `PostToolUse` (commit dd07489) are this repo's own answer.

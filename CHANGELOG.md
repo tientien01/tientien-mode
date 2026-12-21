@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.2 — 2026-12-21
 
 - HALT guard: `tt_hook.sh halt-guard`, a `PreToolUse` hook on the shell
   tools, makes the host ask the user before push, `gh pr create|merge`,
@@ -23,7 +23,10 @@
 - Friction capture: `tt_hook.sh friction`, a project hook in this
   repo's `.claude/settings.json` (R53). A failing done command
   (`PostToolUseFailure`) appends one line to
-  `.tientien/state/friction.md` with its exit code and failing lines; a
+  `.tientien/state/friction.md` with its exit code and failing lines;
+  so does one whose exit status a pipe or `; echo` hid (`PostToolUse`
+  with a failure marker in the output, such as "1 failed" or
+  "exit=1"); a
   message that may correct the agent (`UserPromptSubmit`, Vietnamese or
   English phrases) gets a prefilled line to write. Turn it off with
   `hooks: friction: off`.
