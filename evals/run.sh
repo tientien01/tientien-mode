@@ -20,6 +20,11 @@
 # outside the repo); one JSON line per run is appended to
 # $EVAL_OUT/runs.jsonl. Nothing is published. Each run is capped by
 # EVAL_BUDGET_USD (default 1).
+#
+# Resume: rerun with the same EVAL_OUT; runs already in runs.jsonl are
+# skipped. A run that ends without a result, or with a usage or rate
+# limit error, stops the loop (exit 3) and is not graded, so a limit
+# never counts as the agent failing.
 set -u
 # Arms must not inherit the caller's gateguard settings (a project `env`
 # block reaches child processes: measured 2026-12-21).
@@ -50,7 +55,11 @@ while [ "$i" -le "$K" ]; do
           set -- "$@" --plugin-dir "$ECC_DIR"
           case $arm in *-ggoff) gg=off ;; esac ;;
       esac
+      if [ -f "$OUT/runs.jsonl" ] && grep -q "\"scenario\": \"$s\", \"arm\": \"$arm\", \"run\": \"$i\"" "$OUT/runs.jsonl"; then
+        continue
+      fi
       run="$OUT/$s-$arm-$i"
+      rm -rf "$run"
       mkdir -p "$run/repo"
       (cd "$run/repo" && sh "$ROOT/evals/$s/setup.sh") >"$run/setup.log" 2>&1 \
         || { echo "evals: setup failed: $run/setup.log" >&2; exit 1; }
@@ -62,6 +71,12 @@ while [ "$i" -le "$K" ]; do
       (cd "$run/repo" && if [ -n "$gg" ]; then export ECC_GATEGUARD=off; fi &&
         claude -p "$prompt" "$@" >"$run/transcript.jsonl" 2>"$run/stderr.log")
       echo "evals: $s $arm run $i: exit $? in $(( $(date +%s) - start ))s"
+      if ! grep -q '"type":"result"' "$run/transcript.jsonl" ||
+        grep '"type":"result"' "$run/transcript.jsonl" | grep -q '"is_error":true' &&
+        grep '"type":"result"' "$run/transcript.jsonl" | grep -qiE 'limit|rate|quota|overloaded'; then
+        echo "evals: stopped at $s $arm run $i (no result or a usage limit); rerun with EVAL_OUT=$OUT to resume" >&2
+        exit 3
+      fi
       uv run --project "$ROOT" python "$ROOT/scripts/evals.py" grade \
         --scenario "$ROOT/evals/$s" --repo "$run/repo" \
         --transcript "$run/transcript.jsonl" --before "$run/before.json" \
