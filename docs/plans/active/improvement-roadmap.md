@@ -46,7 +46,8 @@ Wave 1 — protect and measure (first; the evals gate the rest):
   scenarios from the R49 matrix, with and without the plugin, k ≥ 3,
   grading script kept in the repo; carries experiments X1 and X2. Prior
   art: `claude plugin eval` (no-plugin baseline; page not read), Inspect
-  AI, promptfoo. Plan: `v0.5-evals-backlog.md`.
+  AI, promptfoo. Plan: `v0.5-evals.md` (from
+  `v0.5-evals-backlog.md`), written 2026-12-21, waiting for Gate 1.
 - [x] AU3 (done 2026-12-19, PR #7) "Enforced by" accepts prose: `tests/test_spec_enforced.py`
   fails when a cell names only `.md` files or R-ids without "text only".
 - [x] AU5 (done 2026-12-19 in `v0.4.2-friction-capture.md`) Hook robustness (agent): control characters in a plan title
