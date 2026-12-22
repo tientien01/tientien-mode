@@ -613,3 +613,29 @@ until re-read at a pinned version.
   modes (a mode the user forgets to switch is a known failure in tools
   that have them) and permission modes of our own (text only, could
   disagree with the host).
+
+## 4.11 Onboarding without a setup wall (onboarding v2)
+
+Read 2026-12-22 with `gh api` at the commit shown, for
+`docs/plans/completed/onboarding-v2.md` (Q1 (a′)). Nothing was installed
+or run.
+
+- **Aider** (`Aider-AI/aider` at `5dc9490bb35f`,
+  `aider/website/docs/usage.md`): run `aider <files>` and type the
+  change at the prompt; the session starts on the task, with no setup
+  step (it prints the git repo and repo-map size, then waits for the
+  request). Model for "a small task runs first".
+- **GSD** (`gsd-build/get-shit-done` at `bdcaab2c752d`,
+  `docs/CONFIGURATION.md`, `commands/gsd/new-project.md`): `mode:
+  yolo` "auto-approves decisions; `interactive` confirms at each step",
+  recommended for prototyping; `new-project --auto` asks the config
+  questions, then "runs research → requirements → roadmap without
+  further interaction". Model for one combined approval after a short
+  interview.
+- **Cookiecutter** (`cookiecutter/cookiecutter` at `c88fbe921c97`,
+  `docs/advanced/suppressing_prompts.rst`): `no_input` suppresses the
+  prompts and uses the template's defaults. Model for "skip the
+  questions": build on stated defaults, list them.
+- Not adopted: GSD's persistent `yolo` mode. A mode that skips every
+  gate grants the agent autonomy (`core/autonomy.md`), so "skip" here
+  holds for one message and never for commits, push or PR.

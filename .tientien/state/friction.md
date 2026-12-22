@@ -32,3 +32,5 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-22 | check failed | ad-hoc `python -X utf8` `write_text` on Windows wrote CRLF into CHANGELOG.md, decisions/log.md, prior-art.md (git warned; fixed with sed before commit); later writes used `newline=""` | references/windows.md
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit ?: FAILED tests/test_tt_scaffold.py::test_existing_files_are_kept - AssertionErr... / 1 failed, 400 passed in 77.24s (0:01:17) | -
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit ?: FAILED tests/test_tt_scaffold.py::test_existing_files_are_kept - AssertionErr... / 1 failed, 400 passed in 72.88s (0:01:12) | -
+- 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error. | -
+- 2026-12-22 | check failed | commit 472a076 landed with `bash scripts/check.sh` exit 1 (ruff RUF002, a prime in a docstring): the check and `git commit` were chained with `;` instead of `&&`, so Gate 2 ran after a failure; fixed in the next commit | core/autonomy.md Gate 2

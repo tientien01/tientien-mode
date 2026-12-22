@@ -155,7 +155,11 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 - R4. Shortcut commands (`tt-start`, `tt-adopt`, `tt-next`, `tt-explain`,
   `tt-inbox`, ...) may exist, but no situation may require one. Total
   commands + skills ≤ 15.
-- R5. No `.tientien/profile.yaml` → init runs first. Setup values (done
+- R5. No `.tientien/profile.yaml` → init runs before the work it guards.
+  A small, low-risk task (R30) may run first: init's "ok?" then comes
+  before any commit, push or PR in that repo, else as one line in the
+  final report (user decision 2026-12-22: the onboarding baseline saw
+  the task done and init skipped in 6 of 6 runs). Setup values (done
   command, authority files, languages, bricks, mode) are detected and shown
   as one "ok?" line; a question is asked only for a value detection could
   not settle. Setup questions never use the intent interview's turn (R29).
@@ -233,14 +237,20 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 
 ### 6.4 Onboarding (v0.2 focus)
 
-- R12. **Start from idea (S1)**: setup "ok?" line (R5) → intent interview
-  (R29) until the user says done or the agent judges it has enough → the
-  agent shows the project `SPEC.md` draft (R41) built from the answers →
-  the user approves it (it becomes the authority) → scaffold dry run →
-  yes → scaffold → done command passes on a smoke test → profile +
-  `AGENTS.md` → the milestone list is proposed and approved (R50) → the
-  first milestone (user story P1, the MVP) becomes the first feature plan.
-- R13. **Adopt a repo (S2)**: read-only first pass. A Scout maps the repo
+- R12. **Start from idea (S1)**: intent interview (R29) until the user
+  says done or the agent judges it has enough → one message holds the
+  setup line (R5), the project `SPEC.md` draft (R41) built from the
+  answers, the scaffold dry run and the milestone list (R50), with one
+  "ok?" → on the yes: the spec is written (it becomes the authority),
+  scaffold, done command passes on a smoke test, profile + `AGENTS.md`,
+  milestones → the first milestone (user story P1, the MVP) becomes the
+  first feature plan. A small idea with "skip the questions" (or the
+  like) skips the interview: the agent builds it with a smoke test,
+  lists its assumptions in the final report, and asks the same one
+  "ok?" before any commit (R5). The skip holds for that message only.
+- R13. **Adopt a repo (S2)**: when asked ("what is this repo?", "where
+  do I start?") or with no task; a first message that is a task follows
+  R5 instead. A read-only first pass. A Scout maps the repo
   and runs its tests, then the agent writes a health report and 3 next moves
   ranked by value and risk, then proposes the profile. The report has:
   - stack, authority sources, how to run, test status, risks;
@@ -348,7 +358,9 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 ### 6.9 Hooks and scripts
 
 - R26. Hooks are thin shims over scripts; every hook has a non-hook fallback;
-  hooks are silent in projects without `.tientien/`.
+  hooks are silent in projects without `.tientien/`, except the halt
+  guard, which runs in any git repo, so push, PR and merge are asked
+  before a profile exists (P5; user decision 2026-12-22).
 - R36. **Hooks need no language runtime.** Hook scripts are POSIX `sh`
   with `awk`, `sed` and `grep`, present on macOS, Linux and Git Bash
   (which Claude Code uses on Windows); no Python, Node or uv. Where no
@@ -389,7 +401,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 
 ### 6.10 Intent and spec-driven flow (prior art 4.3)
 
-- R29. **Intent interview** (`cap:clarify`). Runs for S1 always; for S4/S5
+- R29. **Intent interview** (`cap:clarify`). Runs for S1 unless the user
+  skips it for a small idea (R12); for S4/S5
   at medium size or above or high risk; whenever a high-impact category is
   Missing; and on request ("clarify").
   - Coverage list, each marked Clear / Partial / Missing: goal and users;

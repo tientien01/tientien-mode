@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Onboarding v2 (SPEC R5, R12, R13, R26, R29): a small, low-risk task in
+  a repo without a profile runs first, commits nothing, lists its
+  assumptions and ends with init's setup line; adopt's health report runs
+  when asked or with no task; an empty repo gets one combined approval
+  (setup, spec draft, scaffold files, milestones) after the interview,
+  and "skip the questions" builds a small idea at once. The halt guard
+  now asks before push, PR and merge in any git repo, profile or not,
+  and writes nothing there. The scaffold ignores `.tientien/state/*`
+  except `friction.md`, its README says how to remove tientien-mode and
+  that Windows needs Git Bash, the decisions and plans READMEs carry a
+  naming rule and an index table, and init offers `git init`. New eval
+  scenarios `evals/ev9`–`ev11`: 1.00 at k = 3 each (baseline: the task
+  done, init skipped in 6 of 6 runs).
+
 - The context-budget hook runs on one event and warns once per
   crossing (AU18): the plugin registers it on `UserPromptSubmit` only
   (no more `Stop`, which repeated the warning and cost about 0.7 s a

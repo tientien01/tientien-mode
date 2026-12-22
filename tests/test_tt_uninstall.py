@@ -67,7 +67,10 @@ def test_dry_run_lists_and_writes_nothing(tmp_path: Path) -> None:
     out = result.stdout
     assert "remove block  AGENTS.md" in out
     assert "remove file   CLAUDE.md" in out
-    assert "remove lines  .gitignore: .tientien/state/mode" in out
+    assert (
+        "remove lines  .gitignore: .tientien/state/* !.tientien/state/friction.md"
+        in out
+    )
     assert "remove folder .tientien/" in out
     assert "keep          README.md" in out
     assert "dry run; nothing removed" in out

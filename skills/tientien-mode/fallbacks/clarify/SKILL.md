@@ -5,7 +5,8 @@ description: Intent interview. Use before building from an idea, for a medium or
 
 # Clarify (intent interview, SPEC R29)
 
-Runs: always when starting from an idea; for an added or changed feature
+Runs: when starting from an idea, unless the idea is small and the user
+says to skip the questions (`playbooks/start.md`, Skip); for an added or changed feature
 of size medium or larger, or of high risk; whenever a high-impact category
 below is Missing; on request. Setup values are never asked here (init has
 its own one "ok?").

@@ -1,7 +1,8 @@
 # Adopt a repo (S2)
 
-Read when the repo has code and no `.tientien/profile.yaml`, or the user
-asks what this repo is and where to start. SPEC R13. Read-only until the
+Read when the repo has code, no `.tientien/profile.yaml` and no task, or
+the user asks what this repo is and where to start. SPEC R13. A first
+message that is a task goes to `playbooks/init.md` instead (SPEC R5). Read-only until the
 user's yes: no file is written, no dependency installed, nothing
 committed (acceptance A2). Copy the steps into the todo list.
 

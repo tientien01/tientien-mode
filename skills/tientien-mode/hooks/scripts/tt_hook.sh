@@ -12,7 +12,8 @@
 #                                  correction (project hook, SPEC R24, R53)
 #
 # The host's hook event JSON arrives on stdin. Silent outside projects with
-# `.tientien/`, and when the profile has `hooks:` with `<name>: off`. Errors
+# `.tientien/` (the halt guard: outside git repos, SPEC R26), and when the
+# profile has `hooks:` with `<name>: off`. Errors
 # go to `.tientien/state/hook.log`, never to the host.
 
 EVENT=$(cat)
@@ -546,8 +547,13 @@ halt_reason() {
 # PreToolUse on the shell tools: ask the user before a HALT command
 # (core/autonomy.md). Answers `ask`, never `deny`: the user may approve.
 halt_guard() {
-  [ -f "$PROFILE" ] || exit 0
-  hook_on halt_guard || exit 0
+  # Any git repo, profile or not (SPEC R26): a small task may run before
+  # init, and a push there must still be asked.
+  if [ -f "$PROFILE" ]; then
+    hook_on halt_guard || exit 0
+  else
+    git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 || exit 0
+  fi
   kind=$(halt_kind)
   [ -n "$kind" ] || exit 0
   if [ "$kind" = merge ]; then
@@ -560,8 +566,10 @@ halt_guard() {
   fi
   # One line per ask (time, kind, branch; never the command, which may
   # hold a token), so how often the user is asked can be counted.
+  # Without a profile nothing is written: a `.tientien/` folder would
+  # switch the other hooks on.
   branch=$(git -C "$ROOT" symbolic-ref --short -q HEAD 2>/dev/null | tr -d '|') || branch=
-  mkdir -p "$ROOT/.tientien/state" &&
+  [ -f "$PROFILE" ] && mkdir -p "$ROOT/.tientien/state" &&
     printf '%s | %s | %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$kind" "${branch:--}" \
       >>"$ROOT/.tientien/state/halt-asks.log" || :
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' \

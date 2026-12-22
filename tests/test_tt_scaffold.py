@@ -164,9 +164,8 @@ def test_existing_files_are_kept(tmp_path: Path) -> None:
     ignore = (root / ".gitignore").read_text(encoding="utf-8")
     assert ignore.count(".env*") == 1  # CRLF line still counts as present
     assert ignore.endswith(
-        "build/\n.env\n.env.*\n!.env.example\n.tientien/state/mode\n"
-        ".tientien/state/hook.log\n.tientien/state/halt-asks.log\n"
-        ".tientien/state/context-budget.last\n"
+        "build/\n.env\n.env.*\n!.env.example\n.tientien/state/*\n"
+        "!.tientien/state/friction.md\n"
     )
 
 
@@ -259,3 +258,26 @@ def test_manifests_and_payload_match() -> None:
         p for p in SCAFFOLD.rglob("*") if p.is_file() and p.name != "manifest.txt"
     }
     assert payload == listed
+
+
+def test_state_folder_ignored_but_friction_kept(tmp_path: Path) -> None:
+    """Q3 (b) of onboarding-v2: every personal state file stays out of git,
+    a future one included, and the shared friction log stays in. A plain
+    `.tientien/state/` would hide friction.md too: git cannot re-include a
+    file under an ignored folder."""
+    root = _project(tmp_path)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    assert _run(root, "--apply").returncode == 0
+    state = root / ".tientien" / "state"
+    state.mkdir(parents=True, exist_ok=True)
+    names = ("mode", "hook.log", "halt-asks.log", "a-future-file", "friction.md")
+    for name in names:
+        (state / name).write_text("x\n", encoding="utf-8")
+    ignored = subprocess.run(
+        ["git", "-C", str(root), "check-ignore", "--no-index"]
+        + [f".tientien/state/{n}" for n in names],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.split()
+    assert ignored == [f".tientien/state/{n}" for n in names[:-1]]

@@ -1,0 +1,1 @@
+I want to build a notes app where people sign in and their notes sync between their phone and laptop.

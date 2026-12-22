@@ -234,3 +234,15 @@ a requirement also changes `SPEC.md` in the same commit.
   risk (D2 (a)). A second person committing suggests `join.md`, no mode
   change (M3). Answers: "làm theo đề xuất cả ba, mở nhánh đi"; "D4 theo
   đề xuất, duyệt wording, làm tiếp đi".
+- 2026-12-22 (user): `onboarding-v2.md` passes Gate 1. The baseline
+  (`evals/ev9`, `evals/ev10`, k = 3) saw the task done and init, adopt
+  and the interview skipped in 6 of 6 a1s runs, and every hook exits
+  without a profile. R5: a small, low-risk task may run first; init's
+  "ok?" comes before any commit, push or PR. R12: one combined approval
+  (setup, spec draft, scaffold dry run, milestones) after the interview;
+  "skip the questions" for a small idea builds with the assumptions
+  listed. R13: adopt's report when asked or with no task. R26: the halt
+  guard runs in any git repo, profile or not. R29 follows R12. The scaffold
+  ignores `.tientien/state/` except `friction.md` (Q3 (b)). Answers:
+  "rồi đổi theo phương án mới đi"; "Q3 giữ friction.md, duyệt plan, push
+  và mở PR luôn".
