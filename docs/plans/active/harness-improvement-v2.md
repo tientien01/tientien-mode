@@ -191,7 +191,7 @@ Rejected:
 - [x] T001 Branch `feat/harness-improvement-v2`; Gate 1 passed 2026-12-22.
 - [x] T002 `docs/research/prior-art.md` (4.13): the sources above, each
   `verified` or `inferred`, dated.
-- [ ] T003 HI2: kind list in `templates/friction.md` and SPEC R24.
+- [x] T003 HI2: kind list in `templates/friction.md` and SPEC R24.
 - [ ] T004 HI1: playbook step 1 and the adapter's transcript note; this
   repo's metrics script if kept.
 - [ ] T005 HI3, HI4: SPEC R27 and playbook step 4; tests first in
@@ -266,6 +266,10 @@ Rejected:
 
 - [x] Gate 1 passed 2026-12-22 (user: "duyệt plan, chọn theo khuyến nghị"):
   Q3 (b), Q4 (a).
+- [x] T003 HI2: nine kinds in `templates/friction.md`, R24 and
+  `tt_hook.sh` (`FRICTION_KINDS`); session start prints `friction kinds:`
+  per kind, largest first, `other` for the rest; tests failed first (2 of
+  3), pass now; the hook's two written strings stay kinds (test).
 
 ## Validation
 

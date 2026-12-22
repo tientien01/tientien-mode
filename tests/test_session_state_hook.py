@@ -302,3 +302,35 @@ def test_a_covered_phase_is_skipped(
     or unrelated line changes nothing."""
     line = _plan_line(run_hook, tmp_path, RESUME + "\n## Progress\n\n" + progress)
     assert line.endswith(f"; next phase: {phase}"), line
+
+
+def test_unreviewed_friction_grouped_by_kind(tmp_path: Path, run_hook: RunHook) -> None:
+    """HI2 (harness-improvement-v2): unreviewed lines counted per kind,
+    largest group first; a signal outside the kind list counts as `other`."""
+    _friction_project(tmp_path, FRICTION)
+
+    context = _context(run_hook, tmp_path)
+
+    assert "- friction kinds: check failed 4, user corrected the agent 1" in (
+        context.splitlines()
+    )
+
+
+def test_unknown_kind_counts_as_other(tmp_path: Path, run_hook: RunHook) -> None:
+    _friction_project(
+        tmp_path,
+        "# Friction log\n- 2026-12-01 | hook denied | x | -\n"
+        "- 2026-12-02 | it broke | y | -\n- 2026-12-03 | hook denied | z | -\n",
+    )
+    context = _context(run_hook, tmp_path)
+
+    assert "- friction kinds: hook denied 2, other 1" in context.splitlines()
+
+
+def test_reviewed_line_resets_the_kinds(tmp_path: Path, run_hook: RunHook) -> None:
+    _friction_project(
+        tmp_path,
+        "# Friction log\n- 2026-12-01 | hook denied | x | -\n"
+        "- 2026-12-02 | reviewed | lines above | inbox\n",
+    )
+    assert "friction kinds" not in _context(run_hook, tmp_path)

@@ -333,3 +333,17 @@ def test_write_error_goes_to_the_hook_log(tmp_path: Path, run_hook: RunHook) -> 
     assert out == ""
     log = tmp_path / ".tientien" / "state" / "hook.log"
     assert log.read_text(encoding="utf-8").strip() != ""
+
+
+def test_kind_list_is_the_same_in_template_and_hook() -> None:
+    """HI2: the kinds session start counts are the kinds the template lists,
+    and both strings the friction hook writes are kinds."""
+    skill = Path(__file__).resolve().parents[1] / "skills/tientien-mode"
+    hook = (skill / "hooks/scripts/tt_hook.sh").read_text(encoding="utf-8")
+    template = (skill / "templates/friction.md").read_text(encoding="utf-8")
+    listed = re.search(r"^FRICTION_KINDS='([^']*)'", hook, re.MULTILINE)
+    assert listed, "tt_hook.sh lost FRICTION_KINDS"
+    kinds = listed.group(1).split("|")
+    in_template = re.findall(r"`([a-z ]+)`", template.split("Anything else")[0])
+    assert [k for k in in_template if k != "reviewed"] == kinds
+    assert {"check failed", "user corrected the agent"} <= set(kinds)

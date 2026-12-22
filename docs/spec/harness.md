@@ -8,7 +8,9 @@ they were before the split (R51 step 4).
 
 - R24. Friction signals are appended to `.tientien/state/friction.md`
   (one line: date, signal, evidence, suspected rule as a SPEC ID or a
-  file path, `-` when unknown). A project hook appends a failing done
+  file path, `-` when unknown). The signal is one kind from the list in
+  `templates/friction.md`; session start counts the unreviewed lines per
+  kind. A project hook appends a failing done
   command and gives a prefilled line for a message that may correct the
   agent; session start lists the unreviewed lines and each rule two or
   more of them name.
