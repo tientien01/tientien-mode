@@ -50,7 +50,7 @@ exist. Add the line in the same commit as the term.
 | **host level** (also: full, partial) | How much of the mode a host supports. | `SPEC.md` section 5.1 |
 | **second model** | Another vendor's model run as a brick or role runtime; optional, needs data consent. | `SPEC.md` P19, R35 |
 | **data consent** | The profile's `data_consent`: providers allowed to receive diffs; empty by default. | `SPEC.md` R35 |
-| **size tier** (also: small, medium, large) | How big a change is, by files touched and what it breaks; sets the artifacts and Gate 1. | `SPEC.md` R30, `S/references/agents.md` |
+| **size tier** (also: small, medium, large) | How big a change is, by scope only: files touched, what it breaks, a new user-facing dependency; sets the artifacts, Gate 1 and, with the risk tier, which bricks start. | `SPEC.md` R30, `S/references/agents.md` |
 | **risk tier** | How risky a change is (low, medium, high); decides which roles review it. | `S/references/agents.md` |
 
 ## Capabilities

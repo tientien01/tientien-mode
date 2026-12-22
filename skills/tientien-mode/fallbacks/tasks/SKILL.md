@@ -7,7 +7,7 @@ description: Break a plan into numbered tasks by phase - setup, foundational, on
 
 Input: the spec and the plan.
 
-1. Where it goes: medium, the plan's `## Tasks`; large, `tasks.md` in the
+1. Where it goes: medium, a `## Tasks` section added to the plan; large, `tasks.md` in the
    spec folder from `templates/tasks.md`.
 2. Format, one line each: `- [ ] T001 [P] [US1] description with file
    path`. Numbers run in order across phases.
