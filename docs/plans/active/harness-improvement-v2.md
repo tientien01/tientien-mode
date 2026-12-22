@@ -200,7 +200,7 @@ Rejected:
   repo's metrics script if kept.
 - [x] T005 HI3, HI4: SPEC R27 and playbook step 4; tests first in
   `tests/test_learning_shape.py`.
-- [ ] T006 HI5: adapter line.
+- [x] T006 HI5: adapter line (`/insights` marked not verified).
 - [x] T006a HI7: the four detectors in this repo's metrics script (Q2),
   tests first with a fixture transcript holding one case of each.
 - [ ] T006b (PARKed 2026-12-22, Q5) HI8: hook script and tests (repeat failure, re-read, and a

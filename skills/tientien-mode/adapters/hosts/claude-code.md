@@ -59,3 +59,8 @@ Host specifics the portable files leave out. Read with
   hook denial one whose text says `hook error` or `denied by`; a call a
   hook denies and then passes on the retry is that hook's design, not a
   loop, so count it apart from a repeated failure.
+- Optional input for that step: the user may run `/insights`, where their
+  Claude Code version has it (not verified by this adapter), and paste
+  its friction part. Its suggestions are drafts that go through triage
+  like any other evidence, never rules: generated rules can encode a bad
+  habit.
