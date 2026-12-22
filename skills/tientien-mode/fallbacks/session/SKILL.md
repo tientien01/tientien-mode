@@ -24,7 +24,9 @@ Resume:
    branch; an interrupted interview resumes from `.tientien/state/`
    (`fallbacks/clarify/SKILL.md`).
 2. Say in three lines where the work stands: done, next, open questions
-   (parked questions first).
+   (parked questions first). Done comes from Progress and ticked tasks,
+   never from which headings exist: an absent section is a phase not run,
+   and a section alone does not make its phase done.
 3. Continue from the "Next" line; do not redo finished tasks.
 
 ## Done check

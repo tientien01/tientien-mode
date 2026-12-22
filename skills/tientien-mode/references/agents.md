@@ -53,13 +53,15 @@ The highest matching row wins.
 ## Size tiers
 
 Name the size tier beside the risk tier in the first message (SPEC R30).
+Size reads scope only; authority files and security-sensitive areas are
+risk signals (Risk tiers, above) and open Gate 1, not size signals.
 Count the files the change will touch; recount after planning. The first
 matching row wins. A milestone's `Size` in the project `SPEC.md` is the
 starting tier: raise it only for a large signal you name, never lower it.
 
 | Tier | Signals | Artifacts and gate |
 |---|---|---|
-| Large | ≥ 10 files, or a breaking change to a public interface or schema (removed, renamed or changed in meaning; data needing a migration), a new user-facing dependency, security-sensitive area, or authority file. An addition that keeps old callers and data working is not breaking | a plan file plus a spec folder in the profile's `specs` (`spec.md`, `tasks.md`); analyze before implement; Gate 1 (plan approval) |
+| Large | ≥ 10 files, a breaking change to a public interface or schema (removed, renamed or changed in meaning; data needing a migration), or a new user-facing dependency. An addition that keeps old callers and data working is not breaking | a plan file plus a spec folder in the profile's `specs` (`spec.md`, `tasks.md`); analyze before implement; Gate 1 (plan approval) |
 | Small | ≤ 3 files, and none of the large signals | the task, its acceptance and the done command; no plan file |
 | Medium | everything else | one plan file in the profile's `plans` folder, spec and tasks inside it |
 
@@ -67,9 +69,13 @@ The profile's `size_tiers` (`{small: 3, large: 10}`) overrides the counts.
 
 These are the fallbacks' artifacts. When a brick's skill serves clarify,
 specify or plan, it is started and its own artifacts (its design doc, its
-plan) stand in for those sections; the plan file links them. Size never
-skips a resolved candidate, and an answer to a parked question is not
-that skill's clarify.
+plan) stand in for those sections; the plan file links them. An answer
+to a parked question is not that skill's clarify.
+
+Size and risk decide which resolved candidates start: small size with
+low risk runs the fallbacks unless the user names a brick; a `runs: all`
+phase starts every match for high risk, the first match for medium,
+none for low (its fallback runs).
 
 ## Evidence
 

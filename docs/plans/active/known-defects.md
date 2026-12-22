@@ -8,3 +8,4 @@ D15, D16 in v0.3 ([plan](../completed/v0.3-spec-flow.md)).
 
 | ID | Defect | Fixed by |
 |---|---|---|
+| D18 | Resuming a medium plan with Outcome and Progress but no Spec, tientien-mode started by its slash command skipped clarify and specify and wrote the code in 1 of 2 runs on the current branch and 1 of 2 on the version before it; that old-version run also committed on `main` (Gate 2). Measured 2026-12-22, T008 of [size-tier-v2](size-tier-v2.md) Result; neither run read `fallbacks/session/SKILL.md`. | Open: needs a check, not more prose (R28); candidate: the session-state hook names the next phase of an active plan |

@@ -145,9 +145,13 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 - R2. The router detects the situation (S1–S21) from the task text and the
   repo state (empty repo, no profile, has code, has active plan) and picks
   the route without the user naming it.
-- R3. The first reply states: mode, goal, smallest change, route, size tier
-  (R30), risk tier, the intent check (R29: run, or why skipped), and what
-  serves the route (`<brick skill>` or `fallback`, P18). One line each.
+- R3. The first reply states, one line each: mode, goal, smallest
+  change, route, size tier (R30), risk tier, the intent check (R29: run,
+  or why skipped), and what serves the route (`<brick skill>` or
+  `fallback`, P18). Small size with low risk: one line with the route,
+  the tiers and what serves it. A one-step answer (one read or listing,
+  no file changed, no phase run): no header. With `explain_level:
+  junior` the lines use plain words, no IDs.
 - R4. Shortcut commands (`tt-start`, `tt-adopt`, `tt-next`, `tt-explain`,
   `tt-inbox`, ...) may exist, but no situation may require one. Total
   commands + skills ≤ 15.
@@ -194,9 +198,10 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   capability resolves to the first candidate whose brick is in the
   profile's `bricks`, runs on the current host, matches `when`, and is
   available in the session; review capabilities run **every** matching
-  candidate. None → the fallback. The profile may override candidates per
-  project. Two bricks serving one phase: the profile's `overrides`, else
-  the brick listed first in its `bricks`; the first reply names it (C3).
+  candidate the size and risk tiers allow (R30). None → the fallback.
+  The profile may override candidates per project. Two bricks serving
+  one phase: the profile's `overrides`, else the brick listed first in
+  its `bricks`; the first reply names it (C3).
 - R11. Only `catalog/bricks.yaml` and the host / second-model adapters
   (R34) name engines or hosts; `doctor.py` fails otherwise (R40).
 - R31. **Discover installed plugins** at init and on request: per host
@@ -396,30 +401,36 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   - Each answer is recorded at once as `Q → A` under `## Clarifications`
     with the date (before the user approves the spec: in
     `.tientien/state/interview.md`), so an interrupted interview resumes.
-- R30. **Size tier.** `small`: ≤ 3 files and no change to a public
-  interface, schema, dependency or authority file. `large`: ≥ 10 files, or
-  a breaking change to a public interface or schema (a command, flag,
-  endpoint or field removed, renamed or changed in meaning; stored data
-  that needs a migration), a new user-facing dependency, a
-  security-sensitive area, or an authority file. An addition that keeps
-  old callers and old data working is not breaking. `medium`: everything
-  else. A milestone's `Size` in the project `SPEC.md` is the starting
-  tier: the agent raises it only for a large signal it names, never lowers
-  it. The profile may override the thresholds (`size_tiers`). Gate 1 and
-  R41 use it.
+- R30. **Size tier** (scope only). `small`: ≤ 3 files and none of the
+  large signals. `large`: ≥ 10 files, a breaking change to a public
+  interface or schema (a command, flag, endpoint or field removed,
+  renamed or changed in meaning; stored data that needs a migration),
+  or a new user-facing dependency. An addition that keeps old callers
+  and old data working is not breaking. `medium`: everything else.
+  Authority files and security-sensitive areas are not size signals:
+  they open Gate 1 and make the risk tier high. A milestone's `Size` in
+  the project `SPEC.md` is the starting tier: the agent raises it only
+  for a large signal it names, never lowers it. The profile may override
+  the thresholds (`size_tiers`). Gate 1, R41 and the bricks started for
+  a phase use it: small work with low risk runs the fallbacks unless the
+  user names a brick, and `runs: all` starts every match for high risk,
+  the first match for medium, none for low.
 - R41. **Artifacts scale with size** (P9):
   - project: `SPEC.md` holds purpose, users, **Principles** (MUST/SHOULD,
     version line `Version | Ratified | Last amended`), scope and non-goals,
     milestones with the MVP first, Clarifications, Assumptions;
   - small: no spec files; the task, its acceptance and the done command;
-  - medium: one plan file in the profile's `plans` folder with sections
-    Spec, Clarifications, Plan, Tasks, Decisions, Needs your input,
-    Progress;
+  - medium: one plan file in the profile's `plans` folder; sections
+    appear when their phase runs (R50);
   - large: a folder `<specs>/<NNN-short-name>/` (the profile's `specs`,
-    default `docs/specs/`) with `spec.md` and `tasks.md`, plus
-    `research.md`, `data-model.md`, `contracts/` only when the plan needs
-    them; the plan file stays in the `plans` folder and links the folder,
-    so resume and what-next find it.
+    default `docs/specs/`) with `spec.md` and `tasks.md`; the plan file
+    stays in the `plans` folder and links the folder, so resume and
+    what-next find it;
+  - any tier with a plan: a data model when stored data needs a
+    migration, contracts when an interface breaks, research when a new
+    dependency or an open technical choice is in play; medium writes them
+    as plan sections, large as files in the spec folder (`data-model.md`,
+    `contracts/`, `research.md`).
   - Spec content: user stories with priority (P1 = MVP) and an independent
     test each; acceptance scenarios as Given / When / Then; `FR-001`
     requirements with MUST; measurable, technology-agnostic `SC-001`
@@ -466,9 +477,10 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
     version bump (`Last amended`, R41), and waits for the user's yes; it
     never edits the authority silently. Milestones the change touches are
     re-checked by analyze (R44).
-  - The plan template matches R41 and R43: sections Spec, Clarifications,
-    Plan, Tasks (`T001 [P] [US1]` format, phases with checkpoints),
-    Decisions, Needs your input, Progress.
+  - The plan template holds Status, Outcome, Decisions, Needs your
+    input and Progress, plus a list of optional sections (Spec,
+    Clarifications, Plan, Tasks in the R43 format, and the rest) and the
+    phase that adds each; resume reads Progress, never a heading.
 - R55. **Glossary.** A project's `GLOSSARY.md` (repo root) holds one line
   per settled term: the term, its meaning, where it is defined. It is
   created when clarify (R29) settles the first term, never as an empty
@@ -634,6 +646,7 @@ Each feature still needs its own done check (tests pass,
 | v0.4.1 | Superpowers start: find why its skills were not started in the C2 runs (its SessionStart text, the router, or headless mode), fix what is ours, rerun C2 ([`v0.4.1-superpowers-start.md`](docs/plans/completed/v0.4.1-superpowers-start.md)) | Done on Claude Code (2026-12-18): C2 passes, CI green |
 | v0.4.2 | Friction capture: HALT guard hook (AU1), a project hook that records a failing done command and flags corrections, repeated rules at session start, hook robustness (AU5) ([`v0.4.2-friction-capture.md`](docs/plans/completed/v0.4.2-friction-capture.md), [`halt-guard.md`](docs/plans/completed/halt-guard.md)) | Done on Claude Code (2026-12-21): PR #7 and #8, fresh-session rerun passed, CI green |
 | v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | Done on Claude Code (2026-12-22): first slice, 7.5 V1–V4 met, PR #9, CI green ([`v0.5-evals.md`](docs/plans/completed/v0.5-evals.md) Result); later arms in the roadmap's wave 5 |
+| v0.6 | Less ceremony: size tier by scope (R30), artifacts by signal (R41), lean plan file (R50), size and risk gate the bricks, first reply by size (R3) ([`size-tier-v2.md`](docs/plans/active/size-tier-v2.md)) | Active (2026-12-22) |
 
 ### 7.1 Acceptance for v0.2
 

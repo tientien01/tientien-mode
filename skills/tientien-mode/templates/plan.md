@@ -2,6 +2,26 @@
 
 Date: YYYY-MM-DD
 
+<!-- Optional sections (SPEC R41, R50): add one only when its phase runs,
+in this order, never as an empty heading. An absent section means its
+phase has not run; resume reads Progress, never the headings.
+- Context: authority files, code and decisions the work depends on;
+  large work links its spec folder. Added by explore or specify.
+- Spec: `fallbacks/specify/SKILL.md`, shape of `templates/feature-spec.md`;
+  large work: one line linking the folder's `spec.md`.
+- Clarifications: `fallbacks/clarify/SKILL.md`, `### YYYY-MM-DD`, then
+  `- Q: question → A: answer.`
+- Plan: `fallbacks/plan/SKILL.md` (technical context, principles check
+  before and after design, complexity table). Data model, Contracts,
+  Research: only on their signal (R41), as subsections here.
+- Tasks: `fallbacks/tasks/SKILL.md`, shape of `templates/tasks.md`;
+  large work: one line linking `tasks.md`.
+- Risks And Recovery, Unknowns: added by plan.
+- Validation: focused proof, each acceptance scenario
+  (`fallbacks/verify/SKILL.md`), the done command. Added by verify.
+- Result: verified outcome, limits, follow-up; written before the plan
+  moves to the completed folder. -->
+
 ## Status
 
 Active | Blocked | Completed
@@ -9,72 +29,6 @@ Active | Blocked | Completed
 ## Outcome
 
 The observable result this work must produce.
-
-## Context
-
-Authority files, code and earlier decisions this work depends on. Large
-work: its spec folder (`<specs>/<NNN-short-name>/`).
-
-## Spec
-
-Medium work: the spec here (`fallbacks/specify/SKILL.md`). Large work: one
-line linking the folder's `spec.md`.
-
-- US1 (P1, the MVP): As a <user>, I want <action>, so that <result>.
-  Independent test: <how this story alone is shown working>.
-  - Given <state>, When <action>, Then <outcome>.
-- FR-001: The system MUST <behavior>.
-- SC-001: <measurable, technology-free success criterion>.
-- Edge cases:
-- Key entities:
-- Assumptions:
-
-## Clarifications
-
-### YYYY-MM-DD
-
-- Q: question → A: answer.
-
-## Plan
-
-`fallbacks/plan/SKILL.md`.
-
-- Technical context: language, dependencies, storage, tests, platform.
-- Principles check (before design): each `SPEC.md` Principle, kept or not.
-- Design: the smallest coherent change, the files it touches.
-- Principles check (after design):
-
-| Violation | Why needed | Simpler option rejected because |
-|---|---|---|
-
-## Tasks
-
-`fallbacks/tasks/SKILL.md`. Large work: one line linking `tasks.md`.
-
-### Phase 1: Setup
-
-- [ ] T001 description with file path
-
-### Phase 2: Foundational
-
-- [ ] T002 description with file path
-
-### Phase 3: US1 (P1)
-
-- [ ] T003 [P] [US1] description with file path
-- Checkpoint: US1 passes its independent test.
-
-### Phase N: Polish
-
-- [ ] T0NN description with file path
-
-## Risks And Recovery
-
-- Risk, mitigation, and how to roll back.
-
-## Unknowns
-
-- What is not known yet, and how it will be found out (probe, test, ask).
 
 ## Decisions
 
@@ -88,14 +42,3 @@ line linking the folder's `spec.md`.
 ## Progress
 
 - [ ] Checkpoint reached, with its evidence (done command lines, commit).
-
-## Validation
-
-- Focused proof:
-- End-to-end proof: each acceptance scenario (`fallbacks/verify/SKILL.md`).
-- Done command:
-
-## Result
-
-Verified outcome, limits and follow-up, written before the plan is moved
-to the completed folder.

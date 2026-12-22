@@ -521,3 +521,33 @@ the top tier is reached on a failure signal, not on a feeling of
 difficulty. None of these projects publishes a measured quality loss
 for the cheaper tier, so for tientien-mode it is experiment X3 in
 `docs/plans/active/improvement-roadmap.md`, not a rule yet.
+
+## 4.8 Size tiers and optional artifacts (size tier v2)
+
+Read 2026-12-19 for `docs/plans/active/size-tier-v2.md` (approved
+2026-12-22). Labels: `read` = read in that session, which kept no
+verified/unverified mark per source; not re-read on 2026-12-22, so
+treat each line as `inferred` until re-read. Nothing was installed or
+run.
+
+- **BMAD v7 docs** (read 2026-12-19): "scope and coupling" pick the
+  planning track, "stakes" decide planning depth and sign-off; start at
+  the lowest track, move up only when the work grows. Same split as Z1:
+  size by scope, risk by stakes.
+- **OpenSpec** `schemas/spec-driven/schema.yaml` on main (read
+  2026-12-19): `design.md` "create only if any apply" (cross-cutting
+  change, new external dependency, data model change, security,
+  performance or migration complexity, ambiguity); `skip_specs: true`
+  when no behavior changes. Model for Z2 (an artifact per signal).
+- **GSD** `commands/gsd/quick.md` (read 2026-12-19): optional steps
+  added by flags (`--discuss --research --validate` = `--full`); `fast`
+  runs with "no subagents, no planning overhead". Model for Z2 and Z5.
+- **spec-kit** issue #1174 (closed; delivered as the community TinySpec
+  extension, PR #2147; read 2026-12-19): a one-button change gave 30
+  files for under 20 lines; TinySpec answers with one file under 80
+  lines. Evidence for Z3.
+- **Rust RFC 2904** (read 2026-12-19): size is "not necessarily related to the
+  number of lines".
+- Not adopted: a "trivial" tier below small (GSD `fast`, BMAD Trivial)
+  and an LLM complexity score (Task Master 1–10); reasons in the plan's
+  Decisions.

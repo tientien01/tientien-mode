@@ -34,7 +34,8 @@
 # capabilities.<id>: a workflow phase or work type (SPEC R9, R47).
 #   fallback:   the file that serves it with no brick (SPEC R33)
 #   runs:       first (default: the first candidate that resolves) | all
-#               (every candidate that resolves: review, SPEC R10)
+#               (every candidate that resolves: review, SPEC R10;
+#               how many start follows the risk tier, SPEC R30)
 #   candidates: in preference order, each one of
 #     brick: a key of `bricks`; it must also be in the profile's `bricks`
 #     kind:  skill | agent | command
