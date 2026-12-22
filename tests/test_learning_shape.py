@@ -92,6 +92,22 @@ def test_negative_proof_solo_rows_absent_fails() -> None:
     assert solo_rows_missing(text) == list(SOLO_ROWS)
 
 
+def router_solo_missing(text: str) -> list[str]:
+    solo = text.split("- `solo`:", 1)[-1].split("\n- `team`:", 1)[0]
+    says = ["second-model review", "the user starts", "`no independent review (solo)`"]
+    return [s for s in says if s not in " ".join(solo.split())]
+
+
+def test_router_solo_says_what_checked_the_work() -> None:
+    """D19 Q5: the router is in context whenever the skill starts."""
+    assert router_solo_missing((SKILL / "SKILL.md").read_text(encoding="utf-8")) == []
+
+
+def test_negative_proof_router_without_solo_report_fails() -> None:
+    text = "- `solo`: you play every role.\n- `team`: roles."
+    assert len(router_solo_missing(text)) == 3
+
+
 def test_negative_proof_dropped_field_fails() -> None:
     text = HARNESS.read_text(encoding="utf-8").replace("Removal condition", "")
     assert missing(text, R27) == ["Removal condition"]

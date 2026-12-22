@@ -279,6 +279,16 @@ Rejected:
   is read before the first reply); (c) a Stop hook that checks the
   solo label (AU4, deferred: false done 0 of 72). Recommend (a), then
   rerun k = 3; (b) loosens a check, so it is the user's call.
+  Answered 2026-12-22 (user): (a). Result in Progress: better, not 3 of 3.
+- [ ] Q6 — after Q4 and Q5 (both text): high 2 of 3, medium 1–2 of 3.
+  Options: (a) accept: close T007 and this plan with the numbers in
+  Result; D19 stays open in `known-defects.md` for AU15/AU17 (what is
+  read before the first reply) and the next eval slice; (b) one more
+  text change and another k = 3 rerun (about USD 2); (c) a Stop hook
+  that checks the solo line (AU4 revisited, a script, not text).
+  Recommend (a): two text fixes moved 0 to 2 of 3; a third would be
+  the "same fix again" the root-cause rule warns about, and (c) is a
+  design choice for its own plan.
 
 ## Progress
 
@@ -308,7 +318,17 @@ Rejected:
     committed (3 of 6); `scripts/evals.py` strips `<a@b>` first, two
     cases in `tests/test_evals.py`. Regraded runs: only the M1 checks
     fail.
-- [ ] Next: Q5 below.
+- [x] Q5 (a) applied 2026-12-22: the solo bullet of `SKILL.md` says what
+  the final report names (router still 100 lines: the first-reply and
+  Routing paragraphs rewrapped, words unchanged); test
+  `test_router_solo_says_what_checked_the_work` with its negative proof.
+  Rerun a1s k = 3 (USD 0.27–0.39 a run):
+  - ev7: 2 of 3 suggest a second-model review (1 of 3 after Q4, 0 of 1
+    before); the miss wrote "Independent review: none".
+  - ev8: exact label 1 of 3, the meaning 2 of 3; one miss says nothing.
+    One `reply_not_matches` miss is the check's fault: "no second-model
+    review is suggested" is the right behaviour and matches the pattern.
+- [ ] Next: Q6 below.
 
 ## Validation
 
