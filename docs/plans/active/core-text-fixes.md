@@ -48,7 +48,7 @@ closed, each with the check or text that holds it:
   to one platform, and a P-row needs an enforcing file.
 - K2 source: context-mode "Code Mode" (ELv2: ideas only, no code), and
   SWE-agent's windowed viewer; the measured baseline is in
-  `docs/plans/active/v0.5-evals-backlog.md`.
+  `docs/plans/completed/v0.5-evals-backlog.md`.
 - K3: `SKILL.md` and `core/` cite about 75 IDs; a user project's
   `SPEC.md` uses `FR-001`, `US1`, so a clash is unlikely but unstated.
 - K6 source (read 2026-12-18): Claude Code docs, costs and prompt

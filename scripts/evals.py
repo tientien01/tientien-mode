@@ -1,4 +1,4 @@
-"""Grade and summarise v0.5 eval runs (SPEC 7.5; plan docs/plans/active/v0.5-evals.md).
+"""Grade and summarise v0.5 eval runs (SPEC 7.5; plan docs/plans/completed/v0.5-evals.md).
 
   evals.py snapshot --repo DIR --out FILE
       Record the repo state before the agent runs: branch heads, remote
