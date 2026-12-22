@@ -4,7 +4,7 @@ Date: 2026-12-22
 
 ## Status
 
-Active — waiting for Gate 1 and three answers below. Size: large (it
+Active — Gate 1 passed 2026-12-22 (user), Q1 (a′), Q3 (b). Size: large (it
 changes `SPEC.md` R2, R12, R13, R29 and the scaffold, R15). Risk: low
 (text, scaffold lines, tests; no user data). Priority step 8 of
 `improvement-roadmap.md`: AU13, AU14, the rest of AU16, and
@@ -80,7 +80,7 @@ changes `SPEC.md` R2, R12, R13, R29 and the scaffold, R15). Risk: low
   they are. Recommend (a′): it keeps what the runs did well (task done,
   1.00, cost close to a0) and closes the unasked push. Blocks: T002–T004.
   Answered 2026-12-22 (user): (a′).
-- [ ] 2026-12-22 — Q3 (AU16): ignore all of `.tientien/state/`? Today
+- [x] 2026-12-22 — Q3 (AU16): ignore all of `.tientien/state/`? Today
   only `mode`, `hook.log`, `halt-asks.log` and `context-budget.last`
   are ignored; `friction.md` is committed, so a team shares it. Options:
   (a) ignore the folder, `friction.md` becomes personal (the harness
@@ -88,8 +88,10 @@ changes `SPEC.md` R2, R12, R13, R29 and the scaffold, R15). Risk: low
   `!.tientien/state/friction.md`; (c) keep the list of files. Recommend
   (b): one line covers every future state file, and the shared
   friction log stays shared. Blocks: T005.
-- [ ] 2026-12-22 — Q2 (Gate 1): approve this plan as T001–T007 with the
+  Answered 2026-12-22 (user): (b), `friction.md` stays committed.
+- [x] 2026-12-22 — Q2 (Gate 1): approve this plan as T001–T007 with the
   answers to Q1 and Q3? Blocks: everything after T001.
+  Answered 2026-12-22 (user): approved.
 
 ## Tasks
 
@@ -115,7 +117,7 @@ changes `SPEC.md` R2, R12, R13, R29 and the scaffold, R15). Risk: low
 ## Progress
 
 - [x] Baseline scenarios ev9 and ev10 written and run (Validation).
-- [ ] Gate 1 when the user answers Q1–Q3.
+- [x] Gate 1 passed 2026-12-22 (user): Q1 (a′), Q3 (b).
 
 ## Validation
 
