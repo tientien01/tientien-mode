@@ -1,10 +1,14 @@
 # Friction log
 
 Raw evidence for tientien-mode self-improvement (`playbooks/harness-improvement.md`).
-Append one line per signal; never edit past lines. Signals: the user corrects
-or reverts the agent, an auto decision is overridden, a check or gate fails,
-a bounded loop hits its limit, a question should have passed the ask gate,
-no route fit, a token or time overrun. (A declined suggestion goes to
+Append one line per signal; never edit past lines. The signal field is one
+kind from this list (session start counts unreviewed lines per kind):
+`user corrected the agent` (a correction, a revert, an auto decision
+overridden), `check failed` (a check or gate), `wrong approach`,
+`tool failed`, `hook denied`, `output too large`, `over budget` (turns,
+tokens, time, or a bounded loop at its limit), `no route fit`,
+`ask gate missed` (a question that should have passed the ask gate).
+Anything else counts as `other`. (A declined suggestion goes to
 `declined.md` beside this file: `core/triggers.md`.) An inbox review appends
 `- YYYY-MM-DD | reviewed | lines above | inbox`; lines after the last one are
 unreviewed. A failing done command is appended by the project's friction
@@ -34,3 +38,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit ?: FAILED tests/test_tt_scaffold.py::test_existing_files_are_kept - AssertionErr... / 1 failed, 400 passed in 72.88s (0:01:12) | -
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error. | -
 - 2026-12-22 | check failed | commit 472a076 landed with `bash scripts/check.sh` exit 1 (ruff RUF002, a prime in a docstring): the check and `git commit` were chained with `;` instead of `&&`, so Gate 2 ran after a failure; fixed in the next commit | core/autonomy.md Gate 2
+- 2026-12-22 | check failed | `bash scripts/check.sh` exit ?: Found 1 error. | -

@@ -150,9 +150,13 @@ current_mode() {
 # Friction for the session start (SPEC R24, R17): the entry count, the
 # latest unreviewed lines (after the last `reviewed` line) and each
 # suspected rule two or more unreviewed lines name. A rule is a SPEC ID
-# (`R8`, `P14`) or a file path; `-` (unknown) never counts.
+# (`R8`, `P14`) or a file path; `-` (unknown) never counts. Unreviewed
+# lines are also counted per kind (templates/friction.md), largest first; a
+# signal outside the list counts as `other`.
+FRICTION_KINDS='user corrected the agent|check failed|wrong approach|tool failed|hook denied|output too large|over budget|no route fit|ask gate missed'
 friction_summary() {
-  awk '
+  awk -v kinds="$FRICTION_KINDS" '
+    BEGIN { nk = split(kinds, kl, "|"); for (i = 1; i <= nk; i++) known[kl[i]] = 1 }
     { sub(/\r$/, "") }
     !/^- [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] /  { next }
     {
@@ -160,10 +164,13 @@ friction_summary() {
       signal = f[2]
       gsub(/^[ \t]+|[ \t]+$/, "", signal)
       if (signal == "reviewed") {
-        k = 0; r = 0
-        split("", count); split("", order)
+        k = 0; r = 0; q = 0
+        split("", count); split("", order); split("", kc); split("", korder)
         next
       }
+      kind = (signal in known) ? signal : "other"
+      if (!(kind in kc)) korder[++q] = kind
+      kc[kind]++
       entries++
       line[++k] = $0
       rule = (n >= 4) ? f[n] : ""
@@ -190,6 +197,18 @@ friction_summary() {
           s = s " …"
         }
         print "  " s
+      }
+      if (q > 0) {
+        for (i = 1; i <= q; i++) used[i] = 0
+        out = ""
+        for (j = 1; j <= q; j++) {
+          best = 0
+          for (i = 1; i <= q; i++)
+            if (!used[i] && (best == 0 || kc[korder[i]] > kc[korder[best]])) best = i
+          used[best] = 1
+          out = out (j > 1 ? ", " : "") korder[best] " " kc[korder[best]]
+        }
+        print "- friction kinds: " out
       }
       for (i = 1; i <= r; i++)
         if (count[order[i]] >= 2)

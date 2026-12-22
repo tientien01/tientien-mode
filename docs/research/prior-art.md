@@ -660,3 +660,37 @@ installed or run.
 - Not adopted: OpenSpec's delta-spec merge step. Here a plan edits the
   spec file directly in the same commit (R50, `docs/decisions/log.md`),
   so there is no second copy to merge.
+
+## 4.13 Measuring a harness change (harness improvement v2)
+
+For `docs/plans/completed/harness-improvement-v2.md` (HI1–HI8). Read
+2026-12-22 unless labelled; nothing was installed or run.
+
+- **ECC `harness-optimizer`** (verified: local plugin cache, ecc 2.2.3,
+  `agents/harness-optimizer.md`): snapshot every path before a change;
+  regression evals (existing hooks, tests, gates) must keep passing,
+  else "automatically restore the snapshot"; capability evals run "in
+  three independent trials" (pass@3), safety-critical hook regressions
+  need all three (pass^3). Model for HI3 (k = 3 per arm) and HI4 (revert
+  on a red regression; our snapshot is one commit per change, R25).
+- **skill-creator** (verified: local `claude-plugins-official`
+  marketplace, `plugins/skill-creator/skills/skill-creator/SKILL.md`):
+  with-skill and baseline runs are spawned in the same turn; to improve
+  an existing skill the baseline is a snapshot of the old version; timing
+  and tokens are captured per run. Model for HI3's old-harness arm.
+- **GEPA** (verified: `gepa-ai/gepa` at `a1c0d03`, README): evolves text
+  parameters (prompts, configs) by reading full execution traces, with
+  reflective mutation and Pareto-aware selection. Kept in the backlog
+  (HI6): every harness change is the user's yes (P12, R25).
+- **Retry and re-read loops** (verified: `anthropics/claude-code` issues
+  #46968 "repeated file read/write retries waste 100K+ tokens", #72417
+  "enters read-retry loop", #53578 "re-reads same file repeatedly", all
+  closed). Our own transcripts show the same (plan Baseline refresh: 30
+  repeated identical failures, 61 re-reads in 29 sessions). Model for
+  HI7 and HI8.
+- Not re-read, as noted 2026-12-18 (inferred): Claude Code `/insights`
+  (friction grouped by type; HI5), Transluce Docent (batch, extract,
+  cluster; HI2), Anthropic "Writing effective tools for agents" (calls,
+  runtime, tokens, error types per task; HI1), Entelligence "Where AI
+  coding agents waste tokens" (synthetic sessions; HI7), AutoForge PR
+  #312 (a hook that stops stale-file retries after two failures; HI8).

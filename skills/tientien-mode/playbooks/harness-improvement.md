@@ -3,10 +3,17 @@
 Runs only when the user asks to improve the harness. Always Gate 1.
 
 1. Triage: start from `.tientien/state/friction.md`, then mine this
-   session's and recent transcripts (where the host keeps them: its
-   adapter in `adapters/hosts/`) into Accepted / Rejected / Backlog.
-   Keep a lesson only if it recurred at least twice and will still hold in six
-   months. No transcript evidence → stop and ask for the failing example.
+   session's and recent transcripts (where the host keeps them, and how
+   to count: its adapter in `adapters/hosts/`) into Accepted / Rejected /
+   Backlog. Count per session: tool calls, turns with more than one call,
+   failed calls by tool, hook denials, results over 16 KB, re-reads of an
+   unchanged file, repeated identical failures, done-command failures.
+   Group the friction lines and the metric findings by kind (the list in
+   `templates/friction.md`), largest group first. A `check failed` that
+   the next run of the same command turns green is the red step of
+   test-first work, not a lesson. Keep a lesson only if it recurred in at
+   least two sessions and will still hold in six months. No transcript
+   evidence → stop and ask for the failing example.
 2. For each accepted lesson, follow `cap:harness-lesson`; without it,
    write one proposal (SPEC R27) with every field:
    - Baseline: the friction lines and transcript quotes, dated;
@@ -31,5 +38,10 @@ Runs only when the user asks to improve the harness. Always Gate 1.
    proof (a correct case passes) and a negative proof (the past mistake
    fails), and the failure message names the rule and its source (for
    example `SPEC R8: commit on the default branch (friction 2026-12-10)`).
-   Then report `pending fresh rerun`; never claim the harness improved
-   without a rerun in a fresh session.
+   Then run the done command and the hook tests: red → revert the change's
+   commit and report it as `remove`. Green → report `pending fresh
+   rerun`, then measure: k ≥ 3 fresh runs on the old harness (the commit
+   before the change) and k ≥ 3 on the new, same scenario and model, as
+   counts ("3 of 3 vs 0 of 3") with tokens and turns as mean and spread.
+   Mark `keep` only from those runs; fewer runs, it stays `pending fresh
+   rerun`. Never claim the harness improved without them.

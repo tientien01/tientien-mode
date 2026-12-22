@@ -8,7 +8,9 @@ they were before the split (R51 step 4).
 
 - R24. Friction signals are appended to `.tientien/state/friction.md`
   (one line: date, signal, evidence, suspected rule as a SPEC ID or a
-  file path, `-` when unknown). A project hook appends a failing done
+  file path, `-` when unknown). The signal is one kind from the list in
+  `templates/friction.md`; session start counts the unreviewed lines per
+  kind. A project hook appends a failing done
   command and gives a prefilled line for a message that may correct the
   agent; session start lists the unreviewed lines and each rule two or
   more of them name.
@@ -17,8 +19,12 @@ they were before the split (R51 step 4).
 - R27. Each proposal names the earliest gap (Context, Capability,
   Domain owner, Authority, Proof, Environment), states
   `If <change> at <owner>, then <observable effect>, because <mechanism>`,
-  and gives a removal condition. After a fresh-session rerun it is marked
-  keep, revise or remove; without a rerun it stays "pending fresh rerun".
+  and gives a removal condition. It is marked keep only after k ≥ 3
+  fresh runs on the old harness (the commit before the change) and k ≥ 3
+  on the new, same scenario and model, reported as counts ("3 of 3 vs 0
+  of 3") with tokens and turns as mean and spread; fewer runs, it
+  stays `pending fresh rerun`. A change that turns the done command or an existing hook
+  test red is reverted by its commit and reported as remove.
 - R28. A lesson encoded as a check ships with a positive proof (a
   correct case passes) and a negative proof (the past mistake fails with a
   message naming the rule and its source).
