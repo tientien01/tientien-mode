@@ -17,8 +17,9 @@ the human, and what evidence counts as done; *how* is delegated to
 installed packs (bricks), with a built-in fallback per phase. This repo
 develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 
-- Authority: `SPEC.md` (requirements R1–R55, principles P1–P20). It wins
-  over README and code. One line per
+- Authority: `SPEC.md` (requirements R1–R55, principles P1–P20), and
+  `skills/tientien-mode/references/work-types.md` for the W1–W8 and
+  S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
 - Execution state: `docs/plans/active/` (now: wave 4 subtraction; known
   defects: none open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.

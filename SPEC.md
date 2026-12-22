@@ -35,31 +35,10 @@ define tientien-mode's own core (section 4), and, when installed, as
 (2–5 people sharing one repo profile), or a beginner who does not know where
 to start. Ease of use is the first design constraint (section 3, P1).
 
-Situations tientien-mode must handle from one entry point:
-
-| # | Situation | User says something like | Work type (6.13) |
-|---|---|---|---|
-| S1 | Start from an idea, empty repo | "I want to build X" | W3 → W1 |
-| S2 | Join or adopt an existing repo | "I just cloned this, what is it, where do I start?" | W2 |
-| S3 | Fix a bug | "X is broken" | W4 → W1 |
-| S4 | Add a feature | "Add X" | W1 |
-| S5 | Change existing behavior | "X should do Y instead" | W1 |
-| S6 | Refactor | "Clean up X, keep behavior" | W1 (preserving) |
-| S7 | Learn / understand code | "How does X work?", "Explain this diff" | W2 |
-| S8 | Review before merge | "Review my branch" | W5 |
-| S9 | Improve a metric | "Make X faster / more accurate" | W8 |
-| S10 | Resume earlier work | "Continue where we left off" | the paused task's type |
-| S11 | Don't know what's next | "What should I do now?" | meta |
-| S12 | Agent keeps making the same mistake | "Stop doing X" / "improve the harness" | meta |
-| S13 | Join a repo that already has a profile | "I'm new on this team, how do we work here?" | W2 |
-| S14 | Disagree with a decision the agent took alone | "Undo the SQLite choice, use Postgres" | W1 |
-| S15 | Make a design or technology choice | "Monolith or microservices?", "SQL or NoSQL?", "Estimate this" | W3 |
-| S16 | Investigate without a known bug | "Prod is down", "This test is flaky", "Which commit broke X?" | W4 |
-| S17 | Audit for quality or security | "Check for vulnerabilities", "Find code smells", "Is this API safe?" | W5 |
-| S18 | Write or update documentation | "Document this module", "Make an onboarding guide", "Draw the architecture" | W6 |
-| S19 | Deploy or operate | "Deploy to staging", "Roll back", "Set up monitoring" | W7 |
-| S20 | Upgrade or migrate | "Upgrade React", "Move from X to Y", "Migrate this data" | W1 (preserving) + compat check |
-| S21 | Write or strengthen tests only | "Add tests for X", "Raise coverage" | W1 (tests only) |
+Situations tientien-mode must handle from one entry point: S1–S21, each
+with a name, what the user says and its work type (6.13). The table lives
+in [`work-types.md`](skills/tientien-mode/references/work-types.md#situations),
+which is the authority for it; this file keeps the ids (R47).
 
 S15–S21 come from the developer user-story map (section 6.13, R49):
 groups the first fourteen situations did not reach.
@@ -565,18 +544,11 @@ host's skills and installed bricks (P20).
 - R47. **Work types.** The router classifies every task into one work
   type, or a chain of them (W4 → W1: investigate, then fix), before it
   picks phases and bricks. Each type has a phase chain, an evidence
-  contract and a gate:
-
-| Type | The developer wants | Phase chain | Done = this evidence | Not evidence | Gate |
-|---|---|---|---|---|---|
-| W1 Change | Code that behaves as intended: build, fix, change, refactor, migrate, add tests | clarify (by size) → specify → plan → tasks → analyze (large) → implement → verify → review → finish. Flag: behavior change or preserving | Done command green; each acceptance scenario passing (R46); preserving work: same behavior before and after, plus a compatibility check for upgrades | "It compiles", a file changed, the agent says so | R6, R8 |
-| W2 Understand | An answer: how it works, where used, what a change affects, why it was decided | explore → explain | Every claim cites `file:line`, a command run, or a commit; labelled (P14); traces were walked, not guessed | Plausible prose without a location | Read-only (P13) |
-| W3 Decide | A choice: architecture, technology, trade-off, estimate | clarify → options (≥ 2) → compare against criteria and `SPEC.md` Principles → prototype if an objective measure exists → decision record | A decision record with alternatives, criteria and reasons, approved by the user | The agent's preference alone | Always the user's call (P13, P17) |
-| W4 Investigate | A proven cause: bug, incident, flaky test, regression commit, bottleneck | reproduce → isolate (logs, bisect, profile) → prove the cause → hand off to W1 | Reproduction, and an experiment showing the cause (before/after, bisect result) | A likely cause, a fix that hides the symptom | Production access: HALT |
-| W5 Audit | Findings: review, security, smells, duplication, conventions, vulnerable dependencies | scope → every matching review candidate (R10) → check each finding → ranked report | Each finding with location, evidence and severity; false positives checked; fixes go through W1 | A list of generic best practices | Read-only |
-| W6 Document | Docs, diagrams, guides that match the code | read code → write → check against code → review | Every command in the docs ran; every name and path exists; diagram edges match real calls | Docs that read well but were not checked | Authority files: R22 |
-| W7 Operate | A change in a real environment: deploy, rollback, secrets, monitoring, backups | plan → dry run or diff → HALT → the user runs or approves → observe the real state | The observed state of the environment (health check, logs, dashboard), and a recorded rollback path | "The command exited 0" | Always HALT before acting (P5) |
-| W8 Measure | A better number | baseline → change (W1) → re-measure with the same method → explain the number | Before and after with the same method and noise stated | One run, a different method | R6 |
+  contract and a gate. The table of types W1–W8 (what the developer wants, phase chain, done
+  evidence, what is not evidence, gate) lives in
+  [`work-types.md`](skills/tientien-mode/references/work-types.md#types),
+  which is the authority for it; this file keeps the ids. W1 and W8 commit
+  through Gate 2 (R8); every gate follows R6.
 
   Group P of the story map (AI-assisted work) is not a type: its stories
   are the gates every type passes through (interview, plan, autonomy,

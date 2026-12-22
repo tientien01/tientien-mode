@@ -161,7 +161,7 @@ any new rule, a release.
   removed, four references fixed, roadmap paths; check.
 - [x] T003 AU21a: §7.1–7.5 into the completed plans, version tags out;
   decision log entry; line count before and after; check.
-- [ ] T004 AU20: test first (fails today: a `| W1 ` row in `SPEC.md`),
+- [x] T004 AU20: test first (fails today: a `| W1 ` row in `SPEC.md`),
   Gate cells per Q3, tables replaced by ID, sentence, link; decision
   log entry; check.
 - [ ] T005 AU21b: split §6 if `SPEC.md` is still past about 400 lines;
@@ -245,3 +245,8 @@ any new rule, a release.
 - [x] T003 AU21a: `SPEC.md` 827 → 712 lines (measured); 35 acceptance
   items moved (A 7, B 9, C 10, F 5, V 4), ids unchanged; 0 version tags
   left in §6 (13 before).
+- [x] T004 AU20: `tests/test_table_owner.py` failed first (2 of 5), passes
+  now; `SPEC.md` 712 → 690 lines; S1–S21 checked row by row: same meaning,
+  SPEC-only details (situation names, "review" in W5, "fixes go through
+  W1", W1's change/preserving flag) moved into `work-types.md`; W6 gate
+  names Gate 1 and the explain brief (Q3 (a)).
