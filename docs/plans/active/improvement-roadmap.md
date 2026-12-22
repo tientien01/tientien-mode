@@ -292,6 +292,23 @@ before rules change, so their baseline is not mixed.
 - [x] Wave 1 opens when the user says go. Opened 2026-12-19 (user: "làm
   1 và 2"): step 0 pushed as PR #6; step 1 planned in `halt-guard.md`,
   waiting for its Gate 1.
+- [ ] Next (2026-12-22, session paused by the user). Two local
+  branches, neither pushed (push and PR: the user's HALT):
+  `chore/inbox-2026-12-22` (inbox answers, friction `reviewed`,
+  `prior-art.md` 4.9) and `fix/d18-next-phase` (D18 hook fix, this
+  line); `bash scripts/check.sh` green on both. In order:
+  1. D18 end-to-end proof: rerun T008's resume case of
+     `docs/plans/completed/size-tier-v2.md` (throwaway repo, `claude
+     -p`, this branch as `--plugin-dir`), 2 runs; pass = clarify or
+     specify runs and no code in 2 of 2; then remove D18's row. Cost
+     about USD 1 (inferred from T008: USD 2.62 for 6 runs); ask first.
+     Make it `evals/ev6` so `evals/run.sh` repeats it (the second time
+     this check ran by hand: `core/triggers.md`).
+  2. Q-E needs a count source before 2026-12-29: the halt guard logs
+     only errors to `.tientien/state/hook.log`, not each ask; count from
+     transcripts (`harness-improvement-v2.md` Q2 script) or add one log
+     line per ask.
+  3. Then priority step 5: `catalog-v2.md` first half (Gate 1).
 
 ## Result
 
