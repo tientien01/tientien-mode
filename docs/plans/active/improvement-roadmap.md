@@ -322,9 +322,11 @@ before rules change, so their baseline is not mixed.
   found D19 (M1 lines not read), two text fixes moved high risk 0 to 2
   of 3; accepted, plan in `docs/plans/completed/modes-v2.md`. M2, M4–M6
   join the next eval slice; D19 rides with AU15/AU17.
-- [ ] Next: priority step 8, wave 3 onboarding (AU13, AU14, rest of
-  AU16) with `docs-scaffold-v2.md` D3; Q-E revisit on 2026-12-29 from
-  `halt-asks.log`.
+- [x] Step 8 baseline 2026-12-22: `evals/ev9`, `evals/ev10`, a0 and a1s at
+  1.00, 0 of 6 a1s runs wrote a profile (init and interview skipped);
+  AU13's premise refuted, question moved to `onboarding-v2.md` Q1.
+- [ ] Next: priority step 8 in `onboarding-v2.md`, Gate 1 and Q1–Q3
+  open; Q-E revisit on 2026-12-29 from `halt-asks.log`.
 
 ## Result
 
