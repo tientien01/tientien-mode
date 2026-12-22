@@ -6,6 +6,7 @@ __pycache__/
 .mypy_cache/
 .tientien/state/mode
 .tientien/state/hook.log
+.tientien/state/halt-asks.log
 .env
 .env.*
 !.env.example

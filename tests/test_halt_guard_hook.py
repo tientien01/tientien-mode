@@ -201,3 +201,28 @@ def test_bad_input_never_blocks(
     result = run_hook_raw("halt-guard", stdin, _project(tmp_path))
     assert result.returncode == 0
     assert result.stdout == ""
+
+
+ASKS = Path(".tientien") / "state" / "halt-asks.log"
+
+
+def test_each_ask_appends_one_line(tmp_path: Path, run_hook: RunHook) -> None:
+    """Q-E of the roadmap counts real asks: one line per ask, kind and
+    branch, never the command (it may hold a token in a remote URL)."""
+    root = _repo(tmp_path, "feat/x")
+    _asked(_guard(run_hook, root, "git push https://user:secret@host/r feat/x"))
+    _asked(_guard(run_hook, root, "gh pr create --title t"))
+    lines = (root / ASKS).read_text("utf-8").splitlines()
+    assert len(lines) == 2
+    stamp, kind, branch = lines[0].split(" | ")
+    assert stamp.endswith("Z") and "T" in stamp
+    assert (kind, branch) == ("push", "feat/x")
+    assert lines[1].split(" | ")[1:] == ["pr create", "feat/x"]
+    assert "secret" not in (root / ASKS).read_text("utf-8")
+
+
+def test_no_line_when_nothing_is_asked(tmp_path: Path, run_hook: RunHook) -> None:
+    root = _repo(tmp_path, "feat/x")
+    assert _guard(run_hook, root, "git status") == ""
+    assert _guard(run_hook, root, "git merge trunk") == ""  # feature branch
+    assert not (root / ASKS).exists()
