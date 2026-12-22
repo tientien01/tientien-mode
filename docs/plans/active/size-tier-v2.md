@@ -147,7 +147,7 @@ from it.
 ## Tasks
 
 - [x] T001 Branch `feat/size-tier-v2` (stacked on `chore/close-v0.5`).
-- [ ] T002 `docs/research/prior-art.md`: the 2026-12-19 reading above,
+- [x] T002 `docs/research/prior-art.md` 4.8: the 2026-12-19 reading above,
   with dates and the verified/unverified label per source.
 - [ ] T003 Test first (R28, positive and negative proof):
   `tests/test_size_tier.py` checks that SPEC R30 and the Size tiers table
