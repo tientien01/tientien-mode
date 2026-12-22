@@ -7,7 +7,10 @@ D13 in v0.1.1; D9, D10, D17 in v0.2 ([plan](../completed/v0.2-onboarding.md)); D
 D15, D16 in v0.3 ([plan](../completed/v0.3-spec-flow.md)); D18 on
 `fix/d18-next-phase` (session-state hook names the next phase; the
 resume case is `evals/ev6`, 2 of 2 wrote the Spec and no code,
-2026-12-22).
+2026-12-22); D20 on `feat/au24-host-brick` (`tt_resolve.sh` run from
+the skill folder found no profile and printed only to stderr, so the
+agent saw no candidate; `--root` is required now,
+`tests/test_tt_resolve.py::test_root_is_required`, 2026-12-23).
 
 | ID | Defect | Fixed by |
 |---|---|---|

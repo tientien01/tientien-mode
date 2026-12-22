@@ -2,7 +2,10 @@
 # tt-resolve: the catalog resolved for this project and host (SPEC R10, P18).
 # POSIX sh with awk and sed only: no Python, Node or uv (R54).
 #
-#   sh tt_resolve.sh --host HOST [--root DIR] [--catalog FILE]
+#   sh tt_resolve.sh --host HOST --root DIR [--catalog FILE]
+#
+# --root is required (D20): run from the skill folder with a default of `.`,
+# it found no profile and an agent that filtered the output saw nothing.
 #
 # One line per capability, in the catalog's order:
 #   <cap>: <use>[, <use>...]; dropped: <use> (<why>), ...
@@ -25,7 +28,7 @@ die() {
 }
 
 here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
-ROOT=.
+ROOT=
 HOST=
 CATALOG="$here/../catalog/bricks.yaml"
 while [ $# -gt 0 ]; do
@@ -33,11 +36,12 @@ while [ $# -gt 0 ]; do
     --root) ROOT=${2:?--root needs a folder} && shift ;;
     --host) HOST=${2:?--host needs a name} && shift ;;
     --catalog) CATALOG=${2:?--catalog needs a file} && shift ;;
-    *) die "unknown argument \`$1\` (usage: tt_resolve.sh --host HOST [--root DIR] [--catalog FILE])" ;;
+    *) die "unknown argument \`$1\` (usage: tt_resolve.sh --host HOST --root DIR [--catalog FILE])" ;;
   esac
   shift
 done
 [ -n "$HOST" ] || die "--host is required (the host adapter names it)"
+[ -n "$ROOT" ] || die "--root is required (the project's repo root, where .tientien/ is)"
 ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
 [ -f "$ROOT/.tientien/profile.yaml" ] || die "no profile at $ROOT/.tientien/profile.yaml"
 [ -f "$CATALOG" ] || die "no catalog at $CATALOG"

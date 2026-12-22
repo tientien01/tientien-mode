@@ -11,7 +11,7 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   picked from `/skills`). Whether the text after `$tientien-mode` reaches
   the skill like `$ARGUMENTS`: unverified; when it does not, take the task
   from the user's message.
-- Resolver key: `sh scripts/tt_resolve.sh --host codex`; no catalog
+- Resolver key: `sh scripts/tt_resolve.sh --host codex --root <repo root>`; no catalog
   candidate lists this host yet, so every phase resolves to its fallback.
 - Implicit invocation: the skill ships `agents/openai.yaml` with
   `policy: allow_implicit_invocation: false`, so Codex starts it only when

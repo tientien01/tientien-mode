@@ -181,6 +181,7 @@ def test_header_names_what_the_agent_still_checks(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("args", "profile"),
     [((), "bricks: []\n"), (("--host", "h1"), None)],
+    ids=["no-host", "no-profile"],
 )
 def test_usage_errors(
     tmp_path: Path, args: tuple[str, ...], profile: str | None
@@ -368,3 +369,19 @@ def test_host_brick_absent_changes_nothing(tmp_path: Path) -> None:
     for dropped in ("code-review", "Explore"):
         with_host = with_host.replace(f", {dropped} (brick h1 not in bricks)", "")
     assert with_host == plain
+
+
+def test_root_is_required(tmp_path: Path) -> None:
+    """D20: without --root the script stops with a reason, never a guess."""
+    cat = tmp_path / "catalog.yaml"
+    cat.write_text(CATALOG, encoding="utf-8")
+    result = subprocess.run(
+        [find_sh(), str(RESOLVE), "--host", "h1", "--catalog", str(cat)],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert "--root is required" in result.stderr
