@@ -41,8 +41,10 @@ terminology.
    goal, non-goals, acceptance, next step. Wait for "ok" (P17); the user
    may keep going instead.
 6. After the "ok": the answers go into the spec's `## Clarifications`
-   (project `SPEC.md` or the plan's Spec section) with the date, the
-   Assumptions into `## Assumptions`; then delete `interview.md`.
+   with the date, the Assumptions into `## Assumptions`: the project
+   `SPEC.md` when starting from an idea, the plan's Spec section for
+   medium work, the feature's `spec.md` in its spec folder for large work
+   (`fallbacks/specify/SKILL.md` step 1). Then delete `interview.md`.
 7. Settled terms (SPEC R55): each term an answer fixed (terminology
    category, or a name the user chose for a concept) gets one row in
    `GLOSSARY.md` at the repo root: `| **term** (also: other names) |

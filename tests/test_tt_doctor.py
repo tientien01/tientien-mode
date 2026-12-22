@@ -147,6 +147,43 @@ def test_engine_leak_fails(tmp_path: Path, rel: str, text: str, message: str) ->
     assert message in result.stdout
 
 
+SESSION_CAP = """\
+  session:
+    fallback: fallbacks/session/SKILL.md
+    candidates:
+      - {brick: ecc, kind: command, use: "ecc:save-session", start: model, hosts: [claude-code]}
+"""
+ECC_ADDS = (
+    '  ecc: {{source: repo, names: ["ecc:"], repository: r, commit: abc1234,'
+    " install: i, adds: {{hooks: [], mcp: [], packages: [], network: [],"
+    " files: [{files}]}}}}\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("files", "fails"),
+    [
+        ("~/.claude/session-data/", True),  # ECC's save-session (2026-12-22)
+        ("", False),  # a brick that writes nothing outside the repo
+    ],
+)
+def test_session_candidate_keeps_state_in_repo(
+    tmp_path: Path, files: str, fails: bool
+) -> None:
+    """AU19, P7: resume reads the plan, not a vendor's session folder."""
+    root, skill = _fixture(tmp_path)
+    catalog = CATALOG.replace(
+        '  ecc: {source: repo, names: ["ecc:"]}\n', ECC_ADDS.format(files=files)
+    ).replace("helpers:\n", SESSION_CAP + "helpers:\n")
+    _write(skill / "catalog" / "bricks.yaml", catalog)
+    _write(
+        skill / "fallbacks" / "session" / "SKILL.md", "Save.\n\n## Done check\n\nOk.\n"
+    )
+    result = _run(root, skill)
+    assert (result.returncode == 1) is fails, result.stdout
+    assert ("keeps state outside the repo" in result.stdout) is fails
+
+
 def test_capability_without_catalog_fails(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
     (skill / "catalog" / "bricks.yaml").unlink()

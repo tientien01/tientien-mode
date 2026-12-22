@@ -250,6 +250,25 @@ def candidate_problems(
     return problems
 
 
+def session_problems(candidates: list[Any], bricks: dict[str, Any]) -> list[str]:
+    """P7: save and resume keep state in the repo, so no `session` candidate
+    comes from a brick whose `adds.files` writes outside it (AU19)."""
+    problems = []
+    for i, c in enumerate(candidates, 1):
+        brick = c.get("brick") if isinstance(c, dict) else None
+        adds = (bricks.get(str(brick)) or {}).get("adds")
+        files = adds.get("files") if isinstance(adds, dict) else None
+        outside = [
+            str(f) for f in files or [] if str(f).startswith(("~", "/", "$HOME"))
+        ]
+        if outside:
+            problems.append(
+                f"catalog: `session` candidate {i} (brick `{brick}`) keeps state"
+                f" outside the repo ({outside[0]}); P7"
+            )
+    return problems
+
+
 def capability_ids(catalog: dict[str, Any]) -> set[str]:
     return set(catalog.get("capabilities") or {}) | set(catalog.get("helpers") or {})
 
@@ -292,6 +311,8 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
             problems += candidate_problems(
                 f"`{cap}` candidate {i}", c, bricks, hosts, frozenset(caps)
             )
+        if cap == "session":
+            problems += session_problems(candidates, bricks)
     for helper, candidates in helpers.items():
         if not isinstance(candidates, list):
             problems.append(f"catalog: helper `{helper}` must be a list")
