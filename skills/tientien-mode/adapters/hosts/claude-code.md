@@ -16,8 +16,10 @@ Host specifics the portable files leave out. Read with
   notifies when it exits, so never poll it.
 - Role files: `scripts/gen_roles.sh` writes `.claude/agents/tt-<role>.md`
   with the model from the profile's `roles`.
-- Built-in agents when no brick offers the capability: `Explore` for
-  `cap:explore`, `web-fetch` for web pages.
+- Built-ins: the catalog's `claude-code` host brick (`source: host`)
+  holds the built-in `code-review`, `security-review` and `Explore` as
+  candidates; they serve only when the profile lists it in `bricks`.
+  `web-fetch` reads web pages (not a phase).
 - Hooks: installed as a plugin, the plugin's `hooks/hooks.json` runs this
   skill's hook script `hooks/scripts/tt_hook.sh` with `sh` through
   `${CLAUDE_PLUGIN_ROOT}`; it stays silent in projects without `.tientien/`

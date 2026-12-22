@@ -37,6 +37,7 @@ exist. Add the line in the same commit as the term.
 | **evidence contract** | What a work type counts as done, and what it does not. | `SPEC.md` R47 |
 | **phase** (also: workflow phases, capability) | A step of the workflow that a brick or a fallback serves, named `cap:<id>`. | `SPEC.md` R9, `S/catalog/bricks.yaml` |
 | **phase chain** (also: chain) | The phases a work type runs in order; a candidate may also be a chain of skills. | `SPEC.md` R9, R10 |
+| **host brick** | The host's own built-in skills and agents as a brick (`source: host`): never installed, listed last in the profile's `bricks`. | `SPEC.md` R10, `S/catalog/bricks.yaml` |
 | **catalog** | `bricks.yaml`: bricks, hosts, capabilities and their candidates; the only portable file that names engines. | `S/catalog/bricks.yaml`, `SPEC.md` R11 |
 | **brick** (also: engine, pack, skill pack) | An installed plugin, or skills or commands written into the repo, that can serve phases; one catalog entry each, no code. | `S/catalog/bricks.yaml`, `SPEC.md` section 5.2, `docs/map-a-pack.md` |
 | **candidate** | One skill, agent, command or chain that may serve a capability, with `kind`, `hosts`, `when`. | `SPEC.md` R10 |

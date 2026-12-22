@@ -300,3 +300,71 @@ def test_the_map_a_pack_example_prints_what_the_doc_says(tmp_path: Path) -> None
     )
     for line in result.stdout.splitlines()[1:]:
         assert f"`{line}`" in doc, line
+
+
+# AU24 (plan au24-strategy.md ST-A1-A4): the host's built-ins as a brick
+# the profile lists; they resolve last, only on that host.
+HOST_CATALOG = (
+    CATALOG.replace(
+        "  beta:\n    source: repo\n",
+        "  beta:\n    source: repo\n  h1:\n    source: host\n    host: h1\n",
+    )
+    .replace(
+        '      - {brick: alpha, kind: agent, use: "alpha:far", start: model, hosts: [h2]}\n',
+        '      - {brick: alpha, kind: agent, use: "alpha:far", start: model, hosts: [h2]}\n'
+        '      - {brick: h1, kind: skill, use: "code-review", start: model, hosts: [h1]}\n',
+    )
+    .replace(
+        '      - {brick: beta, kind: skill, use: "beta-specify", start: model, hosts: [h1]}\n',
+        '      - {brick: beta, kind: skill, use: "beta-specify", start: model, hosts: [h1]}\n'
+        '      - {brick: h1, kind: agent, use: "Explore", start: model, hosts: [h1]}\n',
+    )
+)
+
+
+def _host_lines(tmp: Path, profile: str, host: str = "h1") -> dict[str, str]:
+    result = _resolve(tmp, profile, "--host", host, catalog=HOST_CATALOG)
+    assert result.returncode == 0, result.stderr
+    return dict(
+        line.split(": ", 1)
+        for line in result.stdout.splitlines()
+        if line and not line.startswith("#")
+    )
+
+
+def test_host_brick_serves_before_the_fallback(tmp_path: Path) -> None:
+    got = _host_lines(tmp_path, "bricks: [h1]\n")
+    assert got["review"] == (
+        "all of code-review; dropped: alpha:py (brick alpha not in bricks), "
+        "alpha:code (brick alpha not in bricks), alpha:far (brick alpha not in bricks)"
+    )
+    assert got["specify"] == (
+        "Explore; dropped: beta-specify (brick beta not in bricks)"
+    )
+
+
+def test_host_brick_comes_after_a_pack(tmp_path: Path) -> None:
+    got = _host_lines(tmp_path, "bricks: [alpha, beta, h1]\n")
+    assert got["review"] == (
+        "all of alpha:code, code-review; dropped: alpha:py (needs stack python), "
+        "alpha:far (not on h1)"
+    )
+    assert (
+        got["specify"] == "beta-specify; dropped: Explore (brick h1 listed after beta)"
+    )
+
+
+def test_host_brick_on_another_host_falls_back(tmp_path: Path) -> None:
+    got = _host_lines(tmp_path, "bricks: [h1]\n", host="h2")
+    assert got["specify"].startswith("fallback fallbacks/specify/SKILL.md; dropped: ")
+    assert "Explore (not on h2)" in got["specify"]
+
+
+def test_host_brick_absent_changes_nothing(tmp_path: Path) -> None:
+    plain = _resolve(tmp_path, "bricks: []\n", "--host", "h1").stdout
+    with_host = _resolve(
+        tmp_path, "bricks: []\n", "--host", "h1", catalog=HOST_CATALOG
+    ).stdout
+    for dropped in ("code-review", "Explore"):
+        with_host = with_host.replace(f", {dropped} (brick h1 not in bricks)", "")
+    assert with_host == plain

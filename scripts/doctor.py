@@ -135,17 +135,22 @@ BRICK_KEYS = {
     "second_model",
     "provider",
     "notes",
+    "host",
     *("repository", "commit", "install", "adds"),
 }
-SOURCES = {"plugin", "repo"}
+# host: the host's own built-ins (AU24), never installed
+SOURCES = {"plugin", "repo", "host"}
 RECOMMEND = ("repository", "commit", "install", "adds")
 ADDS = {"hooks", "mcp", "packages", "network", "files"}
 COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
 
 
-def brick_problems(name: str, b: Any, served: set[str]) -> list[str]:
+def brick_problems(
+    name: str, b: Any, served: set[str], hosts: dict[str, Any] | None = None
+) -> list[str]:
     """One pack's entry: how it is recognised, its gates, and, when it may be
-    recommended (R32), its pinned commit, install line and what it adds."""
+    recommended (R32), its pinned commit, install line and what it adds.
+    A `source: host` brick names its host and carries nothing to install."""
     where = f"catalog: brick `{name}`"
     if not isinstance(b, dict):
         return [f"{where} must be a mapping"]
@@ -154,6 +159,15 @@ def brick_problems(name: str, b: Any, served: set[str]) -> list[str]:
         problems.append(f"{where}: `source` must be one of {sorted(SOURCES)}")
     if b.get("source") == "plugin" and not b.get("plugin"):
         problems.append(f"{where}: `source: plugin` needs `plugin` (its manifest name)")
+    if b.get("source") == "host":
+        if b.get("host") not in (hosts or {}):
+            problems.append(f"{where}: `source: host` needs `host` (a key of `hosts`)")
+        installed = [k for k in ("plugin", *RECOMMEND) if k in b]
+        if installed:
+            drop = ", ".join(f"`{k}`" for k in installed)
+            problems.append(f"{where}: `source: host` is never installed; drop {drop}")
+    elif "host" in b:
+        problems.append(f"{where}: `host` is only for `source: host`")
     names = b.get("names")
     if not isinstance(names, list) or not names:
         problems.append(f"{where}: `names` lists how its skills are recognised (R34)")
@@ -163,7 +177,7 @@ def brick_problems(name: str, b: Any, served: set[str]) -> list[str]:
     ):
         problems.append(f"{where}: `gates` is {{keeps: [...], replaced: [...]}}")
     present = [k for k in RECOMMEND if k in b]
-    if present and len(present) < len(RECOMMEND):
+    if present and len(present) < len(RECOMMEND) and b.get("source") != "host":
         missing = ", ".join(f"`{k}`" for k in RECOMMEND if k not in b)
         problems.append(
             f"{where}: recommendable needs all four; missing {missing} (R32)"
@@ -199,6 +213,13 @@ def candidate_problems(
     brick = c.get("brick")
     if brick not in bricks:
         problems.append(f"catalog: {where} names unknown brick `{brick}`")
+    elif (bricks[brick] or {}).get("source") == "host":
+        own = (bricks[brick] or {}).get("host")
+        if c.get("hosts") != [own]:
+            problems.append(
+                f"catalog: {where} runs only on its brick's host `{own}`: "
+                f"`hosts: [{own}]`"
+            )
     elif (bricks[brick] or {}).get("second_model") and c.get("start") == "model":
         problems.append(
             f"catalog: {where} starts second-model brick `{brick}` with "
@@ -363,7 +384,7 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
     ]
     served = {str(c.get("brick")) for c in entries if isinstance(c, dict)}
     for brick, b in bricks.items():
-        problems += brick_problems(brick, b, served)
+        problems += brick_problems(brick, b, served, hosts)
     names = [n for b in bricks.values() for n in (b or {}).get("names") or []]
     for doc in portable_files(skill):
         if not doc.is_file():
