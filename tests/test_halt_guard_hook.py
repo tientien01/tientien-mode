@@ -130,8 +130,21 @@ def test_reason_follows_the_chat_language(tmp_path: Path, run_hook: RunHook) -> 
     assert reason.endswith("[HALT: pr create]")
 
 
-def test_silent_outside_a_tientien_project(tmp_path: Path, run_hook: RunHook) -> None:
+def test_silent_outside_a_git_repo(tmp_path: Path, run_hook: RunHook) -> None:
     assert _guard(run_hook, tmp_path, "git push") == ""
+
+
+def test_asks_in_a_git_repo_without_a_profile(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """SPEC R26 (onboarding-v2 Q1 (a′)): a small task may run before init,
+    so the guard must not wait for the profile. It writes nothing there:
+    a `.tientien/` folder would switch the other hooks on."""
+    _git(tmp_path, "init", "-q", "-b", "main")
+    assert _asked(_guard(run_hook, tmp_path, "git push -u origin feat/x")) == "push"
+    assert _asked(_guard(run_hook, tmp_path, "gh pr create --title t")) == "pr create"
+    assert _guard(run_hook, tmp_path, "git status") == ""
+    assert not (tmp_path / ".tientien").exists()
 
 
 def test_silent_when_switched_off(tmp_path: Path, run_hook: RunHook) -> None:
