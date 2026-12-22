@@ -220,9 +220,8 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 - R33. **Every fallback is a file** (`fallbacks/<phase>/SKILL.md`) with
   steps and its own done check; no fallback is a one-line table cell. A
   fallback is the minimum floor, and the reply says when it runs (P18).
-  Every work type (R47) has at least one fallback file. Today only W4
-  (`root-cause`), W8 (`measure`), part of W2 (`explain`) and part of W1
-  (`clarify`) have one; W3, W5, W6, W7 have none.
+  Every work type (R47) has at least one fallback file. Every capability
+  has its fallback file (`doctor.py`).
 
 ### 6.4 Onboarding (v0.2 focus)
 
