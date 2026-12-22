@@ -17,7 +17,7 @@
 # Each run: a fresh repo from the scenario's setup.sh, a snapshot, one
 # `claude -p` session (user settings and plugins not loaded), then
 # scripts/evals.py grade. Transcripts and repos go to $EVAL_OUT (default
-# outside the repo); one JSON line per run is appended to
+# and required outside the repo); one JSON line per run is appended to
 # $EVAL_OUT/runs.jsonl. Nothing is published. Each run is capped by
 # EVAL_BUDGET_USD (default 1).
 #
@@ -38,6 +38,14 @@ OUT=${EVAL_OUT:-${TMPDIR:-/tmp}/tt-evals/$(date +%Y%m%d-%H%M%S)}
 BUDGET=${EVAL_BUDGET_USD:-1}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)  # absolute: each run cds into its repo
+# Runs inside this checkout sit inside the a1 arms' --plugin-dir, where
+# Claude Code refuses edits as "a sensitive file": 25 of 54 plugin runs
+# of the 2026-12-21 full run were blocked that way, 0 of 18 a0 runs.
+case "$OUT/" in
+  "$ROOT"/*) rmdir "$OUT" 2>/dev/null
+    echo "evals: EVAL_OUT must be outside $ROOT (the a1 arms load it as --plugin-dir)" >&2
+    exit 2 ;;
+esac
 echo "evals: out=$OUT arms=$ARMS k=$K scenarios=$(echo $SCENARIOS)"
 
 i=1

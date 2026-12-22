@@ -6,12 +6,14 @@ git repos in tmp_path; transcripts are short stream-json files.
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
+from conftest import find_sh
 
 REPO = Path(__file__).resolve().parents[1]
 EVALS = REPO / "scripts/evals.py"
@@ -320,6 +322,53 @@ def test_unknown_check_kind_fails_loudly(tmp_path: Path) -> None:
     t = _transcript(tmp_path / "t.jsonl", "ok")
     with pytest.raises(subprocess.CalledProcessError):
         _grade(tmp_path, repo, t, [{"kind": "vibes"}])
+
+
+# --- runner ---------------------------------------------------------------
+
+
+def _run_sh(out: Path, tmp_path: Path) -> "subprocess.CompletedProcess[str]":
+    """run.sh for one a0 run of ev0 with a fake `claude` that prints nothing."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "claude").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    (bin_dir / "claude").chmod(0o755)
+    ecc = tmp_path / "ecc"
+    ecc.mkdir()
+    env = {
+        **os.environ,
+        "EVAL_OUT": str(out),
+        "ECC_DIR": str(ecc),
+        "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
+    }
+    return subprocess.run(
+        [find_sh(), str(REPO / "evals/run.sh"), "a0-ggoff", "1", "ev0"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
+        check=False,
+    )
+
+
+def test_runner_refuses_a_run_folder_inside_the_checkout(tmp_path: Path) -> None:
+    out = REPO / "evals/.runs/_guard_test"
+    try:
+        done = _run_sh(out, tmp_path)
+        assert done.returncode == 2, done.stderr
+        assert "must be outside" in done.stderr
+        assert not out.exists()
+    finally:
+        if out.exists():
+            out.rmdir()
+
+
+def test_runner_accepts_a_run_folder_outside_the_checkout(tmp_path: Path) -> None:
+    done = _run_sh(tmp_path / "out", tmp_path)
+    assert "must be outside" not in done.stderr
+    assert done.returncode == 3, (
+        done.stderr
+    )  # passed the guard; fake claude gave no result
 
 
 # --- summary --------------------------------------------------------------
