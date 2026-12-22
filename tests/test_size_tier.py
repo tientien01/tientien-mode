@@ -155,3 +155,26 @@ def test_plan_template_is_lean() -> None:
 )
 def test_template_problems_catch_drift(mutate: Callable[[str], str]) -> None:
     assert template_problems(mutate(read(TEMPLATE)))
+
+
+FIRST_REPLY = {
+    "one line": re.compile(r"Small and low risk: one line"),
+    "no header": re.compile(r"one-step answer[^.]*: no header"),
+    "junior": re.compile(r"`explain_level: junior`: plain words"),
+}
+
+
+def first_reply_problems(router: str) -> list[str]:
+    """Z6 (AU15): the router's first-reply rule scales with the work."""
+    text = flat(router)
+    return [name for name, p in FIRST_REPLY.items() if not p.search(text)]
+
+
+def test_first_reply_scales_with_the_work() -> None:
+    assert first_reply_problems(read(ROUTER)) == []
+
+
+def test_first_reply_problems_catch_the_old_rule() -> None:
+    old = flat(read(ROUTER))
+    old = old[: old.index("Small and low risk")]
+    assert first_reply_problems(old) == ["one line", "no header", "junior"]

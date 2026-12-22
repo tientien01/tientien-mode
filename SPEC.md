@@ -145,9 +145,13 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 - R2. The router detects the situation (S1–S21) from the task text and the
   repo state (empty repo, no profile, has code, has active plan) and picks
   the route without the user naming it.
-- R3. The first reply states: mode, goal, smallest change, route, size tier
-  (R30), risk tier, the intent check (R29: run, or why skipped), and what
-  serves the route (`<brick skill>` or `fallback`, P18). One line each.
+- R3. The first reply states, one line each: mode, goal, smallest
+  change, route, size tier (R30), risk tier, the intent check (R29: run,
+  or why skipped), and what serves the route (`<brick skill>` or
+  `fallback`, P18). Small size with low risk: one line with the route,
+  the tiers and what serves it. A one-step answer (one read or listing,
+  no file changed, no phase run): no header. With `explain_level:
+  junior` the lines use plain words, no IDs.
 - R4. Shortcut commands (`tt-start`, `tt-adopt`, `tt-next`, `tt-explain`,
   `tt-inbox`, ...) may exist, but no situation may require one. Total
   commands + skills ≤ 15.

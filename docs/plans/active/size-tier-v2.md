@@ -171,10 +171,11 @@ from it.
   the template's always-present sections exist.
   2026-12-22: done; `tests/test_size_tier.py` template tests fail on
   the old template and on three drifts, pass on the new one.
-- [ ] T006a Z6 (AU15): SPEC R3 per Gate 1; the first-reply line in
+- [x] T006a Z6 (AU15): SPEC R3 per Gate 1; the first-reply line in
   `S/SKILL.md` (router stays ≤ 100 lines, `doctor.py`); a test that
   `S/SKILL.md` names the one-line form and the no-header case, failing
   on today's text.
+  2026-12-22: done; the router is at 100 lines (the limit).
 - [ ] T007 Re-tier the active plans (measured check of Z1); record the
   count against the baseline in Progress, and change no plan's Size
   without the user (a milestone's size is never lowered silently).
