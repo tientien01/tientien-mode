@@ -4,7 +4,8 @@ Date: 2026-12-18
 
 ## Status
 
-Active — opened 2026-12-22 (user: "mở bước 10 harness-improvement-v2"),
+Completed 2026-12-23 without HI8 (Q5 (b), Result below). Opened 2026-12-22
+(user: "mở bước 10 harness-improvement-v2"),
 roadmap priority step 10; branch `feat/harness-improvement-v2`. Gate 1
 passed 2026-12-22: it changes R24 and R27 (`docs/spec/harness.md`), the playbook, an
 adapter, and adds a hook. Size: large (authority file).
@@ -203,11 +204,11 @@ Rejected:
 - [x] T006 HI5: adapter line (`/insights` marked not verified).
 - [x] T006a HI7: the four detectors in this repo's metrics script (Q2),
   tests first with a fixture transcript holding one case of each.
-- [ ] T006b (PARKed 2026-12-22, Q5) HI8: hook script and tests (repeat failure, re-read, and a
+- [x] T006b (dropped for now, Q5 (b); revisit in the Result) HI8: hook script and tests (repeat failure, re-read, and a
   negative case where a retry follows an edit); this repo's
   `.claude/settings.json` first.
 - [x] T007 `bash scripts/check.sh`; CHANGELOG line.
-- [ ] T008 (PARKed 2026-12-22, Q5) Dogfood: one harness-improvement run on this repo with HI1–HI4,
+- [x] T008 (dropped for now with HI8, Q5 (b)) Dogfood: one harness-improvement run on this repo with HI1–HI4,
   its report kept in this plan's Result.
 
 ## Risks And Recovery
@@ -266,7 +267,7 @@ Rejected:
   USD 2–3 for 6 runs (inferred). Blocks: T008.
   Answered 2026-12-22 (user): (a) a new scenario `evals/ev12`.
 
-- [ ] 2026-12-22 — Q5: keep HI8 and `evals/ev12` now that the corrected
+- [x] 2026-12-22 — Q5: keep HI8 and `evals/ev12` now that the corrected
   count is small? Q3 and Q4 were answered on the first count (30
   repeated failures, 61 re-reads); the corrected count is 7 repeats in
   5 of 29 sessions and 10 re-reads in 4 (measured). Both still pass HI1's
@@ -279,6 +280,7 @@ Rejected:
   Recommend (b): 7 repeats in 29 sessions does not justify a new hook
   and an eval yet, and the script now measures it for free. Blocks:
   T006b, T008.
+  Answered 2026-12-23 (user): (b) drop HI8 and ev12 for now.
 
 ## Progress
 
@@ -302,10 +304,27 @@ Rejected:
 
 ## Validation
 
-- Focused proof: playbook shape tests; the metrics script's tests if kept.
-- End-to-end proof: T008's report.
-- Done command: `bash scripts/check.sh`.
+- Focused proof: shape tests for playbook steps 1 and 4 and R27
+  (`tests/test_learning_shape.py`), kind tests (`test_session_state_hook.py`,
+  `test_friction_hook.py`), `tests/test_tool_metrics.py`; each failed
+  first, except the metrics tests, shown to catch a broken detector.
+- End-to-end proof: the real run of `scripts/tool_metrics.py` over this
+  repo's 34 transcripts (Baseline refresh), which also corrected the
+  plan's first count. T008 was dropped with HI8 (Q5 (b)).
+- Done command: `bash scripts/check.sh` green after every commit; last
+  run 432 passed (local, not a CI run).
 
 ## Result
 
-Written before the plan moves to the completed folder.
+Shipped HI1–HI5 and HI7 on `feat/harness-improvement-v2`: friction kinds
+counted at session start, triage that counts tool-call metrics and skips
+the red step of test-first work, `keep` only after k ≥ 3 runs per arm
+with revert on a red check, and a tested metrics script for this repo.
+Not shipped: HI8 (loop reminder hook) and `evals/ev12`, dropped for now
+because the corrected count is small (7 repeated failures in 5 of 29
+sessions, 10 re-reads in 4; measured 2026-12-22). HI6 stays in the
+backlog. Revisit HI8 when `scripts/tool_metrics.py` shows repeated
+failures in at least half the sessions of a month, or by 2027-01-23,
+whichever comes first. Limits: the metrics read Claude Code transcripts
+only (U1, Codex unchecked); `/insights` is named but not verified; k = 3
+(U2) is not yet tested on a real harness change.

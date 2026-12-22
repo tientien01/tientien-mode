@@ -663,7 +663,7 @@ installed or run.
 
 ## 4.13 Measuring a harness change (harness improvement v2)
 
-For `docs/plans/active/harness-improvement-v2.md` (HI1–HI8). Read
+For `docs/plans/completed/harness-improvement-v2.md` (HI1–HI8). Read
 2026-12-22 unless labelled; nothing was installed or run.
 
 - **ECC `harness-optimizer`** (verified: local plugin cache, ecc 2.2.3,

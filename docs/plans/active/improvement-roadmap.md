@@ -199,8 +199,9 @@ before rules change, so their baseline is not mixed.
 9. Done 2026-12-22: wave 4 subtraction (AU20–AU23) and PV1, PV5, PV7,
    `completed/wave4-subtraction.md`; PV2–PV4 and PV6 after the evals
    (`backlog/profile-v2.md`).
-10. `harness-improvement-v2.md`: after v0.4.2 has collected lines; its
-    HI1 metrics and HI3 k ≥ 3 reuse the eval scripts of step 3.
+10. Done 2026-12-23: `completed/harness-improvement-v2.md`, HI1–HI5 and
+    HI7; HI8 and `evals/ev12` dropped for now (Q5 (b)), revisit by
+    2027-01-23 from `scripts/tool_metrics.py`.
 - Blocked outside the repo: `backlog/codex-acceptance.md` (the user's Codex
   subscription). `known-defects.md`: none open (D18 fixed 2026-12-22 on
   `fix/d18-next-phase`, proved by `evals/ev6`).
@@ -334,9 +335,11 @@ before rules change, so their baseline is not mixed.
 - [x] Step 9 done 2026-12-22 on `feat/wave4-subtraction`: `SPEC.md` 827 →
   204 lines, section 6 in `docs/spec/`, one owner per table, prefixed
   plan ids, backlog folder; PV1, PV5, PV7.
-- [ ] Next: priority step 10,
-  `harness-improvement-v2.md`, when the user opens it; Q-E revisit
-  on 2026-12-29 from `halt-asks.log`.
+- [x] Step 10 done 2026-12-23 on `feat/harness-improvement-v2`: friction
+  kinds, tool-call metrics, k ≥ 3 per arm in R27; HI8 dropped for now.
+- [ ] Next: the next eval slice (unblocks catalog-v2, core-text-fixes,
+  profile-v2, Q-A); Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8
+  revisit by 2027-01-23.
 
 ## Result
 
