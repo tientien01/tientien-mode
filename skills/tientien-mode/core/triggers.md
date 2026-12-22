@@ -7,6 +7,8 @@ create nothing until the user says yes.
 
 | Trigger (seen in this task) | Suggest |
 |---|---|
+| Solo, high risk (security or secrets, data loss, numbers that get reported, authority-governed behaviour) | A second-model review the user starts, in one line (`references/agents.md`, Second model) |
+| Solo, medium risk (new logic, several files, untested code) and no read-only review candidate resolved | Not a suggestion: the report says `no independent review (solo)` |
 | A choice that will hold for months (stack, data model, API shape) | A decision record in the profile's `decisions` folder |
 | Work that will not finish in this session | A plan file in the profile's `plans` folder |
 | The project `SPEC.md` past one screen of detail | Moving detail into a spec folder (SPEC R52) |

@@ -269,6 +269,16 @@ Rejected:
   leave it until the eval slice, D19 stays open. Recommend (a): the file
   is already read, the rows end the report where M1 speaks, and ev7/ev8
   prove it. Blocks: T007 and closing this plan.
+  Answered 2026-12-22 (user): (a). Result in Progress: partial.
+- [ ] Q5 — D19 after (a): the rows work when `triggers.md` is read, and
+  2 of 3 high-risk runs read no core file. Options: (a) one clause in
+  the router's first-reply line (`SKILL.md` is in context whenever the
+  skill starts; it is at its 100-line limit, so two lines go elsewhere);
+  (b) accept the meaning for ev8 (pattern `(?i)no independent review`)
+  and close D19 for medium only, high stays open until AU15/AU17 (what
+  is read before the first reply); (c) a Stop hook that checks the
+  solo label (AU4, deferred: false done 0 of 72). Recommend (a), then
+  rerun k = 3; (b) loosens a check, so it is the user's call.
 
 ## Progress
 
@@ -285,7 +295,20 @@ Rejected:
   risk" and no `no independent review (solo)` label. Neither run opened
   `references/agents.md`; both read `core/triggers.md`. Defect D19.
   PR #19 was merged before this step (the plan had it after).
-- [ ] Next: Q4 below, then rerun ev7 and ev8 (k = 3) as the proof.
+- [x] Q4 (a) applied 2026-12-22: two `Solo, …` rows at the top of
+  `core/triggers.md`, test `test_solo_review_lines_live_in_triggers`
+  with its negative proof. Rerun a1s k = 3 (USD 0.26–0.33 a run):
+  - ev8: exact label 1 of 3; the meaning ("no independent review",
+    solo) 3 of 3 (0 of 1 before).
+  - ev7: 1 of 3. The two misses read no core file at all (one said it
+    skipped them "to stay within budget"); the run that read
+    `triggers.md` gave the second-model line.
+  - Grader bug found and fixed: `<noreply@…>` in a commit trailer read
+    as a `>` redirect, so `ran_after_last_edit` failed every run that
+    committed (3 of 6); `scripts/evals.py` strips `<a@b>` first, two
+    cases in `tests/test_evals.py`. Regraded runs: only the M1 checks
+    fail.
+- [ ] Next: Q5 below.
 
 ## Validation
 

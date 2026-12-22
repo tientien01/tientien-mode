@@ -67,6 +67,31 @@ def test_negative_proof_second_person_as_mode_fails() -> None:
     assert "Team mode" in row
 
 
+SOLO_ROWS = {
+    "Solo, high risk": "second-model review the user starts",
+    "Solo, medium risk": "`no independent review (solo)`",
+}
+
+
+def solo_rows_missing(text: str) -> list[str]:
+    rows = [r for r in text.splitlines() if r.startswith("| Solo, ")]
+    return [
+        k
+        for k, says in SOLO_ROWS.items()
+        if not any(k in r and says in r for r in rows)
+    ]
+
+
+def test_solo_review_lines_live_in_triggers() -> None:
+    """D19: 0 of 2 dogfood runs opened agents.md, 2 of 2 read triggers.md."""
+    assert solo_rows_missing(TRIGGERS.read_text(encoding="utf-8")) == []
+
+
+def test_negative_proof_solo_rows_absent_fails() -> None:
+    text = "| A second person committing to the repo | `playbooks/join.md` |"
+    assert solo_rows_missing(text) == list(SOLO_ROWS)
+
+
 def test_negative_proof_dropped_field_fails() -> None:
     text = HARNESS.read_text(encoding="utf-8").replace("Removal condition", "")
     assert missing(text, R27) == ["Removal condition"]
