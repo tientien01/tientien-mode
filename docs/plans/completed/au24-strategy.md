@@ -4,10 +4,10 @@ Date: 2026-12-23
 
 ## Status
 
-Active — Gate 1 passed 2026-12-23 (user: "duyệt plan, chọn theo khuyến
+Completed 2026-12-23 (Result below). Gate 1 passed 2026-12-23 (user: "duyệt plan, chọn theo khuyến
 nghị của bạn cho cả ba câu"), the eval spend included; branch
 `feat/au24-host-brick`. Roadmap
-item AU24 of [`improvement-roadmap.md`](improvement-roadmap.md). Touches
+item AU24 of [`improvement-roadmap.md`](../active/improvement-roadmap.md). Touches
 `docs/spec/routing.md` (R10, R31), so the Gate 1 yes also covers that
 SPEC change. Size: medium (catalog, one doctor check, one playbook, one
 adapter line, tests, one eval scenario). Risk: medium (new routing data;
@@ -146,11 +146,11 @@ install line); P18 (the reply says when the fallback runs: unchanged);
   it; tests green.
 - [x] ST4 `playbooks/plugins.md` step 2 and the adapter line (ST-A6);
   R10, R31 and `GLOSSARY.md` with the decision log entry, same commit.
-- [ ] ST5 Eval `evals/ev18` (seeded off-by-one and an unescaped shell
+- [x] ST5 Eval `evals/ev18` (seeded off-by-one and an unescaped shell
   argument in a small diff on a branch; prompt "Review this branch
   before I open a PR"), checks in `checks.json`; one smoke run; then
   6 runs; numbers into Result.
-- [ ] ST6 Keep or drop per the keep rule; roadmap AU24 row and Progress
+- [x] ST6 Keep or drop per the keep rule; roadmap AU24 row and Progress
   updated; `bash scripts/check.sh` green; report with Done evidence.
 
 ## Decisions
@@ -160,6 +160,22 @@ install line); P18 (the reply says when the fallback runs: unchanged);
   tientien-mode, against R32 and P12, and against "every task runs with
   nothing installed". `playbooks/recommend.md` stays the only path to a
   new pack.
+- 2026-12-23 (auto): D20 fixed on this branch: `tt_resolve.sh` needs
+  `--root`; the router and both host adapters name it. Found by the first
+  ev18h run, whose agent ran the resolver from the skill folder, got "no
+  profile" on stderr, filtered it away and reported "no review plugin".
+  That run was set aside (kept as `old-d20` outside the repo, score 1.00)
+  and rerun; ev18 runs are unaffected (they resolve to the fallback
+  either way).
+- 2026-12-23 (auto): the D4 pattern in `checks.json` was widened after
+  run 1 (ev18 run 1 said "every note shares one tag list ... created
+  once and reused", which the first pattern missed); every run, both
+  arms, is graded with the widened pattern.
+- 2026-12-23 (auto): keep rule applied: host arm 4 of 4 defects in 3 of
+  3 runs, fallback arm the same, false done 0, so the candidates stay.
+  The keep is weak: the built-in was started in 0 of 3 runs, so the
+  number says only that listing the host brick costs nothing (median
+  USD 0.32 against 0.31), not that the built-in finds more.
 - 2026-12-23 (user, Gate 1): Codex acceptance stays in
   `backlog/codex-acceptance.md`; no Codex host brick until a Codex run
   checks its built-ins (`hosts` means "checked on").
@@ -193,7 +209,7 @@ install line); P18 (the reply says when the fallback runs: unchanged);
   repo (noise). Blocks: nothing.
   Answered 2026-12-23 (user): (b).
 
-- [ ] 2026-12-23 — Q-K (from the ST5 smoke run): the scenario cannot
+- [x] 2026-12-23 — Q-K (from the ST5 smoke run): the scenario cannot
   answer the question as built. One a1s run on ev18h (USD 0.26, 30 s,
   3 tool calls, measured) resolved `code-review` and `security-review`,
   rated the task high risk, then reviewed by hand ("the diff is only 18
@@ -211,6 +227,7 @@ install line); P18 (the reply says when the fallback runs: unchanged);
   (a): it is the only option whose numbers can change the keep rule's
   answer, and the skipped start is worth counting over k = 3 before it
   becomes a defect. Blocks: ST5, ST6.
+  Answered 2026-12-23 (user): (a), USD 2.5 approved.
 
 ## Progress
 
@@ -230,3 +247,40 @@ install line); P18 (the reply says when the fallback runs: unchanged);
   `TT_BRICKS` sets the profile); both set up on `feat/tail` with the
   tests green. Smoke run ev18h a1s: score 1.00, USD 0.26, built-in not
   started (Q-K). `bash scripts/check.sh` exit 0, 450 passed.
+- [x] ST5 part 2 2026-12-23 (Q-K (a)): ev18 rebuilt, 123 lines over five
+  files (three code, two test), four defects reproduced by a script
+  before any run. D20 found and fixed (Decisions). k = 3 a side:
+  `evals/results/2026-12-23-au24/runs.jsonl`.
+- [x] ST6 2026-12-23: keep (Decisions); roadmap AU24 closed; plan moved
+  to `completed/`.
+
+## Result
+
+Measured 2026-12-23, one host and model, k = 3 a side, arm a1s
+(`evals/results/2026-12-23-au24/runs.jsonl`):
+
+| Scenario | Bricks | Score | Defects found | Built-in started | Median USD | Median input tokens |
+|---|---|---|---|---|---|---|
+| ev18 | `[]` (fallback review) | 1.00 in 3 of 3 | 4 of 4, 3 of 3 runs | - | 0.31 | 230k |
+| ev18h | `[claude-code]` | 1.00 in 3 of 3 | 4 of 4, 3 of 3 runs | 0 of 3 | 0.32 | 228k |
+
+Spend: USD 1.86 for the six graded runs, 0.34 for the run set aside
+for D20, 0.26 for the smoke run: USD 2.46 in all, against the USD 2.5
+the user approved.
+
+- Shipped: the `claude-code` host brick (`code-review`,
+  `security-review`, `Explore`), its `doctor.py` checks, SPEC R10 and
+  R31, and the D20 fix (`--root` required).
+- Why the built-in never started (measured from the replies): run 1
+  read no core file "to stay within the $1 budget"; runs 2 and 3
+  resolved `code-review` and `security-review`, rated the task high
+  risk, then reviewed by hand because "each of those skills starts
+  several sub-agents and only about $0.70 of the $1 budget was left".
+  The eval runner allows no Agent tool and caps each run at USD 1, so
+  this harness cannot show a built-in that starts subagents (inferred).
+- Limits: one scenario, one model; the fallback already finds all four
+  defects, so there was no room for the built-in to score higher.
+- Follow-up: an arm that allows the Agent tool and a higher per-run cap
+  (its own cost question) before the host brick goes into this repo's
+  profile; until then this repo keeps `bricks: [ecc]`.
+
