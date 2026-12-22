@@ -639,3 +639,24 @@ or run.
 - Not adopted: GSD's persistent `yolo` mode. A mode that skips every
   gate grants the agent autonomy (`core/autonomy.md`), so "skip" here
   holds for one message and never for commits, push or PR.
+
+## 4.12 One spec per area, history archived (wave 4 subtraction)
+
+Read 2026-12-22 with `gh api` at the commit shown, for
+`docs/plans/active/wave4-subtraction.md` (AU21, AU23). Nothing was
+installed or run.
+
+- **OpenSpec** (`Fission-AI/OpenSpec` at `4f28a56`, `docs/concepts.md`):
+  `openspec/specs/<domain>/spec.md`, one file per domain ("by feature
+  area", "by component" or "by bounded context"), is "the source of
+  truth — how your system currently behaves". Proposed work lives apart
+  in `changes/<name>/`; on archive its deltas merge into the specs and
+  the change folder moves to `changes/archive/` with a date prefix, so
+  the specs hold only the current behavior and the archive holds the
+  why. A spec is "a behavior contract, not an implementation plan".
+  Model for AU21: §6 splits by area into `docs/spec/<area>.md`, and the
+  acceptance lists of shipped versions move into their completed plans
+  (our archive).
+- Not adopted: OpenSpec's delta-spec merge step. Here a plan edits the
+  spec file directly in the same commit (R50, `docs/decisions/log.md`),
+  so there is no second copy to merge.
