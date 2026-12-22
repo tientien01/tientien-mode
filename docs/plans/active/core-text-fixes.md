@@ -83,11 +83,15 @@ closed, each with the check or text that holds it:
 
 ## Needs your input
 
-- [ ] 2026-12-18 — Q1: P21 as worded above? Options: (a) as worded; (b)
+- [x] 2026-12-18 — Q1: P21 as worded above? Options: (a) as worded; (b)
   change the wording; (c) keep it only in this repo's `AGENTS.md`.
   Recommend (a). Blocks: T003.
-- [ ] 2026-12-18 — Q2: ship with v0.4.2 or alone? Recommend alone, after
+  Answered 2026-12-22 (user): (a), P21 as worded.
+- [x] 2026-12-18 — Q2: ship with v0.4.2 or alone? Recommend alone, after
   v0.4.2, to keep each PR to one subject. Blocks: T001.
+  Answered 2026-12-22 (user): its own branch and PR (v0.4.2 shipped
+  2026-12-21, so bundling with it is gone; not bundled with
+  `catalog-v2.md` either: one subject a PR).
 
 ## Progress
 

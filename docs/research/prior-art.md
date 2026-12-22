@@ -551,3 +551,34 @@ run.
 - Not adopted: a "trivial" tier below small (GSD `fast`, BMAD Trivial)
   and an LLM complexity score (Task Master 1–10); reasons in the plan's
   Decisions.
+
+## 4.9 Independent review in solo (modes-v2 M1)
+
+Read 2026-12-22 for `docs/plans/active/modes-v2.md` Q3. Through web
+search summaries and one fetched abstract and HTML page; the skill and
+agent files themselves were not opened at a pinned commit, so each line
+is `inferred` until re-read there.
+
+- **Superpowers** `subagent-driven-development` (search summaries of
+  `obra/superpowers`): every task gets a fresh implementer, then a spec
+  compliance reviewer, then a code quality reviewer, each with a
+  fix-and-re-review loop, and a final whole-branch review. Review on
+  every task whatever the stakes: the costliest shape.
+- **GSD** `gsd-plan-checker` and `gsd-verifier` (mintlify docs, npm
+  mirrors): one check that plans will reach the goal before execution,
+  one check that the phase reached its goal after it; findings carry a
+  severity. No per-task review and no risk-scaled depth.
+- **arXiv 2610.01471** "When Does a Second Model Help? Cross-Model
+  Review in LLM Verification" (v2, 2026-10-06; one author, not peer
+  reviewed; 30 artifacts, 150 seeded errors, Claude Opus 4.6 as
+  generator). F1: self-review in the same session 27.1, fresh session
+  same model 28.6, same-model subagent 23.8, GPT-5.4 as reviewer 32.3,
+  Gemini 2.5 Flash 24.0. A fresh review plus one cross-model review
+  found 56.7% of the errors against 42.7% for two fresh same-model
+  reviews (Holm-adjusted p = .006). On code alone the fresh same-model
+  review led (40.7 against 37.2). Reviewer independence and capability
+  are confounded, as the paper says.
+- Adopted for M1 (user, 2026-12-22): no same-model Reviewer subagent in
+  solo; at high risk the reply suggests a second-model review the user
+  starts. Not adopted: Superpowers' review per task (cost, and the
+  v0.5 evals showed no review gap at medium).

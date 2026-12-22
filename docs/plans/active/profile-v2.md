@@ -153,13 +153,16 @@ Rejected:
 
 ## Needs your input
 
-- [ ] 2026-12-18 — Q1: personal layer file name. Options: (a)
+- [x] 2026-12-18 — Q1: personal layer file name. Options: (a)
   `.tientien/profile.local.yaml`; (b) `.tientien/state/profile.yaml`
   beside `mode`. Recommend (a): the `.local` suffix says "not shared" the
   way Claude Code and BMAD do. Blocks: T003.
-- [ ] 2026-12-18 — Q2: ship P1–P5 together with `docs-scaffold-v2` D4 as
+  Answered 2026-12-22 (user): (a) `.tientien/profile.local.yaml`.
+- [x] 2026-12-18 — Q2: ship P1–P5 together with `docs-scaffold-v2` D4 as
   one schema change? Recommend yes if both open in the same milestone.
   Blocks: T006.
+  Answered 2026-12-22 (user): yes, one schema change if both open in the
+  same milestone.
 
 ## Progress
 

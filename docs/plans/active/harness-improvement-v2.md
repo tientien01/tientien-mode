@@ -196,13 +196,16 @@ Rejected:
 
 ## Needs your input
 
-- [ ] 2026-12-18 — Q1: k for H3. Options: (a) 3 per arm; (b) 5 per arm;
+- [x] 2026-12-18 — Q1: k for H3. Options: (a) 3 per arm; (b) 5 per arm;
   (c) 2 per arm as in v0.4.1. Recommend (a): the smallest count that
   shows spread, as ECC and skill-creator use. Blocks: T005.
-- [ ] 2026-12-18 — Q2: keep a Python metrics script in this repo's
+  Answered 2026-12-22 (user): (a) 3 per arm, as `v0.5-evals.md` used.
+- [x] 2026-12-18 — Q2: keep a Python metrics script in this repo's
   `scripts/` (dev only, like `doctor.py`)? Recommend yes: the session's
   ad-hoc script was rewritten twice to fix counting bugs (tags, parallel
   turns); a tested script avoids that. Blocks: T004.
+  Answered 2026-12-22 (user): yes, with tests, dev only; reuse
+  `scripts/evals.py` where it fits.
 
 ## Progress
 
