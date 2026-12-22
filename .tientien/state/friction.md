@@ -26,3 +26,7 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 2 errors. | -
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error. | -
 - 2026-12-22 | check failed | untracking a gitignored state file (`git rm --cached` in PR #17) deleted it from the working tree on the next `git pull` of a main that still tracked it; restored from a scratchpad backup, 2 lines rebuilt from mergedAt | .tientien/state/halt-asks.log
+- 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: check exit=1 | -
+- 2026-12-22 | check failed | `bash scripts/check.sh` exit ?: Found 2 errors. | -
+- 2026-12-22 | check failed | `bash scripts/check.sh` exit ?: Found 2 errors. | -
+- 2026-12-22 | check failed | ad-hoc `python -X utf8` `write_text` on Windows wrote CRLF into CHANGELOG.md, decisions/log.md, prior-art.md (git warned; fixed with sed before commit); later writes used `newline=""` | references/windows.md
