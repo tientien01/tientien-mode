@@ -149,15 +149,21 @@ from it.
 - [x] T001 Branch `feat/size-tier-v2` (stacked on `chore/close-v0.5`).
 - [x] T002 `docs/research/prior-art.md` 4.8: the 2026-12-19 reading above,
   with dates and the verified/unverified label per source.
-- [ ] T003 Test first (R28, positive and negative proof):
+- [x] T003 Test first (R28, positive and negative proof):
   `tests/test_size_tier.py` checks that SPEC R30 and the Size tiers table
   in `references/agents.md` name the same large signals, and that neither
   names authority or security-sensitive as a size signal, and that both
   define small the same way (Z4); it fails on today's text and on a copy
   with the signal put back.
-- [ ] T004 Z1: SPEC R30, `references/agents.md` Size tiers, Gate 1 line in
+- [x] T004 Z1: SPEC R30, `references/agents.md` Size tiers, Gate 1 line in
   `core/autonomy.md` per Q1; decision log entry; GLOSSARY line for "size
   tier" ("by scope").
+  2026-12-22: done with Z5 (R30's last sentence, `references/agents.md`,
+  the router's `runs: all` line, the catalog comment). R10 gained "the
+  size and risk tiers allow (R30)" so it does not contradict R30 (auto,
+  outside the approved wording; reported to the user). The test failed
+  on the old text (4 of 5) and passes now; its negative proofs put a
+  signal back and drift the agents table.
 - [ ] T005 Z2: SPEC R41 (artifact triggers), `fallbacks/plan/SKILL.md`
   and `fallbacks/specify/SKILL.md` name the triggers.
 - [ ] T006 Z3: SPEC R41 and R50 (template sections), `templates/plan.md`

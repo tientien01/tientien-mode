@@ -56,9 +56,9 @@ phases, evidence, gate), then run its phases. Resolve each capability in
 `catalog/bricks.yaml` (rule at its top): brick in the profile's `bricks`,
 current host in `hosts`, `when` matching the profile's `stack`, the mode
 and the task, listed in this session; the profile's `overrides` win; two
-bricks on one phase: the first in `bricks` wins; `runs: all`
-starts every match, however small the diff: the user asked for them by
-starting this skill, and their output is the evidence. A resolved
+bricks on one phase: the first in `bricks` wins; size and risk pick
+which start (`references/agents.md`: small and low risk run the
+fallbacks; `runs: all` starts all for high risk, one for medium). A resolved
 `start: model` candidate is started (its skill, agent or command) for
 that phase; doing the phase yourself instead is a fallback, said in the
 reply with the reason. None → its fallback, which needs no engine. Host

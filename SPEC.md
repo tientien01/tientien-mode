@@ -194,7 +194,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   capability resolves to the first candidate whose brick is in the
   profile's `bricks`, runs on the current host, matches `when`, and is
   available in the session; review capabilities run **every** matching
-  candidate. None → the fallback. The profile may override candidates per
+  candidate the size and risk tiers allow (R30). None → the fallback. The profile may override candidates per
   project. Two bricks serving one phase: the profile's `overrides`, else
   the brick listed first in its `bricks`; the first reply names it (C3).
 - R11. Only `catalog/bricks.yaml` and the host / second-model adapters
@@ -396,17 +396,20 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   - Each answer is recorded at once as `Q → A` under `## Clarifications`
     with the date (before the user approves the spec: in
     `.tientien/state/interview.md`), so an interrupted interview resumes.
-- R30. **Size tier.** `small`: ≤ 3 files and no change to a public
-  interface, schema, dependency or authority file. `large`: ≥ 10 files, or
-  a breaking change to a public interface or schema (a command, flag,
-  endpoint or field removed, renamed or changed in meaning; stored data
-  that needs a migration), a new user-facing dependency, a
-  security-sensitive area, or an authority file. An addition that keeps
-  old callers and old data working is not breaking. `medium`: everything
-  else. A milestone's `Size` in the project `SPEC.md` is the starting
-  tier: the agent raises it only for a large signal it names, never lowers
-  it. The profile may override the thresholds (`size_tiers`). Gate 1 and
-  R41 use it.
+- R30. **Size tier** (scope only). `small`: ≤ 3 files and none of the
+  large signals. `large`: ≥ 10 files, a breaking change to a public
+  interface or schema (a command, flag, endpoint or field removed,
+  renamed or changed in meaning; stored data that needs a migration),
+  or a new user-facing dependency. An addition that keeps old callers
+  and old data working is not breaking. `medium`: everything else.
+  Authority files and security-sensitive areas are not size signals:
+  they open Gate 1 and make the risk tier high. A milestone's `Size` in
+  the project `SPEC.md` is the starting tier: the agent raises it only
+  for a large signal it names, never lowers it. The profile may override
+  the thresholds (`size_tiers`). Gate 1, R41 and the bricks started for
+  a phase use it: small work with low risk runs the fallbacks unless the
+  user names a brick, and `runs: all` starts every match for high risk,
+  the first match for medium, none for low.
 - R41. **Artifacts scale with size** (P9):
   - project: `SPEC.md` holds purpose, users, **Principles** (MUST/SHOULD,
     version line `Version | Ratified | Last amended`), scope and non-goals,

@@ -10,7 +10,8 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
 - **Reversible work proceeds without asking**: edits, tests, evals, choosing
   between implementation options. Choose, then state what you chose and why.
 - **Gate 1 (plan approval) only when** the change touches authority-governed
-  behavior or the size tier is `large`. Otherwise skip it.
+  behavior or a security-sensitive area, or the size tier is `large`.
+  Otherwise skip it.
 - **Gate 2 (commit)**, the one commit rule for every route, playbook and
   fallback: commit only on a feature branch, only after the profile's
   `done` command passes, one logical step per commit, with a conventional
