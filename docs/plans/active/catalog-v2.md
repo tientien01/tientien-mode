@@ -259,10 +259,12 @@ Rejected:
 
 - [x] 2026-12-19 — Q1: decision 0001: A, B or C? Answered 2026-12-19
   (user): B, three evidence layers.
-- [ ] 2026-12-19 — Q2: cards and the phase-run log committed (shared by
+- [x] 2026-12-19 — Q2: cards and the phase-run log committed (shared by
   the team) or personal (gitignored)? Recommend cards committed (the team
   approves once), log personal by default with an opt-in to share.
   Blocks: T005, T007.
+  Answered 2026-12-22 (user): as recommended: cards committed, the
+  phase-run log personal (gitignored) with an opt-in to share.
 - [x] 2026-12-19 — Q3: baseline sampling on by default? Answered
   2026-12-19 (user): off by default, like shadow mode; offered when the
   scorer has no fallback runs for a phase.

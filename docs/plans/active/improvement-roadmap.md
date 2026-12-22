@@ -236,10 +236,13 @@ before rules change, so their baseline is not mixed.
   everyone, with the lite mode and AU14 as the beginner path; (b)
   narrow to multi-pack developers; (c) decide after the wave 1 evals.
   Recommend (c): the evals show who it helps. Blocks: AU24.
-- [ ] 2026-12-19 — Q-B: merge the size and risk tiers into one (excess
+  Answered 2026-12-22 (user): (c) decide after the next eval slice adds
+  an adopt or start scenario; stays open until then.
+- [x] 2026-12-19 — Q-B: merge the size and risk tiers into one (excess
   audit) or keep two axes (scope vs stakes, as BMAD splits them)?
   Recommend keep two; `size-tier-v2.md` removes the overlap. Blocks:
   nothing now.
+  Answered 2026-12-22 (user): keep two axes.
 - [ ] 2026-12-19 — Q-E (moved from the completed `halt-guard.md`):
   remember an approval? After the user approves a push of branch X,
   later pushes of the same branch in the next N minutes pass without a
@@ -247,6 +250,8 @@ before rules change, so their baseline is not mixed.
   target only, 30 minutes; (c) decide after counting real asks for a
   week. Recommend (c); (b) grants the agent autonomy, so it is the
   user's call (P12). Blocks: nothing.
+  Answered 2026-12-22 (user): (c) count real HALT asks for a week, then
+  decide; stays open, revisit 2026-12-29.
 - [x] 2026-12-21 — Q-F (harness improvement, R27; Gate 1): narrow
   ECC's gateguard in this repo instead of turning it off.
   - Baseline (measured 2026-12-21, 19 transcripts of this repo): 264 of
@@ -281,6 +286,7 @@ before rules change, so their baseline is not mixed.
 - [ ] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
   `doctor.py` checks a `work-types.md` row per S-ID, and the R49 matrix
   uses them. Recommend: decide in wave 4 after AU20. Blocks: AU22.
+  Answered 2026-12-22 (user): decide in wave 4 after AU20; stays open.
 - [x] 2026-12-19 — Q-D: `LEARNING-PLAN.md` (982 lines, untracked) —
   (a) keep it untracked as your study notes; (b) commit it; (c) move it
   out of the repo. Recommend (a). Answered 2026-12-19 (user): (a), kept

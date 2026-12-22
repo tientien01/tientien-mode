@@ -21,3 +21,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-19 | check failed | gateguard denied the first edit of a 2-edit tt_check.sh batch while the second applied (half-applied again), and a 3-edit tt_hook.sh batch; 11 fact-gate denials this session | catalog/bricks.yaml
 - 2026-12-21 | check failed | gateguard: 7 fact-gate denials this session (first Bash, 3 "destructive" scratchpad setups incl. `git checkout --` in a throwaway repo, first edits of a test, tt_hook.sh, settings.json, plan); a 2-edit tt_hook.sh batch was denied whole (nothing applied this time) | catalog/bricks.yaml
 - 2026-12-21 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 6 errors. | -
+- 2026-12-22 | reviewed | lines above | inbox

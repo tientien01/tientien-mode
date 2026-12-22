@@ -183,18 +183,32 @@ Rejected:
 
 ## Needs your input
 
-- [ ] 2026-12-18 — Q1: rename the agents mode? Options: (a) keep `solo`
+- [x] 2026-12-18 — Q1: rename the agents mode? Options: (a) keep `solo`
   / `team`, fix only the trigger (M3); (b) `solo` / `crew`; (c)
   `single` / `checked`. Recommend (a) first: the trigger fix removes the
   confusion at low cost; rename later only if users still mix them.
   Blocks: T002.
-- [ ] 2026-12-18 — Q2: may the agent run one read-only task (W2) in solo
+  Answered 2026-12-22 (user): (a) keep `solo` / `team`, fix the trigger
+  (M3) only.
+- [x] 2026-12-18 — Q2: may the agent run one read-only task (W2) in solo
   on its own while the mode is team? Options: (a) no, suggest only (R20
   as is); (b) yes, for W2 only, said in the first reply. Recommend (a)
   now; revisit after M6 has been used. Blocks: T005.
-- [ ] 2026-12-18 — Q3: M1 for medium and high, or high only? Recommend
+  Answered 2026-12-22 (user): (a) suggest only. The cheaper path for
+  such work is a lighter model and effort per task type, already parked
+  as X3 in `improvement-roadmap.md`.
+- [x] 2026-12-18 — Q3: M1 for medium and high, or high only? Recommend
   medium and high, then cut to high if v0.5 shows few findings on
   medium. Blocks: T003.
+  Answered 2026-12-22 (user): M1 changes: no same-model Reviewer
+  subagent; at high risk in solo the reply suggests, in one line, a
+  second-model review the user starts (R18 unchanged). Evidence (read
+  2026-12-22, notes in `docs/research/prior-art.md`): arXiv 2610.01471
+  (one author, not peer reviewed) F1 self-review 27.1, fresh session
+  28.6, same-model subagent 23.8, other model 32.3; a fresh review plus
+  a cross-model one found 56.7% of seeded errors against 42.7% for two
+  same-model reviews; `v0.5-evals.md` a1s scored 1.00 on EV2–EV3 without
+  a reviewer. Rewrite M1 at Gate 1.
 
 ## Progress
 

@@ -176,14 +176,17 @@ Rejected:
 
 ## Needs your input
 
-- [ ] 2026-12-18 — Q1: D4 default for the debt list. Options: (a)
+- [x] 2026-12-18 — Q1: D4 default for the debt list. Options: (a)
   `docs/debt.md`; (b) a file in the plans folder as OpenAI does; (c) no
   key, debt stays in plans. Recommend (a): one place outside the plan
   lifecycle. Blocks: T005.
-- [ ] 2026-12-18 — Q2: should D3's tables reach existing projects (a
+  Answered 2026-12-22 (user): (a) `docs/debt.md`.
+- [x] 2026-12-18 — Q2: should D3's tables reach existing projects (a
   `block` row that rewrites part of the README) or only new ones?
   Recommend new ones only, with the `adopt` playbook offering it.
   Blocks: T003.
+  Answered 2026-12-22 (user): new projects only; `adopt` offers the
+  tables to existing ones.
 
 ## Progress
 
