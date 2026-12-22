@@ -25,3 +25,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error. | -
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 2 errors. | -
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error. | -
+- 2026-12-22 | check failed | untracking a gitignored state file (`git rm --cached` in PR #17) deleted it from the working tree on the next `git pull` of a main that still tracked it; restored from a scratchpad backup, 2 lines rebuilt from mergedAt | .tientien/state/halt-asks.log
