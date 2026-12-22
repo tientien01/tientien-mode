@@ -84,6 +84,36 @@ def test_this_repo_profile_passes() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def _top_keys(text: str) -> set[str]:
+    """Uncommented top-level keys of a profile."""
+    return {
+        line.split(":", 1)[0]
+        for line in text.splitlines()
+        if line and line[0].isalpha() and ":" in line
+    }
+
+
+TEMPLATE_TEXT = (SKILL / "templates/profile.yaml").read_text(encoding="utf-8")
+REPO_PROFILE_TEXT = (REPO / ".tientien/profile.yaml").read_text(encoding="utf-8")
+
+
+def test_template_carries_no_dev_only_key() -> None:
+    """profile-v2 PV1: `project_terms` is read only by this repo's doctor.py,
+    so it stays in this repo's profile and out of what users get."""
+    assert "project_terms" not in _top_keys(TEMPLATE_TEXT)
+    assert "project_terms" in _top_keys(REPO_PROFILE_TEXT)
+
+
+def test_this_repo_profile_has_every_template_key() -> None:
+    """profile-v2 PV7: the dogfood profile does not drift from the template."""
+    assert _top_keys(TEMPLATE_TEXT) - _top_keys(REPO_PROFILE_TEXT) == set()
+
+
+def test_top_keys_ignore_comments_and_nesting() -> None:
+    text = "schema: 1\n# stack: []\nhooks:\n  session_state: on\n"
+    assert _top_keys(text) == {"schema", "hooks"}
+
+
 def test_block_style_profile_passes(tmp_path: Path) -> None:
     root = _fixture(tmp_path)
     (root / ".tientien/profile.yaml").write_text(

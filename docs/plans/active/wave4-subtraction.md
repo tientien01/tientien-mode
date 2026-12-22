@@ -169,7 +169,7 @@ any new rule, a release.
   `authority`, `AGENTS.md` and README lines; check.
 - [x] T006 AU22: prefixes in active and backlog plans and their
   references; ask Q-C (S1–S21); check.
-- [ ] T007 PV1, PV7: template, this repo's profile, `tt_check.sh` test
+- [x] T007 PV1, PV7: template, this repo's profile, `tt_check.sh` test
   both ways; check.
 - [ ] T008 PV5: tests first (missing role → `lead`'s runtime; long form
   unchanged), `gen_roles.sh`, template, `agents.md` line; check.
@@ -258,3 +258,7 @@ any new rule, a release.
 - [x] T006 AU22: 169 ids renamed in four plans (CV, DS, PV, HI) and 28
   references in the roadmap; SPEC principles P7, P13 left as they are;
   completed plans unchanged. Q-C (S1–S21) asked after this step.
+- [x] T007 PV1, PV7: two tests failed first (`project_terms` in the
+  template; `specs`, `stack` missing here), pass now. `stack: [python]` is
+  what init writes for `pyproject.toml`; effect: `ecc:python-reviewer`
+  now matches the review phase in this repo (catalog line 206).
