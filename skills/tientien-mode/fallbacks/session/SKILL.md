@@ -27,7 +27,9 @@ Resume:
    (parked questions first). Done comes from Progress and ticked tasks,
    never from which headings exist: an absent section is a phase not run,
    and a section alone does not make its phase done.
-3. Continue from the "Next" line; do not redo finished tasks.
+3. Continue from the "Next" line; do not redo finished tasks. A plan
+   without its Spec, Plan or Tasks section runs that phase first, before
+   any code, whatever the "Next" line says (the session state names it).
 
 ## Done check
 

@@ -195,7 +195,8 @@ before rules change, so their baseline is not mixed.
 10. `harness-improvement-v2.md`: after v0.4.2 has collected lines; its
     H1 metrics and H3 k ≥ 3 reuse the eval scripts of step 3.
 - Blocked outside the repo: `codex-acceptance.md` (the user's Codex
-  subscription). `known-defects.md`: none open.
+  subscription). `known-defects.md`: D18 open (2026-12-22), fixed on
+  its own branch before the next plan opens.
 
 ## Experiments (run inside AU2)
 

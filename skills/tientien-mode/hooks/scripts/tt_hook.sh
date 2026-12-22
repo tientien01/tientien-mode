@@ -207,16 +207,36 @@ session_state() {
     [ -f "$plan" ] || continue
     name=${plan##*/}
     case $(printf '%s' "$name" | tr 'A-Z' 'a-z') in readme.md) continue ;; esac
+    # A plan in the template's shape (every section one templates/plan.md
+    # names) that lacks Spec, Plan or Tasks gets that W1 phase named, so a
+    # resume runs it before any code (D18).
     line=$(awk -v rel="$plans/$name" -v stem="${name%.md}" '
+      BEGIN {
+        n = split("Status|Outcome|Context|Spec|Clarifications|Plan|Tasks|" \
+          "Risks And Recovery|Unknowns|Validation|Result|Decisions|" \
+          "Needs your input|Progress", known, "|")
+        for (i = 1; i <= n; i++) template[known[i]] = 1
+      }
       { sub(/\r$/, "") }
       title == "" && /^# / { title = substr($0, 3) }
-      /^## / { section = substr($0, 4); sub(/[ \t]+$/, "", section); next }
+      /^## / {
+        section = substr($0, 4); sub(/[ \t]+$/, "", section)
+        sections++; seen[section] = 1
+        if (!(section in template)) other = 1
+        next
+      }
       section == "Progress" && /- \[ \]/ { steps++ }
       section == "Needs your input" && /- \[ \]/ { asks++ }
       END {
         gsub(/^[ \t]+|[ \t]+$/, "", title)
         if (title == "") title = stem
         printf "- %s: %s (%d open steps, %d parked)", rel, title, steps, asks
+        if (sections && !other) {
+          if (!("Spec" in seen)) next_phase = "specify (no Spec section)"
+          else if (!("Plan" in seen)) next_phase = "plan (no Plan section)"
+          else if (!("Tasks" in seen)) next_phase = "tasks (no Tasks section)"
+          if (next_phase != "") printf "; next phase: %s", next_phase
+        }
       }' "$plan")
     text="$text
 $line"

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- D18: the session-state hook names the next phase of an active plan in
+  the template's shape that lacks its Spec, Plan or Tasks section
+  (`; next phase: specify (no Spec section)`), and the resume steps in
+  `fallbacks/session/SKILL.md` run that phase before any code. Plans
+  with other sections (a roadmap, an acceptance list) get no phase
+  (`tests/test_session_state_hook.py`, positive and negative cases).
+
 ## 0.6.0 — 2026-12-22
 
 - Size tier by scope only (SPEC R30, `references/agents.md`): ≥ 10

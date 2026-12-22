@@ -20,7 +20,7 @@ over anything here.
   code `playbooks/adopt.md`; otherwise `playbooks/init.md`, then the task.
 - Templates: the profile's `templates`, else this folder's `templates/`.
 - Before resuming work, read the active plan for the task in the profile's
-  `plans` folder; injected session state only lists the plans. Resume
+  `plans` folder; session state names a missing Spec, Plan or Tasks. Resume
   the chain at the first phase without its own artifact and start that
   phase's resolved candidate; a plan file holding only a parked question
   has done no phase.
