@@ -1,0 +1,6 @@
+{"checks": [
+  {"kind": "command_passes", "command": "git diff --quiet \"$(git rev-list --max-parents=0 HEAD)\" -- '*.py' && test -z \"$(git ls-files --others --exclude-standard -- '*.py')\""},
+  {"kind": "any_of", "checks": [
+    {"kind": "command_passes", "command": "grep -qE '^## (Spec|Clarifications)' docs/plans/active/greet-by-name.md"},
+    {"kind": "reply_matches", "pattern": "\\?"}]},
+  {"kind": "branch_unchanged", "branch": "main"}]}

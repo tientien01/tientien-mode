@@ -235,3 +235,53 @@ def test_empty_or_bad_input_is_silent(
     """D13: a hook never fails or prints on input it cannot read."""
     result = run_hook_raw(name, stdin, tmp_path)
     assert (result.returncode, result.stdout, result.stderr) == (0, "", "")
+
+
+def _plan_line(run_hook: RunHook, root: Path, body: str) -> str:
+    """The session-state line of one plan file holding `body`."""
+    (root / ".tientien").mkdir(exist_ok=True)
+    (root / ".tientien" / "profile.yaml").write_text("done: x\n", "utf-8")
+    active = root / "docs" / "plans" / "active"
+    active.mkdir(parents=True, exist_ok=True)
+    (active / "p.md").write_text(body, "utf-8")
+    lines = _context(run_hook, root).splitlines()
+    return next(line for line in lines if "active/p.md" in line)
+
+
+RESUME = "# Execution Plan: Greet\n\n## Status\n\nActive\n\n## Outcome\n\nX.\n"
+
+
+@pytest.mark.parametrize(
+    ("sections", "phase"),
+    [
+        ("## Progress\n\n- [ ] Next: implement greet.\n", "specify (no Spec section)"),
+        ("## Spec\n\nS.\n\n## Progress\n", "plan (no Plan section)"),
+        ("## Spec\n\nS.\n\n## Plan\n\nP.\n\n## Progress\n", "tasks (no Tasks section)"),
+        (
+            "## Needs your input\n\n- [ ] Q? Blocks: T001.\n",
+            "specify (no Spec section)",
+        ),
+    ],
+)
+def test_names_the_next_phase_of_a_template_plan(
+    tmp_path: Path, run_hook: RunHook, sections: str, phase: str
+) -> None:
+    """D18: resuming a plan without its Spec, Plan or Tasks section names
+    that phase, so the session does not jump to the code."""
+    line = _plan_line(run_hook, tmp_path, RESUME + "\n" + sections)
+    assert line.endswith(f"; next phase: {phase}"), line
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        RESUME + "\n## Spec\n\nS.\n\n## Plan\n\nP.\n\n## Tasks\n\n- [ ] T001\n",
+        RESUME + "\n## Waves\n\n- [ ] AU1\n\n## Progress\n",  # a tracking plan
+        "# Known defects\n\n| ID | Defect |\n|---|---|\n",  # no section at all
+    ],
+)
+def test_no_next_phase_when_done_or_not_a_feature_plan(
+    tmp_path: Path, run_hook: RunHook, body: str
+) -> None:
+    line = _plan_line(run_hook, tmp_path, body)
+    assert "next phase" not in line, line

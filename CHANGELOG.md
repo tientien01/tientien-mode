@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- D18: the session-state hook names the next phase of an active plan in
+  the template's shape that lacks its Spec, Plan or Tasks section
+  (`; next phase: specify (no Spec section)`), and the resume steps in
+  `fallbacks/session/SKILL.md` run that phase before any code. Plans
+  with other sections (a roadmap, an acceptance list) get no phase
+  (`tests/test_session_state_hook.py`, positive and negative cases).
+- Eval scenario `evals/ev6`: resume a medium plan with no Spec; passes
+  when the Spec is written or a question asked, and no code changes.
+  2 of 2 runs passed on this branch (USD 1.00, results in
+  `evals/results/2026-12-22-ev6-d18/`). The grader gains an `any_of`
+  check for a scenario with two right outcomes.
+
 ## 0.6.0 — 2026-12-22
 
 - Size tier by scope only (SPEC R30, `references/agents.md`): ≥ 10

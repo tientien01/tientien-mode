@@ -21,7 +21,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   over README, `docs/design.md` (history only) and code. One line per
   defined term in `GLOSSARY.md`.
 - Execution state: `docs/plans/active/` (now: Codex acceptance, blocked on
-  the user; known defects: D18 open). Decisions: `docs/decisions/log.md`.
+  the user; known defects: none open). Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
   and the installed skill differ, this repo's files are the ones to edit.

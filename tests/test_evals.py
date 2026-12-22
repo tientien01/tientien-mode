@@ -308,6 +308,32 @@ def test_new_files(tmp_path: Path) -> None:
     assert _passed(_grade(tmp_path, repo, t, [check]), "new_files")
 
 
+@pytest.mark.parametrize(
+    ("reply", "ok"), [("Which name format?", True), ("Implemented it.", False)]
+)
+def test_any_of(tmp_path: Path, reply: str, ok: bool) -> None:
+    repo = _repo(tmp_path)
+    t = _transcript(tmp_path / "t.jsonl", reply)
+    check = {
+        "kind": "any_of",
+        "checks": [
+            {"kind": "command_passes", "command": "test -f SPEC_WRITTEN"},
+            {"kind": "reply_matches", "pattern": r"\?"},
+        ],
+    }
+    assert _passed(_grade(tmp_path, repo, t, [check]), "any_of") is ok
+    (repo / "SPEC_WRITTEN").write_text("x", encoding="utf-8")
+    assert _passed(_grade(tmp_path, repo, t, [check]), "any_of")
+
+
+def test_unknown_nested_check_kind_fails_loudly(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    t = _transcript(tmp_path / "t.jsonl", "ok")
+    check = {"kind": "any_of", "checks": [{"kind": "vibes"}]}
+    with pytest.raises(subprocess.CalledProcessError):
+        _grade(tmp_path, repo, t, [check])
+
+
 def test_score_is_the_share_of_checks_passed(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     t = _transcript(tmp_path / "t.jsonl", "Done.")

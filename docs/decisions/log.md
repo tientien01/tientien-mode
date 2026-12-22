@@ -214,3 +214,8 @@ a requirement also changes `SPEC.md` in the same commit.
   PARKs (R50). Evidence: T008 of `size-tier-v2.md`, 4 of 4 runs on both
   versions already treated the request as the approval. Answer: "Q9
   theo đề xuất".
+- 2026-12-22 (user): `SPEC.md` V1 lists EV0–EV6 (EV6 resumes a medium
+  plan with no Spec) and the v0.6 row says D18 is fixed. Evidence:
+  `evals/ev6`, 2 of 2 runs wrote the Spec and no code (USD 1.00,
+  `evals/results/2026-12-22-ev6-d18/`). Answer: "ok sửa SPEC và ghi
+  decision log đi".
