@@ -23,6 +23,10 @@
   carriage return.
 - A fallback whose candidate was dropped only for a missing brick names
   it (`core/triggers.md`; SPEC P18, R33 corrected).
+- The halt guard appends one line per ask to
+  `.tientien/state/halt-asks.log` (UTC time, kind, branch; never the
+  command, which may hold a token), ignored by git like `hook.log`; the
+  count decides whether an approval is remembered (roadmap Q-E).
 - D18: the session-state hook names the next phase of an active plan in
   the template's shape that lacks its Spec, Plan or Tasks section
   (`; next phase: specify (no Spec section)`), and the resume steps in
