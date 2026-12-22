@@ -219,3 +219,8 @@ a requirement also changes `SPEC.md` in the same commit.
   `evals/ev6`, 2 of 2 runs wrote the Spec and no code (USD 1.00,
   `evals/results/2026-12-22-ev6-d18/`). Answer: "ok sửa SPEC và ghi
   decision log đi".
+- 2026-12-22 (user): `catalog-v2.md` first half passes Gate 1 with the
+  wording in its Decisions: R33 drops its stale "W3, W5, W6, W7 have
+  none"; R10 gains the candidate fields `after:` and `covers:` and the
+  resolver `tt_resolve.sh`; P18's Enforced by names the resolver.
+  C3–C8 and C11 wait for eval numbers. Answer: "ok duyệt wording".

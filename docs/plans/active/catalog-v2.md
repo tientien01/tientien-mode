@@ -4,7 +4,9 @@ Date: 2026-12-19
 
 ## Status
 
-Active — backlog, not started; the user starts it. C1, C9–C12 stand on
+Active — first half opened 2026-12-22 (roadmap priority step 5): C1,
+C2, C9, C12, AU6 (`after:`), AU9 (`covers:`); C3–C8 and C11 wait for
+eval numbers. Was: backlog, not started. C1, C9–C12 stand on
 their own; C2–C8 follow decision
 [0001](../../decisions/0001-catalog-role.md) (option B, chosen by the
 user on 2026-12-19). Touches `SPEC.md` (P18, R10, R31, R32, R33), the catalog,
@@ -246,6 +248,16 @@ Rejected:
 
 ## Decisions
 
+- 2026-12-22 (user): Gate 1 for the first half. SPEC wording: R33's
+  last sentence becomes "Every capability has its fallback file
+  (`doctor.py`)."; R10 gains `after: <capability>` (resolves only once
+  that phase ran for the task; before, the next candidate or the
+  fallback serves), `covers: [<capability>…]` (phases its output also
+  serves, skipped after it runs, Progress names who served them) and
+  `scripts/tt_resolve.sh` (prints the resolution and why each other
+  candidate was dropped; the first reply quotes it); P18's Enforced by
+  names `tt_resolve.sh`. Each lands with the step that builds it.
+
 - 2026-12-19 (user): record decision 0001 (proposed) and this plan,
   including C5 (evaluate skills and plugins in use against the fallback);
   not started.
@@ -271,7 +283,9 @@ Rejected:
 
 ## Progress
 
-- [ ] Gate 1 when the user opens this plan.
+- [x] Gate 1 (user, 2026-12-22): first-half wording approved ("ok
+  duyệt wording"); branch `feat/catalog-v2`.
+- [ ] Next: T002 C1, then T003 C2, AU6 and AU9, then T004 C9, C12.
 
 ## Validation
 
