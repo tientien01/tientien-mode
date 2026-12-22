@@ -306,8 +306,12 @@ before rules change, so their baseline is not mixed.
 - [x] Q-E count source 2026-12-22: the halt guard appends one line per
   ask to `.tientien/state/halt-asks.log` (UTC time, kind, branch; never
   the command). This repo's `.claude/settings.json` runs the repo's
-  hook, so the count starts with this branch.
-- [ ] Next: priority step 5, `catalog-v2.md` first half (T001, Gate 1);
+  hook, so the count starts with this branch. The log is personal
+  (`.gitignore`); commit 57c0c4d had tracked it before that line landed,
+  untracked again 2026-12-22.
+- [x] Step 5 done 2026-12-22: `catalog-v2.md` first half, PR #16 merged,
+  CI on `main` green.
+- [ ] Next: priority step 6, `core-text-fixes.md` K3, K4, K5 (AU19);
   Q-E revisit on 2026-12-29 from `halt-asks.log`.
 
 ## Result

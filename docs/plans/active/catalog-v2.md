@@ -296,8 +296,10 @@ Rejected:
   green after each step (local): C1 06c5920, C2 a376064, AU6 and AU9
   18bbd99, C9 and C12 97fdea9. `tt_resolve.sh` output for this repo's
   profile: 2,350 bytes against 13,946 for the catalog (measured).
-- [ ] Next: PR for the first half (the user's HALT); then the second half
-  (T005–T008) waits for eval numbers (roadmap).
+- [x] First half merged 2026-12-22: PR #16, CI on `main` green (run
+  51011836832, measured with `gh run list`).
+- [ ] Next: the second half (T005–T008) waits for eval numbers
+  (roadmap priority step 5).
 
 ## Validation
 
