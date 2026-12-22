@@ -16,8 +16,8 @@ over anything here.
 
 - Read `.tientien/profile.yaml` (repo root), then `core/principles.md` and
   `core/autonomy.md` (paths relative to this folder). They hold for every
-  route. No profile: an empty repo takes `playbooks/start.md`, a repo with
-  code `playbooks/adopt.md`; otherwise `playbooks/init.md`, then the task.
+  route. No profile: empty repo `playbooks/start.md`; code, no task
+  `playbooks/adopt.md`; a task `playbooks/init.md` (small, low risk: after it).
 - Templates: the profile's `templates`, else this folder's `templates/`.
 - Before resuming work, read the active plan for the task in the profile's
   `plans` folder; session state names a missing Spec, Plan or Tasks. Resume
@@ -71,7 +71,7 @@ which needs no engine. Host specifics: the current host's file in
 | Task | Type | Route |
 |---|---|---|
 | Empty repo, or "I want to build X" (S1) | W3 → W1 | `playbooks/start.md` |
-| Code but no profile, or "what is this repo?" (S2) | W2 | `playbooks/adopt.md` |
+| Code, no profile and no task, or "what is this repo?" (S2) | W2 | `playbooks/adopt.md` |
 | "What next?", "inbox", or no task in a repo with a profile and a `mode` file (S11) | - | `playbooks/next.md` |
 | Build, change, refactor, upgrade, add tests (S4–S6, S20, S21) | W1 | `cap:clarify` by size → `cap:specify` … `cap:finish` |
 | Something broken, flaky, slow, "which commit?" (S3, S16) | W4 → W1 | `cap:debug`, then W1 |

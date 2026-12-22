@@ -1,7 +1,10 @@
 # Init (first run in a project)
 
 Read when the project has no `.tientien/profile.yaml`, then go back to the
-user's task: init is a step, not the answer. Copy the steps into the todo
+user's task: init is a step, not the answer. A small, low-risk task
+(`references/agents.md`) may run first (SPEC R5): then init comes before
+any commit, push or PR in this repo, else as one line at the end of the
+final report (the setup line; the dry run on the yes). Copy the steps into the todo
 list; a skipped step keeps `skip: <reason>`. Never overwrite an existing
 profile. No engine is needed: an empty `bricks` list routes every task to
 its fallback. Setup costs the user at most one "ok?" (SPEC R5); questions
@@ -61,5 +64,5 @@ are for intent, not setup.
    A done command that does not pass yet: say so; the task's route decides
    whether to add the smallest smoke test.
 5. Report in two lines what was created, then continue with the user's
-   task on its route. Commit per Gate 2 (`core/autonomy.md`): on the
+   task on its route (or, when the task ran first, commit it now). Commit per Gate 2 (`core/autonomy.md`): on the
    default branch, branch first.
