@@ -157,7 +157,7 @@ any new rule, a release.
 
 - [x] T001 Gate 1 (passed 2026-12-22); prior-art note on OpenSpec specs and
   archive, read from source, date and commit.
-- [ ] T002 AU23: backlog folder and README, moves, `docs/design.md`
+- [x] T002 AU23: backlog folder and README, moves, `docs/design.md`
   removed, four references fixed, roadmap paths; check.
 - [ ] T003 AU21a: §7.1–7.5 into the completed plans, version tags out;
   decision log entry; line count before and after; check.

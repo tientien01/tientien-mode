@@ -88,12 +88,12 @@ bash scripts/check.sh   # ruff, mypy, pytest, tt-doctor, tt-check, plugin valida
 ```
 
 Specification (product authority): [`SPEC.md`](SPEC.md); its terms, one
-line each: [`GLOSSARY.md`](GLOSSARY.md). Design notes:
-[`docs/design.md`](docs/design.md). Milestones: `SPEC.md` section 7; active
+line each: [`GLOSSARY.md`](GLOSSARY.md). Milestones: `SPEC.md` section 7; active
 plans in `docs/plans/active/` (open defects:
 [`known-defects.md`](docs/plans/active/known-defects.md)), finished ones
 (e.g. [`v0.3-spec-flow.md`](docs/plans/completed/v0.3-spec-flow.md)) in
-`docs/plans/completed/`. Decisions:
+`docs/plans/completed/`; plans nobody works on yet in
+`docs/plans/backlog/`. Decisions:
 [`docs/decisions/log.md`](docs/decisions/log.md); research notes on prior
 art: [`docs/research/prior-art.md`](docs/research/prior-art.md).
 

@@ -4,7 +4,7 @@ Date: 2026-12-18
 
 ## Status
 
-Active — backlog, not started; the user starts it. Opens after v0.4.2
+Backlog — not started; the user starts it (move to `../active/`). Opens after v0.4.2
 (`docs/plans/completed/v0.4.2-friction-capture.md`): without friction lines
 and their rule field there is little to cluster. Touches
 `playbooks/harness-improvement.md`, `SPEC.md` R27 and an adapter, so Gate 1

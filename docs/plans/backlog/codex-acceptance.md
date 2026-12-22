@@ -36,7 +36,7 @@ are tried. Then `SPEC.md` section 5.1 can say what Codex really supports.
 4. Note for each step: Codex version, what the first reply said, files
    changed (`git status`), and pass or fail with one quoted line. A
    failure is a defect: add it to
-   [`known-defects.md`](known-defects.md).
+   [`known-defects.md`](../active/known-defects.md).
 
 ## Progress
 

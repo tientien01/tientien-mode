@@ -128,7 +128,7 @@ Wave 5 — after the wave 1 evals:
 - [ ] AU24 Strategy: target user (Q-A), a lite mode (`AGENTS.md` block
   plus AU1's hook), host-native features mapped as candidates (plugin
   `relevance`, `dependencies`), Codex acceptance
-  (`codex-acceptance.md`).
+  (`backlog/codex-acceptance.md`).
 - [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
   kind; X2 result decides the lean medium fallback.
 - [ ] Next eval slice (left open by `v0.5-evals.md`, each arm its own
@@ -195,12 +195,12 @@ before rules change, so their baseline is not mixed.
    (new principle P21), K2 and K6 add rules: after the evals.
 7. Done 2026-12-22: `modes-v2.md` (completed): M1 (AU10) and M3; M2, M4–M6 after the evals.
 8. Wave 3 onboarding (AU13, AU14, rest of AU16) with
-   `docs-scaffold-v2.md` D3; D1, D2, D4, D5 later.
+   `docs-scaffold-v2.md` D3; D1, D2, D4, D5 later (now in `backlog/`).
 9. Wave 4 subtraction (AU20–AU23) and `profile-v2.md` P1, P5, P7; P2–P4
    and P6 after the evals.
-10. `harness-improvement-v2.md`: after v0.4.2 has collected lines; its
+10. `backlog/harness-improvement-v2.md`: after v0.4.2 has collected lines; its
     H1 metrics and H3 k ≥ 3 reuse the eval scripts of step 3.
-- Blocked outside the repo: `codex-acceptance.md` (the user's Codex
+- Blocked outside the repo: `backlog/codex-acceptance.md` (the user's Codex
   subscription). `known-defects.md`: none open (D18 fixed 2026-12-22 on
   `fix/d18-next-phase`, proved by `evals/ev6`).
 

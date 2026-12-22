@@ -42,7 +42,7 @@ carries no line a user's project never reads.
   (`tt_guard.sh:12`), not a test command; `context_window` is 1,000,000
   here and 200,000 in the template, typed by hand; this repo's done
   command took 3 min 27 s.
-- Related: `docs/plans/active/docs-scaffold-v2.md` D4 adds `runbooks`,
+- Related: `docs/plans/backlog/docs-scaffold-v2.md` D4 adds `runbooks`,
   `architecture`, `debt`; land both schema changes in one bump if they
   open together.
 - Survey, 2026-12-18 (to `docs/research/prior-art.md` when this plan

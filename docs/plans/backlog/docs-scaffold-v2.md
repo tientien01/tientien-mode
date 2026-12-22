@@ -4,7 +4,7 @@ Date: 2026-12-18
 
 ## Status
 
-Active — backlog, not started; the user starts it. Touches the scaffold
+Backlog — not started; the user starts it (move to `../active/`). Touches the scaffold
 (`SPEC.md` R15), templates and the profile, so Gate 1 when it opens.
 Size: large (authority file, scaffold behaviour under test). D5 is a W3
 choice on its own.

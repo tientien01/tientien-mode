@@ -2,8 +2,8 @@
 
 Status: Draft v3 (2026-12-10). Product authority for this repo: when code,
 README or design notes disagree with this file, this file wins until it is
-changed. Design rationale and history live in `docs/design.md`; the
-current execution plan lives in `docs/plans/active/`; each term this file
+changed. History lives in git, `CHANGELOG.md` and `docs/plans/completed/`;
+the current execution plan lives in `docs/plans/active/`; each term this file
 defines has one line in [`GLOSSARY.md`](GLOSSARY.md) (R55).
 
 ## 1. Purpose
@@ -113,7 +113,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 | Host | Level | Meaning |
 |---|---|---|
 | Claude Code | **Full** | Plugin install, hooks, role agent files, adapter, tests |
-| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; no hooks on this host. Argument passing and implicit invocation unverified: no acceptance run on Codex yet (`docs/plans/active/codex-acceptance.md`) |
+| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; no hooks on this host. Argument passing and implicit invocation unverified: no acceptance run on Codex yet (`docs/plans/backlog/codex-acceptance.md`) |
 | Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters (R34) not planned in a milestone yet |
 
 ### 5.2 Engines
@@ -631,7 +631,7 @@ problem for every user.
      principles, scope, milestones and an ID → file table; §6 splits by
      area into `docs/spec/<area>.md` (routing, onboarding, spec-flow,
      work-types, hosts).
-  Every reference to a moved section (README, `docs/design.md`, plans)
+  Every reference to a moved section (README, plans)
   is updated in the same commit; a `doctor.py` or test check fails on a
   link to a missing section or file. Steps 1–3 cut about 30 % without
   touching a requirement. Steps 1–3 done 2026-12-10 (794 → 627 lines);
@@ -663,7 +663,7 @@ Each feature still needs its own done check (tests pass,
 |---|---|---|
 | v0.1 | Router, autonomy, roles, solo/team, catalog + doctor, init, hooks, Claude Code plugin, Codex/Cursor install, CI | Done (2026-12-02) |
 | v0.1.1 | Fixes from the 2026-12-10 review (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Done (2026-12-16) |
-| v0.2 | Onboarding and intent: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Done on Claude Code (2026-12-16); Codex runs open ([`codex-acceptance.md`](docs/plans/active/codex-acceptance.md)) |
+| v0.2 | Onboarding and intent: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Done on Claude Code (2026-12-16); Codex runs open ([`codex-acceptance.md`](docs/plans/backlog/codex-acceptance.md)) |
 | v0.3 | Spec-driven flow and routing: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Done on Claude Code (2026-12-16); Codex runs open |
 | v0.4 | Engines as data: one catalog shape for every pack, proved with Spec Kit and Superpowers; R32 plugin recommendation from the same entries; R55 glossary; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Done on Claude Code (2026-12-17); C2 not accepted (Superpowers mapped, not accepted); Codex runs open |
 | v0.4.1 | Superpowers start: find why its skills were not started in the C2 runs (its SessionStart text, the router, or headless mode), fix what is ours, rerun C2 ([`v0.4.1-superpowers-start.md`](docs/plans/completed/v0.4.1-superpowers-start.md)) | Done on Claude Code (2026-12-18): C2 passes, CI green |
