@@ -4,11 +4,21 @@ Date: 2026-12-18
 
 ## Status
 
-Backlog — not started; the user starts it (move to `../active/`). Opens after v0.4.2
-(`docs/plans/completed/v0.4.2-friction-capture.md`): without friction lines
-and their rule field there is little to cluster. Touches
-`playbooks/harness-improvement.md`, `SPEC.md` R27 and an adapter, so Gate 1
-when it opens. Size: large (authority file).
+Active — opened 2026-12-22 (user: "mở bước 10 harness-improvement-v2"),
+roadmap priority step 10; branch `feat/harness-improvement-v2`. Gate 1
+passed 2026-12-22: it changes R24 and R27 (`docs/spec/harness.md`), the playbook, an
+adapter, and adds a hook. Size: large (authority file).
+
+### In plain words
+
+Today the harness only learns from what someone writes into
+`friction.md`. This plan makes it also count waste in the session logs
+(failed calls, repeated identical failures, re-reads, oversized output),
+group every signal by kind, and prove a fix with 3 runs before and 3
+after instead of one rerun. A hook reminds the agent when it repeats the
+same failing call or re-reads an unchanged file (Q3 decides whether it
+may also block). Order: research note → kinds → metrics script → R27 and
+the playbook → hook → one real run on this repo as the proof.
 
 ## Outcome
 
@@ -34,7 +44,8 @@ against the old harness, not one rerun. Concretely, when this plan opens:
   retry loops, re-reads with no edit between, tool output carried
   forward, and resend ratio.
 - HI8. A repeated identical failing call, or a third read of an unchanged
-  file, is caught by a hook, not only by a line of text.
+  file, gets a reminder from a hook, not only a line of text; the hook
+  never blocks (Q3 (b)).
 
 ## Baseline
 
@@ -44,6 +55,28 @@ plan acts on: 14% of model turns call more than one tool; 136 of 152
 failed calls were hook denials; 154 tool results over 4 KB carry 68% of
 tool-output bytes; `friction.md` held 0 lines before 2026-12-18 although
 the done command failed about 20 times (inferred).
+
+### Baseline refresh, 2026-12-22
+
+Measured with `scripts/evals.py` `read_transcript` and `metrics` over
+this repo's 34 transcripts (29 with tool calls), read locally only:
+
+| Metric | Value |
+|---|---|
+| Tool calls | 3,627 |
+| Model turns with more than one call | 14.0 % (336 of 2,395) |
+| Failed calls | 333, of which 283 (85 %) hook denials |
+| Results over 16 KB | 28 |
+| Same call failing again, identical input | 30 cases (≈ 1 per session) |
+| Read of a file already read, no Edit or Write between | 61 |
+| `friction.md` lines (all time) | 19 `check failed`, 1 `user corrected the agent`, 1 `reviewed` |
+
+Reading of it (inferred): most `check failed` lines are the red step of
+test-first work, not mistakes, so the friction hook's signal needs the
+kind and the next green run beside it before triage counts it (HI2).
+`scripts/evals.py` already computes calls, parallel turns, failures,
+denials and big results; HI1 and HI7 extend it rather than add a script
+(Q2).
 
 ## Spec
 
@@ -111,11 +144,13 @@ the done command failed about 20 times (inferred).
     sessions); a preliminary Mini SWE Agent study put read-type
     operations at 76.1% of tokens (secondary source, not verified).
 - **HI8 — loop breaker hook (added 2026-12-18).**
-  - A PostToolUse hook keeps a per-session count of failing calls by
-    tool and input hash, and of reads by path since the last edit. Second
-    identical failure: a reminder to change the approach. Third: deny the
-    call and PARK with the two errors quoted. Same ladder for a third read
-    of an unchanged file.
+  - A PostToolUse and PostToolUseFailure hook keeps a per-session count
+    of failing calls by tool and input hash, and of reads by path since
+    the last edit. Second identical failure: a reminder to change the
+    approach, naming the tool. Third read of an unchanged file: a reminder
+    that it is already in context. It never denies a call (Q3 (b)); a deny
+    step is added only if the k = 3 runs show the reminder does not cut
+    repeats.
   - Starts in this repo's `.claude/settings.json` (R53); POSIX `sh`
     (R54); proof with a positive and a negative case (R28).
   - Covers the gap that "stuck after two failed fixes"
@@ -153,7 +188,7 @@ Rejected:
 
 ## Tasks
 
-- [ ] T001 Branch after v0.4.2 is merged; Gate 1.
+- [x] T001 Branch `feat/harness-improvement-v2`; Gate 1 passed 2026-12-22.
 - [ ] T002 `docs/research/prior-art.md`: the sources above, each
   `verified` or `inferred`, dated.
 - [ ] T003 HI2: kind list in `templates/friction.md` and SPEC R24.
@@ -207,9 +242,30 @@ Rejected:
   Answered 2026-12-22 (user): yes, with tests, dev only; reuse
   `scripts/evals.py` where it fits.
 
+- [x] 2026-12-22 — Q3: may the HI8 hook block a call, or only remind?
+  Options: (a) remind at the 2nd identical failure or 3rd unchanged
+  read, deny at the 3rd failure (the Spec as written); (b) remind only;
+  deny is added later if the k = 3 runs show the reminder does not cut
+  repeats; (c) drop HI8 for now. Recommend (b): the last blocking hook in
+  this repo (gateguard, backlog Q1) cost +40 % tokens with 27 denials and
+  caught nothing, and a re-read is sometimes right (after a compaction);
+  a reminder costs one line and HI3's runs measure whether it is enough.
+  Blocks: T006b.
+  Answered 2026-12-22 (user): (b) remind only.
+- [x] 2026-12-22 — Q4: the dogfood proof (T008, HI3) runs k = 3 on the old
+  and k = 3 on the new harness, one scenario. Options: (a) one eval
+  scenario that reproduces a repeated failing call (new `evals/ev12`);
+  (b) reuse an existing scenario (`ev3`) and count repeats there.
+  Recommend (a): no existing scenario produces the repeat, so (b) could
+  not show a difference. Cost: USD 0.36 a run in the last full slice (72
+  runs, USD 25.70, `v0.5-evals.md`) and 0.50 in `evals/ev6`, so about
+  USD 2–3 for 6 runs (inferred). Blocks: T008.
+  Answered 2026-12-22 (user): (a) a new scenario `evals/ev12`.
+
 ## Progress
 
-- [ ] Gate 1 when the user opens this plan.
+- [x] Gate 1 passed 2026-12-22 (user: "duyệt plan, chọn theo khuyến nghị"):
+  Q3 (b), Q4 (a).
 
 ## Validation
 

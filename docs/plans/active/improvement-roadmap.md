@@ -199,7 +199,7 @@ before rules change, so their baseline is not mixed.
 9. Done 2026-12-22: wave 4 subtraction (AU20–AU23) and PV1, PV5, PV7,
    `completed/wave4-subtraction.md`; PV2–PV4 and PV6 after the evals
    (`backlog/profile-v2.md`).
-10. `backlog/harness-improvement-v2.md`: after v0.4.2 has collected lines; its
+10. `harness-improvement-v2.md`: after v0.4.2 has collected lines; its
     HI1 metrics and HI3 k ≥ 3 reuse the eval scripts of step 3.
 - Blocked outside the repo: `backlog/codex-acceptance.md` (the user's Codex
   subscription). `known-defects.md`: none open (D18 fixed 2026-12-22 on
@@ -335,7 +335,7 @@ before rules change, so their baseline is not mixed.
   204 lines, section 6 in `docs/spec/`, one owner per table, prefixed
   plan ids, backlog folder; PV1, PV5, PV7.
 - [ ] Next: priority step 10,
-  `backlog/harness-improvement-v2.md`, when the user opens it; Q-E revisit
+  `harness-improvement-v2.md`, when the user opens it; Q-E revisit
   on 2026-12-29 from `halt-asks.log`.
 
 ## Result
