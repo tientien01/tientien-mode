@@ -10,6 +10,10 @@
 #   sh tt_hook.sh friction         PostToolUse(Failure), UserPromptSubmit:
 #                                  record a failing done command, flag a
 #                                  correction (project hook, SPEC R24, R53)
+#   sh tt_hook.sh output-filter    PreToolUse on Bash: send a test or build
+#                                  command's output to a log, show a cut
+#                                  (project hook, R53; eval arm E6)
+#   sh tt_hook.sh output-cut LOG   run by the rewritten command
 #
 # The host's hook event JSON arrives on stdin. Silent outside projects with
 # `.tientien/` (the halt guard: outside git repos, SPEC R26), and when the
@@ -686,10 +690,124 @@ friction() {
   esac
 }
 
+# Output filter (E6, project hook, SPEC R53): a test or build command is
+# rewritten so its output goes to a log under .tientien/state/output/ and
+# the agent reads a cut of it. PostToolUse cannot do this: a failing
+# command fires PostToolUseFailure, which only adds context. The rewrite
+# carries no permission decision, so the call still meets the user's
+# permission rules. Commands it wraps: the profile's done command and the
+# runners below.
+RUNNERS='(^|[;&|(]|[[:space:]])(pytest|py\.test|tox|nox|make|cargo|gradle|gradlew|mvn|jest|vitest|ruff|mypy|tsc|eslint)([[:space:]]|$)|python[0-9.]* -m (pytest|unittest)|(npm|pnpm|yarn|bun) (test|run)|go (test|build|vet)|dotnet (test|build)|uv run|check\.sh'
+
+output_filter() {
+  [ -f "$PROFILE" ] || exit 0
+  hook_on output_filter || exit 0
+  [ "$(event_field tool_name)" = Bash ] || exit 0
+  printf '%s' "$EVENT" | grep -q '"run_in_background"[ ]*:[ ]*true' && exit 0
+  cmd=$(event_field command text)
+  case $cmd in '' | *__tt_log*) exit 0 ;; esac
+  done_cmd=$(profile_value done)
+  if [ -z "$done_cmd" ] || ! printf '%s\n' "$cmd" | grep -qF -- "$done_cmd"; then
+    printf '%s\n' "$cmd" | grep -qE -- "$RUNNERS" || exit 0
+  fi
+  dir="$ROOT/.tientien/state/output"
+  mkdir -p "$dir" || exit 0
+  log="$dir/$(date +%Y%m%d-%H%M%S)-$$.log"
+  # The command's JSON literal is kept as it arrived (never decoded and
+  # encoded again), inside a subshell: an `exit` in it cannot skip the cut.
+  # The new line before `)` closes a trailing comment or heredoc.
+  # Both pieces are JSON string text: `\n`, `\"` stay escaped.
+  hook=$(printf '%s' "$0" | tr '\\' '/')
+  TT_PRE="__tt_log='$log'; ( "
+  TT_POST="\\n) >\\\"\$__tt_log\\\" 2>&1; __tt_rc=\$?; sh '$hook' output-cut \\\"\$__tt_log\\\" </dev/null; (exit \$__tt_rc)"
+  export TT_PRE TT_POST
+  obj=$(printf '%s' "$EVENT" | LC_ALL=C awk '
+    { text = text (NR > 1 ? "\n" : "") $0 }
+    END {
+      if (!match(text, /"tool_input"[ \t]*:[ \t]*\{/)) exit 1
+      start = RSTART + RLENGTH - 1; n = length(text); depth = 0; str = 0
+      for (i = start; i <= n; i++) {
+        c = substr(text, i, 1)
+        if (str) { if (c == "\\") i++; else if (c == "\"") str = 0; continue }
+        if (c == "\"") str = 1
+        else if (c == "{") depth++
+        else if (c == "}" && --depth == 0) break
+      }
+      o = substr(text, start, i - start + 1)
+      if (!match(o, /"command"[ \t]*:[ \t]*"/)) exit 1
+      s = RSTART + RLENGTH; m = length(o)
+      for (j = s; j <= m; j++) {
+        c = substr(o, j, 1)
+        if (c == "\\") { j++; continue }
+        if (c == "\"") break
+      }
+      printf "%s%s%s%s%s", substr(o, 1, s - 1), ENVIRON["TT_PRE"], substr(o, s, j - s),
+        ENVIRON["TT_POST"], substr(o, j)
+    }') || exit 0
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","updatedInput":%s}}\n' "$obj"
+}
+
+# `sh tt_hook.sh output-cut LOG`, run by the rewritten command: a short log
+# is printed whole and deleted; a long one is printed as its head, the
+# lines in between that name a failure, and its tail, and kept (the last
+# 20 logs) so the agent can read what was cut.
+output_cut() {
+  f=${1:-}
+  [ -f "$f" ] || exit 0
+  bytes=$(wc -c <"$f" | tr -d ' ')
+  LC_ALL=C awk -v path="$f" -v bytes="$bytes" -v maxb=12288 -v maxl=200 \
+    -v head=15 -v tail=60 -v keep=40 -v width=300 '
+    # Cut a long line at a byte that does not split a UTF-8 character.
+    function cut(s,   c) {
+      if (length(s) <= width) return s
+      s = substr(s, 1, width)
+      while (s != "") {
+        c = substr(s, length(s), 1)
+        if (c >= "\200" && c < "\300") { s = substr(s, 1, length(s) - 1); continue }
+        if (c >= "\300") s = substr(s, 1, length(s) - 1)
+        break
+      }
+      return s " [line cut]"
+    }
+    { line[NR] = $0 }
+    END {
+      if (bytes + 0 <= maxb && NR <= maxl) {
+        for (i = 1; i <= NR; i++) print line[i]
+        exit 0
+      }
+      printf "[tt output-filter: %d lines, %d bytes. Full output: %s (read it for the lines not shown)]\n", NR, bytes, path
+      if (NR <= head + tail) {
+        for (i = 1; i <= NR; i++) print cut(line[i])
+        exit 3
+      }
+      for (i = 1; i <= head; i++) print cut(line[i])
+      shown = 0; more = 0
+      for (i = head + 1; i <= NR - tail; i++) {
+        if (tolower(line[i]) ~ /fail|error|traceback|assert|exception|panic|fatal/) {
+          if (shown < keep) { hits = hits "  " i ": " cut(line[i]) "\n"; shown++ } else more++
+        }
+      }
+      printf "[... lines %d-%d not shown; %d of them name a failure, listed here%s]\n", head + 1, NR - tail, shown + more, more ? " (first " keep ")" : ""
+      printf "%s", hits
+      printf "[... last %d lines]\n", tail
+      for (i = NR - tail + 1; i <= NR; i++) print cut(line[i])
+      exit 3
+    }' "$f"
+  rc=$?
+  if [ "$rc" -eq 3 ]; then
+    dir=$(dirname "$f")
+    ls -t "$dir" | tail -n +21 | while IFS= read -r old; do rm -f "$dir/$old"; done
+  else
+    rm -f "$f"
+  fi
+}
+
 case ${1:-} in
   session-state) session_state ;;
   context-budget) context_budget ;;
   halt-guard) halt_guard ;;
   friction) friction ;;
+  output-filter) output_filter ;;
+  output-cut) output_cut "${2:-}" ;;
 esac
 exit 0
