@@ -51,6 +51,22 @@ def test_playbook_keeps_its_shape(path: Path, required: list[str], rule: str) ->
     assert gaps == [], f"{rule}: {path.name} lacks {gaps}"
 
 
+def second_person_row(text: str) -> str:
+    return next(r for r in text.splitlines() if "A second person committing" in r)
+
+
+def test_second_person_is_not_a_mode() -> None:
+    """modes-v2 M3: a new person joins the project; the agents mode stays."""
+    row = second_person_row(TRIGGERS.read_text(encoding="utf-8"))
+    assert "playbooks/join.md" in row and "Team mode" not in row, row
+
+
+def test_negative_proof_second_person_as_mode_fails() -> None:
+    old = "| A second person committing to the repo | Team mode and `playbooks/join.md` for them |"
+    row = second_person_row(old)
+    assert "Team mode" in row
+
+
 def test_negative_proof_dropped_field_fails() -> None:
     text = HARNESS.read_text(encoding="utf-8").replace("Removal condition", "")
     assert missing(text, R27) == ["Removal condition"]

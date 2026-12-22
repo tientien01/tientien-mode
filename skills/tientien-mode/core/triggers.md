@@ -13,7 +13,7 @@ create nothing until the user says yes.
 | The same mistake a second time | `playbooks/harness-improvement.md` on the friction lines |
 | The same multi-step procedure a second time | A script, or a project route in the profile's `routes` |
 | A number the user cares about (speed, accuracy, cost) | A measured baseline (`cap:improve-metric`) |
-| A second person committing to the repo | Team mode and `playbooks/join.md` for them |
+| A second person committing to the repo | `playbooks/join.md` for them; no mode change |
 | One concept named two ways (in the spec, plan, code or the user's words) | A `GLOSSARY.md` line for it (SPEC R55) |
 | A phase ran on its fallback while a catalog candidate for it was dropped only because its brick is not installed or not in the profile's `bricks` | That candidate, by name, with the `install` line when the catalog has one (SPEC P18; never installed by the agent) |
 
