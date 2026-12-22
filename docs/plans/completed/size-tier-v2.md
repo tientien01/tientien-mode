@@ -4,7 +4,9 @@ Date: 2026-12-19
 
 ## Status
 
-Active — opened 2026-12-22 (user: "mở plan tiếp theo"); Gate 1 passed
+Completed 2026-12-22 (PR #12 into the default branch; PR #11 had
+landed in `chore/close-v0.5` after that branch merged; tag waits for
+the user). Opened 2026-12-22 (user: "mở plan tiếp theo"); Gate 1 passed
 2026-12-22 (user): Proposed wording as written, Q5 (b), Q6 (a), Q7 (a),
 Q8 (a); `SPEC.md` section 7 row v0.6.
 Branch `feat/size-tier-v2`, stacked on `chore/close-v0.5` until that

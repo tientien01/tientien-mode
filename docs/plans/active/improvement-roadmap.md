@@ -58,15 +58,15 @@ Wave 1 — protect and measure (first; the evals gate the rest):
 
 Wave 2 — less ceremony per task:
 
-- [ ] AU7 Size never gates bricks (`runs: all` "however small the
+- [x] AU7 Size never gates bricks (`runs: all` "however small the
   diff"): `size-tier-v2.md` Z5.
-- [ ] AU8 SPEC R30 and `references/agents.md` define small differently:
+- [x] AU8 SPEC R30 and `references/agents.md` define small differently:
   `size-tier-v2.md` Z4.
 - [ ] AU6 Phase order breaks Spec Kit (clarify before specify): an
   `after:` or `needs:` field per candidate. Plan: `catalog-v2.md`.
 - [ ] AU9 A brick that half-serves a phase (brainstorming covers
   specify): a `covers:` field; resume reads it. Plan: `catalog-v2.md`.
-- [ ] AU15 First reply: one header line for small and low risk; plain
+- [x] AU15 First reply: one header line for small and low risk; plain
   words when `explain_level` is junior; full R3 from medium. Prior art:
   GSD `fast`. Plan: `size-tier-v2.md` (R3 is in `SPEC.md`).
 - [ ] AU17 About 11.7k tokens read before the first reply (agent): a
@@ -179,8 +179,8 @@ before rules change, so their baseline is not mixed.
    and harness work need.
 3. Done 2026-12-22: first eval slice (AU2), `v0.5-evals.md` in
    `docs/plans/completed/`; X1 and X2 moved to wave 5.
-4. `size-tier-v2.md` (Z1–Z5, AU7, AU8, AU15): then rerun the eval slice
-   to measure the change.
+4. Done 2026-12-22: `size-tier-v2.md` (Z1–Z5, AU7, AU8, AU15), PR #12,
+   eval slice rerun in its Result; plan in `docs/plans/completed/`.
 5. `catalog-v2.md`, first half only: C1, C2 (AU17), C9, C12, plus AU6
    (`after:`) and AU9 (`covers:`). C10 moved to `size-tier-v2.md` Z5.
    C3–C8 and C11 wait for the eval results (C5 needs at least 5 runs a

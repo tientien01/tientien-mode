@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (v0.6, size tier v2)
+## 0.6.0 — 2026-12-22
 
 - Size tier by scope only (SPEC R30, `references/agents.md`): ≥ 10
   files, a breaking change, or a new user-facing dependency make work
@@ -11,7 +11,8 @@
 - Size and risk pick the bricks: small work with low risk runs the
   fallbacks unless the user names a brick; a `runs: all` phase starts
   every match for high risk, the first for medium, none for low. Before,
-  a typo with ECC installed could start three review agents.
+  a typo with ECC installed could start three review agents (inferred
+  from the router and catalog text, plan Z5).
 - Artifacts by signal (R41): a data model, contracts or research appear
   in any tier with a plan when their signal is there, as plan sections
   for medium work and files for large.
@@ -21,7 +22,14 @@
   Progress, never which headings exist.
 - First reply by size (R3): one line for small and low risk work, no
   header for a one-step answer, plain words for `explain_level: junior`.
+- Gate 1 (`core/autonomy.md`): an authority edit the user dictated in
+  so many words, changing no rule's meaning, is its own approval; one
+  the agent proposes still PARKs (R50). Matches what 4 of 4 runs did on
+  both versions (measured, T008).
 - `docs/research/prior-art.md` 4.8 (size tiers and optional artifacts).
+- Known: D18 (`docs/plans/active/known-defects.md`), also on 0.5.0:
+  resuming a medium plan with no Spec section skipped clarify and
+  specify in 1 of 2 runs.
 
 ## 0.5.0 — 2026-12-22
 

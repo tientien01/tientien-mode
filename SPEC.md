@@ -646,7 +646,7 @@ Each feature still needs its own done check (tests pass,
 | v0.4.1 | Superpowers start: find why its skills were not started in the C2 runs (its SessionStart text, the router, or headless mode), fix what is ours, rerun C2 ([`v0.4.1-superpowers-start.md`](docs/plans/completed/v0.4.1-superpowers-start.md)) | Done on Claude Code (2026-12-18): C2 passes, CI green |
 | v0.4.2 | Friction capture: HALT guard hook (AU1), a project hook that records a failing done command and flags corrections, repeated rules at session start, hook robustness (AU5) ([`v0.4.2-friction-capture.md`](docs/plans/completed/v0.4.2-friction-capture.md), [`halt-guard.md`](docs/plans/completed/halt-guard.md)) | Done on Claude Code (2026-12-21): PR #7 and #8, fresh-session rerun passed, CI green |
 | v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | Done on Claude Code (2026-12-22): first slice, 7.5 V1–V4 met, PR #9, CI green ([`v0.5-evals.md`](docs/plans/completed/v0.5-evals.md) Result); later arms in the roadmap's wave 5 |
-| v0.6 | Less ceremony: size tier by scope (R30), artifacts by signal (R41), lean plan file (R50), size and risk gate the bricks, first reply by size (R3) ([`size-tier-v2.md`](docs/plans/active/size-tier-v2.md)) | Active (2026-12-22) |
+| v0.6 | Less ceremony: size tier by scope (R30), artifacts by signal (R41), lean plan file (R50), size and risk gate the bricks, first reply by size (R3) ([`size-tier-v2.md`](docs/plans/completed/size-tier-v2.md)) | Done on Claude Code (2026-12-22): PR #12, eval rerun EV0 and EV3 at score 1.00; D18 open (`known-defects.md`) |
 
 ### 7.1 Acceptance for v0.2
 
