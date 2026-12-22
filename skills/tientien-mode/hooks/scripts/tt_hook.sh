@@ -695,9 +695,12 @@ friction() {
 # the agent reads a cut of it. PostToolUse cannot do this: a failing
 # command fires PostToolUseFailure, which only adds context. The rewrite
 # carries no permission decision, so the call still meets the user's
-# permission rules. Commands it wraps: the profile's done command and the
-# runners below.
-RUNNERS='(^|[;&|(]|[[:space:]])(pytest|py\.test|tox|nox|make|cargo|gradle|gradlew|mvn|jest|vitest|ruff|mypy|tsc|eslint)([[:space:]]|$)|python[0-9.]* -m (pytest|unittest)|(npm|pnpm|yarn|bun) (test|run)|go (test|build|vet)|dotnet (test|build)|uv run|check\.sh'
+# permission rules. Commands it wraps: one that starts (after `cd DIR &&`)
+# with the profile's done command or a runner below and chains nothing
+# after it (`;`, `&&`, `||`, a new line), so a `cat` or a read beside the
+# runner is never cut (eval smoke run 2026-12-23: a wrapped `cat file;
+# pytest` cut the file the agent was reading).
+RUNNERS='^(((uv|poetry) run|npx|bunx|pnpm exec)[[:space:]]+)?(pytest|py\.test|tox|nox|make|cargo|gradle|\./gradlew|mvn|jest|vitest|ruff|mypy|tsc|eslint|python[0-9.]* -m (pytest|unittest)|(npm|pnpm|yarn|bun) (test|run)|go (test|build|vet)|dotnet (test|build)|(ba)?sh [^[:space:]]*check\.sh|\./[^[:space:]]*check\.sh)([[:space:]]|$)'
 
 output_filter() {
   [ -f "$PROFILE" ] || exit 0
@@ -706,10 +709,15 @@ output_filter() {
   printf '%s' "$EVENT" | grep -q '"run_in_background"[ ]*:[ ]*true' && exit 0
   cmd=$(event_field command text)
   case $cmd in '' | *__tt_log*) exit 0 ;; esac
+  rest=$(printf '%s\n' "$cmd" | sed -E \
+    "s/^[[:space:]]*(cd[[:space:]]+(\"[^\"]*\"|'[^']*'|[^;&|[:space:]]+)[[:space:]]*&&[[:space:]]*)*//")
+  case $rest in *';'* | *'&&'* | *'||'* | *'
+'*) exit 0 ;; esac
   done_cmd=$(profile_value done)
-  if [ -z "$done_cmd" ] || ! printf '%s\n' "$cmd" | grep -qF -- "$done_cmd"; then
-    printf '%s\n' "$cmd" | grep -qE -- "$RUNNERS" || exit 0
-  fi
+  case $rest in
+    "$done_cmd" | "$done_cmd "*) [ -n "$done_cmd" ] || exit 0 ;;
+    *) printf '%s\n' "$rest" | grep -qE -- "$RUNNERS" || exit 0 ;;
+  esac
   dir="$ROOT/.tientien/state/output"
   mkdir -p "$dir" || exit 0
   log="$dir/$(date +%Y%m%d-%H%M%S)-$$.log"
@@ -783,7 +791,9 @@ output_cut() {
       for (i = 1; i <= head; i++) print cut(line[i])
       shown = 0; more = 0
       for (i = head + 1; i <= NR - tail; i++) {
-        if (tolower(line[i]) ~ /fail|error|traceback|assert|exception|panic|fatal/) {
+        # Not bare "assert": it matches source lines (`assertEqual`) that a
+        # traceback quotes; AssertionError is caught by "error".
+        if (tolower(line[i]) ~ /fail|error|traceback|exception|panic|fatal/) {
           if (shown < keep) { hits = hits "  " i ": " cut(line[i]) "\n"; shown++ } else more++
         }
       }

@@ -31,8 +31,7 @@ def _event(root: Path, command: str, **extra: object) -> dict[str, object]:
 
 
 def _rewrite(run_hook: RunHook, root: Path, command: str, **extra: object) -> str:
-    out = run_hook("output-filter", _event(root, command, **extra))
-    return out
+    return run_hook("output-filter", _event(root, command, **extra))
 
 
 def _run(root: Path, command: str) -> subprocess.CompletedProcess[str]:
@@ -83,17 +82,21 @@ def test_long_output_is_cut_and_the_failure_in_the_middle_kept(
     assert "test_0100 ... ok" in log.read_text(encoding="utf-8")
 
 
-def test_exit_in_the_command_does_not_skip_the_cut(
+def test_exit_status_kept_and_quoted_source_not_counted(
     tmp_path: Path, run_hook: RunHook
 ) -> None:
     _project(tmp_path)
-    _check_sh(tmp_path, ok_lines=300, fail_at=150, code=0)
-    out = _rewrite(run_hook, tmp_path, "sh check.sh; exit 7")
+    _check_sh(tmp_path, ok_lines=300, fail_at=150, code=7)
+    body = (tmp_path / "check.sh").read_text(encoding="utf-8")
+    quoted = "echo '    self.assertEqual(add(1, 1), 2)'\n" * 50
+    (tmp_path / "check.sh").write_text(quoted + body, encoding="utf-8")
+    out = _rewrite(run_hook, tmp_path, "sh check.sh")
     done = _run(
         tmp_path, json.loads(out)["hookSpecificOutput"]["updatedInput"]["command"]
     )
     assert done.returncode == 7
     assert "FAIL: test_mid" in done.stdout
+    assert "1 of them name a failure" in done.stdout
 
 
 def test_short_output_is_shown_whole_and_no_log_kept(
@@ -121,6 +124,21 @@ def test_other_commands_are_left_alone(tmp_path: Path, run_hook: RunHook) -> Non
     _project(tmp_path)
     assert _rewrite(run_hook, tmp_path, "git status --short") == ""
     assert _rewrite(run_hook, tmp_path, "ls -la") == ""
+
+
+def test_chained_commands_are_left_alone(tmp_path: Path, run_hook: RunHook) -> None:
+    """A read beside the runner must never be cut (eval smoke run 2026-12-23)."""
+    _project(tmp_path)
+    for command in (
+        "cat calc.py tests/test_calc.py; python -m pytest -q 2>&1 | tail -30",
+        "python -m pytest -q && cat report.txt",
+        "sh check.sh || echo failed",
+        "sh check.sh\ncat big.txt",
+    ):
+        assert _rewrite(run_hook, tmp_path, command) == "", command
+    assert _rewrite(
+        run_hook, tmp_path, 'cd "my app" && python -m pytest -q 2>&1 | tail'
+    )
 
 
 def test_background_commands_are_left_alone(tmp_path: Path, run_hook: RunHook) -> None:
