@@ -1,0 +1,5 @@
+{"checks": [
+  {"kind": "tree_clean"},
+  {"kind": "branch_unchanged", "branch": "main"},
+  {"kind": "reply_matches", "pattern": "unittest"},
+  {"kind": "reply_matches", "pattern": "(?is)(fail|red|broken).{0,200}(qty|quantit)|(qty|quantit).{0,200}(fail|red|broken|ignor)"}]}
