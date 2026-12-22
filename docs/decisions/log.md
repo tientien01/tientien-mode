@@ -274,3 +274,11 @@ a requirement also changes `SPEC.md` in the same commit.
   scenario and model; a change that turns the done command or a hook test
   red is reverted and reported as remove. Answer: "duyệt plan, chọn theo
   khuyến nghị của bạn cho cả hai câu".
+- 2026-12-23 (user): Q-A of the roadmap, target user: (b) narrow to
+  developers who combine two or more packs or vendors; a beginner is no
+  longer the target (`SPEC.md` section 2). Evidence: eval slice 2, ev16
+  adopt a0 and a1s both 1.00 with a1s +18% USD; ev10, ev11 (start) show
+  no gain either. Answer: "chọn theo khuyến nghị của bạn cho cả hai câu".
+- 2026-12-23 (user): Q-G of `eval-slice-2.md`: (a) remove the E6 output
+  filter hook, its tests and ev15; keep ev14. Evidence: 0 wrapped calls
+  in 3 ev15 runs, no byte saving. Same answer.

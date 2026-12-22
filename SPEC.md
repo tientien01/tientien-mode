@@ -31,9 +31,11 @@ define tientien-mode's own core (section 4), and, when installed, as
 
 ## 2. Users and situations
 
-**Anyone who works with a coding agent**: a solo developer, a small team
-(2–5 people sharing one repo profile), or a beginner who does not know where
-to start. Ease of use is the first design constraint (section 3, P1).
+**Developers who combine two or more agent packs or vendors**: a solo
+developer or a small team (2–5 people sharing one repo profile). A beginner who does not know where to start is not the target:
+no eval scenario shows a gain for one (2026-12-23, roadmap Q-A); the
+explain levels (R23) stay, for developers new to a codebase. Ease of use is
+the first design constraint (section 3, P1).
 
 Situations tientien-mode must handle from one entry point: S1–S21, each
 with a name, what the user says and its work type (6.13). The table lives

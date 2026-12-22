@@ -31,7 +31,7 @@ SITUATION = re.compile(r"\(S\d+\)")
 
 # Bold in SPEC sections 2-6 that is a rule's title or emphasis, not a term.
 NOT_TERMS = {
-    "anyone who works with a coding agent",
+    "developers who combine two or more agent packs or vendors",
     "only one",
     "or",
     "or an ordered chain",
@@ -148,7 +148,7 @@ def test_glossary_parses_one_row_per_term() -> None:
 
 SPEC_FIXTURE = """# Spec
 ## 2. Users
-**Anyone who works with a coding agent** uses it.
+**Developers who combine two or more agent packs or vendors** use it.
 | P1 | **Easy first.** One command. | Router |
 ## 6. Requirements
 - R30. **Size tier.** small, medium, large.

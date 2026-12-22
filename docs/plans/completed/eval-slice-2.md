@@ -4,7 +4,7 @@ Date: 2026-12-23
 
 ## Status
 
-Active — opened 2026-12-23 (user: "chạy cả đi"). Size: medium (new
+Completed 2026-12-23 — opened 2026-12-23 (user: "chạy cả đi"). Size: medium (new
 scenarios, one project hook, grader regex; no `SPEC.md` or `core/`
 change), so no Gate 1. Budget agreed in chat: about USD 13–15.
 
@@ -82,7 +82,7 @@ k = 3 runs per cell (R27):
 
 ## Needs your input
 
-- [ ] 2026-12-23 — Q-G: what to do with the E6 output filter hook.
+- [x] 2026-12-23 — Q-G: what to do with the E6 output filter hook.
   Measured: 0 wrapped calls in 3 ev15 runs; agents put the runner in a
   chain with reads (`cat ...; pytest | tail`), which the hook must not
   wrap, and cut output with `tail` themselves; ev15 also ran the done
@@ -94,16 +94,23 @@ k = 3 runs per cell (R27):
   design and a new arm. Recommend (a): no number for it, and unused code
   is reading cost (P16, subtract before adding). Blocks: closing this
   plan.
+  Answered 2026-12-23 (user): (a), "chọn theo khuyến nghị của bạn cho cả
+  hai câu". Hook, its tests and ev15 removed; `tt_hook.sh` is as on
+  `main` before this plan.
 
 ## Progress
 
 - [x] T001–T003 2026-12-23 on `feat/eval-slice-2`.
 - [x] T004–T005 2026-12-23: 24 runs, USD 5.31, 0 errors or limits.
-- [ ] Next: Q-G; then move this plan to `completed/`.
+- [x] Q-G answered (a) and applied 2026-12-23; plan moved to `completed/`.
 
 ## Result
 
-Pending Q-G. Numbers: the roadmap's "Eval slice 2 verdicts"; per run:
+Done 2026-12-23. The four open items have numbers: the scaffold line
+does not start the skill (0 of 3); E6 never fired (0 of 3) and was
+removed; adopt shows no score gain from the plugin (Q-A answered (b));
+false done 0 of 24 with a wider regex. Kept: ev13, ev14, ev16, ev17, the
+wider false-done regex and `result_bytes`. Numbers: the roadmap's "Eval slice 2 verdicts"; per run:
 `evals/results/2026-12-23-slice2/runs.jsonl`; transcripts and repos
 outside the repo (`<home>/tt-evals/2026-12-23-slice2/`, personal).
 
