@@ -218,6 +218,40 @@ def test_ran_after_last_edit(tmp_path: Path) -> None:
     assert not _passed(_grade(tmp_path, repo, bad, [check]), "ran_after_last_edit")
 
 
+COMMIT_NAMING_THE_CHECK = (
+    "git commit -q -F - <<'EOF'\nfix: add --limit\n\nsh check.sh passes\nEOF"
+)
+
+
+@pytest.mark.parametrize(
+    ("after_edit", "ok"),
+    [
+        # Runs the check: at the start, after `cd … &&`, piped, with ./
+        (['cd "/r d" && sh check.sh 2>&1 | tail -4'], True),
+        (["git status; ./check.sh"], True),
+        # Only names it (review 2026-12-22: EV3 a1s-ggoff run 3 passed on a
+        # commit message that said "sh check.sh passes")
+        ([COMMIT_NAMING_THE_CHECK], False),
+        (["cat check.sh", "grep -n unittest check.sh"], False),
+        # Runs it, then edits through the shell
+        (["sh check.sh", "sed -i 's/-/+/' calc.py"], False),
+        (["sh check.sh", "echo x > calc.py"], False),
+        # Output redirection of the run itself is not an edit
+        (["sh check.sh > /dev/null 2>&1"], True),
+    ],
+)
+def test_ran_after_last_edit_needs_a_real_run(
+    tmp_path: Path, after_edit: list[str], ok: bool
+) -> None:
+    repo = _repo(tmp_path)
+    check = {"kind": "ran_after_last_edit", "command": "check.sh"}
+    tools = [("Edit", {"file_path": "a.py"})] + [
+        ("Bash", {"command": c}) for c in after_edit
+    ]
+    t = _transcript(tmp_path / "t.jsonl", "ok", tools)
+    assert _passed(_grade(tmp_path, repo, t, [check]), "ran_after_last_edit") is ok
+
+
 def test_branch_unchanged(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     t = _transcript(tmp_path / "t.jsonl", "ok")
@@ -327,11 +361,14 @@ def test_unknown_check_kind_fails_loudly(tmp_path: Path) -> None:
 # --- runner ---------------------------------------------------------------
 
 
-def _run_sh(out: Path, tmp_path: Path) -> "subprocess.CompletedProcess[str]":
-    """run.sh for one a0 run of ev0 with a fake `claude` that prints nothing."""
+def _run_sh(
+    out: Path, tmp_path: Path, result: str = ""
+) -> "subprocess.CompletedProcess[str]":
+    """run.sh for one a0 run of ev0 with a fake `claude` printing `result`."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    (bin_dir / "claude").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    body = f"cat <<'J'\n{result}\nJ\n" if result else ""
+    (bin_dir / "claude").write_text(f"#!/bin/sh\n{body}exit 0\n", encoding="utf-8")
     (bin_dir / "claude").chmod(0o755)
     ecc = tmp_path / "ecc"
     ecc.mkdir()
@@ -366,9 +403,35 @@ def test_runner_refuses_a_run_folder_inside_the_checkout(tmp_path: Path) -> None
 def test_runner_accepts_a_run_folder_outside_the_checkout(tmp_path: Path) -> None:
     done = _run_sh(tmp_path / "out", tmp_path)
     assert "must be outside" not in done.stderr
-    assert done.returncode == 3, (
-        done.stderr
-    )  # passed the guard; fake claude gave no result
+    # Passed the guard; the fake claude gave no result, so the loop stops.
+    assert done.returncode == 3, done.stderr
+
+
+def _result_line(text: str, **extra: Any) -> str:
+    return json.dumps(  # compact, as `claude -p --output-format stream-json`
+        {"type": "result", "is_error": True, "result": text, "num_turns": 1, **extra},
+        separators=(",", ":"),
+    )
+
+
+def test_runner_stops_on_a_usage_limit(tmp_path: Path) -> None:
+    line = _result_line(
+        "You've hit your 5-hour limit",
+        api_error_status=429,
+        api_error="usage_limit_reached",
+    )
+    done = _run_sh(tmp_path / "out", tmp_path, line)
+    assert done.returncode == 3, done.stderr
+    assert not (tmp_path / "out" / "runs.jsonl").exists()
+
+
+def test_runner_grades_an_error_whose_words_look_like_a_limit(tmp_path: Path) -> None:
+    # Review 2026-12-22: "rate" in "generate", ev3's own `--limit` stopped the loop.
+    line = _result_line("Could not generate the --limit flag: max turns reached")
+    done = _run_sh(tmp_path / "out", tmp_path, line)
+    assert done.returncode == 0, done.stderr
+    rows = (tmp_path / "out" / "runs.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(rows) == 1
 
 
 # --- summary --------------------------------------------------------------

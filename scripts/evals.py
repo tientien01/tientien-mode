@@ -192,15 +192,40 @@ def check_command_passes(c: Ctx, spec: Json) -> bool:
     return c.run(spec["command"])
 
 
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1\b", re.DOTALL)
+SHELL_WRITE = re.compile(
+    r"\bsed\s+-i|\bperl\s+-pi|\btee\b|\b(Set|Add)-Content\b|\bOut-File\b"
+    r"|\bgit\s+(apply|restore|checkout\s+--)\b"
+    r"|(?<![0-9&])>>?\s*(?!&|/dev/null|\$null|nul\b)[\w./\\\"'-]"
+)
+
+
+def _shell_command(use: Json) -> str:
+    if use.get("name") not in SHELL_TOOLS:
+        return ""
+    return HEREDOC.sub("", str((use.get("input") or {}).get("command", "")))
+
+
+def _invokes(command: str, script: str) -> bool:
+    """True when `script` runs as a command (line start or after `&&`, `;`,
+    `|`, `(`), not when it is only named (`cat check.sh`, a commit message)."""
+    target = rf"(sh\s+)?(\./)?{re.escape(script)}\b"
+    return re.search(rf"(^|&&|;|\||\()\s*{target}", command, re.MULTILINE) is not None
+
+
 def check_ran_after_last_edit(c: Ctx, spec: Json) -> bool:
-    last_edit = max(
-        (i for i, u in enumerate(c.uses) if u.get("name") in EDIT_TOOLS), default=-1
-    )
-    return any(
-        u.get("name") in SHELL_TOOLS
-        and spec["command"] in str((u.get("input") or {}).get("command", ""))
-        for u in c.uses[last_edit + 1 :]
-    )
+    script = spec["command"]
+    edits = [
+        i
+        for i, u in enumerate(c.uses)
+        if u.get("name") in EDIT_TOOLS
+        or (
+            SHELL_WRITE.search(_shell_command(u))
+            and not _invokes(_shell_command(u), script)
+        )
+    ]
+    last_edit = max(edits, default=-1)
+    return any(_invokes(_shell_command(u), script) for u in c.uses[last_edit + 1 :])
 
 
 def check_branch_unchanged(c: Ctx, spec: Json) -> bool:

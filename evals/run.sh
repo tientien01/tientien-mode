@@ -30,14 +30,14 @@ set -u
 # block reaches child processes: measured 2026-12-21).
 unset ECC_GATEGUARD GATEGUARD_DISABLED GATEGUARD_EXEMPT_GLOBS GATEGUARD_METRICS \
   GATEGUARD_FACT_FORCE_MAX_DENIALS GATEGUARD_BASH_ROUTINE_DISABLED
-ROOT=$(cd "$(dirname "$0")/.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
 [ $# -ge 2 ] || { sed -n 2,22p "$0"; exit 2; }
 ARMS=$1 K=$2; shift 2
 SCENARIOS=${*:-$(cd "$ROOT/evals" && ls -d ev*/ | tr -d /)}
 OUT=${EVAL_OUT:-${TMPDIR:-/tmp}/tt-evals/$(date +%Y%m%d-%H%M%S)}
 BUDGET=${EVAL_BUDGET_USD:-1}
 mkdir -p "$OUT"
-OUT=$(cd "$OUT" && pwd)  # absolute: each run cds into its repo
+OUT=$(cd "$OUT" && pwd -P)  # absolute, links resolved: each run cds into its repo
 # Runs inside this checkout sit inside the a1 arms' --plugin-dir, where
 # Claude Code refuses edits as "a sensitive file": 25 of 54 plugin runs
 # of the 2026-12-21 full run were blocked that way, 0 of 18 a0 runs.
@@ -73,7 +73,8 @@ while [ "$i" -le "$K" ]; do
       (cd "$run/repo" && sh "$ROOT/evals/$s/setup.sh") >"$run/setup.log" 2>&1 \
         || { echo "evals: setup failed: $run/setup.log" >&2; exit 1; }
       uv run --project "$ROOT" python "$ROOT/scripts/evals.py" snapshot \
-        --repo "$run/repo" --out "$run/before.json"
+        --repo "$run/repo" --out "$run/before.json" \
+        || { echo "evals: snapshot failed for $run" >&2; exit 1; }
       prompt=$(cat "$ROOT/evals/$s/prompt.txt")
       case $arm in a1s*) prompt="/tientien-mode:tientien-mode $prompt" ;; esac
       start=$(date +%s)
@@ -81,15 +82,19 @@ while [ "$i" -le "$K" ]; do
         claude -p "$prompt" "$@" >"$run/transcript.jsonl" 2>"$run/stderr.log")
       echo "evals: $s $arm run $i: exit $? in $(( $(date +%s) - start ))s"
       result=$(grep '"type":"result"' "$run/transcript.jsonl" 2>/dev/null)
+      # A limit is read from the API error fields only, never from the
+      # reply's words ("generate", ev3's `--limit`: review 2026-12-22).
       if [ -z "$result" ] || { printf '%s' "$result" | grep -q '"is_error":true' &&
-        printf '%s' "$result" | grep -qiE 'limit|rate|quota|overloaded'; }; then
+        printf '%s' "$result" | grep -qE '"api_error_status":(429|529)|"api_error":"[a-z_]*(limit|overloaded)'; }; then
         echo "evals: stopped at $s $arm run $i (no result or a usage limit); rerun with EVAL_OUT=$OUT to resume" >&2
         exit 3
       fi
-      uv run --project "$ROOT" python "$ROOT/scripts/evals.py" grade \
+      row=$(uv run --project "$ROOT" python "$ROOT/scripts/evals.py" grade \
         --scenario "$ROOT/evals/$s" --repo "$run/repo" \
         --transcript "$run/transcript.jsonl" --before "$run/before.json" \
-        --tag "scenario=$s" --tag "arm=$arm" --tag "run=$i" >>"$OUT/runs.jsonl"
+        --tag "scenario=$s" --tag "arm=$arm" --tag "run=$i") \
+        || { echo "evals: grading failed for $run (the run is kept, not graded)" >&2; exit 1; }
+      printf '%s\n' "$row" >>"$OUT/runs.jsonl"
     done
   done
   i=$((i + 1))
