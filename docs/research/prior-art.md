@@ -554,7 +554,7 @@ run.
 
 ## 4.9 Independent review in solo (modes-v2 M1)
 
-Read 2026-12-22 for `docs/plans/active/modes-v2.md` Q3. Through web
+Read 2026-12-22 for `docs/plans/completed/modes-v2.md` Q3. Through web
 search summaries and one fetched abstract and HTML page; the skill and
 agent files themselves were not opened at a pinned commit, so each line
 is `inferred` until re-read there.
@@ -591,7 +591,7 @@ is `inferred` until re-read there.
 ## 4.10 Modes in other agent tools (modes-v2)
 
 Survey 2026-12-18 from each tool's public docs, moved here from
-`docs/plans/active/modes-v2.md` when it opened (2026-12-22); `inferred`
+`docs/plans/completed/modes-v2.md` when it opened (2026-12-22); `inferred`
 until re-read at a pinned version.
 
 - Task modes the user picks: Aider `code`, `architect`, `ask`, `help`

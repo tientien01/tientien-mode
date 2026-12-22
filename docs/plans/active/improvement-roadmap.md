@@ -190,7 +190,7 @@ before rules change, so their baseline is not mixed.
    side on one machine: check it can reach that before building it).
 6. `core-text-fixes.md`, fixes only: K3, K4, K5 widened to AU19. K1
    (new principle P21), K2 and K6 add rules: after the evals.
-7. `modes-v2.md`: M1 (AU10) and M3; M2, M4–M6 after the evals.
+7. Done 2026-12-22: `modes-v2.md` (completed): M1 (AU10) and M3; M2, M4–M6 after the evals.
 8. Wave 3 onboarding (AU13, AU14, rest of AU16) with
    `docs-scaffold-v2.md` D3; D1, D2, D4, D5 later.
 9. Wave 4 subtraction (AU20–AU23) and `profile-v2.md` P1, P5, P7; P2–P4
@@ -316,6 +316,10 @@ before rules change, so their baseline is not mixed.
   K5 (AU19); K1, K2, K6 wait for the evals.
 - [x] Step 7 done 2026-12-22 on `feat/modes-v2`: M1 (AU10) and M3;
   M2, M4–M6 wait for the eval slice.
+- [x] Step 7 closed 2026-12-22 on `chore/modes-v2-close`: T007 dogfood
+  found D19 (M1 lines not read), two text fixes moved high risk 0 to 2
+  of 3; accepted, plan in `docs/plans/completed/modes-v2.md`. M2, M4–M6
+  join the next eval slice; D19 rides with AU15/AU17.
 - [ ] Next: priority step 8, wave 3 onboarding (AU13, AU14, rest of
   AU16) with `docs-scaffold-v2.md` D3; Q-E revisit on 2026-12-29 from
   `halt-asks.log`.

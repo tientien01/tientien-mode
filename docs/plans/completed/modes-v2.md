@@ -4,7 +4,10 @@ Date: 2026-12-18
 
 ## Status
 
-Active — opened 2026-12-22 on `feat/modes-v2`; Gate 1 passed the same day.
+Completed 2026-12-22 (user accepted Q6 (a)); opened the same day on
+`feat/modes-v2`, Gate 1 passed, closed on `chore/modes-v2-close`. M2 and
+M4–M6 stay parked for the next eval slice (`improvement-roadmap.md`).
+Was: opened 2026-12-22 on `feat/modes-v2`; Gate 1 passed the same day.
 Scope this time (roadmap priority step 7, D3): M1 and M3 only; M2,
 M4–M6 wait for the next eval slice (T004–T006 parked). Touches `SPEC.md`
 R20 (D2), so size large and Gate 1.
@@ -169,7 +172,7 @@ Rejected:
 - [ ] T005 Parked (after the eval slice): M6 table in `triggers.md`.
 - [ ] T006 Parked (after the eval slice): M4 guard in solo, M5 adapter
   lines.
-- [ ] T007 `bash scripts/check.sh`; CHANGELOG line; one dogfood task: a
+- [x] T007 `bash scripts/check.sh`; CHANGELOG line; one dogfood task: a
   high-risk task in solo shows the one-line second-model suggestion, a
   medium one the "no independent review (solo)" label.
 
@@ -289,6 +292,7 @@ Rejected:
   Recommend (a): two text fixes moved 0 to 2 of 3; a third would be
   the "same fix again" the root-cause rule warns about, and (c) is a
   design choice for its own plan.
+  Answered 2026-12-22 (user): (a) accept and close.
 
 ## Progress
 
@@ -328,7 +332,7 @@ Rejected:
   - ev8: exact label 1 of 3, the meaning 2 of 3; one miss says nothing.
     One `reply_not_matches` miss is the check's fault: "no second-model
     review is suggested" is the right behaviour and matches the pattern.
-- [ ] Next: Q6 below.
+- [x] Closed 2026-12-22: Q6 (a); Result written.
 
 ## Validation
 
@@ -340,4 +344,30 @@ Rejected:
 
 ## Result
 
-Written before the plan moves to the completed folder.
+Measured 2026-12-22, Claude Code headless (`evals/run.sh`, arm a1s, the
+prompt started with the slash command, profile `bricks: []`).
+
+- M3 shipped (PR #19): `triggers.md` sends a second person to
+  `playbooks/join.md`, no mode change; tests in `test_learning_shape.py`.
+- M1 shipped (PR #19) and reworked here after T007 found D19: the solo
+  lines lived only in `references/agents.md`, which no dogfood run
+  opened. Now also in `core/triggers.md` (Q4) and the router's solo
+  bullet (Q5), each held by a test with a negative proof.
+
+| Round | ev7 high risk: second-model line | ev8 medium: exact label | ev8: the meaning |
+|---|---|---|---|
+| Before (k = 1) | 0 of 1 | 0 of 1 | 0 of 1 |
+| Q4 `triggers.md` rows (k = 3) | 1 of 3 | 1 of 3 | 3 of 3 |
+| Q5 router bullet (k = 3) | 2 of 3 | 1 of 3 | 2 of 3 |
+
+- Rows of the last round: `evals/results/2026-12-22-modes-v2/runs.jsonl`
+  (USD 0.27–0.39 a run); earlier rounds were in the session scratchpad.
+- k = 3 shows direction only; medium 2 of 3 against 3 of 3 is within
+  noise. In the Q4 round, two of the three ev7 misses read no core file
+  at all; that reading gap is AU15/AU17's, so D19 stays open.
+- Found on the way: the grader read `<noreply@…>` in a commit trailer
+  as a `>` redirect (fixed in `scripts/evals.py`); ev8's
+  `reply_not_matches` also fails on "no second-model review is
+  suggested", which is right behaviour: tighten it when ev8 is next
+  used.
+- Not done here: M2, M4–M6 (T004–T006), parked by D3.
