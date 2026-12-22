@@ -4,14 +4,18 @@ Date: 2026-12-18
 
 ## Status
 
-Active — backlog, not started; the user starts it. Touches `SPEC.md`
-R18–R20, the router (`SKILL.md` Mode), `references/agents.md` and
-`core/triggers.md`, so Gate 1 when it opens. Size: large (authority file).
+Active — opened 2026-12-22 on `feat/modes-v2`, waiting for Gate 1.
+Scope this time (roadmap priority step 7, D3): M1 and M3 only; M2,
+M4–M6 wait for the next eval slice (T004–T006 parked). Touches `SPEC.md`
+R20 (D2), so size large and Gate 1.
 
 ## Outcome
 
-- M1. In solo, medium and high risk work gets one read-only review in a
-  fresh context, labelled "not cross-model checked".
+- M1. Solo says what checked the work (rewritten at opening, Q3, D1):
+  medium ends at self-review and the quality gate, and the report says
+  "no independent review (solo)"; at high risk the reply suggests, in
+  one line, a second-model review the user starts. No same-model
+  Reviewer subagent is added; R18 unchanged.
 - M2. When every checking role runs on the Builder's model, the agent
   says so: the check differs in context, not in model.
 - M3. "Team" no longer means two things: a second person committing
@@ -75,15 +79,23 @@ R18–R20, the router (`SKILL.md` Mode), `references/agents.md` and
 
 ## Spec
 
-- **M1 — independent review in solo.**
-  - Medium and high risk in solo: one read-only Reviewer subagent in a
-    fresh context on the same model, findings only, labelled "not
-    cross-model checked" (the label `agents.md` already uses when a
-    vendor is out of quota).
-  - SPEC R18 changes from "read-only Scout subagents only" to "read-only
-    Scout and Reviewer subagents"; still no second model unless the user
-    starts it.
-  - Cost: one subagent reading one diff per medium or high task.
+- **M1 — solo says what checked the work** (rewritten 2026-12-22 from
+  Q3 and D1; the first draft's same-model Reviewer subagent is dropped).
+  - `references/agents.md`, under the risk tiers, proposed wording:
+    "In solo (SPEC R18) no independent review runs. Medium ends at
+    Builder self-review and the quality gate; the report says `no
+    independent review (solo)`. High: the main thread writes the
+    acceptance tests before the code, and the reply suggests, in one
+    line, a second-model review the user starts (`Second model` below)."
+  - `SPEC.md` R20, proposed wording (D2): "The agent never changes mode
+    itself; in solo it may suggest, in one line, `team` when a team
+    trigger fires, or a second-model review the user starts when the
+    risk tier is high." Decision log line in the same commit.
+  - Writer agents in solo (AU10, second half): `ecc:doc-updater` and
+    `ecc:refactor-cleaner` edit files but carry no `when: {mode: team}`,
+    so solo can start them against R18. Add `when: {mode: team}` (data
+    only; their phases fall back in solo).
+  - Cost: none at medium; one line at high.
 - **M2 — say when checks share the Builder's model.**
   - At the first reply of a team task, and in the session-state hook,
     name the checking roles whose runtime equals the Builder's: "Reviewer:
@@ -92,10 +104,9 @@ R18–R20, the router (`SKILL.md` Mode), `references/agents.md` and
 - **M3 — separate people from agents.**
   - `triggers.md`: "a second person committing" suggests
     `playbooks/join.md` only.
-  - Naming: options to decide at Gate 1, for example keep `solo` /
-    `team`, or `solo` / `crew`, or `single` / `checked`. A rename keeps
-    the old words as aliases for one release and adds a `tt_check.sh`
-    upgrade line.
+    Proposed row: "| A second person committing to the repo |
+    `playbooks/join.md` for them; no mode change |".
+  - Naming: kept `solo` / `team` (Q1 (a)); no rename, no aliases.
 - **M4 — guard in solo for high risk.** The agent writes the acceptance
   tests first, then runs the Builder step under `tt_guard --protect` on
   those test files; the done command stays the gate.
@@ -145,19 +156,21 @@ Rejected:
 
 ## Tasks
 
-- [ ] T001 Branch; Gate 1 with Q1–Q3 answered; prior-art notes.
-- [ ] T002 M3: `triggers.md` row; rename if Q1 says so, with aliases and
-  the `tt_check.sh` upgrade line; `GLOSSARY.md`.
-- [ ] T003 M1, M4: SPEC R18, `agents.md`; guard tests in solo (a
-  Builder edit to a protected test fails; an edit elsewhere passes).
-- [ ] T004 M2: hook line and first-reply rule; tests with all-same and
-  mixed `roles`.
-- [ ] T005 M6: the table in `triggers.md` with `declined.md`; `SKILL.md`
-  pointer (router stays ≤ 100 lines).
-- [ ] T006 M5: adapter lines (Claude Code, Codex).
-- [ ] T007 `bash scripts/check.sh`; CHANGELOG line; one dogfood task per
-  direction (solo → team suggested on a high-risk task; team → solo on a
-  W2 question).
+- [ ] T001 Branch (done: `feat/modes-v2`); Gate 1 with D4 answered;
+  prior-art notes from Context into `docs/research/prior-art.md`.
+- [ ] T002 M3: `triggers.md` row; a test that the row names
+  `playbooks/join.md` and no mode (positive and negative proof, R28).
+- [ ] T003 M1: `agents.md` solo lines; SPEC R20 and the decision log;
+  `when: {mode: team}` on the writer agents, with a test that every
+  catalog agent listed as a writer carries it.
+- [ ] T004 Parked (after the eval slice): M2 hook line and first-reply
+  rule.
+- [ ] T005 Parked (after the eval slice): M6 table in `triggers.md`.
+- [ ] T006 Parked (after the eval slice): M4 guard in solo, M5 adapter
+  lines.
+- [ ] T007 `bash scripts/check.sh`; CHANGELOG line; one dogfood task: a
+  high-risk task in solo shows the one-line second-model suggestion, a
+  medium one the "no independent review (solo)" label.
 
 ## Risks And Recovery
 
@@ -180,6 +193,8 @@ Rejected:
 ## Decisions
 
 - 2026-12-18 (user): record M1–M6 from the modes review; not started.
+- 2026-12-22 (user): open the plan; D1 (a), D2 (a), D3 (a). Answer:
+  "làm theo đề xuất cả ba, mở nhánh đi".
 
 ## Needs your input
 
@@ -209,10 +224,38 @@ Rejected:
   a cross-model one found 56.7% of seeded errors against 42.7% for two
   same-model reviews; `v0.5-evals.md` a1s scored 1.00 on EV2–EV3 without
   a reviewer. Rewrite M1 at Gate 1.
+- [x] 2026-12-22 — D1: what medium risk in solo gets. (a) self-review
+  and the quality gate, labelled "no independent review (solo)"; (b)
+  the same one-line second-model suggestion as high. Answered
+  2026-12-22 (user): (a).
+- [x] 2026-12-22 — D2: amend SPEC R20 so solo may also suggest a
+  second-model review? (a) yes, with a decision log line; (b) no, a
+  `triggers.md` row only. Answered 2026-12-22 (user): (a).
+- [x] 2026-12-22 — D3: scope M1 and M3 only, M2 and M4–M6 parked until
+  the eval slice? Answered 2026-12-22 (user): yes.
+- [ ] 2026-12-22 — D4: conflict found while opening (measured on the
+  text). W1 ends in `cap:review` (`references/work-types.md:13`), which
+  is `runs: all` in `catalog/bricks.yaml`; with `ecc` in `bricks` it
+  starts `ecc:code-reviewer`, `ecc:silent-failure-hunter`,
+  `ecc:pr-test-analyzer` and the stack's reviewer (here
+  `ecc:python-reviewer`) as same-model subagents, in solo too, while
+  R18 allows "read-only Scout subagents only" and Q3 dropped the
+  same-model Reviewer subagent. Options: (a) R18 names them: "read-only
+  Scout subagents, and the read-only review candidates the catalog
+  resolves"; behaviour stays, the text becomes true, the report labels
+  them "same model, fresh context"; (b) mark them `when: {mode: team}`;
+  solo W1 review becomes the fallback (self-review), matching Q3 and the
+  arXiv 2610.01471 numbers, but `ecc`'s specialised reviewers stop
+  running in solo; (c) keep them in solo for `S8` (the user asked for a
+  review) only, team for W1. Recommend (a): they are read-only, the
+  user listed `ecc` and `runs: all` says its output is the evidence;
+  (b) rests on one unreviewed paper about general self-review, not on
+  these agents. Blocks: T003.
 
 ## Progress
 
-- [ ] Gate 1 when the user opens this plan.
+- [x] Opened 2026-12-22: branch `feat/modes-v2`, M1 rewritten, scope
+  set; Gate 1 waits for D4 and the wording in Spec M1 and M3.
 
 ## Validation
 
