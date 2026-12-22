@@ -55,13 +55,13 @@ else `solo`.
 ## Routing
 
 Pick the work type first (`references/work-types.md`: situations S1–S21,
-phases, evidence, gate), then run its phases. Resolve each capability in
-`catalog/bricks.yaml` (rule at its top): brick in the profile's `bricks`,
-current host in `hosts`, `when` matching the profile's `stack`, the mode
-and the task, listed in this session; the profile's `overrides` win; two
-bricks on one phase: the first in `bricks` wins; small and low risk run
-fallbacks unless the user names a brick; `runs: all` starts every match
-for high risk, the first for medium, none for low. A resolved
+phases, evidence, gate), then run its phases. Resolve them with `sh
+scripts/tt_resolve.sh --host <key in adapters/hosts/>` (read the catalog
+only if it fails): it applies `bricks` order, hosts, stack, mode and
+`overrides` and names each dropped candidate (P18); you match the task's
+`[flag]` or `[action]` and check the use is listed in this session.
+Small and low risk run fallbacks unless the user names a brick; `runs:
+all` starts every match for high risk, the first for medium, none for low. A resolved
 `start: model` candidate is started (its skill, agent or command) for
 that phase; doing the phase yourself instead is a fallback, said in the
 reply with the reason. None → its fallback, which needs no engine. Host

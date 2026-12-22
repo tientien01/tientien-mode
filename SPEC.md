@@ -92,7 +92,7 @@ no enforcement is a wish, not a rule.
 | P15 | **Evidence has levels.** A local command, a hook, a CI file, a CI run that passed, and branch protection are separate levels; one never proves another. | `core/principles.md` (text only) |
 | P16 | **Current truth only.** Docs describe the product as it is now; history lives in git and tags, so agents do not retrieve stale authority. An "Enforced by" cell names a real check or says "text only". | `tests/test_spec_enforced.py` (every file a cell names exists; a "Not yet" cell names an open defect); `scripts/doctor.py` (R40) |
 | P17 | **Confirm intent before building.** Work of medium size or higher risk starts with a playback of goal, non-goals and acceptance, and waits for the user's "ok". Product, scope, UX, data and cost questions are never settled by "it can be reverted with git". | R29, R6 (text only) |
-| P18 | **Plugins first; fallback is the floor.** An installed brick that serves a phase is used, with its intent and design gates kept. When a fallback runs, the reply says so and names what would serve it better. | R3, R9–R10, R33; `scripts/doctor.py` checks every capability has a fallback with `## Done check` (the floor); using an installed brick is text only |
+| P18 | **Plugins first; fallback is the floor.** An installed brick that serves a phase is used, with its intent and design gates kept. When a fallback runs, the reply says so and names what would serve it better. | R3, R9–R10, R33; `scripts/doctor.py` checks every capability has a fallback with `## Done check` (the floor); `scripts/tt_resolve.sh` names each dropped candidate (`tests/test_tt_resolve.py`); using an installed brick is text only |
 | P19 | **One host is the base case.** Everything works with a single host; host specifics live in one adapter per host; a second model is optional and needs the profile's data consent. | R34–R35, `scripts/doctor.py` (R40), `tt_run.sh` refuses without `data_consent` |
 | P20 | **Workflow is ours, domain skill is the host's.** tientien-mode orchestrates phases (clarify … finish). Domain skills (UI, database, a language) are left to the host's own skill matching and never suppressed. | R9, R31 (text only) |
 
@@ -199,6 +199,9 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   profile's `bricks`, runs on the current host, matches `when`, and is
   available in the session; review capabilities run **every** matching
   candidate the size and risk tiers allow (R30). None → the fallback.
+  `scripts/tt_resolve.sh` prints the resolution per capability and why
+  each other candidate was dropped; the first reply quotes it instead of
+  reading the catalog.
   The profile may override candidates per project. Two bricks serving
   one phase: the profile's `overrides`, else the brick listed first in
   its `bricks`; the first reply names it (C3).

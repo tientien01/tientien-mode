@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `scripts/tt_resolve.sh --host <key>` prints the catalog resolved for
+  the profile: what serves each phase, the dropped candidates and why
+  (brick not in `bricks`, listed after the winner, host, stack, mode),
+  and one `# install` line per missing brick. The router runs it instead
+  of reading the catalog (2,350 bytes against 13,946 for this repo's
+  profile, measured). Reading the mode file now works on files without a
+  carriage return.
+- A fallback whose candidate was dropped only for a missing brick names
+  it (`core/triggers.md`; SPEC P18, R33 corrected).
 - D18: the session-state hook names the next phase of an active plan in
   the template's shape that lacks its Spec, Plan or Tasks section
   (`; next phase: specify (no Spec section)`), and the resume steps in

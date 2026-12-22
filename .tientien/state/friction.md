@@ -22,3 +22,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-21 | check failed | gateguard: 7 fact-gate denials this session (first Bash, 3 "destructive" scratchpad setups incl. `git checkout --` in a throwaway repo, first edits of a test, tt_hook.sh, settings.json, plan); a 2-edit tt_hook.sh batch was denied whole (nothing applied this time) | catalog/bricks.yaml
 - 2026-12-21 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 6 errors. | -
 - 2026-12-22 | reviewed | lines above | inbox
+- 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error. | -
