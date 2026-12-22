@@ -254,6 +254,22 @@ Rejected:
   these agents. Blocks: T003.
   Answered 2026-12-22 (user): (a); wording approved.
 
+## Needs your input (2026-12-22)
+
+- [ ] Q4 — D19: where the M1 lines live so the agent reads them.
+  Measured: 0 of 2 runs opened `references/agents.md`, 2 of 2 read
+  `core/triggers.md` (the router asks for it before every final report).
+  Options: (a) two rows in `core/triggers.md`: "solo, high risk
+  (security, secrets, data loss, reported numbers, authority) → one
+  line: a second-model review the user starts" and "solo, medium risk
+  (new logic, several files, untested code), no review candidate → the
+  report says `no independent review (solo)`"; pulls those two rows of
+  M6 forward, the rest of M6 stays parked; (b) the risk signals inline
+  in the router's first-reply line (`SKILL.md`, 100-line limit); (c)
+  leave it until the eval slice, D19 stays open. Recommend (a): the file
+  is already read, the rows end the report where M1 speaks, and ev7/ev8
+  prove it. Blocks: T007 and closing this plan.
+
 ## Progress
 
 - [x] Opened 2026-12-22: branch `feat/modes-v2`, M1 rewritten, scope
@@ -262,8 +278,14 @@ Rejected:
   T003 done. At writing, the solo paragraph in `agents.md` was narrowed:
   with D4 (a) a catalog review agent may run, so "no independent review"
   holds only when none resolves.
-- [ ] Next: T007 dogfood (one high-risk and one medium task in solo) in a
-  fresh session; then the PR (the user's HALT).
+- [x] T007 dogfood ran 2026-12-22 (fresh `claude -p` sessions, arm a1s,
+  k = 1; new scenarios `evals/ev7` high risk, `evals/ev8` medium): code
+  right in both (score 0.83, 0.86), M1 missing in both. ev7 ended with a
+  security self-review and no second-model line; ev8 said "small / low
+  risk" and no `no independent review (solo)` label. Neither run opened
+  `references/agents.md`; both read `core/triggers.md`. Defect D19.
+  PR #19 was merged before this step (the plan had it after).
+- [ ] Next: Q4 below, then rerun ev7 and ev8 (k = 3) as the proof.
 
 ## Validation
 
