@@ -52,4 +52,10 @@ Host specifics the portable files leave out. Read with
   session (`--plugin-dir`) are not in that list; take them from the
   session's own skill list (the `<plugin>:<skill>` names) and say so.
 - Transcripts for `playbooks/harness-improvement.md`:
-  `~/.claude/projects/<project>/*.jsonl`.
+  `~/.claude/projects/<project>/*.jsonl`, this project's folder only.
+  Counting rules for step 1's metrics: one `tool_use` block can appear on
+  several lines, so count calls by their `id`; usage once per message id
+  and `requestId`; a failure is a `tool_result` with `is_error: true`, a
+  hook denial one whose text says `hook error` or `denied by`; a call a
+  hook denies and then passes on the retry is that hook's design, not a
+  loop, so count it apart from a repeated failure.

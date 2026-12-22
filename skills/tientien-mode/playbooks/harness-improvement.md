@@ -3,10 +3,17 @@
 Runs only when the user asks to improve the harness. Always Gate 1.
 
 1. Triage: start from `.tientien/state/friction.md`, then mine this
-   session's and recent transcripts (where the host keeps them: its
-   adapter in `adapters/hosts/`) into Accepted / Rejected / Backlog.
-   Keep a lesson only if it recurred at least twice and will still hold in six
-   months. No transcript evidence → stop and ask for the failing example.
+   session's and recent transcripts (where the host keeps them, and how
+   to count: its adapter in `adapters/hosts/`) into Accepted / Rejected /
+   Backlog. Count per session: tool calls, turns with more than one call,
+   failed calls by tool, hook denials, results over 16 KB, re-reads of an
+   unchanged file, repeated identical failures, done-command failures.
+   Group the friction lines and the metric findings by kind (the list in
+   `templates/friction.md`), largest group first. A `check failed` that
+   the next run of the same command turns green is the red step of
+   test-first work, not a lesson. Keep a lesson only if it recurred in at
+   least two sessions and will still hold in six months. No transcript
+   evidence → stop and ask for the failing example.
 2. For each accepted lesson, follow `cap:harness-lesson`; without it,
    write one proposal (SPEC R27) with every field:
    - Baseline: the friction lines and transcript quotes, dated;

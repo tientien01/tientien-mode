@@ -111,3 +111,25 @@ def test_negative_proof_router_without_solo_report_fails() -> None:
 def test_negative_proof_dropped_field_fails() -> None:
     text = HARNESS.read_text(encoding="utf-8").replace("Removal condition", "")
     assert missing(text, R27) == ["Removal condition"]
+
+
+HI1 = [
+    "failed calls by tool",
+    "hook denials",
+    "re-reads of an",
+    "repeated identical failures",
+    "by kind",
+    "red step",
+    "at\n   least two sessions",
+]
+
+
+def test_triage_counts_metrics_and_groups_by_kind() -> None:
+    """harness-improvement-v2 HI1, HI2: step 1 counts the metrics and groups
+    by kind; a red test-first step is not a lesson."""
+    assert missing(HARNESS.read_text(encoding="utf-8"), HI1) == []
+
+
+def test_negative_proof_triage_without_kinds_fails() -> None:
+    text = HARNESS.read_text(encoding="utf-8").replace("by kind", "by date")
+    assert missing(text, HI1) == ["by kind"]

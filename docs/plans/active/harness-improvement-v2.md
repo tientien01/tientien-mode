@@ -58,17 +58,21 @@ the done command failed about 20 times (inferred).
 
 ### Baseline refresh, 2026-12-22
 
-Measured with `scripts/evals.py` `read_transcript` and `metrics` over
-this repo's 34 transcripts (29 with tool calls), read locally only:
+Measured over this repo's 34 transcripts (29 with tool calls), read
+locally only. Corrected the same day with `scripts/tool_metrics.py`
+(T004): the first count used `evals.py` `read_transcript`, which keeps
+duplicated `tool_use` blocks, and did not split hook denials from real
+repeats; the first figures (30 repeats, 61 re-reads) were wrong:
 
 | Metric | Value |
 |---|---|
-| Tool calls | 3,627 |
-| Model turns with more than one call | 14.0 % (336 of 2,395) |
-| Failed calls | 333, of which 283 (85 %) hook denials |
-| Results over 16 KB | 28 |
-| Same call failing again, identical input | 30 cases (≈ 1 per session) |
-| Read of a file already read, no Edit or Write between | 61 |
+| Tool calls | 2,935 (the first count, 3,627, counted 737 duplicated `tool_use` blocks) |
+| Model turns with more than one call | 107 of 2,088 turns with a call |
+| Failed calls | 334, of which 283 (85 %) hook denials |
+| Results over 16 KB | 28, in 13 sessions |
+| Same call failing again, identical input, not a hook denial | 7, in 5 sessions |
+| Same call denied by a hook again (first-touch gates retry by design) | 67, in 15 sessions |
+| Read of a file already read, no Edit or Write between | 10, in 4 sessions |
 | `friction.md` lines (all time) | 19 `check failed`, 1 `user corrected the agent`, 1 `reviewed` |
 
 Reading of it (inferred): most `check failed` lines are the red step of
@@ -192,18 +196,18 @@ Rejected:
 - [x] T002 `docs/research/prior-art.md` (4.13): the sources above, each
   `verified` or `inferred`, dated.
 - [x] T003 HI2: kind list in `templates/friction.md` and SPEC R24.
-- [ ] T004 HI1: playbook step 1 and the adapter's transcript note; this
+- [x] T004 HI1: playbook step 1 and the adapter's transcript note; this
   repo's metrics script if kept.
 - [ ] T005 HI3, HI4: SPEC R27 and playbook step 4; tests first in
   `tests/test_learning_shape.py`.
 - [ ] T006 HI5: adapter line.
-- [ ] T006a HI7: the four detectors in this repo's metrics script (Q2),
+- [x] T006a HI7: the four detectors in this repo's metrics script (Q2),
   tests first with a fixture transcript holding one case of each.
-- [ ] T006b HI8: hook script and tests (repeat failure, re-read, and a
+- [ ] T006b (PARKed 2026-12-22, Q5) HI8: hook script and tests (repeat failure, re-read, and a
   negative case where a retry follows an edit); this repo's
   `.claude/settings.json` first.
 - [ ] T007 `bash scripts/check.sh`; CHANGELOG line.
-- [ ] T008 Dogfood: one harness-improvement run on this repo with HI1–HI4,
+- [ ] T008 (PARKed 2026-12-22, Q5) Dogfood: one harness-improvement run on this repo with HI1–HI4,
   its report kept in this plan's Result.
 
 ## Risks And Recovery
@@ -262,6 +266,20 @@ Rejected:
   USD 2–3 for 6 runs (inferred). Blocks: T008.
   Answered 2026-12-22 (user): (a) a new scenario `evals/ev12`.
 
+- [ ] 2026-12-22 — Q5: keep HI8 and `evals/ev12` now that the corrected
+  count is small? Q3 and Q4 were answered on the first count (30
+  repeated failures, 61 re-reads); the corrected count is 7 repeats in
+  5 of 29 sessions and 10 re-reads in 4 (measured). Both still pass HI1's
+  rule (off in two or more sessions), but the expected gain is about a
+  quarter of what was shown. Options: (a) keep both as answered (hook
+  reminds, ev12 proves it, USD 2–3); (b) drop HI8 and ev12 for now:
+  ship HI1–HI5 and HI7, and let the metrics script count repeats for a
+  few weeks; build HI8 if the count grows; (c) keep the hook, drop ev12,
+  and prove it with the script's before/after count on real sessions.
+  Recommend (b): 7 repeats in 29 sessions does not justify a new hook
+  and an eval yet, and the script now measures it for free. Blocks:
+  T006b, T008.
+
 ## Progress
 
 - [x] Gate 1 passed 2026-12-22 (user: "duyệt plan, chọn theo khuyến nghị"):
@@ -270,6 +288,13 @@ Rejected:
   `tt_hook.sh` (`FRICTION_KINDS`); session start prints `friction kinds:`
   per kind, largest first, `other` for the rest; tests failed first (2 of
   3), pass now; the hook's two written strings stay kinds (test).
+- [x] T004, T006a HI1, HI7: `scripts/tool_metrics.py` (dev only, imports
+  `evals.py` helpers) with `tests/test_tool_metrics.py` (one case of each
+  detector, negative cases; a broken re-read detector fails the test).
+  Script written before its tests, so the red step was shown by breaking
+  it, not by a first run. Real run corrected the baseline (above) and
+  raised Q5. Playbook step 1 counts and groups by kind; the adapter
+  holds the counting rules (dedupe by id, denials apart).
 
 ## Validation
 
