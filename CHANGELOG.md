@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The context-budget hook runs on one event and warns once per
+  crossing (AU18): the plugin registers it on `UserPromptSubmit` only
+  (no more `Stop`, which repeated the warning and cost about 0.7 s a
+  run on Windows); the warning both reaches the agent and shows to the
+  user, once when the context passes the limit and once more at twice
+  it, per session; a context shrunk under the limit (`/compact`) warns
+  again on the next crossing. The mark lives in
+  `.tientien/state/context-budget.last` (gitignored, also in the
+  scaffold's lines).
+
 - The solo review lines now reach the agent: the router's solo bullet
   and two rows at the top of `core/triggers.md` say what the final
   report names (high risk: one line suggesting a second-model review

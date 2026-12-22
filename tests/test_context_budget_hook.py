@@ -121,3 +121,44 @@ def test_silent_without_transcript(tmp_path: Path, run_hook: RunHook) -> None:
         run_hook("context-budget", {"hook_event_name": "Stop", "cwd": str(root)}) == ""
     )
     assert _stop(run_hook, root, str(tmp_path / "missing.jsonl")) == ""
+
+
+def _prompt(run_hook: RunHook, root: Path, transcript: str, session: str = "s1") -> str:
+    event = {
+        "transcript_path": transcript,
+        "hook_event_name": "UserPromptSubmit",
+        "session_id": session,
+        "cwd": str(root),
+    }
+    return run_hook("context-budget", event)
+
+
+def test_warns_once_per_threshold_crossing(tmp_path: Path, run_hook: RunHook) -> None:
+    """AU18: the same band in the same session warns once; the next band warns."""
+    root = _project(tmp_path)  # 80k limit
+    first = json.loads(_prompt(run_hook, root, _transcript(tmp_path, 90_000)))
+    assert "90k" in first["hookSpecificOutput"]["additionalContext"]
+    assert first["systemMessage"].startswith("Context 90k tokens > 80k")
+
+    assert _prompt(run_hook, root, _transcript(tmp_path, 120_000)) == ""
+
+    second = json.loads(_prompt(run_hook, root, _transcript(tmp_path, 170_000)))
+    assert "170k" in second["hookSpecificOutput"]["additionalContext"]
+    assert _prompt(run_hook, root, _transcript(tmp_path, 175_000)) == ""
+
+
+def test_warns_again_after_the_context_shrinks(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """After /compact drops the context under the limit, a new crossing warns."""
+    root = _project(tmp_path)
+    assert _prompt(run_hook, root, _transcript(tmp_path, 90_000)) != ""
+    assert _prompt(run_hook, root, _transcript(tmp_path, 30_000)) == ""
+    assert _prompt(run_hook, root, _transcript(tmp_path, 90_000)) != ""
+
+
+def test_each_session_warns_on_its_own(tmp_path: Path, run_hook: RunHook) -> None:
+    root = _project(tmp_path)
+    assert _prompt(run_hook, root, _transcript(tmp_path, 90_000), "s1") != ""
+    assert _prompt(run_hook, root, _transcript(tmp_path, 90_000), "s2") != ""
+    assert _prompt(run_hook, root, _transcript(tmp_path, 90_000), "s1") != ""

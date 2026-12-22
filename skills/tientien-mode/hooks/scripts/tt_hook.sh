@@ -4,7 +4,8 @@
 # finding a sibling file from a Windows path in Git Bash is fragile.
 #
 #   sh tt_hook.sh session-state    SessionStart: mode, active plans, friction
-#   sh tt_hook.sh context-budget   Stop, UserPromptSubmit: context too large
+#   sh tt_hook.sh context-budget   UserPromptSubmit: context too large, once
+#                                  per crossing (Stop still answers)
 #   sh tt_hook.sh halt-guard       PreToolUse on shell tools: ask before HALT
 #   sh tt_hook.sh friction         PostToolUse(Failure), UserPromptSubmit:
 #                                  record a failing done command, flag a
@@ -292,12 +293,28 @@ context_budget() {
     limit=$((window * 40 / 100))
     why="40 % of a $((window / 1000))k window"
   fi
-  [ "$tokens" -lt "$limit" ] && exit 0
+  # Warn once per crossing (AU18): band 1 past the limit, 2 past twice it,
+  # remembered per session; under the limit (after /compact) resets it.
+  band=$((tokens / limit))
+  mark="$ROOT/.tientien/state/context-budget.last"
+  session=$(event_field session_id)
+  last=0
+  if [ -f "$mark" ]; then
+    read -r s b <"$mark" || :
+    [ "$s" = "$session" ] && last=$(count "$b")
+  fi
+  [ "$band" -le "${last:-0}" ] && [ "$band" -gt 0 ] && exit 0
+  if [ "$band" -eq 0 ]; then
+    [ "${last:-0}" -gt 0 ] && printf '%s 0\n' "$session" >"$mark"
+    exit 0
+  fi
+  mkdir -p "$ROOT/.tientien/state" && printf '%s %s\n' "$session" "$band" >"$mark"
 
   k=$((tokens / 1000))
   lk=$((limit / 1000))
   if [ "$(event_field hook_event_name)" = "UserPromptSubmit" ]; then
-    printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' \
+    printf '{"systemMessage":"%s","hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' \
+      "Context ${k}k tokens > ${lk}k (${why}): every turn re-reads all of it. /compact or /clear at the plan's next milestone." \
       "Context budget: ${k}k tokens > ${lk}k (${why}). Finish the current step, update the active plan, and suggest /clear or a new session at that milestone."
   else
     printf '{"systemMessage":"%s"}\n' \
