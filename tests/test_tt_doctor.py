@@ -319,6 +319,36 @@ def test_catalog_shape_mistake_fails(
     assert message in result.stdout
 
 
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        (", after: specify", ""),
+        (", covers: [review]", ""),
+        (", after: nope", "`after` names unknown capability `nope`"),
+        (", covers: [nope]", "`covers` lists known capabilities"),
+        (", covers: []", "`covers` lists known capabilities"),
+    ],
+)
+def test_catalog_after_and_covers(tmp_path: Path, extra: str, message: str) -> None:
+    """AU6, AU9: phase order and coverage name real capabilities."""
+    root, skill = _fixture(tmp_path)
+    _write(skill / "fallbacks" / "review" / "SKILL.md", "Review.\n## Done check\nok\n")
+    _write(skill / "fallbacks" / "specify" / "SKILL.md", "Spec.\n## Done check\nok\n")
+    body = (
+        "    fallback: fallbacks/review/SKILL.md\n    candidates:\n"
+        "      - {brick: ecc, kind: agent, use: g, start: model, hosts: [claude-code]"
+        + extra
+        + "}\n  specify:\n    fallback: fallbacks/specify/SKILL.md\n    candidates: []\n"
+    )
+    _write(skill / "catalog" / "bricks.yaml", _cap(body))
+    result = _run(root, skill)
+    if message:
+        assert result.returncode == 1
+        assert message in result.stdout
+    else:
+        assert result.returncode == 0, result.stdout
+
+
 def test_catalog_chain_and_when_pass(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
     _write(skill / "fallbacks" / "review" / "SKILL.md", "Review.\n## Done check\nok\n")

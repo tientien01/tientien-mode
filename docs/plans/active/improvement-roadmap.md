@@ -62,9 +62,9 @@ Wave 2 — less ceremony per task:
   diff"): `size-tier-v2.md` Z5.
 - [x] AU8 SPEC R30 and `references/agents.md` define small differently:
   `size-tier-v2.md` Z4.
-- [ ] AU6 Phase order breaks Spec Kit (clarify before specify): an
+- [x] AU6 (done 2026-12-22, `catalog-v2.md`, branch `feat/catalog-v2`) Phase order breaks Spec Kit (clarify before specify): an
   `after:` or `needs:` field per candidate. Plan: `catalog-v2.md`.
-- [ ] AU9 A brick that half-serves a phase (brainstorming covers
+- [x] AU9 (done 2026-12-22, same branch) A brick that half-serves a phase (brainstorming covers
   specify): a `covers:` field; resume reads it. Plan: `catalog-v2.md`.
 - [x] AU15 First reply: one header line for small and low risk; plain
   words when `explain_level` is junior; full R3 from medium. Prior art:
@@ -73,6 +73,8 @@ Wave 2 — less ceremony per task:
   short tiers reference and a resolver script so the catalog is not
   read. Prior art: Anthropic skill authoring best practices (scripts for
   deterministic work, load only what is needed). Plan: `catalog-v2.md` C2.
+  Half done 2026-12-22: the resolver (`tt_resolve.sh`, 2,350 bytes
+  against the catalog's 13,946); the short tiers reference is open.
 - [ ] AU18 Context-budget hook runs on every prompt and Stop (about
   0.7 s each on Windows, agent) and repeats its warning: one event, warn
   once per threshold crossing.

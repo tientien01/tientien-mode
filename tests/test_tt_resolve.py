@@ -1,0 +1,302 @@
+"""tt_resolve.sh: the catalog resolved for one profile and host (SPEC R10,
+P18; plan catalog-v2 C1, C2). Each case pairs what resolves with what is
+dropped and why, so the script proves both directions (R28)."""
+
+import subprocess
+from pathlib import Path
+
+import pytest
+from conftest import find_sh
+
+REPO = Path(__file__).resolve().parents[1]
+SKILL = REPO / "skills/tientien-mode"
+RESOLVE = SKILL / "scripts/tt_resolve.sh"
+
+CATALOG = """\
+# A trimmed catalog in the shipped shape.
+bricks:
+  alpha:
+    source: plugin
+    install: /plugin install alpha
+  beta:
+    source: repo
+capabilities:
+  clarify:
+    fallback: fallbacks/clarify/SKILL.md
+    candidates:
+      - {brick: alpha, kind: skill, use: "alpha:clarify", start: model, hosts: [h1]}
+      - {brick: beta, kind: skill, use: "beta-clarify", start: model, hosts: [h1], notes: "brick: gamma, use: \\"x\\""}
+  specify:
+    fallback: fallbacks/specify/SKILL.md
+    candidates:
+      - {brick: beta, kind: skill, use: "beta-specify", start: model, hosts: [h1]}
+  implement:
+    fallback: fallbacks/implement/SKILL.md
+    candidates:
+      - {brick: alpha, kind: skill, use: "alpha:tdd", start: model, hosts: [h1], when: {flag: change}}
+      - {brick: beta, start: model, hosts: [h1], chain: [{kind: skill, use: "beta-impl"}, {kind: skill, use: "beta-converge"}]}
+  review:
+    fallback: fallbacks/review/SKILL.md
+    runs: all
+    candidates:
+      - {brick: alpha, kind: agent, use: "alpha:py", start: model, hosts: [h1], when: {stack: python}}
+      - {brick: alpha, kind: agent, use: "alpha:code", start: model, hosts: [h1]}
+      - {brick: alpha, kind: agent, use: "alpha:far", start: model, hosts: [h2]}
+  session:
+    fallback: fallbacks/session/SKILL.md
+    candidates:
+      - {brick: alpha, kind: skill, use: "alpha:team-save", start: model, hosts: [h1], when: {mode: team}}
+  explain:
+    fallback: fallbacks/explain/SKILL.md
+    candidates: []
+
+helpers:
+  lookup:
+    - {brick: alpha, kind: agent, use: "alpha:lookup", start: model, hosts: [h1]}
+"""
+
+
+def _resolve(
+    tmp: Path, profile: str, *args: str, catalog: str = CATALOG, mode: str = ""
+) -> subprocess.CompletedProcess[str]:
+    (tmp / ".tientien" / "state").mkdir(parents=True, exist_ok=True)
+    (tmp / ".tientien" / "profile.yaml").write_text(
+        "schema: 1\ndone: x\n" + profile, encoding="utf-8"
+    )
+    if mode:
+        (tmp / ".tientien" / "state" / "mode").write_text(mode + "\n", "utf-8")
+    cat = tmp / "catalog.yaml"
+    cat.write_text(catalog, encoding="utf-8")
+    return subprocess.run(
+        [find_sh(), str(RESOLVE), "--root", str(tmp), "--catalog", str(cat), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+
+
+def _lines(tmp: Path, profile: str, *args: str, mode: str = "") -> dict[str, str]:
+    result = _resolve(tmp, profile, "--host", "h1", *args, mode=mode)
+    assert result.returncode == 0, result.stderr
+    out: dict[str, str] = {}
+    for line in result.stdout.splitlines():
+        if line and not line.startswith("#"):
+            cap, rest = line.split(": ", 1)
+            out[cap] = rest
+    return out
+
+
+def test_one_brick(tmp_path: Path) -> None:
+    got = _lines(tmp_path, "bricks: [alpha]\nstack: []\n")
+    assert got["clarify"] == (
+        "alpha:clarify; dropped: beta-clarify (brick beta not in bricks)"
+    )
+    # P18 / C1: the fallback line names what would serve it.
+    assert got["specify"] == (
+        "fallback fallbacks/specify/SKILL.md; "
+        "dropped: beta-specify (brick beta not in bricks)"
+    )
+    assert got["implement"] == (
+        "alpha:tdd [flag: change], else fallback fallbacks/implement/SKILL.md; "
+        "dropped: beta-impl -> beta-converge (brick beta not in bricks)"
+    )
+    assert got["explain"] == "fallback fallbacks/explain/SKILL.md"
+    assert "lookup" not in got  # helpers are not phases
+
+
+def test_install_line_is_named_for_a_missing_brick(tmp_path: Path) -> None:
+    got = _lines(tmp_path, "bricks: [beta]\n")
+    assert (
+        got["clarify"]
+        == "beta-clarify; dropped: alpha:clarify (brick alpha not in bricks)"
+    )
+    out = _resolve(tmp_path, "bricks: [beta]\n", "--host", "h1").stdout
+    assert (
+        out.splitlines()[-1]
+        == "# install alpha (the user runs it): /plugin install alpha"
+    )
+    assert out.count("/plugin install alpha") == 1
+    # beta has no install line, so nothing is printed for it when missing
+    out = _resolve(tmp_path, "bricks: [alpha]\n", "--host", "h1").stdout
+    assert "# install" not in out
+
+
+def test_first_brick_in_the_profile_wins(tmp_path: Path) -> None:
+    got = _lines(tmp_path, "bricks: [beta, alpha]\n")
+    assert got["clarify"] == (
+        "beta-clarify; dropped: alpha:clarify (brick alpha listed after beta)"
+    )
+    assert got["implement"] == (
+        "beta-impl -> beta-converge; dropped: alpha:tdd (brick alpha listed after beta)"
+    )
+
+
+def test_no_bricks(tmp_path: Path) -> None:
+    got = _lines(tmp_path, "bricks: []\n")
+    assert got["clarify"].startswith("fallback fallbacks/clarify/SKILL.md; dropped: ")
+    assert got["review"].startswith("fallback fallbacks/review/SKILL.md; dropped: ")
+
+
+@pytest.mark.parametrize(
+    ("stack", "review"),
+    [
+        (
+            "stack: [python]\n",
+            "all of alpha:py, alpha:code; dropped: alpha:far (not on h1)",
+        ),
+        (
+            "",  # init found no stack: the stack reviewer never resolves
+            (
+                "all of alpha:code; dropped: alpha:py (needs stack python), "
+                "alpha:far (not on h1)"
+            ),
+        ),
+    ],
+)
+def test_review_runs_every_match(tmp_path: Path, stack: str, review: str) -> None:
+    assert _lines(tmp_path, "bricks: [alpha]\n" + stack)["review"] == review
+
+
+def test_mode_from_the_state_file_beats_the_profile(tmp_path: Path) -> None:
+    profile = "bricks: [alpha]\nmode: solo\n"
+    solo = _lines(tmp_path, profile)
+    assert solo["session"] == (
+        "fallback fallbacks/session/SKILL.md; dropped: alpha:team-save (needs mode team)"
+    )
+    assert _lines(tmp_path, profile, mode="team")["session"] == "alpha:team-save"
+
+
+def test_override_wins(tmp_path: Path) -> None:
+    got = _lines(tmp_path, "bricks: [alpha]\noverrides: {specify: my-spec}\n")
+    assert got["specify"] == "my-spec (override)"
+
+
+def test_header_names_what_the_agent_still_checks(tmp_path: Path) -> None:
+    out = _resolve(tmp_path, "bricks: [alpha]\n", "--host", "h1").stdout
+    assert out.splitlines()[0].startswith("# host h1, mode solo, bricks alpha")
+    assert "listed in this session" in out.splitlines()[0]
+
+
+@pytest.mark.parametrize(
+    ("args", "profile"),
+    [((), "bricks: []\n"), (("--host", "h1"), None)],
+)
+def test_usage_errors(
+    tmp_path: Path, args: tuple[str, ...], profile: str | None
+) -> None:
+    if profile is None:
+        cat = tmp_path / "catalog.yaml"
+        cat.write_text(CATALOG, encoding="utf-8")
+        result = subprocess.run(
+            [
+                find_sh(),
+                str(RESOLVE),
+                "--root",
+                str(tmp_path),
+                "--catalog",
+                str(cat),
+                *args,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    else:
+        result = _resolve(tmp_path, profile, *args)
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert result.stderr.startswith("tt-resolve: ")
+
+
+def test_the_shipped_catalog_resolves(tmp_path: Path) -> None:
+    """The real catalog parses: every capability gets a line."""
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien" / "profile.yaml").write_text(
+        "schema: 1\ndone: x\nbricks: [ecc]\nstack: [python]\n", encoding="utf-8"
+    )
+    result = subprocess.run(
+        [find_sh(), str(RESOLVE), "--root", str(tmp_path), "--host", "claude-code"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    caps = [
+        ln.split(":", 1)[0]
+        for ln in result.stdout.splitlines()[1:]
+        if not ln.startswith("#")
+    ]
+    shipped = (SKILL / "catalog/bricks.yaml").read_text(encoding="utf-8")
+    section = shipped.split("\ncapabilities:\n", 1)[1].split("\nhelpers:\n", 1)[0]
+    expected = [
+        ln.strip().rstrip(":")
+        for ln in section.splitlines()
+        if ln.startswith("  ") and not ln.startswith("   ") and ln.strip().endswith(":")
+    ]
+    assert caps == expected
+    lines = dict(
+        ln.split(": ", 1)
+        for ln in result.stdout.splitlines()[1:]
+        if not ln.startswith("#")
+    )
+    assert lines["review"].startswith("all of ecc:python-reviewer, ecc:code-reviewer")
+    assert lines["specify"].startswith("fallback fallbacks/specify/SKILL.md; dropped: ")
+    assert "# install spec-kit (the user runs it): uvx " in result.stdout
+
+
+ORDERED = """\
+bricks:
+  alpha:
+    source: plugin
+  beta:
+    source: repo
+capabilities:
+  clarify:
+    fallback: fallbacks/clarify/SKILL.md
+    candidates:
+      - {brick: zeta, kind: skill, use: "z", start: model, hosts: [h1]}
+      - {brick: beta, kind: skill, use: "beta-ask", start: model, hosts: [h1], after: specify}
+      - {brick: alpha, kind: skill, use: "alpha:brainstorm", start: model, hosts: [h1], covers: [specify]}
+"""
+
+
+@pytest.mark.parametrize(
+    ("bricks", "clarify"),
+    [
+        (
+            "[beta, alpha]",
+            (
+                "beta-ask [after: specify], alpha:brainstorm [covers: specify]; "
+                "dropped: z (brick zeta not in bricks)"
+            ),
+        ),
+        (
+            "[beta]",
+            (
+                "beta-ask [after: specify], else fallback fallbacks/clarify/SKILL.md; "
+                "dropped: z (brick zeta not in bricks), "
+                "alpha:brainstorm (brick alpha not in bricks)"
+            ),
+        ),
+    ],
+)
+def test_after_and_covers(tmp_path: Path, bricks: str, clarify: str) -> None:
+    """AU6: a candidate that needs a phase first is conditional, so what
+    serves before that phase ran is named too; AU9: coverage is shown."""
+    result = _resolve(tmp_path, f"bricks: {bricks}\n", "--host", "h1", catalog=ORDERED)
+    assert result.stdout.splitlines()[1] == "clarify: " + clarify
+
+
+def test_the_map_a_pack_example_prints_what_the_doc_says(tmp_path: Path) -> None:
+    doc = (REPO / "docs/map-a-pack.md").read_text(encoding="utf-8")
+    example = doc.split("```yaml\n", 1)[1].split("```", 1)[0]
+    result = _resolve(
+        tmp_path,
+        "bricks: [acme]\nstack: [go]\n",
+        "--host",
+        "claude-code",
+        catalog=example,
+    )
+    for line in result.stdout.splitlines()[1:]:
+        assert f"`{line}`" in doc, line

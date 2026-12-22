@@ -6,6 +6,7 @@ Host specifics the portable files leave out. Read with
 - Invocation: installed as a plugin the skill is
   `/tientien-mode:tientien-mode`; copied into a project it is
   `/tientien-mode`. Hooks come from the plugin's `hooks/hooks.json`.
+- Resolver key: `sh scripts/tt_resolve.sh --host claude-code`.
 - Subagents: the Agent tool. A parallel writer gets
   `isolation: "worktree"`. When that is refused (on Windows git can resolve
   the worktree to another drive-letter case, `d:` vs `D:`), create the

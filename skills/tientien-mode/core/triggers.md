@@ -15,6 +15,7 @@ create nothing until the user says yes.
 | A number the user cares about (speed, accuracy, cost) | A measured baseline (`cap:improve-metric`) |
 | A second person committing to the repo | Team mode and `playbooks/join.md` for them |
 | One concept named two ways (in the spec, plan, code or the user's words) | A `GLOSSARY.md` line for it (SPEC R55) |
+| A phase ran on its fallback while a catalog candidate for it was dropped only because its brick is not installed or not in the profile's `bricks` | That candidate, by name, with the `install` line when the catalog has one (SPEC P18; never installed by the agent) |
 
 Declines: before suggesting, read `declined.md` in `.tientien/state/`. A
 suggestion already declined there for the same trigger and subject is

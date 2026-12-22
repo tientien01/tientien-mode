@@ -12,7 +12,8 @@ Save:
 1. In the active plan (the profile's `plans` folder; none for medium or
    large work → create it from `templates/plan.md`): tick finished tasks,
    add the Progress line with its evidence, log new Decisions and open
-   questions under Needs your input.
+   questions under Needs your input. A phase a candidate's `covers`
+   served gets `- [x] <phase>: served by <use>`.
 2. Write one "Next" line in Progress: the exact next step and the file it
    starts in.
 3. Uncommitted work: commit it per Gate 2 when the done command passes;
@@ -29,7 +30,8 @@ Resume:
    and a section alone does not make its phase done.
 3. Continue from the "Next" line; do not redo finished tasks. A plan
    without its Spec, Plan or Tasks section runs that phase first, before
-   any code, whatever the "Next" line says (the session state names it).
+   any code, whatever the "Next" line says (the session state names it),
+   unless Progress has `- [x] <phase>: served by <use>`.
 
 ## Done check
 

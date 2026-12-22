@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- ECC is pinned in the catalog (repository, commit 4adeee6, install,
+  adds), so it can be recommended (SPEC R32). `scripts/upstream_check.py`
+  (dev only, `gh api`) compares every pin with upstream: latest release,
+  commits past the pin, and catalog names missing at the head.
+  `docs/map-a-pack.md` gains a full example that a test runs through
+  `tt_resolve.sh`.
+- Catalog candidates may declare `after: <capability>` (spec-kit's
+  clarify now waits for a written spec) and `covers: [<capability>]`
+  (Superpowers brainstorming covers specify). `doctor.py` checks both
+  name real capabilities; `tt_resolve.sh` shows them; a Progress line
+  `- [x] <phase>: served by <use>` stops the session-state hook and the
+  resume steps from naming that phase again (SPEC R10).
+- `scripts/tt_resolve.sh --host <key>` prints the catalog resolved for
+  the profile: what serves each phase, the dropped candidates and why
+  (brick not in `bricks`, listed after the winner, host, stack, mode),
+  and one `# install` line per missing brick. The router runs it instead
+  of reading the catalog (2,350 bytes against 13,946 for this repo's
+  profile, measured). Reading the mode file now works on files without a
+  carriage return.
+- A fallback whose candidate was dropped only for a missing brick names
+  it (`core/triggers.md`; SPEC P18, R33 corrected).
 - The halt guard appends one line per ask to
   `.tientien/state/halt-asks.log` (UTC time, kind, branch; never the
   command, which may hold a token), ignored by git like `hook.log`; the

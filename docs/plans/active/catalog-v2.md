@@ -4,7 +4,9 @@ Date: 2026-12-19
 
 ## Status
 
-Active — backlog, not started; the user starts it. C1, C9–C12 stand on
+Active — first half opened 2026-12-22 (roadmap priority step 5): C1,
+C2, C9, C12, AU6 (`after:`), AU9 (`covers:`); C3–C8 and C11 wait for
+eval numbers. Was: backlog, not started. C1, C9–C12 stand on
 their own; C2–C8 follow decision
 [0001](../../decisions/0001-catalog-role.md) (option B, chosen by the
 user on 2026-12-19). Touches `SPEC.md` (P18, R10, R31, R32, R33), the catalog,
@@ -203,13 +205,13 @@ Rejected:
 
 ## Tasks
 
-- [ ] T001 Branch; Gate 1 with the `SPEC.md` wording for R10, R31, R32,
+- [x] T001 Branch; Gate 1 with the `SPEC.md` wording for R10, R31, R32,
   P18, R33 (decision 0001 = B, logged 2026-12-19).
-- [ ] T002 C1: router line, triggers row, SPEC R33 fix after the yes;
+- [x] T002 C1: router line, triggers row, SPEC R33 fix after the yes;
   test that a fallback reply names a candidate when one exists.
-- [ ] T003 C2: `tt_resolve.sh` with fixture tests (only ECC; ECC and
+- [x] T003 C2: `tt_resolve.sh` with fixture tests (only ECC; ECC and
   spec-kit; none; missing `stack`).
-- [ ] T004 C9, C10, C12.
+- [x] T004 C9, C12 (C10 done in `size-tier-v2.md` Z5).
 - [ ] T005 C3: card format, scan script, approval step in `plugins.md`;
   positive and negative scan tests (a skill with `git push`, one
   without).
@@ -246,6 +248,23 @@ Rejected:
 
 ## Decisions
 
+- 2026-12-22 (auto): C12's block-style YAML is dropped: `tt_resolve.sh`
+  (awk, R54) reads one candidate per line, so candidates stay flow-style
+  on one line; `map-a-pack.md` says so. Reverse by teaching the resolver
+  block style first.
+- 2026-12-22 (auto): ECC pinned at the installed commit 4adeee6 (main,
+  2026-11-20), not the v2.2.3 tag, which it is 2132 commits past
+  (measured with `gh api`): the evals ran on that commit.
+- 2026-12-22 (user): Gate 1 for the first half. SPEC wording: R33's
+  last sentence becomes "Every capability has its fallback file
+  (`doctor.py`)."; R10 gains `after: <capability>` (resolves only once
+  that phase ran for the task; before, the next candidate or the
+  fallback serves), `covers: [<capability>…]` (phases its output also
+  serves, skipped after it runs, Progress names who served them) and
+  `scripts/tt_resolve.sh` (prints the resolution and why each other
+  candidate was dropped; the first reply quotes it); P18's Enforced by
+  names `tt_resolve.sh`. Each lands with the step that builds it.
+
 - 2026-12-19 (user): record decision 0001 (proposed) and this plan,
   including C5 (evaluate skills and plugins in use against the fallback);
   not started.
@@ -271,7 +290,14 @@ Rejected:
 
 ## Progress
 
-- [ ] Gate 1 when the user opens this plan.
+- [x] Gate 1 (user, 2026-12-22): first-half wording approved ("ok
+  duyệt wording"); branch `feat/catalog-v2`.
+- [x] First half on `feat/catalog-v2` (2026-12-22), `bash scripts/check.sh`
+  green after each step (local): C1 06c5920, C2 a376064, AU6 and AU9
+  18bbd99, C9 and C12 97fdea9. `tt_resolve.sh` output for this repo's
+  profile: 2,350 bytes against 13,946 for the catalog (measured).
+- [ ] Next: PR for the first half (the user's HALT); then the second half
+  (T005–T008) waits for eval numbers (roadmap).
 
 ## Validation
 
