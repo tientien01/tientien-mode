@@ -4,8 +4,8 @@ Date: 2026-12-18
 
 ## Status
 
-Active — backlog, not started; the user starts it. Touches `SPEC.md` and
-`core/`, so Gate 1 when it opens. Size: medium by file count, large by
+Active — fixes K3, K4, K5 done 2026-12-22; K1, K2, K6 wait for the
+evals. Touches `SPEC.md` and `core/`, so Gate 1 when it opens. Size: medium by file count, large by
 the authority signal (R30). Can ship with v0.4.2 or on its own branch.
 
 ## Outcome
@@ -59,20 +59,30 @@ closed, each with the check or text that holds it:
   active); The Register 2026-04-13. Host terms such as `/clear` stay
   out of the portable core (R11, R40): the core says "start a fresh
   session from the plan", and the host adapter names the command.
-- K5: not checked yet where `ecc:save-session` writes (guess: under the
-  user's home, outside the repo).
+- K5 (measured 2026-12-22, ECC 4adeee6 in the plugin cache,
+  `commands/save-session.md` and `resume-session.md`): save writes
+  `~/.claude/session-data/YYYY-MM-DD-<id>-session.tmp`; resume reads the
+  newest file there (legacy `~/.claude/sessions/`). Outside the repo, so
+  it breaks P7 (roadmap AU19).
 
 ## Tasks
 
-- [ ] T001 Branch from the default branch (or the v0.4.2 branch).
-- [ ] T002 K5: read `ecc:save-session` at the installed version; record
+- [x] T001 Branch `fix/core-text-fixes` (on `chore/after-pr16`, which
+  only untracks a personal log and refreshes two Next lines).
+- [x] T002 K5: read `ecc:save-session` at the installed version; record
   where it writes; change `catalog/bricks.yaml` only if it breaks P7.
+  It does: both ECC `session` candidates removed; `doctor.py`
+  `session_problems` with a positive and a negative test (R28).
 - [ ] T003 K1: `SPEC.md` P21 row, `docs/decisions/log.md` entry, the two
   fallbacks; `GLOSSARY.md` line if a bold term is added.
 - [ ] T004 K2, K3, K6: `core/principles.md` lines (router stays ≤ 100
   lines); K6's host commands in `adapters/hosts/<host>.md`.
-- [ ] T005 K4: `fallbacks/clarify/SKILL.md` step 6.
-- [ ] T006 `bash scripts/check.sh`; CHANGELOG line.
+- [x] T005 K4: `fallbacks/clarify/SKILL.md` step 6.
+- [x] K3 alone of T004 (2026-12-22): one line in `core/principles.md`.
+  K2 and K6 stay in T004, K1 in T003: they add rules, so after the
+  evals (roadmap priority step 6).
+- [x] T006 `bash scripts/check.sh`; CHANGELOG line (2026-12-22, local:
+  383 passed, `tt-doctor: ok`).
 
 ## Decisions
 
@@ -95,7 +105,10 @@ closed, each with the check or text that holds it:
 
 ## Progress
 
-- [ ] Gate 1 when the user opens this plan.
+- [x] Gate 1 (user, 2026-12-22): "ok làm dọn dẹp rồi core-text-fixes
+  luôn đi", on the proposed scope K3, K4, K5 (AU19) only.
+- [ ] Next: K1, K2, K6 after the eval numbers (T003, T004); this plan
+  stays active until then.
 
 ## Result
 

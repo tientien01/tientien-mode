@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Save and resume no longer go through ECC: `ecc:save-session` and
+  `ecc:resume-session` keep state in `~/.claude/session-data/`, outside
+  the repo (P7), so `cap:session` resolves to its fallback (the active
+  plan). `doctor.py` fails a `session` candidate whose brick's
+  `adds.files` lies outside the repo. `core/principles.md` says the
+  skill's `SPEC R…`, `P…`, `S…`, `W…` IDs never mean the project's own;
+  the clarify fallback names where answers go for each size, the large
+  feature's `spec.md` included.
 - ECC is pinned in the catalog (repository, commit 4adeee6, install,
   adds), so it can be recommended (SPEC R32). `scripts/upstream_check.py`
   (dev only, `gh api`) compares every pin with upstream: latest release,

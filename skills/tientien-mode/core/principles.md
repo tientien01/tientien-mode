@@ -31,6 +31,9 @@ Rules that hold for every task, whatever the route. "Profile" means
   (`Last amended`) and the milestones it touches; edit only after the
   user's yes, then run `cap:analyze` on those milestones' specs. Never
   edit the authority silently.
+- IDs in this skill (`SPEC R…`, `P…`, `S…`, `W…`) cite tientien-mode's own
+  spec, never the project's `SPEC.md`; a project ID (`FR-001`, `US1`) is
+  never read as one of them.
 - Work that spans sessions gets one file in the profile's `plans` folder from
   plan template (`SKILL.md`, Start). A lasting decision goes in the `decisions` folder.
 - Never read `.env*` or credentials. Follow the profile's `tooling` rules.

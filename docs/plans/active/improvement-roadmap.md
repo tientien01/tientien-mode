@@ -86,8 +86,9 @@ Wave 2 — less ceremony per task:
   plan among many: gate outcomes (approved, changes requested,
   rejected, withdrawn) and `.tientien/state/current`. Prior art: GSD
   `STATE.md`; KEP status field (guess).
-- [ ] AU19 ECC resume reads state outside the repo (P7): resume reads
+- [x] AU19 ECC resume reads state outside the repo (P7): resume reads
   the plan's Progress only. Plan: `core-text-fixes.md` K5, widened.
+  Done 2026-12-22: ECC `session` candidates removed, `doctor.py` check.
 
 Wave 3 — onboarding:
 
@@ -311,8 +312,10 @@ before rules change, so their baseline is not mixed.
   untracked again 2026-12-22.
 - [x] Step 5 done 2026-12-22: `catalog-v2.md` first half, PR #16 merged,
   CI on `main` green.
-- [ ] Next: priority step 6, `core-text-fixes.md` K3, K4, K5 (AU19);
-  Q-E revisit on 2026-12-29 from `halt-asks.log`.
+- [x] Step 6 fixes done 2026-12-22 on `fix/core-text-fixes`: K3, K4,
+  K5 (AU19); K1, K2, K6 wait for the evals.
+- [ ] Next: priority step 7, `modes-v2.md` M1 (AU10) and M3 (Gate 1
+  with its Q1–Q3); Q-E revisit on 2026-12-29 from `halt-asks.log`.
 
 ## Result
 
