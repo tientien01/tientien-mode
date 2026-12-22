@@ -149,6 +149,24 @@ def test_runtime_subcommand(tmp_path: Path) -> None:
     assert _run(tmp_path, "runtime", "scout", "codex").stdout == "\n"  # no entry
 
 
+def test_a_role_left_out_runs_as_lead(tmp_path: Path) -> None:
+    """profile-v2 PV5: `roles` may list only the roles that differ from lead."""
+    _fixture(tmp_path, {"skeptic": "run-only"}, "roles:\n  lead: claude-opus@high\n")
+    assert _run(tmp_path, "runtime", "skeptic", "claude").stdout == "opus high\n"
+    assert _run(tmp_path, "runtime", "skeptic", "codex").stdout == "\n"
+
+
+def test_a_listed_role_keeps_its_own_runtime(tmp_path: Path) -> None:
+    """The long form is unchanged: a listed role never borrows lead's entry."""
+    _fixture(
+        tmp_path,
+        {"skeptic": "run-only"},
+        "roles:\n  lead: claude-opus\n  skeptic: codex:gpt-x\n",
+    )
+    assert _run(tmp_path, "runtime", "skeptic", "codex").stdout == "gpt-x -\n"
+    assert _run(tmp_path, "runtime", "skeptic", "claude").stdout == "\n"
+
+
 def test_no_front_matter_is_one_line(tmp_path: Path) -> None:
     skill = _fixture(tmp_path, {"scout": "read-only"}, "roles: {}\n")
     (skill / "roles" / "scout.md").write_text("Just text.\n", encoding="utf-8")

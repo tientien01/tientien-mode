@@ -8,7 +8,8 @@ until the experiments below are measured.
 
 ## Roles (team mode)
 
-The profile's `roles` maps each role to a runtime. In solo mode the main
+The profile's `roles` maps each role to a runtime; a role it leaves out
+runs as `lead`. In solo mode the main
 thread plays every role except Scout; read-only review candidates the
 catalog resolves still run, and the report labels them "same model, fresh
 context" (SPEC R18).

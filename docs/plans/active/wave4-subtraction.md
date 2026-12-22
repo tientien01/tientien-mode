@@ -171,7 +171,7 @@ any new rule, a release.
   references; ask Q-C (S1–S21); check.
 - [x] T007 PV1, PV7: template, this repo's profile, `tt_check.sh` test
   both ways; check.
-- [ ] T008 PV5: tests first (missing role → `lead`'s runtime; long form
+- [x] T008 PV5: tests first (missing role → `lead`'s runtime; long form
   unchanged), `gen_roles.sh`, template, `agents.md` line; check.
 - [ ] T009 `GLOSSARY.md` line for backlog; CHANGELOG; roadmap Progress
   ticks AU20–AU23; `profile-v2.md` to backlog with what is left; Result.
@@ -262,3 +262,7 @@ any new rule, a release.
   template; `specs`, `stack` missing here), pass now. `stack: [python]` is
   what init writes for `pyproject.toml`; effect: `ecc:python-reviewer`
   now matches the review phase in this repo (catalog line 206).
+- [x] T008 PV5: `test_a_role_left_out_runs_as_lead` failed first, passes
+  now; the long form keeps its own runtime (test); template `roles` is
+  `lead` plus one commented example. U2 of `profile-v2.md` (should
+  `roles` be personal): not touched, it belongs to PV2.

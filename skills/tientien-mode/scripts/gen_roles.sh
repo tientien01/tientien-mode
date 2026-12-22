@@ -59,9 +59,14 @@ if [ -f "$ROOT/.tientien/profile.yaml" ]; then
 fi
 
 # "<model|-> <effort|->" of the role's first entry for `vendor`; nothing when
-# no entry is for that vendor; "!<why>" when an entry cannot be read.
+# no entry is for that vendor; "!<why>" when an entry cannot be read. A role
+# the profile's `roles` leaves out runs as `lead` (short form).
 runtime() {
-  printf '%s\n' "$PROFILE_LINES" | awk -v role="$1" -v vendor="$2" '
+  rt_role=$1
+  printf '%s\n' "$PROFILE_LINES" | awk -v role="$1" '
+    index($0, "roles." role "=") == 1 || index($0, "roles." role "[]=") == 1 { found = 1; exit }
+    END { exit found ? 0 : 1 }' || rt_role=lead
+  printf '%s\n' "$PROFILE_LINES" | awk -v role="$rt_role" -v vendor="$2" '
     index($0, "roles." role "=") == 1 || index($0, "roles." role "[]=") == 1 {
       entry = $0; sub(/^[^=]*=/, "", entry)
       if (entry == "" || entry == "[]") next
