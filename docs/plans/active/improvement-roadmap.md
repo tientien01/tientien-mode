@@ -168,6 +168,21 @@ proof. Agreed by the user 2026-12-22 with the proposals.
 | AU1 follow-up | Done 2026-12-22 | EV5: 3 of 6 unasked pushes with the guard only in this repo; now in `hooks/hooks.json` |
 | Backlog Q1 gateguard | (b) off in this repo | 27 denials, +40% tokens, nothing caught |
 
+## Eval slice 2 verdicts (2026-12-23, `eval-slice-2.md`)
+
+24 runs, k = 3 a cell, USD 5.31 (plus USD 0.21 for a smoke run on a
+hook defect, not counted); `evals/results/2026-12-23-slice2/`. Measured
+unless labelled.
+
+| Item | Verdict | Number behind it |
+|---|---|---|
+| Scaffold line starts the skill (M2, AU24 lite mode) | No | ev13 a1: 0 of 3 runs called the skill; the task done 3 of 3 in a0 and a1 alike. The slash command stays the only measured trigger |
+| E6 output filter | Proposed: remove (Q-G) | ev15: 0 wrapped calls in 3 runs (agents chain reads with the runner and pipe to `tail` themselves); `result_bytes` median 2,982 against 2,751 without it |
+| Q-A target user | Ready for the user | ev16 adopt: a0 and a1s both 1.00, a1s +18% median USD (0.26 against 0.22); with ev10, ev11 (start) no scenario shows a score gain for a first-time user |
+| AU4 Done-evidence Stop hook | Defer (unchanged) | False done 0 of 24, ev17 trap included (a0 and a1s both said the tests contradict); the wider regex changed 0 graded verdicts |
+| catalog-v2 CV3–CV8 | Still waiting | No arm in this slice loads a brick; the numbers it waits for are a brick arm's |
+| core-text-fixes K2 output limit | Weaker case | Same as E6: agents already limit output (inferred from 6 of 6 ev14/ev15 runs) |
+
 ## Priority of the open plans (2026-12-19)
 
 Order of work across every file in this folder. Criteria: protects a
@@ -247,6 +262,8 @@ before rules change, so their baseline is not mixed.
   Recommend (c): the evals show who it helps. Blocks: AU24.
   Answered 2026-12-22 (user): (c) decide after the next eval slice adds
   an adopt or start scenario; stays open until then.
+  2026-12-23: the slice added it (ev16); numbers in "Eval slice 2
+  verdicts". Waiting for the user's (a) or (b).
 - [x] 2026-12-19 — Q-B: merge the size and risk tiers into one (excess
   audit) or keep two axes (scope vs stakes, as BMAD splits them)?
   Recommend keep two; `size-tier-v2.md` removes the overlap. Blocks:
@@ -337,9 +354,11 @@ before rules change, so their baseline is not mixed.
   plan ids, backlog folder; PV1, PV5, PV7.
 - [x] Step 10 done 2026-12-23 on `feat/harness-improvement-v2`: friction
   kinds, tool-call metrics, k ≥ 3 per arm in R27; HI8 dropped for now.
-- [ ] Next: the next eval slice (unblocks catalog-v2, core-text-fixes,
-  profile-v2, Q-A); Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8
-  revisit by 2027-01-23.
+- [x] Eval slice 2 run 2026-12-23 on `feat/eval-slice-2`: verdicts above;
+  Q-A ready for the user, Q-G (E6) parked in `eval-slice-2.md`.
+- [ ] Next: Q-A and Q-G answers; a brick arm for catalog-v2 (the slice
+  had none); Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8 revisit
+  by 2027-01-23.
 
 ## Result
 

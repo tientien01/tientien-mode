@@ -51,10 +51,10 @@ k = 3 runs per cell (R27):
 - [x] T002 Wider false-done regex, `result_bytes` metric; proofs in
   `tests/test_evals.py`.
 - [x] T003 Scenarios ev13–ev17; each setup run once by hand.
-- [ ] T004 Runs: ev13 a0,a1; ev14, ev15 a0; ev16, ev17 a0,a1s; k = 3
+- [x] T004 Runs: ev13 a0,a1; ev14, ev15 a0; ev16, ev17 a0,a1s; k = 3
   (24 runs). `runs.jsonl` to `evals/results/2026-12-23-slice2/`.
-- [ ] T005 Verdicts in the roadmap's Eval verdict table; unblock or
-  close what the numbers decide (catalog-v2, core-text-fixes, Q-A).
+- [x] T005 Verdicts in the roadmap's "Eval slice 2 verdicts"; Q-A and
+  Q-G to the user.
 
 ## Risks And Recovery
 
@@ -70,15 +70,40 @@ k = 3 runs per cell (R27):
 - 2026-12-23 (auto): E6 measured on ev14/ev15, not EV2/EV3 (Context).
 - 2026-12-23 (auto): E6 runs on arm a0 only; the hook does not depend on
   the plugin, so a1 would add cost without a new question.
+- 2026-12-23 (auto): the smoke run (ev15 a0, USD 0.21) found the hook
+  wrapping `cat file; pytest`, which cut the file being read, and bare
+  "assert" counting quoted source lines (391 of 1,249). Fixed in d885166
+  before the 24 runs; the smoke run is kept apart
+  (`smoke-buggy-hook.jsonl` in the run folder), not graded with them.
+- 2026-12-23 (auto): ev16's `tree_clean` failed 2 of 3 a0 runs on
+  `__pycache__/` only, written by running the tests, which adopt step 2
+  asks for. The check now ignores `__pycache__`; the six ev16 runs were
+  regraded on their kept repos (a0 0.75, 0.75, 1.00 became 1.00 x 3).
 
 ## Needs your input
 
-(none)
+- [ ] 2026-12-23 — Q-G: what to do with the E6 output filter hook.
+  Measured: 0 wrapped calls in 3 ev15 runs; agents put the runner in a
+  chain with reads (`cat ...; pytest | tail`), which the hook must not
+  wrap, and cut output with `tail` themselves; ev15 also ran the done
+  command after the last edit 0 of 3 times against 2 of 3 in ev14
+  (inferred: the visible hook in `.claude/settings.json` steered them).
+  Options: (a) remove the hook, its tests and ev15, keep ev14 as a
+  noisy-suite scenario; (b) keep it unregistered for a later host or
+  scenario; (c) widen it to chains (cut only the runner's part), a new
+  design and a new arm. Recommend (a): no number for it, and unused code
+  is reading cost (P16, subtract before adding). Blocks: closing this
+  plan.
 
 ## Progress
 
 - [x] T001–T003 2026-12-23 on `feat/eval-slice-2`.
-- [ ] Next: T004.
+- [x] T004–T005 2026-12-23: 24 runs, USD 5.31, 0 errors or limits.
+- [ ] Next: Q-G; then move this plan to `completed/`.
 
 ## Result
+
+Pending Q-G. Numbers: the roadmap's "Eval slice 2 verdicts"; per run:
+`evals/results/2026-12-23-slice2/runs.jsonl`; transcripts and repos
+outside the repo (`<home>/tt-evals/2026-12-23-slice2/`, personal).
 
