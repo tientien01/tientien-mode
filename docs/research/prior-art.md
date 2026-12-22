@@ -440,3 +440,84 @@ Decision (T003, auto): our own runner — `claude -p` with stream-json in
 throwaway repos, graded by `scripts/evals.py` — is the only option that
 reruns the done command, reads bare-remote refs and records tokens and
 turns per run, with no Docker or WSL2.
+
+## 4.7 Model and effort per kind of work
+
+Read 2026-12-22 after the user saw every subagent run on the main
+session's model. Labels as in 4.6; `searched` = seen only in search
+results or a mirror, not in the source. Nothing was installed or run.
+
+**Claude Code** (docs code.claude.com/docs/en/sub-agents and
+model-config, read 2026-12-22, no page date):
+
+- Subagent model (verified): `sonnet`, `opus`, `haiku`, `fable`, a full
+  model ID, or `inherit`. Order: the Agent call's `model` parameter
+  (alias only), then the agent file's `model`, then
+  `CLAUDE_CODE_SUBAGENT_MODEL`, then the parent's model. Omitted
+  everywhere, a subagent runs on the parent's model.
+- Built-in Explore and Plan run on the parent's model;
+  `CLAUDE_CODE_SUBAGENT_MODEL` alone does not move them (verified). A
+  project agent named `Explore` replaces the built-in and keeps its own
+  `model`, e.g. `haiku` (verified).
+- Effort (verified): `low`, `medium`, `high`, `xhigh`, `max`, by model;
+  an agent file's `effort` field and a per-call `effort` parameter;
+  `CLAUDE_CODE_EFFORT_LEVEL` wins over both. Per-level advice and the
+  `medium` default for Opus 5.5 come from a summary of the page, not the
+  raw text (inferred): `low` for a rename or a first sketch, `medium`
+  for scoped daily work, `high` for a bug in existing code, `max`
+  "prone to overthinking".
+- Aliases (verified): `opus` "the recommended starting point for most
+  coding"; `sonnet` "lighter, well-scoped tasks"; `haiku` "simple
+  tasks"; `fable` "hardest and longest-running tasks"; `opusplan` plans
+  on Opus and executes on Sonnet.
+- Anthropic blog "Choosing a Claude model and effort level in Claude
+  Code" (2026-07-07, verified): smaller models for routine work, larger
+  for "subtle bugs, unfamiliar domains, or architecture decisions";
+  "for most tasks you should use the model's default effort level";
+  diagnose "did it not try hard enough, or did it not know enough?"
+  (effort vs model). Its "roughly 7x more tokens" at high effort is one
+  illustration, not a benchmark. No per-role or subagent table.
+
+**pstack** 0.9.188 (`models.json`, `skills/poteto-mode/SKILL.md`, read
+from the local plugin cache, verified):
+
+- Tiers, not names: `default` opus, `worker` sonnet, `strongest` fable,
+  `panel` of four; roles map to tiers (feature and refactor `worker`;
+  bug, perf, judgment `default`); a per-user sheet overrides a role,
+  `inherit-parent` omits the model.
+- Effort: start from the role's level; one step up for the hardest work,
+  one down for judgment, two or more down for routine work; nothing
+  above `xhigh` unless the sheet says so. `strongest` only when the user
+  names it or two `xhigh` runs on the role's model failed their check.
+
+**ECC** 2.2.3 (agent frontmatter, `rules/common/performance.md`, local
+cache, verified): of 72 agents, 6 `haiku` (docs-lookup, doc-updater,
+comment-analyzer, conversation-analyzer, opensource-forker,
+opensource-packager), 62 `sonnet`
+(builders, reviewers, resolvers), 4 `opus` (architect, planner,
+spec-miner, healthcare-reviewer). Its README suggests
+`CLAUDE_CODE_SUBAGENT_MODEL=haiku` and effort `medium`; the rule text
+calls Haiku "90% of Sonnet capability" with no source (inferred: a
+claim, not a measurement).
+
+**GSD** (gsd-build/get-shit-done, `references/model-profiles.md` on
+`main`, read 2026-12-22, verified): profiles `quality`, `balanced`
+(default), `budget`, plus `inherit` for other providers. Balanced:
+planner opus; executor, debugger, researchers, verifiers sonnet;
+codebase mapper haiku. Budget moves research and verification to
+haiku. Its reason for keeping verifiers off haiku in balanced: "Haiku
+may miss subtle gaps". The `inherit` note conflicts with its own table.
+
+**Others** (searched): Aider's weak model (commit messages, history
+summaries) and architect/editor pair; claude-code-router routes
+`background`, `think`, `longContext` to different models;
+oh-my-opencode gives each agent (Explore, Librarian, Oracle) its own
+model and a fallback chain.
+
+Common ground (inferred from the above): roles map to abstract tiers
+and one file maps tiers to models; the cheapest tier does read-only
+work only; review and verification stay at least at the middle tier;
+the top tier is reached on a failure signal, not on a feeling of
+difficulty. None of these projects publishes a measured quality loss
+for the cheaper tier, so for tientien-mode it is experiment X3 in
+`docs/plans/active/improvement-roadmap.md`, not a rule yet.

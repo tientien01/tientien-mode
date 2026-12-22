@@ -125,6 +125,11 @@ Wave 5 — after the wave 1 evals:
   (`codex-acceptance.md`).
 - [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
   kind; X2 result decides the lean medium fallback.
+- [ ] X3 result decides model and effort tiers per role: a tier table
+  (`quick`, `standard`, `deep`, with an effort step) in
+  `references/agents.md`, tier-to-alias in the host adapter (R11, R40),
+  `gen_roles.sh` taking a tier, and a rule to raise the tier only after
+  two failed checks. Dropped if the cheaper tier loses score.
 
 ## Priority of the open plans (2026-12-19)
 
@@ -170,6 +175,15 @@ before rules change, so their baseline is not mixed.
 - X2. Medium work: today's fallbacks (specify, plan, tasks as separate
   passes) against one pass writing spec, plan and tasks in one file.
   Measure tokens, turns, and whether verify still finds each scenario.
+- X3 (parked 2026-12-22, user). Model and effort by role: every
+  subagent today runs on the main session's model (the profile's
+  `claude` gives `model: inherit`; nothing sets the Agent call's
+  `model`). Arms: Scout on a `quick` tier against `inherit` on EV1, and
+  Reviewer on a `standard` tier against `inherit` on a frozen diff
+  (`references/agents.md` experiment R). Measure score, tokens, cost,
+  findings missed. Prior art: `docs/research/prior-art.md` 4.7 (pstack
+  tiers, GSD profiles, ECC per-agent models, Claude Code docs). Starts
+  after T008 of `v0.5-evals.md`.
 
 ## Decisions
 
@@ -180,6 +194,8 @@ before rules change, so their baseline is not mixed.
   merging capabilities (no: keep them as plug points, make the medium
   fallback lean, X2), a whole-W1 pack flow (experiment X1, not a
   decision), merging size and risk tiers (Q-B).
+- 2026-12-22 (user): model and effort per role recorded as experiment
+  X3, parked until the eval numbers; prior art in `prior-art.md` 4.7.
 
 ## Needs your input
 
