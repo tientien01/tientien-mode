@@ -38,5 +38,10 @@ Runs only when the user asks to improve the harness. Always Gate 1.
    proof (a correct case passes) and a negative proof (the past mistake
    fails), and the failure message names the rule and its source (for
    example `SPEC R8: commit on the default branch (friction 2026-12-10)`).
-   Then report `pending fresh rerun`; never claim the harness improved
-   without a rerun in a fresh session.
+   Then run the done command and the hook tests: red → revert the change's
+   commit and report it as `remove`. Green → report `pending fresh
+   rerun`, then measure: k ≥ 3 fresh runs on the old harness (the commit
+   before the change) and k ≥ 3 on the new, same scenario and model, as
+   counts ("3 of 3 vs 0 of 3") with tokens and turns as mean and spread.
+   Mark `keep` only from those runs; fewer runs, it stays `pending fresh
+   rerun`. Never claim the harness improved without them.

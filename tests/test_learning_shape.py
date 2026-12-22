@@ -133,3 +133,22 @@ def test_triage_counts_metrics_and_groups_by_kind() -> None:
 def test_negative_proof_triage_without_kinds_fails() -> None:
     text = HARNESS.read_text(encoding="utf-8").replace("by kind", "by date")
     assert missing(text, HI1) == ["by kind"]
+
+
+HI3_HI4 = [
+    "k ≥ 3",
+    "old harness",
+    "same scenario and model",
+    "mean and spread",
+    "stays `pending",
+    "revert",
+]
+HARNESS_SPEC = Path(__file__).resolve().parents[1] / "docs/spec/harness.md"
+
+
+@pytest.mark.parametrize("path", [HARNESS, HARNESS_SPEC])
+def test_keep_needs_repeated_runs_and_a_green_regression(path: Path) -> None:
+    """harness-improvement-v2 HI3, HI4 (SPEC R27): `keep` needs k ≥ 3 runs
+    per arm against the old harness; a red regression is reverted."""
+    gaps = missing(path.read_text(encoding="utf-8"), HI3_HI4)
+    assert gaps == [], f"SPEC R27: {path.name} lacks {gaps}"

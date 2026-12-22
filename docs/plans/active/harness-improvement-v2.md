@@ -198,7 +198,7 @@ Rejected:
 - [x] T003 HI2: kind list in `templates/friction.md` and SPEC R24.
 - [x] T004 HI1: playbook step 1 and the adapter's transcript note; this
   repo's metrics script if kept.
-- [ ] T005 HI3, HI4: SPEC R27 and playbook step 4; tests first in
+- [x] T005 HI3, HI4: SPEC R27 and playbook step 4; tests first in
   `tests/test_learning_shape.py`.
 - [ ] T006 HI5: adapter line.
 - [x] T006a HI7: the four detectors in this repo's metrics script (Q2),
@@ -295,6 +295,10 @@ Rejected:
   it, not by a first run. Real run corrected the baseline (above) and
   raised Q5. Playbook step 1 counts and groups by kind; the adapter
   holds the counting rules (dedupe by id, denials apart).
+- [x] T005 HI3, HI4: R27 (`docs/spec/harness.md`) and playbook step 4:
+  `keep` needs k ≥ 3 runs per arm against the old harness; a red done
+  command or hook test reverts the change. Shape tests failed first (2),
+  pass now.
 
 ## Validation
 

@@ -267,3 +267,10 @@ a requirement also changes `SPEC.md` in the same commit.
 - 2026-12-22 (user): Q-C of the roadmap: keep the S1–S21 ids. After
   AU20 they live in one table (`references/work-types.md`) and collide
   with no other id. Answer: "giữ S1–S21".
+- 2026-12-22 (user): harness improvement v2 (`docs/plans/active/harness-improvement-v2.md`,
+  Gate 1). R24: the friction signal is one kind from a fixed list;
+  session start counts unreviewed lines per kind. R27: `keep` needs
+  k ≥ 3 fresh runs on the old harness and k ≥ 3 on the new, same
+  scenario and model; a change that turns the done command or a hook test
+  red is reverted and reported as remove. Answer: "duyệt plan, chọn theo
+  khuyến nghị của bạn cho cả hai câu".
