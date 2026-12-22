@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Harness improvement measures before it changes (HI1–HI5, HI7): a
+  friction line's signal is one of nine kinds and session start counts
+  the unreviewed lines per kind; the playbook's triage counts tool-call
+  metrics per session (failures by tool, hook denials, big results,
+  re-reads, repeated identical failures) and skips the red step of
+  test-first work; a change is marked keep only after k ≥ 3 runs on the
+  old harness and k ≥ 3 on the new, and a change that turns a check red
+  is reverted. This repo's `scripts/tool_metrics.py` counts them from
+  Claude Code transcripts, deduplicating repeated blocks.
+
 - Less to read in this repo (wave 4, AU20–AU23): `SPEC.md` is a 204-line
   index (was 827); its section 6 lives by area in `docs/spec/` with the
   same section numbers and ids; acceptance lists of shipped versions sit

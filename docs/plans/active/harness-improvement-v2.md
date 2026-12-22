@@ -206,7 +206,7 @@ Rejected:
 - [ ] T006b (PARKed 2026-12-22, Q5) HI8: hook script and tests (repeat failure, re-read, and a
   negative case where a retry follows an edit); this repo's
   `.claude/settings.json` first.
-- [ ] T007 `bash scripts/check.sh`; CHANGELOG line.
+- [x] T007 `bash scripts/check.sh`; CHANGELOG line.
 - [ ] T008 (PARKed 2026-12-22, Q5) Dogfood: one harness-improvement run on this repo with HI1–HI4,
   its report kept in this plan's Result.
 
