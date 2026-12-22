@@ -199,3 +199,12 @@ a requirement also changes `SPEC.md` in the same commit.
   guard only in this repo's settings. Same answer: gateguard off in this
   repo (backlog Q1 (b)), close v0.5 with T009 and T010. Answer: "đồng ý
   với các đề xuất của bạn (dừng lại ở việc đóng v0.5 thôi)".
+- 2026-12-22 (user): size tier v2 passes Gate 1 with the wording in
+  `docs/plans/active/size-tier-v2.md` (Proposed wording): R30 by scope
+  only, authority and security-sensitive work keep Gate 1 and a high
+  risk tier, size and risk decide which bricks start; R41 artifacts by
+  signal; R50 lean plan template; R3 first reply by size (one line for
+  small and low risk, no header for a one-step answer, plain words for
+  junior). Q5 (b), Q6 (a) AU17 stays in `catalog-v2.md`, Q7 (a) eval
+  rerun EV0 and EV3, Q8 (a) a v0.6 row for this plan only. Answer:
+  "duyệt wording, chọn theo đề xuất của bạn hết".

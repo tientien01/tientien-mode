@@ -4,8 +4,9 @@ Date: 2026-12-19
 
 ## Status
 
-Active — opened 2026-12-22 (user: "mở plan tiếp theo"), waiting for
-Gate 1 (the `SPEC.md` wording under Proposed wording, and Q5–Q8).
+Active — opened 2026-12-22 (user: "mở plan tiếp theo"); Gate 1 passed
+2026-12-22 (user): Proposed wording as written, Q5 (b), Q6 (a), Q7 (a),
+Q8 (a); `SPEC.md` section 7 row v0.6.
 Branch `feat/size-tier-v2`, stacked on `chore/close-v0.5` until that
 merges. Approved in direction 2026-12-19 (user); wave 2 of
 `improvement-roadmap.md` (AU7, AU8, AU15), first in wave 2 by the
@@ -145,7 +146,7 @@ from it.
 
 ## Tasks
 
-- [ ] T001 Branch from the default branch.
+- [x] T001 Branch `feat/size-tier-v2` (stacked on `chore/close-v0.5`).
 - [ ] T002 `docs/research/prior-art.md`: the 2026-12-19 reading above,
   with dates and the verified/unverified label per source.
 - [ ] T003 Test first (R28, positive and negative proof):
@@ -224,7 +225,7 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
   review only. Recommend (a): the clash is in the size rule itself, and
   GSD's `fast` ("no subagents, no planning overhead") shows the shape.
   Blocks: T004.
-- [ ] 2026-12-22 — Q5: the first reply's form (Z6, AU15). Options:
+- [x] 2026-12-22 — Q5: the first reply's form (Z6, AU15). Options:
   (a) as the roadmap wrote it: one line for small and low risk, full R3
   from medium, plain words for junior; (b) (a) plus no header at all for
   a one-step answer (one read or listing, no file changed); (c) no
@@ -232,7 +233,8 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
   Recommend (b): EV0 is that case and showed the header in 6 of 6 runs;
   (c) loses the line that lets the user catch a wrong route or tier
   before work starts. Blocks: T006a.
-- [ ] 2026-12-22 — Q6: AU17 (tokens read before the first reply, about
+  Answered 2026-12-22 (user): Q5 (b), "chọn theo đề xuất của bạn hết".
+- [x] 2026-12-22 — Q6: AU17 (tokens read before the first reply, about
   11.7k, a resolver script so the catalog is not read) is planned in
   `catalog-v2.md` C2. Options: (a) leave it there, as the next plan
   after this one; (b) pull C2 into this plan. Recommend (a): this plan
@@ -240,7 +242,8 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
   path the router reads and has its own Gate 1 questions; one plan open
   at a time keeps the eval able to say which change moved the numbers.
   Blocks: nothing.
-- [ ] 2026-12-22 — Q7: eval rerun after this plan (T010). Options:
+  Answered 2026-12-22 (user): Q6 (a), "chọn theo đề xuất của bạn hết".
+- [x] 2026-12-22 — Q7: eval rerun after this plan (T010). Options:
   (a) EV0 and EV3, arm a1s-ggoff, k = 3: 6 runs, about USD 2.3 at the
   v0.5 a1s mean of USD 0.38 a run; EV0 shows the header change, EV3
   shows medium work still keeps its promises with the lean plan file;
@@ -249,7 +252,8 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
   C2 measures both. Recommend (a): cheap, and it covers the two
   scenarios this plan can change; EV2, EV4, EV5 touch nothing here.
   Blocks: T010.
-- [ ] 2026-12-22 — Q8: `SPEC.md` section 7 has no milestone after v0.5,
+  Answered 2026-12-22 (user): Q7 (a), "chọn theo đề xuất của bạn hết".
+- [x] 2026-12-22 — Q8: `SPEC.md` section 7 has no milestone after v0.5,
   so what-next has nothing to point at. Options: (a) add a v0.6 row for
   this plan only ("Less ceremony: size tier by scope, artifacts by
   signal, lean plan file, size and risk gate the bricks, lean first
@@ -259,10 +263,12 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
   (c) no row, the roadmap's order is enough. Recommend (a): R50 wants
   one active milestone with its own Done when, and a small row ships
   with one PR. Blocks: nothing (the row is written at Gate 1).
+  Answered 2026-12-22 (user): Q8 (a), "chọn theo đề xuất của bạn hết".
 
 ## Progress
 
-- [ ] Gate 1: the user approves Proposed wording and answers Q5–Q8.
+- [x] Gate 1 (user, 2026-12-22): Proposed wording approved, Q5–Q8 as
+  recommended; decision log entry and the v0.6 row written.
 
 ## Validation
 
