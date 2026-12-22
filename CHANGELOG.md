@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased (v0.6, size tier v2)
+
+- Size tier by scope only (SPEC R30, `references/agents.md`): ≥ 10
+  files, a breaking change, or a new user-facing dependency make work
+  large. Authority files and security-sensitive areas are no longer size
+  signals: they still open Gate 1 (`core/autonomy.md` now names
+  security-sensitive areas) and make the risk tier high. SPEC and the
+  reference share one definition of small (`tests/test_size_tier.py`).
+- Size and risk pick the bricks: small work with low risk runs the
+  fallbacks unless the user names a brick; a `runs: all` phase starts
+  every match for high risk, the first for medium, none for low. Before,
+  a typo with ECC installed could start three review agents.
+- Artifacts by signal (R41): a data model, contracts or research appear
+  in any tier with a plan when their signal is there, as plan sections
+  for medium work and files for large.
+- Lean plan file (R50, `templates/plan.md`): only Status, Outcome,
+  Decisions, Needs your input and Progress as headings; the other
+  sections are listed with the phase that adds them. Resume reads
+  Progress, never which headings exist.
+- First reply by size (R3): one line for small and low risk work, no
+  header for a one-step answer, plain words for `explain_level: junior`.
+- `docs/research/prior-art.md` 4.8 (size tiers and optional artifacts).
+
 ## 0.5.0 — 2026-12-22
 
 - HALT guard ships in the plugin: `hooks/hooks.json` registers

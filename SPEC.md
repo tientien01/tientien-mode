@@ -198,9 +198,10 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   capability resolves to the first candidate whose brick is in the
   profile's `bricks`, runs on the current host, matches `when`, and is
   available in the session; review capabilities run **every** matching
-  candidate the size and risk tiers allow (R30). None → the fallback. The profile may override candidates per
-  project. Two bricks serving one phase: the profile's `overrides`, else
-  the brick listed first in its `bricks`; the first reply names it (C3).
+  candidate the size and risk tiers allow (R30). None → the fallback.
+  The profile may override candidates per project. Two bricks serving
+  one phase: the profile's `overrides`, else the brick listed first in
+  its `bricks`; the first reply names it (C3).
 - R11. Only `catalog/bricks.yaml` and the host / second-model adapters
   (R34) name engines or hosts; `doctor.py` fails otherwise (R40).
 - R31. **Discover installed plugins** at init and on request: per host

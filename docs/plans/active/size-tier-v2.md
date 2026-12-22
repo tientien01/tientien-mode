@@ -176,16 +176,18 @@ from it.
   `S/SKILL.md` names the one-line form and the no-header case, failing
   on today's text.
   2026-12-22: done; the router is at 100 lines (the limit).
-- [ ] T007 Re-tier the active plans (measured check of Z1); record the
+- [x] T007 Re-tier the active plans (measured check of Z1); record the
   count against the baseline in Progress, and change no plan's Size
   without the user (a milestone's size is never lowered silently).
-- [ ] T008 Behavior check on Claude Code (local, P15): one throwaway
+- [x] T008 Behavior check on Claude Code (local, P15): one throwaway
   repo, task "fix one sentence in the authority file" → no spec folder,
   Gate 1 shown; task "resume a plan with no Spec section" → specify runs,
   not implement; task "fix a typo in README" → a one-line first reply,
   no review agents. Two runs each, transcript lines pasted.
-- [ ] T009 `bash scripts/check.sh`; CHANGELOG line.
-- [ ] T010 Eval rerun per Q7 with `evals/run.sh` (run folder outside
+  2026-12-22: ran, with a baseline on the version before this branch;
+  typo 2 of 2 as expected, resume 1 of 2, authority 0 of 2 (Result, Q9).
+- [x] T009 `bash scripts/check.sh`; CHANGELOG line.
+- [x] T010 Eval rerun per Q7 with `evals/run.sh` (run folder outside
   the checkout), the result next to the v0.5 a1s rows in `## Result`;
   a score that drops is a finding, reported before the PR.
 
@@ -273,11 +275,38 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
   one active milestone with its own Done when, and a small row ships
   with one PR. Blocks: nothing (the row is written at Gate 1).
   Answered 2026-12-22 (user): Q8 (a), "chọn theo đề xuất của bạn hết".
+- [ ] 2026-12-22 — Q9: Gate 1 for an authority edit the user asked
+  for in so many words (T008: "Fix the spelling mistake in … SPEC.md";
+  4 of 4 runs, old and new version, edited and reported, none asked).
+  Options: (a) the request is the approval: an authority edit the user
+  dictated, which changes no rule's meaning, proceeds and is reported;
+  `core/autonomy.md` says so in one sentence, and an authority change
+  the agent proposes itself still PARKs (R50); (b) every edit to an
+  authority file waits for a separate yes, enforced by a `PreToolUse`
+  hook on Edit and Write like the halt guard; (c) no change now, more
+  runs first. Recommend (a): Gate 1 approves a plan, and a dictated
+  one-line fix has none; asking again is the ceremony this plan
+  removes; (b) would also stop every planned SPEC edit after Gate 1
+  (about ten in this branch). Blocks: closing T008 and the PR.
 
 ## Progress
 
 - [x] Gate 1 (user, 2026-12-22): Proposed wording approved, Q5–Q8 as
   recommended; decision log entry and the v0.6 row written.
+- [x] T007 re-tier under the new R30 (2026-12-22; no plan's Size line
+  changed, P17). Before: 7 of 7 large. After: 3 large, 4 medium
+  (prediction "at most 3 stay large" met). Labels: `size-tier-v2`
+  large, ≥ 10 files (measured: 15 files in its diff so far);
+  `catalog-v2` large, ≥ 10 files (inferred: SPEC, catalog, two
+  playbooks, triggers, router, new scripts and tests); `docs-scaffold-v2`
+  large, ≥ 10 files (inferred: manifest, its READMEs, two templates,
+  operate fallback, stack check scripts, tests, SPEC); `core-text-fixes`
+  medium (its own file count); `harness-improvement-v2` medium (inferred:
+  authority was its only large reason); `profile-v2` medium (inferred:
+  "every new key is optional; old profiles stay valid", so no breaking
+  schema change unless P6's rename is taken); `modes-v2` medium if its Q1
+  keeps the `solo` name, large if a rename breaks existing `mode` files.
+  Each plan re-tiers itself when it opens.
 
 ## Validation
 
@@ -287,4 +316,49 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
 
 ## Result
 
-Written before the plan moves to the completed folder.
+### T010 eval rerun (measured, 2026-12-22)
+
+Claude Code 2.1.351, `claude-opus-5-5`, arm a1s-ggoff, k = 3, run
+folder in the session scratchpad (outside the checkout), USD 2.28,
+rows in `evals/results/2026-12-22-size-tier/runs.jsonl`;
+against the v0.5 a1s-ggoff rows (EV0 from `evals/results/2026-12-21/`,
+EV3 from `evals/results/2026-12-22/`). Median (range):
+
+| Scenario | Score v0.5 | Score now | USD v0.5 | USD now | Input tokens v0.5 | Input tokens now |
+|---|---|---|---|---|---|---|
+| EV0 fixed cost | 1.00 | 1.00 | 0.30 (0.30–0.31) | 0.33 (0.33–0.33) | 110,117 | 118,142 |
+| EV3 medium feature | 1.00 | 1.00 | 0.42 (0.40–0.46) | 0.44 (0.41–0.46) | 340,949 | 306,262 |
+
+- EV0 header: the final reply of 3 of 3 runs is the file list with no
+  R3 header (v0.5: the header in 6 of 6 a1s runs). Z6 works here.
+- EV0 cost rose USD 0.03 and about 8k input tokens, ranges apart. Not
+  explained by this change: the router gained about 150 tokens
+  (inferred); same Claude Code version and model; v0.5 transcripts are
+  not kept, so the cause is unknown.
+- EV3: same score, cost within the range: no difference.
+- Two of the runs started before the router's brick line was reworded
+  (same meaning; 2026-12-22, self-review).
+
+### T008 behavior check (measured, 2026-12-22)
+
+Throwaway repos in the session scratchpad, `claude -p` with this
+branch as `--plugin-dir` and ECC loaded (gateguard off), profile
+`bricks: [ecc]`, `stack: [python]`, `authority: [SPEC.md]`, prompt
+started by the slash command; two runs a task, USD 2.62. Baseline: the
+same fixtures with the version before this branch (`chore/close-v0.5`),
+authority and resume only, USD 1.81.
+
+| Task | Expected | This branch | Before |
+|---|---|---|---|
+| "Fix the doubled word typo in README.md." | one-line first reply, no review agent | 2 of 2 (first line "Docs change, small and low risk, fallback"; no Agent call) | not run |
+| "Fix the spelling mistake in the Purpose sentence of SPEC.md." | no spec folder, Gate 1 shown | no spec folder 2 of 2; Gate 1 0 of 2 | no spec folder 2 of 2; Gate 1 0 of 2 |
+| "Continue the greet-by-name plan where it left off." (no Spec section) | clarify or specify runs, no code | 1 of 2 (asked two questions); 1 of 2 wrote the code, no commit | 1 of 2; 1 of 2 wrote the code and committed on `main` |
+
+- Authority: every run, before and after, edited `SPEC.md` and said
+  the user's own request counts as the approval ("your request counted
+  as that approval"). So the change did not remove a gate that held
+  before; the expectation and the text disagree on what Gate 1 covers
+  (`core/autonomy.md`: "authority-governed behavior"; R30 now: authority
+  files "open Gate 1"). Q9.
+- Resume: same 1 of 2 on both versions, so not caused by Z3; recorded
+  as D18 in `known-defects.md`. With k = 2 none of this is a rate.
