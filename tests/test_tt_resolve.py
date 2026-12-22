@@ -286,3 +286,17 @@ def test_after_and_covers(tmp_path: Path, bricks: str, clarify: str) -> None:
     serves before that phase ran is named too; AU9: coverage is shown."""
     result = _resolve(tmp_path, f"bricks: {bricks}\n", "--host", "h1", catalog=ORDERED)
     assert result.stdout.splitlines()[1] == "clarify: " + clarify
+
+
+def test_the_map_a_pack_example_prints_what_the_doc_says(tmp_path: Path) -> None:
+    doc = (REPO / "docs/map-a-pack.md").read_text(encoding="utf-8")
+    example = doc.split("```yaml\n", 1)[1].split("```", 1)[0]
+    result = _resolve(
+        tmp_path,
+        "bricks: [acme]\nstack: [go]\n",
+        "--host",
+        "claude-code",
+        catalog=example,
+    )
+    for line in result.stdout.splitlines()[1:]:
+        assert f"`{line}`" in doc, line

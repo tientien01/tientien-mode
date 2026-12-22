@@ -248,6 +248,13 @@ Rejected:
 
 ## Decisions
 
+- 2026-12-22 (auto): C12's block-style YAML is dropped: `tt_resolve.sh`
+  (awk, R54) reads one candidate per line, so candidates stay flow-style
+  on one line; `map-a-pack.md` says so. Reverse by teaching the resolver
+  block style first.
+- 2026-12-22 (auto): ECC pinned at the installed commit 4adeee6 (main,
+  2026-11-20), not the v2.2.3 tag, which it is 2132 commits past
+  (measured with `gh api`): the evals ran on that commit.
 - 2026-12-22 (user): Gate 1 for the first half. SPEC wording: R33's
   last sentence becomes "Every capability has its fallback file
   (`doctor.py`)."; R10 gains `after: <capability>` (resolves only once

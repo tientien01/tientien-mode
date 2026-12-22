@@ -68,8 +68,19 @@ bricks:
     plugin: ecc
     names: ["ecc:", "gateguard"]
     gates: {keeps: [intent, design], replaced: [plan approval, commit]}
+    repository: https://github.com/affaan-m/ECC
+    commit: 4adeee6732a12d1540f49a4d50a38ce8c97f9a53 # main 2026-11-20, plugin.json 2.2.3 (2132 commits past the v2.2.3 tag)
+    install: /plugin marketplace add affaan-m/ECC, then /plugin install ecc@ecc (installs the marketplace head, not this pin)
+    adds:
+      hooks: [PreToolUse ×10 incl. gateguard, UserPromptSubmit ×2, SessionStart ×2, PreCompact, PostToolUse ×2, PostToolUseFailure ×2, Stop ×8, SessionEnd]
+      mcp: [chrome-devtools (npx chrome-devtools-mcp@1.10.1)]
+      packages: [node (every hook runs `node -e`), chrome-devtools-mcp via npx]
+      network: [registry.npmjs.org (npx), 127.0.0.1 (plan-canvas hook)]
+      files: [~/.claude/ (session and metrics state, inferred)]
     notes: >-
-      ECC's gateguard hook denies the first Write/Edit of every new or
+      Read 2026-12-22 at 4adeee6 (installed cache): 328 skills, 72 agents;
+      hooks counted from its hooks/hooks.json, network by grep of
+      scripts/hooks (inferred). ECC's gateguard hook denies the first Write/Edit of every new or
       untouched file once, by design, even when its facts were stated
       beforehand. Answer the facts it lists (who reads/calls the file,
       effect, user's instruction) and resend the same call. Send first-touch

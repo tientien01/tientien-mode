@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- ECC is pinned in the catalog (repository, commit 4adeee6, install,
+  adds), so it can be recommended (SPEC R32). `scripts/upstream_check.py`
+  (dev only, `gh api`) compares every pin with upstream: latest release,
+  commits past the pin, and catalog names missing at the head.
+  `docs/map-a-pack.md` gains a full example that a test runs through
+  `tt_resolve.sh`.
 - Catalog candidates may declare `after: <capability>` (spec-kit's
   clarify now waits for a written spec) and `covers: [<capability>]`
   (Superpowers brainstorming covers specify). `doctor.py` checks both
