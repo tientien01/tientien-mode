@@ -53,3 +53,17 @@ def test_no_hook_needs_a_runtime() -> None:
         assert not RUNTIMES.search(command), command
     scripts = (ROOT / "skills/tientien-mode/hooks/scripts").iterdir()
     assert sorted(p.suffix for p in scripts if p.is_file()) == [".sh"]
+
+
+def test_context_budget_runs_on_one_event() -> None:
+    """AU18: the budget hook costs about 0.7 s a run on Windows; Stop repeated
+    the prompt's warning, so it runs on UserPromptSubmit only."""
+    config = json.loads((ROOT / "hooks" / "hooks.json").read_text("utf-8"))
+    events = [
+        event
+        for event, groups in config["hooks"].items()
+        for group in groups
+        for hook in group["hooks"]
+        if hook["command"].endswith(" context-budget")
+    ]
+    assert events == ["UserPromptSubmit"]

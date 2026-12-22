@@ -166,6 +166,7 @@ def test_existing_files_are_kept(tmp_path: Path) -> None:
     assert ignore.endswith(
         "build/\n.env\n.env.*\n!.env.example\n.tientien/state/mode\n"
         ".tientien/state/hook.log\n.tientien/state/halt-asks.log\n"
+        ".tientien/state/context-budget.last\n"
     )
 
 
