@@ -364,7 +364,7 @@ markers on `PostToolUse` (commit dd07489) are this repo's own answer.
 
 ## 4.6 Eval harnesses for v0.5
 
-Read 2026-12-21 for T002 of `docs/plans/active/v0.5-evals.md`.
+Read 2026-12-21 for T002 of `docs/plans/completed/v0.5-evals.md`.
 `verified` = read in the source at the version, commit or date named;
 `inferred` = reasoned from it, not run. Only `--help` and one T003 probe
 were run here; nothing was installed.

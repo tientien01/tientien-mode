@@ -39,7 +39,7 @@ against the old harness, not one rerun. Concretely, when this plan opens:
 ## Baseline
 
 Measured 2026-12-18 on this repo's 14 transcripts; the full numbers are
-in `docs/plans/active/v0.5-evals-backlog.md` (Baseline). The ones this
+in `docs/plans/completed/v0.5-evals-backlog.md` (Baseline). The ones this
 plan acts on: 14% of model turns call more than one tool; 136 of 152
 failed calls were hook denials; 154 tool results over 4 KB carry 68% of
 tool-output bytes; `friction.md` held 0 lines before 2026-12-18 although

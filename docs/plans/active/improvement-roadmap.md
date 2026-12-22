@@ -42,12 +42,12 @@ Wave 1 — protect and measure (first; the evals gate the rest):
   and negative tests (R28); `milestone-ship.md` step 6 gets its HALT.
   Prior art: Claude Code hook decision control; ECC gateguard. Plan:
   `halt-guard.md`.
-- [x] AU2 (measured 2026-12-22, `v0.5-evals.md` Result; PR pending) No evidence the product helps: a small eval now, 5–10
+- [x] AU2 (done 2026-12-22, PR #9, plan in `docs/plans/completed/`) No evidence the product helps: a small eval now, 5–10
   scenarios from the R49 matrix, with and without the plugin, k ≥ 3,
-  grading script kept in the repo; carries experiments X1 and X2. Prior
-  art: `claude plugin eval` (no-plugin baseline; page not read), Inspect
-  AI, promptfoo. Plan: `v0.5-evals.md` (from
-  `v0.5-evals-backlog.md`), written 2026-12-21, waiting for Gate 1.
+  grading script kept in the repo. Prior art: `claude plugin eval`,
+  Inspect AI, promptfoo. Plan: `v0.5-evals.md` (with
+  `v0.5-evals-backlog.md` folded in). X1 and X2 were not run there:
+  wave 5.
 - [x] AU3 (done 2026-12-19, PR #7) "Enforced by" accepts prose: `tests/test_spec_enforced.py`
   fails when a cell names only `.md` files or R-ids without "text only".
 - [x] AU5 (done 2026-12-19 in `v0.4.2-friction-capture.md`) Hook robustness (agent): control characters in a plan title
@@ -125,6 +125,12 @@ Wave 5 — after the wave 1 evals:
   (`codex-acceptance.md`).
 - [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
   kind; X2 result decides the lean medium fallback.
+- [ ] Next eval slice (left open by `v0.5-evals.md`, each arm its own
+  cost question): the scaffold arm (fixture with init's `AGENTS.md`
+  and `CLAUDE.md` blocks, a1 against a0: does that line start the
+  skill?); E6 output filter as an arm on EV2 and EV3
+  (`v0.5-evals-backlog.md`); an adopt or start scenario for wave 3; a
+  wider false-done pattern before a scenario that can trip it.
 - [ ] X3 result decides model and effort tiers per role: a tier table
   (`quick`, `standard`, `deep`, with an effort step) in
   `references/agents.md`, tier-to-alias in the host adapter (R11, R40),
@@ -171,8 +177,8 @@ before rules change, so their baseline is not mixed.
 2. `v0.4.2-friction-capture.md` (already past Gate 1) with AU5 added:
    both change `tt_hook.sh`, and friction lines are evidence the evals
    and harness work need.
-3. `v0.5-evals-backlog.md`, first slice (AU2): baseline of the current
-   version, 5 scenarios, k = 3; X1 and X2 after it.
+3. Done 2026-12-22: first eval slice (AU2), `v0.5-evals.md` in
+   `docs/plans/completed/`; X1 and X2 moved to wave 5.
 4. `size-tier-v2.md` (Z1–Z5, AU7, AU8, AU15): then rerun the eval slice
    to measure the change.
 5. `catalog-v2.md`, first half only: C1, C2 (AU17), C9, C12, plus AU6
