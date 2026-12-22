@@ -17,8 +17,9 @@ over anything here.
 - Read `.tientien/profile.yaml` (repo root), then `core/principles.md` and
   `core/autonomy.md` (paths relative to this folder). They hold for every
   route. No profile: empty repo `playbooks/start.md`; code, no task
-  `playbooks/adopt.md`; a task `playbooks/init.md` (small, low risk: after it).
-- Templates: the profile's `templates`, else this folder's `templates/`.
+  `playbooks/adopt.md`; a task `playbooks/init.md`. A small, low-risk task (an
+  idea with "skip the questions" too) may run first: commit nothing, end the
+  report with init's setup line and its "ok?". Templates: profile's, else `templates/`.
 - Before resuming work, read the active plan for the task in the profile's
   `plans` folder; session state names a missing Spec, Plan or Tasks. Resume
   the chain at the first phase without its own artifact and start that
@@ -34,11 +35,10 @@ over anything here.
 
 ## Mode
 
-Arguments: `$ARGUMENTS`. A first word `solo` or `team` writes that word to
-the `mode` file in `.tientien/state/` (personal, never committed); the rest
-is the task. A task after it is one-shot: run it in that mode, then restore
-the previous mode. No word: read that file, else the profile's `mode`,
-else `solo`.
+Arguments: `$ARGUMENTS`. A first word `solo` or `team` writes that word to the
+`mode` file in `.tientien/state/` (personal, never committed); the rest is the
+task. A task after it is one-shot: run it in that mode, then restore the
+previous mode. No word: read that file, else the profile's `mode`, else `solo`.
 
 - `solo`: you play every role (code, tests, checks); read-only Scout
   subagents only. When a team trigger fires (large separable work, two
