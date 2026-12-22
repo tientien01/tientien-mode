@@ -4,7 +4,7 @@ Date: 2026-12-18
 
 ## Status
 
-Active — opened 2026-12-22 on `feat/modes-v2`, waiting for Gate 1.
+Active — opened 2026-12-22 on `feat/modes-v2`; Gate 1 passed the same day.
 Scope this time (roadmap priority step 7, D3): M1 and M3 only; M2,
 M4–M6 wait for the next eval slice (T004–T006 parked). Touches `SPEC.md`
 R20 (D2), so size large and Gate 1.
@@ -156,13 +156,14 @@ Rejected:
 
 ## Tasks
 
-- [ ] T001 Branch (done: `feat/modes-v2`); Gate 1 with D4 answered;
-  prior-art notes from Context into `docs/research/prior-art.md`.
-- [ ] T002 M3: `triggers.md` row; a test that the row names
+- [x] T001 Branch (done: `feat/modes-v2`); Gate 1 with D4 answered;
+  prior-art notes from Context into `docs/research/prior-art.md` (4.10).
+- [x] T002 M3: `triggers.md` row; a test that the row names
   `playbooks/join.md` and no mode (positive and negative proof, R28).
-- [ ] T003 M1: `agents.md` solo lines; SPEC R20 and the decision log;
-  `when: {mode: team}` on the writer agents, with a test that every
-  catalog agent listed as a writer carries it.
+- [x] T003 M1: `agents.md` solo lines; SPEC R18 (D4) and R20, the
+  decision log; `when: {mode: team}` on the writer agents; `doctor.py`
+  fails an agent outside the read-only phases without it (tests in
+  `test_tt_doctor.py`, `test_writer_agent_is_team_only`).
 - [ ] T004 Parked (after the eval slice): M2 hook line and first-reply
   rule.
 - [ ] T005 Parked (after the eval slice): M6 table in `triggers.md`.
@@ -233,7 +234,7 @@ Rejected:
   `triggers.md` row only. Answered 2026-12-22 (user): (a).
 - [x] 2026-12-22 — D3: scope M1 and M3 only, M2 and M4–M6 parked until
   the eval slice? Answered 2026-12-22 (user): yes.
-- [ ] 2026-12-22 — D4: conflict found while opening (measured on the
+- [x] 2026-12-22 — D4: conflict found while opening (measured on the
   text). W1 ends in `cap:review` (`references/work-types.md:13`), which
   is `runs: all` in `catalog/bricks.yaml`; with `ecc` in `bricks` it
   starts `ecc:code-reviewer`, `ecc:silent-failure-hunter`,
@@ -251,11 +252,18 @@ Rejected:
   user listed `ecc` and `runs: all` says its output is the evidence;
   (b) rests on one unreviewed paper about general self-review, not on
   these agents. Blocks: T003.
+  Answered 2026-12-22 (user): (a); wording approved.
 
 ## Progress
 
 - [x] Opened 2026-12-22: branch `feat/modes-v2`, M1 rewritten, scope
   set; Gate 1 waits for D4 and the wording in Spec M1 and M3.
+- [x] Gate 1 passed 2026-12-22 ("D4 theo đề xuất, duyệt wording"); T002,
+  T003 done. At writing, the solo paragraph in `agents.md` was narrowed:
+  with D4 (a) a catalog review agent may run, so "no independent review"
+  holds only when none resolves.
+- [ ] Next: T007 dogfood (one high-risk and one medium task in solo) in a
+  fresh session; then the PR (the user's HALT).
 
 ## Validation
 
