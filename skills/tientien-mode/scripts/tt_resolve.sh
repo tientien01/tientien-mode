@@ -8,8 +8,10 @@
 #   <cap>: <use>[, <use>...]; dropped: <use> (<why>), ...
 #   <cap>: fallback <file>; dropped: ...
 # `all of` marks a `runs: all` capability. A candidate whose `when` needs
-# the task (flag, action) is shown with it in brackets and the next one
-# after it, ending in `else fallback` when none resolves unconditionally.
+# the task (flag, action) or whose `after` phase must have run is shown with
+# it in brackets and the next one after it, ending in `else fallback` when
+# none resolves unconditionally. `covers` is shown the same way: after that
+# candidate runs, the covered phase is skipped.
 # Dropped reasons: brick not in bricks, brick listed after the winner's,
 # not on the host, needs a stack or a mode. A brick not in bricks that has an
 # `install` line gets one `# install` line at the end (the user runs it,
@@ -93,6 +95,7 @@ section == "capabilities" && /^      - \{/ {
   n[cap]++; c = cap SUBSEP n[cap]
   cb[c] = field(line, "brick"); cu[c] = uses(line)
   ch[c] = inside(line, "hosts", "[", "]"); cw[c] = inside(line, "when", "{", "}")
+  ca[c] = field(line, "after"); cv[c] = inside(line, "covers", "[", "]")
   next
 }
 END {
@@ -124,6 +127,7 @@ END {
           else if (kv[1] == "mode" && kv[2] != mode) why = "needs mode " kv[2]
           else if (kv[1] != "stack" && kv[1] != "mode") cond = cond (cond == "" ? "" : ", ") wa[w]
         }
+        if (ca[c] != "") cond = cond (cond == "" ? "" : ", ") "after: " ca[c]
       }
       if (why == "" && done) {
         if (cb[c] == winner) continue  # later candidates of the winning brick
@@ -133,7 +137,8 @@ END {
         dropped = dropped (dropped == "" ? "" : ", ") cu[c] " (" why ")"
         continue
       }
-      served = served (served == "" ? "" : ", ") cu[c] (cond == "" ? "" : " [" cond "]")
+      tag = cond (cv[c] == "" ? "" : (cond == "" ? "" : "; ") "covers: " cv[c])
+      served = served (served == "" ? "" : ", ") cu[c] (tag == "" ? "" : " [" tag "]")
       if (winner == "") winner = cb[c]
       if (!all[cap] && cond == "") done = 1
     }

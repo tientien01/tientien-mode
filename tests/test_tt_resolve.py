@@ -243,3 +243,46 @@ def test_the_shipped_catalog_resolves(tmp_path: Path) -> None:
     assert lines["review"].startswith("all of ecc:python-reviewer, ecc:code-reviewer")
     assert lines["specify"].startswith("fallback fallbacks/specify/SKILL.md; dropped: ")
     assert "# install spec-kit (the user runs it): uvx " in result.stdout
+
+
+ORDERED = """\
+bricks:
+  alpha:
+    source: plugin
+  beta:
+    source: repo
+capabilities:
+  clarify:
+    fallback: fallbacks/clarify/SKILL.md
+    candidates:
+      - {brick: zeta, kind: skill, use: "z", start: model, hosts: [h1]}
+      - {brick: beta, kind: skill, use: "beta-ask", start: model, hosts: [h1], after: specify}
+      - {brick: alpha, kind: skill, use: "alpha:brainstorm", start: model, hosts: [h1], covers: [specify]}
+"""
+
+
+@pytest.mark.parametrize(
+    ("bricks", "clarify"),
+    [
+        (
+            "[beta, alpha]",
+            (
+                "beta-ask [after: specify], alpha:brainstorm [covers: specify]; "
+                "dropped: z (brick zeta not in bricks)"
+            ),
+        ),
+        (
+            "[beta]",
+            (
+                "beta-ask [after: specify], else fallback fallbacks/clarify/SKILL.md; "
+                "dropped: z (brick zeta not in bricks), "
+                "alpha:brainstorm (brick alpha not in bricks)"
+            ),
+        ),
+    ],
+)
+def test_after_and_covers(tmp_path: Path, bricks: str, clarify: str) -> None:
+    """AU6: a candidate that needs a phase first is conditional, so what
+    serves before that phase ran is named too; AU9: coverage is shown."""
+    result = _resolve(tmp_path, f"bricks: {bricks}\n", "--host", "h1", catalog=ORDERED)
+    assert result.stdout.splitlines()[1] == "clarify: " + clarify

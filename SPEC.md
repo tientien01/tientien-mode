@@ -199,6 +199,11 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   profile's `bricks`, runs on the current host, matches `when`, and is
   available in the session; review capabilities run **every** matching
   candidate the size and risk tiers allow (R30). None → the fallback.
+  A candidate may declare `after: <capability>`: it resolves only once
+  that phase has run for the task; before, the next candidate or the
+  fallback serves. It may declare `covers: [<capability>…]`: phases its
+  output also serves, skipped after it runs, with the plan's Progress
+  naming who served them.
   `scripts/tt_resolve.sh` prints the resolution per capability and why
   each other candidate was dropped; the first reply quotes it instead of
   reading the catalog.

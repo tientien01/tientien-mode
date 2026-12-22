@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Catalog candidates may declare `after: <capability>` (spec-kit's
+  clarify now waits for a written spec) and `covers: [<capability>]`
+  (Superpowers brainstorming covers specify). `doctor.py` checks both
+  name real capabilities; `tt_resolve.sh` shows them; a Progress line
+  `- [x] <phase>: served by <use>` stops the session-state hook and the
+  resume steps from naming that phase again (SPEC R10).
 - `scripts/tt_resolve.sh --host <key>` prints the catalog resolved for
   the profile: what serves each phase, the dropped candidates and why
   (brick not in `bricks`, listed after the winner, host, stack, mode),

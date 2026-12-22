@@ -46,6 +46,11 @@
 #            `stack`), flag (implement: change | preserving), action
 #            (session: save | resume), mode (solo | team: the current mode)
 #     chain: optional, instead of kind/use: [{kind, use}, ...] run in order
+#     after: optional, a capability that must have run for the task first;
+#            until then the next candidate or the fallback serves (SPEC R10)
+#     covers: optional, [capabilities] its output also serves; after it
+#            runs, Progress gets `- [x] <capability>: served by <use>` and
+#            that phase is skipped (SPEC R10)
 #     notes: optional, how this mode's gates apply to it
 # helpers.<id>: tools a route or role may call that are not phases; same
 #   candidate fields, no fallback.
@@ -146,8 +151,8 @@ capabilities:
     fallback: fallbacks/clarify/SKILL.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:intent-driven-development", start: model, hosts: [claude-code]}
-      - {brick: spec-kit, kind: skill, use: "speckit-clarify", start: model, hosts: [claude-code], notes: "Clarifies a written spec: runs after speckit-specify."}
-      - {brick: superpowers, kind: skill, use: "superpowers:brainstorming", start: model, hosts: [claude-code], notes: "Its design-doc approval (HARD-GATE) is kept; commit the doc per Gate 2; its hand-off goes to cap:plan."}
+      - {brick: spec-kit, kind: skill, use: "speckit-clarify", start: model, hosts: [claude-code], after: specify, notes: "Clarifies a written spec."}
+      - {brick: superpowers, kind: skill, use: "superpowers:brainstorming", start: model, hosts: [claude-code], covers: [specify], notes: "Its design-doc approval (HARD-GATE) is kept; commit the doc per Gate 2; its hand-off goes to cap:plan."}
   specify:
     fallback: fallbacks/specify/SKILL.md
     candidates:

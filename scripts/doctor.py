@@ -103,7 +103,18 @@ def read_catalog(skill: Path) -> dict[str, Any]:
     return catalog
 
 
-CANDIDATE_KEYS = {"brick", "kind", "use", "start", "hosts", "when", "chain", "notes"}
+CANDIDATE_KEYS = {
+    "brick",
+    "kind",
+    "use",
+    "start",
+    "hosts",
+    "when",
+    "chain",
+    "after",
+    "covers",
+    "notes",
+}
 CAPABILITY_KEYS = {"fallback", "runs", "candidates"}
 KINDS = {"skill", "agent", "command"}
 STARTS = {"model", "user", "ask"}
@@ -172,9 +183,14 @@ def brick_problems(name: str, b: Any, served: set[str]) -> list[str]:
 
 
 def candidate_problems(
-    where: str, c: Any, bricks: dict[str, Any], hosts: dict[str, Any]
+    where: str,
+    c: Any,
+    bricks: dict[str, Any],
+    hosts: dict[str, Any],
+    caps: frozenset[str] = frozenset(),
 ) -> list[str]:
-    """One candidate's shape (SPEC R10) and its second-model start (R18)."""
+    """One candidate's shape (SPEC R10) and its second-model start (R18).
+    `after` names one capability and `covers` a list of them (AU6, AU9)."""
     if not isinstance(c, dict):
         return [f"catalog: {where}: a candidate must be a mapping"]
     problems = [
@@ -212,6 +228,14 @@ def candidate_problems(
         problems += [
             f"catalog: {where}: unknown host `{h}`" for h in on if h not in hosts
         ]
+    after = c.get("after")
+    if after is not None and after not in caps:
+        problems.append(f"catalog: {where}: `after` names unknown capability `{after}`")
+    covers = c.get("covers")
+    if covers is not None and (
+        not isinstance(covers, list) or not covers or not set(covers) <= caps
+    ):
+        problems.append(f"catalog: {where}: `covers` lists known capabilities")
     when = c.get("when") or {}
     if not isinstance(when, dict):
         problems.append(f"catalog: {where}: `when` must be a mapping")
@@ -265,7 +289,9 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
             problems.append(f"catalog: capability `{cap}`: `candidates` must be a list")
             continue
         for i, c in enumerate(candidates, 1):
-            problems += candidate_problems(f"`{cap}` candidate {i}", c, bricks, hosts)
+            problems += candidate_problems(
+                f"`{cap}` candidate {i}", c, bricks, hosts, frozenset(caps)
+            )
     for helper, candidates in helpers.items():
         if not isinstance(candidates, list):
             problems.append(f"catalog: helper `{helper}` must be a list")

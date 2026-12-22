@@ -23,3 +23,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-21 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 6 errors. | -
 - 2026-12-22 | reviewed | lines above | inbox
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error. | -
+- 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 2 errors. | -

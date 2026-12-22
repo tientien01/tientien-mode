@@ -285,3 +285,20 @@ def test_no_next_phase_when_done_or_not_a_feature_plan(
 ) -> None:
     line = _plan_line(run_hook, tmp_path, body)
     assert "next phase" not in line, line
+
+
+@pytest.mark.parametrize(
+    ("progress", "phase"),
+    [
+        ("- [x] specify: served by a:brainstorm (covers)\n", "plan (no Plan section)"),
+        ("- [ ] specify: served by a:brainstorm\n", "specify (no Spec section)"),
+        ("- [x] plan: served by a:brainstorm\n", "specify (no Spec section)"),
+    ],
+)
+def test_a_covered_phase_is_skipped(
+    tmp_path: Path, run_hook: RunHook, progress: str, phase: str
+) -> None:
+    """AU9: a phase another candidate covered is not named again; an open
+    or unrelated line changes nothing."""
+    line = _plan_line(run_hook, tmp_path, RESUME + "\n## Progress\n\n" + progress)
+    assert line.endswith(f"; next phase: {phase}"), line
