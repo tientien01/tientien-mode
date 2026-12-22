@@ -250,6 +250,32 @@ def candidate_problems(
     return problems
 
 
+# Phases whose agents only read; in any other phase an agent the model starts
+# on its own edits files, so solo may not start it (SPEC R18, AU10).
+READ_ONLY_CAPS = {"review", "security-review", "explore", "explain", "decide", "audit"}
+
+
+def writer_agent_problems(cap: str, candidates: list[Any]) -> list[str]:
+    if cap in READ_ONLY_CAPS:
+        return []
+    problems = []
+    for i, c in enumerate(candidates, 1):
+        if not isinstance(c, dict) or c.get("start") != "model":
+            continue
+        if (c.get("when") or {}).get("mode") == "team":
+            continue
+        chain = c.get("chain")
+        steps: list[Any] = chain if isinstance(chain, list) else [c]
+        problems += [
+            f"catalog: `{cap}` candidate {i} starts agent `{s.get('use')}` outside"
+            " team; add `when: {mode: team}` (SPEC R18: solo starts read-only"
+            " subagents only)"
+            for s in steps
+            if isinstance(s, dict) and s.get("kind") == "agent"
+        ]
+    return problems
+
+
 def session_problems(candidates: list[Any], bricks: dict[str, Any]) -> list[str]:
     """P7: save and resume keep state in the repo, so no `session` candidate
     comes from a brick whose `adds.files` writes outside it (AU19)."""
@@ -311,6 +337,7 @@ def catalog_problems(skill: Path, catalog: dict[str, Any]) -> list[str]:
             problems += candidate_problems(
                 f"`{cap}` candidate {i}", c, bricks, hosts, frozenset(caps)
             )
+        problems += writer_agent_problems(cap, candidates)
         if cap == "session":
             problems += session_problems(candidates, bricks)
     for helper, candidates in helpers.items():

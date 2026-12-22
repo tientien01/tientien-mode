@@ -301,9 +301,11 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
 ### 6.6 Modes and roles
 
 - R18. `solo` (default): one agent plays every role; read-only Scout
-  subagents only; second-model engines only when the user starts them.
-  No catalog candidate or fallback may start a second model on its own in
-  solo (a second-model candidate is `start: user` or `ask`).
+  subagents, and the read-only review candidates the catalog resolves
+  (labelled "same model, fresh context"); second-model engines only when
+  the user starts them. No catalog candidate or fallback may start a
+  second model on its own in solo (a second-model candidate is `start:
+  user` or `ask`).
 - R19. `team`: roles from the profile's `roles`; Test-author writes tests
   without reading the implementation; Builder may not edit them
   (`tt_guard.sh`); ≤ 2 review-fix rounds, then report both sides.
@@ -311,8 +313,9 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   and Skeptic see the working-tree diff, including uncommitted changes.
   Merge rule, one for all files: the Lead merges a worker's worktree into
   the feature branch; merging into the default branch is always HALT.
-- R20. The agent never changes mode itself; in solo it may suggest `team`
-  in one line when a team trigger fires.
+- R20. The agent never changes mode itself; in solo it may suggest, in
+  one line, `team` when a team trigger fires, or a second-model review
+  the user starts when the risk tier is high.
 
 ### 6.7 Learning and understanding (S7, P10)
 

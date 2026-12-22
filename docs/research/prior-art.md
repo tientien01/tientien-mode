@@ -582,3 +582,34 @@ is `inferred` until re-read there.
   solo; at high risk the reply suggests a second-model review the user
   starts. Not adopted: Superpowers' review per task (cost, and the
   v0.5 evals showed no review gap at medium).
+- Correction at Gate 1 (user, 2026-12-22, `modes-v2.md` D4 (a)): the
+  catalog's read-only review candidates (`cap:review`, `runs: all`)
+  already ran in solo and keep running, labelled "same model, fresh
+  context"; what is dropped is a Reviewer role added on top. The paper
+  above measured generic same-model review, not these agents.
+
+## 4.10 Modes in other agent tools (modes-v2)
+
+Survey 2026-12-18 from each tool's public docs, moved here from
+`docs/plans/active/modes-v2.md` when it opened (2026-12-22); `inferred`
+until re-read at a pinned version.
+
+- Task modes the user picks: Aider `code`, `architect`, `ask`, `help`
+  (`/ask` for one message, `/chat-mode` for the session; architect pairs
+  an architect model with an editor model); Roo Code Code, Architect
+  (edits `.md` only), Ask, Debug, Orchestrator, custom modes from tool
+  groups, `switch_mode` needs the user's approval; Cline Plan (no edits,
+  no commands) and Act, optionally on different models; Cursor Agent,
+  Ask, Plan.
+- Permission modes the host owns: Claude Code `default`, `acceptEdits`,
+  `plan`, `auto`, `dontAsk`, `bypassPermissions`; Codex sandbox
+  `read-only`, `workspace-write`, `danger-full-access` with approval
+  `on-request` or `never`.
+- Process scale: BMAD tracks Quick Flow, BMad Method, Enterprise, chosen
+  by the user and upgradable.
+- Taken: none of these as modes. tientien-mode keeps task type in
+  routing (S to W), autonomy in PROCEED/PARK/HALT and the gates, scale in
+  size tiers; only who checks whom is a mode. Rejected: user-picked task
+  modes (a mode the user forgets to switch is a known failure in tools
+  that have them) and permission modes of our own (text only, could
+  disagree with the host).
