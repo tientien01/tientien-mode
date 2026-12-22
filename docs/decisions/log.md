@@ -224,3 +224,13 @@ a requirement also changes `SPEC.md` in the same commit.
   none"; R10 gains the candidate fields `after:` and `covers:` and the
   resolver `tt_resolve.sh`; P18's Enforced by names the resolver.
   C3–C8 and C11 wait for eval numbers. Answer: "ok duyệt wording".
+- 2026-12-22 (user): `modes-v2.md` M1 and M3 pass Gate 1. R18 names
+  what solo may start: read-only Scout subagents and the read-only review
+  candidates the catalog resolves, labelled "same model, fresh context"
+  (D4 (a): `cap:review` is `runs: all`, so these already ran in solo);
+  `scripts/doctor.py` fails an agent candidate outside the read-only
+  phases that lacks `when: {mode: team}`. R20: in solo the agent may also
+  suggest, in one line, a second-model review the user starts at high
+  risk (D2 (a)). A second person committing suggests `join.md`, no mode
+  change (M3). Answers: "làm theo đề xuất cả ba, mở nhánh đi"; "D4 theo
+  đề xuất, duyệt wording, làm tiếp đi".

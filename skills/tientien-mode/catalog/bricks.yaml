@@ -186,7 +186,7 @@ capabilities:
     fallback: fallbacks/implement/SKILL.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:tdd-workflow", start: model, hosts: [claude-code], when: {flag: change}, notes: "Skip its checkpoint commits; commit per Gate 2 after the done command passes."}
-      - {brick: ecc, kind: agent, use: "ecc:refactor-cleaner", start: model, hosts: [claude-code], when: {flag: preserving}}
+      - {brick: ecc, kind: agent, use: "ecc:refactor-cleaner", start: model, hosts: [claude-code], when: {flag: preserving, mode: team}, notes: "Edits files: team only (R18)."}
       - {brick: spec-kit, start: model, hosts: [claude-code], chain: [{kind: skill, use: "speckit-implement"}, {kind: skill, use: "speckit-converge"}], notes: "Repeat the chain until converge reports Converged; commit per Gate 2."}
       - {brick: superpowers, kind: skill, use: "superpowers:executing-plans", start: model, hosts: [claude-code], when: {mode: solo}, notes: "Loads its test-driven-development; skip its per-step commits, commit per Gate 2."}
       - {brick: superpowers, kind: skill, use: "superpowers:subagent-driven-development", start: model, hosts: [claude-code], when: {mode: team}, notes: "Its implementer subagents commit: team mode only (R18, R19)."}
@@ -248,7 +248,7 @@ capabilities:
   document:
     fallback: fallbacks/document/SKILL.md
     candidates:
-      - {brick: ecc, kind: agent, use: "ecc:doc-updater", start: model, hosts: [claude-code]}
+      - {brick: ecc, kind: agent, use: "ecc:doc-updater", start: model, hosts: [claude-code], when: {mode: team}, notes: "Edits files: team only (R18)."}
   operate:
     fallback: fallbacks/operate/SKILL.md
     candidates: []

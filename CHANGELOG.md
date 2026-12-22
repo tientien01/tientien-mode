@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Solo says what checked the work (SPEC R18, R20): medium risk with no
+  read-only review candidate ends at self-review, labelled `no
+  independent review (solo)`; high risk suggests, in one line, a
+  second-model review the user starts. Catalog review agents keep
+  running in solo as "same model, fresh context". `ecc:doc-updater` and
+  `ecc:refactor-cleaner` edit files, so they are team only, and
+  `doctor.py` fails any agent outside the read-only phases without
+  `when: {mode: team}`. A second person committing now suggests
+  `playbooks/join.md` only, not team mode.
 - Save and resume no longer go through ECC: `ecc:save-session` and
   `ecc:resume-session` keep state in `~/.claude/session-data/`, outside
   the repo (P7), so `cap:session` resolves to its fallback (the active

@@ -386,6 +386,66 @@ def test_catalog_after_and_covers(tmp_path: Path, extra: str, message: str) -> N
         assert result.returncode == 0, result.stdout
 
 
+@pytest.mark.parametrize(
+    ("cap", "candidate", "message"),
+    [
+        (  # AU10: a writer agent that solo could start
+            "document",
+            "{brick: ecc, kind: agent, use: w, start: model, hosts: [claude-code]}",
+            "`document` candidate 1 starts agent `w` outside team",
+        ),
+        (
+            "document",
+            (
+                "{brick: ecc, start: model, hosts: [claude-code],"
+                " chain: [{kind: skill, use: a}, {kind: agent, use: w}]}"
+            ),
+            "`document` candidate 1 starts agent `w` outside team",
+        ),
+        (
+            "document",
+            (
+                "{brick: ecc, kind: agent, use: w, start: model, hosts: [claude-code],"
+                " when: {mode: team}}"
+            ),
+            "",
+        ),
+        (
+            "document",
+            "{brick: ecc, kind: skill, use: s, start: model, hosts: [claude-code]}",
+            "",
+        ),
+        (
+            "document",
+            "{brick: ecc, kind: agent, use: w, start: user, hosts: [claude-code]}",
+            "",
+        ),
+        (  # read-only phases may start agents in solo (R18, D4 of modes-v2)
+            "review",
+            "{brick: ecc, kind: agent, use: r, start: model, hosts: [claude-code]}",
+            "",
+        ),
+    ],
+)
+def test_writer_agent_is_team_only(
+    tmp_path: Path, cap: str, candidate: str, message: str
+) -> None:
+    """SPEC R18: in solo only read-only subagents start on their own."""
+    root, skill = _fixture(tmp_path)
+    _write(skill / "fallbacks" / cap / "SKILL.md", "Do.\n## Done check\nok\n")
+    body = (
+        f"  {cap}:\n    fallback: fallbacks/{cap}/SKILL.md\n"
+        f"    candidates:\n      - {candidate}\n"
+    )
+    _write(skill / "catalog" / "bricks.yaml", SHAPE + body + "helpers:\n")
+    result = _run(root, skill)
+    if message:
+        assert result.returncode == 1
+        assert message in result.stdout
+    else:
+        assert result.returncode == 0, result.stdout
+
+
 def test_catalog_chain_and_when_pass(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
     _write(skill / "fallbacks" / "review" / "SKILL.md", "Review.\n## Done check\nok\n")

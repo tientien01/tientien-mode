@@ -9,7 +9,9 @@ until the experiments below are measured.
 ## Roles (team mode)
 
 The profile's `roles` maps each role to a runtime. In solo mode the main
-thread plays every role except Scout.
+thread plays every role except Scout; read-only review candidates the
+catalog resolves still run, and the report labels them "same model, fresh
+context" (SPEC R18).
 
 | Role | Job | Permissions | Returns |
 |---|---|---|---|
@@ -49,6 +51,13 @@ The highest matching row wins.
 | Low | docs, config, renames, one file already covered by tests | Builder self-review + quality gate |
 | Medium | new logic, several files, untested code | + one independent review |
 | High | numbers that get reported (metrics, gold data, splits), security or secrets, data loss, authority-governed behavior | + Test-author first, + cross-model review |
+
+In solo (SPEC R18) no Reviewer or Skeptic role runs; the only
+fresh-context check is a read-only review candidate the catalog resolves
+(same model). Medium with none ends at Builder self-review and the quality
+gate; the report says `no independent review (solo)`. High: the main thread writes the acceptance tests before the
+code, and the reply suggests, in one line, a second-model review the user
+starts (`Second model` below).
 
 ## Size tiers
 

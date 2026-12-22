@@ -78,7 +78,7 @@ Wave 2 — less ceremony per task:
 - [ ] AU18 Context-budget hook runs on every prompt and Stop (about
   0.7 s each on Windows, agent) and repeats its warning: one event, warn
   once per threshold crossing.
-- [ ] AU10 Solo forbids the review subagent medium risk needs; writer
+- [x] AU10 Solo forbids the review subagent medium risk needs; writer
   agents in the catalog have no `mode: team`. Plan: `modes-v2.md`.
 - [ ] AU11 Small work has no place for auto decisions, so undo finds
   nothing: commit message or the `decisions` log.
@@ -314,8 +314,11 @@ before rules change, so their baseline is not mixed.
   CI on `main` green.
 - [x] Step 6 fixes done 2026-12-22 on `fix/core-text-fixes`: K3, K4,
   K5 (AU19); K1, K2, K6 wait for the evals.
-- [ ] Next: priority step 7, `modes-v2.md` M1 (AU10) and M3 (Gate 1
-  with its Q1–Q3); Q-E revisit on 2026-12-29 from `halt-asks.log`.
+- [x] Step 7 done 2026-12-22 on `feat/modes-v2`: M1 (AU10) and M3;
+  M2, M4–M6 wait for the eval slice.
+- [ ] Next: priority step 8, wave 3 onboarding (AU13, AU14, rest of
+  AU16) with `docs-scaffold-v2.md` D3; Q-E revisit on 2026-12-29 from
+  `halt-asks.log`.
 
 ## Result
 
