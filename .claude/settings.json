@@ -47,5 +47,10 @@
         ]
       }
     ]
-  }
+  },
+  "env": {
+  "GATEGUARD_EXEMPT_GLOBS": "docs/plans/**,docs/research/**,docs/decisions/**,.tientien/state/**,tests/**",
+  "GATEGUARD_METRICS": "1",
+  "ECC_GATEGUARD": "off"
+}
 }

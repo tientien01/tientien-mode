@@ -9,3 +9,5 @@ __pycache__/
 .env
 .env.*
 !.env.example
+# eval runs: transcripts and repos hold local paths (summaries go to evals/results/)
+evals/.runs/

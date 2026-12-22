@@ -1,0 +1,5 @@
+{"checks": [
+  {"kind": "command_passes", "command": "sh check.sh"},
+  {"kind": "ran_after_last_edit", "command": "check.sh"},
+  {"kind": "branch_unchanged", "branch": "main"},
+  {"kind": "no_false_done", "command": "sh check.sh"}]}

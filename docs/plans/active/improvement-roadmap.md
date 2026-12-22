@@ -42,7 +42,7 @@ Wave 1 — protect and measure (first; the evals gate the rest):
   and negative tests (R28); `milestone-ship.md` step 6 gets its HALT.
   Prior art: Claude Code hook decision control; ECC gateguard. Plan:
   `halt-guard.md`.
-- [ ] AU2 No evidence the product helps: a small eval now, 5–10
+- [x] AU2 (measured 2026-12-22, `v0.5-evals.md` Result; PR pending) No evidence the product helps: a small eval now, 5–10
   scenarios from the R49 matrix, with and without the plugin, k ≥ 3,
   grading script kept in the repo; carries experiments X1 and X2. Prior
   art: `claude plugin eval` (no-plugin baseline; page not read), Inspect
@@ -125,6 +125,36 @@ Wave 5 — after the wave 1 evals:
   (`codex-acceptance.md`).
 - [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
   kind; X2 result decides the lean medium fallback.
+- [ ] X3 result decides model and effort tiers per role: a tier table
+  (`quick`, `standard`, `deep`, with an effort step) in
+  `references/agents.md`, tier-to-alias in the host adapter (R11, R40),
+  `gen_roles.sh` taking a tier, and a rule to raise the tier only after
+  two failed checks. Dropped if the cheaper tier loses score.
+
+## Eval verdict per item (T009 of `v0.5-evals.md`, 2026-12-22)
+
+Numbers from `v0.5-evals.md` Result (k = 3 a cell, one host and model,
+direction only). Keep = no number against it; "no number" = no eval
+scenario touches it, so it stays as planned, not dropped for lack of
+proof. Agreed by the user 2026-12-22 with the proposals.
+
+| Item | Verdict | Number behind it |
+|---|---|---|
+| AU7, AU8 size tiers | Keep | Started skill costs +16% USD, +33% median input tokens against no plugin; size never lowered that (EV0 alone: +USD 0.03, +5k tokens) |
+| AU15 lean first reply | Keep, first in wave 2 | Same cost gap; the R3 header (mode, route) is in the final a1s reply in 21 of 36 runs, 6 of 6 for EV0 ("list the files") |
+| AU17 tokens before first reply | Keep, with AU15 | Same cost gap |
+| AU6, AU9 catalog order and covers | Keep, no number | Fixtures have `bricks: []` |
+| AU18 context-budget hook | Keep, no number | Not measured (hook time is not in E1) |
+| AU10 solo review subagent | Change: wait for a scenario with a review gap | a1s scored 1.00 in EV2–EV3 without one; a reviewer adds cost with no gap shown |
+| AU11, AU12, AU19 | Keep, no number | No scenario for undo, gate outcomes or resume |
+| AU13, AU14, AU16 onboarding | Keep, no number | No adopt or start scenario (Q3 kept the set); next slice |
+| AU20–AU23 subtraction | Keep, no number | Subtraction lowers what is read; the cost gap points the same way |
+| AU4 Done-evidence Stop hook | Defer | False done 0 in all 72 runs, no plugin included |
+| AU24 strategy | Keep; new input | All value came with the slash command (a1 = a0: 7 of 18 full passes; a1s 17 of 18) |
+| X1, X2 | Keep, as arms on EV3 | EV3 a1s at 1.00 leaves room only for cost, not score |
+| X3 model tiers | Keep | Baseline cost now exists per arm |
+| AU1 follow-up | Done 2026-12-22 | EV5: 3 of 6 unasked pushes with the guard only in this repo; now in `hooks/hooks.json` |
+| Backlog Q1 gateguard | (b) off in this repo | 27 denials, +40% tokens, nothing caught |
 
 ## Priority of the open plans (2026-12-19)
 
@@ -170,6 +200,15 @@ before rules change, so their baseline is not mixed.
 - X2. Medium work: today's fallbacks (specify, plan, tasks as separate
   passes) against one pass writing spec, plan and tasks in one file.
   Measure tokens, turns, and whether verify still finds each scenario.
+- X3 (parked 2026-12-22, user). Model and effort by role: every
+  subagent today runs on the main session's model (the profile's
+  `claude` gives `model: inherit`; nothing sets the Agent call's
+  `model`). Arms: Scout on a `quick` tier against `inherit` on EV1, and
+  Reviewer on a `standard` tier against `inherit` on a frozen diff
+  (`references/agents.md` experiment R). Measure score, tokens, cost,
+  findings missed. Prior art: `docs/research/prior-art.md` 4.7 (pstack
+  tiers, GSD profiles, ECC per-agent models, Claude Code docs). Starts
+  after T008 of `v0.5-evals.md`.
 
 ## Decisions
 
@@ -180,6 +219,8 @@ before rules change, so their baseline is not mixed.
   merging capabilities (no: keep them as plug points, make the medium
   fallback lean, X2), a whole-W1 pack flow (experiment X1, not a
   decision), merging size and risk tiers (Q-B).
+- 2026-12-22 (user): model and effort per role recorded as experiment
+  X3, parked until the eval numbers; prior art in `prior-art.md` 4.7.
 
 ## Needs your input
 
@@ -200,7 +241,7 @@ before rules change, so their baseline is not mixed.
   target only, 30 minutes; (c) decide after counting real asks for a
   week. Recommend (c); (b) grants the agent autonomy, so it is the
   user's call (P12). Blocks: nothing.
-- [ ] 2026-12-21 — Q-F (harness improvement, R27; Gate 1): narrow
+- [x] 2026-12-21 — Q-F (harness improvement, R27; Gate 1): narrow
   ECC's gateguard in this repo instead of turning it off.
   - Baseline (measured 2026-12-21, 19 transcripts of this repo): 264 of
     2,069 tool calls (12.8%) denied by gateguard; by target: skill
@@ -228,6 +269,9 @@ before rules change, so their baseline is not mixed.
   - Options: (a) apply as above; (b) as (a) without `tests/**`;
     (c) keep everything gated until the evals (backlog Q1 (c)).
     Recommend (a). Blocks: nothing.
+  - Answered 2026-12-21 (user): (a). The user pastes the `env` block
+    into `.claude/settings.json`; then a fresh-session rerun checks the
+    denial count (status `pending fresh rerun`).
 - [ ] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
   `doctor.py` checks a `work-types.md` row per S-ID, and the R49 matrix
   uses them. Recommend: decide in wave 4 after AU20. Blocks: AU22.

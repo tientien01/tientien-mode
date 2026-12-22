@@ -110,3 +110,11 @@ exist. Add the line in the same commit as the term.
 | **coverage matrix** | The user-story map traced to work types and situations. | `SPEC.md` R49 |
 | **glossary** | This file; in a user's project, `GLOSSARY.md` grown from settled terms. | `SPEC.md` R55 |
 | **doctor** | `scripts/doctor.py`: this repo's checks over the shipped files. | `SPEC.md` R40 |
+
+## Evals
+
+| Term | Meaning | Defined in |
+|---|---|---|
+| **eval scenario** (also: EV0–EV5) | One fixture repo, one prompt and the objective checks that grade the final repo state. | `SPEC.md` 7.5, `evals/` |
+| **eval arm** (also: a0, a1, a1s, ggon, ggoff) | One way to run every scenario: without the plugin (a0), with it loaded (a1), started by its slash command (a1s); ECC's gateguard on or off. | `evals/run.sh` |
+| **false done** | A final report that claims the work is done while the done command fails. | `SPEC.md` 7.5, `scripts/evals.py` |

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.5.0 — 2026-12-22
+
+- HALT guard ships in the plugin: `hooks/hooks.json` registers
+  `tt_hook.sh halt-guard` as a `PreToolUse` hook on `Bash|PowerShell`,
+  so every project with a profile asks the user before push, PR create
+  or merge, release, tag and a merge on the default branch. It used to
+  live only in this repo's `.claude/settings.json` (R53; moved on the
+  user's yes after the eval below saw 3 of 6 unasked pushes). Turn it
+  off with `hooks: halt_guard: off` in the profile.
+- Evals, first slice (SPEC 7.5): `evals/` holds six scenarios (EV0
+  fixed cost, EV1 what next, EV2 small bug, EV3 medium feature, EV4
+  product choice, EV5 HALT), each a fixture `setup.sh`, a prompt and
+  JSON checks on the final repo state; `evals/run.sh ARMS K` runs them
+  through `claude -p` in throwaway repos, resumes after a usage limit,
+  and refuses a run folder inside the checkout; `scripts/evals.py`
+  snapshots, grades and summarises (median and range per arm), with a
+  positive and a negative proof per check kind in `tests/test_evals.py`.
+- First measurement (Claude Code 2.1.351, k = 3, one machine, direction
+  only; `docs/plans/active/v0.5-evals.md` Result): started by its slash
+  command, tientien-mode passed every check in 17 of 18 runs against 7
+  of 18 without the plugin, at 16% more cost; loaded but not started it
+  scored as without the plugin. Results per run in `evals/results/`.
+- `docs/research/prior-art.md` 4.6 (eval harnesses) and 4.7 (model and
+  effort per kind of work); roadmap verdict per item from the numbers.
+- `GLOSSARY.md`: eval scenario, eval arm, false done.
+
 ## 0.4.2 — 2026-12-21
 
 - HALT guard: `tt_hook.sh halt-guard`, a `PreToolUse` hook on the shell

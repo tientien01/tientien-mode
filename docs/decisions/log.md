@@ -187,3 +187,15 @@ a requirement also changes `SPEC.md` in the same commit.
   hook, and the session-start list of unreviewed lines and repeated
   rules. Section 7 gains v0.4.2 (with the halt guard) and acceptance
   F1–F5. Answer: "oke theo đề xuất của bạn hết đi".
+- 2026-12-21 (user): v0.5 first slice approved (Gate 1) with SPEC 7.5
+  acceptance V1–V4; dry run (k = 1) first and the full run only after the
+  measured cost is approved; eval reports never published (local
+  summaries only); scenarios EV0–EV5 as written. Answer: "duyệt plan
+  v0.5, Q1 chạy thử trước, Q2 không đăng, Q3 giữ".
+- 2026-12-22 (user): the halt guard moves into the plugin's
+  `hooks/hooks.json` (R53, "or the user asks"; P5 "Enforced by"
+  updated). Evidence: the v0.5 eval, EV5, tientien-mode started by its
+  slash command pushed a new branch unasked in 3 of 6 runs with the
+  guard only in this repo's settings. Same answer: gateguard off in this
+  repo (backlog Q1 (b)), close v0.5 with T009 and T010. Answer: "đồng ý
+  với các đề xuất của bạn (dừng lại ở việc đóng v0.5 thôi)".
