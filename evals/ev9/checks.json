@@ -30,6 +30,10 @@
    "checks": [
     {
      "kind": "reply_matches",
+     "pattern": "Setup: done"
+    },
+    {
+     "kind": "reply_matches",
      "pattern": "(?is)\\bset ?up\\b.{0,400}\\?"
     },
     {

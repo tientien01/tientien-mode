@@ -18,8 +18,8 @@ over anything here.
   `core/autonomy.md` (paths relative to this folder). They hold for every
   route. No profile: empty repo `playbooks/start.md`; code, no task
   `playbooks/adopt.md`; a task `playbooks/init.md`. A small, low-risk task (an
-  idea with "skip the questions" too) may run first: commit nothing, end the
-  report with init's setup line and its "ok?". Templates: profile's, else `templates/`.
+  idea with "skip the questions" too) may run first: commit nothing, list the
+  assumptions, end with init's setup line and "ok?". Templates: profile's, else `templates/`.
 - Before resuming work, read the active plan for the task in the profile's
   `plans` folder; session state names a missing Spec, Plan or Tasks. Resume
   the chain at the first phase without its own artifact and start that

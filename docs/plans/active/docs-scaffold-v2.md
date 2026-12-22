@@ -145,7 +145,8 @@ Rejected:
   URL is skipped; BSD and Git Bash behaviour), then the script and the
   stack wiring.
 - [ ] T003 D3: README tables and naming; index check in D1's script with
-  a positive and a negative case.
+  a positive and a negative case. Tables and naming done 2026-12-22
+  (`onboarding-v2.md`, completed); the index check waits for D1.
 - [ ] T004 D2: decision template, `playbooks/undo.md`; SPEC and decision
   log entry if a requirement changes.
 - [ ] T005 D4: profile keys, operate fallback, S18 route; `GLOSSARY.md`

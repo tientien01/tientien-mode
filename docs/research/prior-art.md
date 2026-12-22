@@ -617,7 +617,7 @@ until re-read at a pinned version.
 ## 4.11 Onboarding without a setup wall (onboarding v2)
 
 Read 2026-12-22 with `gh api` at the commit shown, for
-`docs/plans/active/onboarding-v2.md` (Q1 (a′)). Nothing was installed
+`docs/plans/completed/onboarding-v2.md` (Q1 (a′)). Nothing was installed
 or run.
 
 - **Aider** (`Aider-AI/aider` at `5dc9490bb35f`,

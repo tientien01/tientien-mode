@@ -94,16 +94,17 @@ Wave 2 — less ceremony per task:
 
 Wave 3 — onboarding:
 
-- [ ] AU13 In a repo with code, the user's first task is lost in adopt:
+- [x] AU13 In a repo with code, the user's first task is lost in adopt:
   init's one "ok?", then the task; the adopt report only when asked
   (S2). Prior art: Aider goes straight to the task.
-- [ ] AU14 Six approvals before code on an empty repo: one combined
+- [x] AU14 Six approvals before code on an empty repo: one combined
   approval and a "skip, just build it" route. Prior art: Superpowers
   brainstorming, GSD `mode: yolo`, Cookiecutter `no_input`.
-- [ ] AU16 Scaffold hygiene: `.env`, `.env.*`, `!.env.example` (github
+- [x] AU16 Scaffold hygiene: `.env`, `.env.*`, `!.env.example` (github
   gitignore); all of `.tientien/state/` ignored by default; offer
   `git init`; README "Remove" section; Windows `sh` note. Plan:
-  `docs-scaffold-v2.md`.
+  `docs-scaffold-v2.md`. Done 2026-12-22 with AU13 and AU14 in
+  `docs/plans/completed/onboarding-v2.md` (state: all but `friction.md`).
 
 Wave 4 — subtract:
 
@@ -325,8 +326,11 @@ before rules change, so their baseline is not mixed.
 - [x] Step 8 baseline 2026-12-22: `evals/ev9`, `evals/ev10`, a0 and a1s at
   1.00, 0 of 6 a1s runs wrote a profile (init and interview skipped);
   AU13's premise refuted, question moved to `onboarding-v2.md` Q1.
-- [ ] Next: priority step 8 in `onboarding-v2.md`, Gate 1 and Q1–Q3
-  open; Q-E revisit on 2026-12-29 from `halt-asks.log`.
+- [x] Step 8 done 2026-12-22: `onboarding-v2.md` (completed), ev9–ev11 at
+  1.00 with contract checks; D3's index check waits for D1.
+- [ ] Next: priority step 9, wave 4 subtraction (AU20–AU23) with
+  `profile-v2.md` P1, P5, P7; Q-E revisit on 2026-12-29 from
+  `halt-asks.log`.
 
 ## Result
 
