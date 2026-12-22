@@ -189,7 +189,7 @@ Rejected:
 ## Tasks
 
 - [x] T001 Branch `feat/harness-improvement-v2`; Gate 1 passed 2026-12-22.
-- [ ] T002 `docs/research/prior-art.md`: the sources above, each
+- [x] T002 `docs/research/prior-art.md` (4.13): the sources above, each
   `verified` or `inferred`, dated.
 - [ ] T003 HI2: kind list in `templates/friction.md` and SPEC R24.
 - [ ] T004 HI1: playbook step 1 and the adapter's transcript note; this
