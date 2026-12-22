@@ -4,10 +4,10 @@ Date: 2026-12-19
 
 ## Status
 
-Active — first half opened 2026-12-22 (roadmap priority step 5): C1,
-C2, C9, C12, AU6 (`after:`), AU9 (`covers:`); C3–C8 and C11 wait for
-eval numbers. Was: backlog, not started. C1, C9–C12 stand on
-their own; C2–C8 follow decision
+Active — first half opened 2026-12-22 (roadmap priority step 5): CV1,
+CV2, CV9, CV12, AU6 (`after:`), AU9 (`covers:`); CV3–CV8 and CV11 wait for
+eval numbers. Was: backlog, not started. CV1, CV9–CV12 stand on
+their own; CV2–CV8 follow decision
 [0001](../../decisions/0001-catalog-role.md) (option B, chosen by the
 user on 2026-12-19). Touches `SPEC.md` (P18, R10, R31, R32, R33), the catalog,
 `playbooks/plugins.md`, `playbooks/recommend.md`, `core/triggers.md` and
@@ -21,35 +21,35 @@ combination the evidence supports, falls back to its own playbooks where
 nothing serves, says what would serve better (P18), and notices when a
 skill or a whole plugin does worse than the fallback.
 
-- C1. A fallback reply names what would serve the phase better (P18 as
+- CV1. A fallback reply names what would serve the phase better (P18 as
   written); R33's stale note corrected.
-- C2. `tt_resolve.sh` prints the resolved candidate per capability for
+- CV2. `tt_resolve.sh` prints the resolved candidate per capability for
   the profile and host, with the reason each other candidate was
   dropped; the first reply quotes it; the agent no longer reads the
   whole catalog.
-- C3. Pack cards generated on the user's machine for every workflow-like
+- CV3. Pack cards generated on the user's machine for every workflow-like
   skill, with a side-effect scan, stored with the plugin version or hash,
   approved by the user.
-- C4. Users extend the catalog: `.tientien/catalog.local.yaml`, same
+- CV4. Users extend the catalog: `.tientien/catalog.local.yaml`, same
   schema, merged after the shipped one; the shipped catalog split per
   brick.
-- C5. A phase-run outcome log and a scorer that compare each candidate,
+- CV5. A phase-run outcome log and a scorer that compare each candidate,
   and each plugin, with the fallback; an action ladder from watch to
   demote, every change on the user's yes.
-- C6. Combination evals (v0.5): replay A/B of whole phase chains, not
+- CV6. Combination evals (v0.5): replay A/B of whole phase chains, not
   one phase at a time.
-- C7. Gap suggestions come from cards and evidence, not from an
+- CV7. Gap suggestions come from cards and evidence, not from an
   author-only allowlist (R32 change).
-- C8. Codex candidates for packs that support it (Superpowers, spec-kit,
+- CV8. Codex candidates for packs that support it (Superpowers, spec-kit,
   pstack ship Codex support).
-- C9. ECC pinned (`repository`, `commit`, `install`, `adds`); a dev
+- CV9. ECC pinned (`repository`, `commit`, `install`, `adds`); a dev
   script compares pins and skill names with upstream.
-  - C10. `when: {risk: ...}` to bound `runs: all` review. Moved
+  - CV10. `when: {risk: ...}` to bound `runs: all` review. Moved
   2026-12-19 (user) to `size-tier-v2.md` Z5, which gates every brick
   by size and risk, not only review.
-- C11. Empty capabilities filled where an installed pack fits (`audit`,
+- CV11. Empty capabilities filled where an installed pack fits (`audit`,
   `explain`, stack reviewers beyond five languages).
-- C12. `docs/map-a-pack.md` gets a filled example block; long flow-style
+- CV12. `docs/map-a-pack.md` gets a filled example block; long flow-style
   lines become block style.
 
 ## Context
@@ -66,24 +66,24 @@ skill or a whole plugin does worse than the fallback.
   pinned at 7.0.2, latest v7.1.0; spec-kit pin v1.5.1 is current;
   `plugins.md` step 3 already maps unknown plugins to `overrides`;
   `recommend.md` runs only when asked.
-- Related plans: `harness-improvement-v2.md` (H1 transcript metrics, H7
-  waste detectors: C5 reuses them), `v0.5-evals-backlog.md` (E1–E3
-  method: C6), `profile-v2.md` (P2 local layer: C4 follows the same
-  pattern), `modes-v2.md` (risk tiers: C10).
+- Related plans: `harness-improvement-v2.md` (HI1 transcript metrics, HI7
+  waste detectors: CV5 reuses them), `v0.5-evals-backlog.md` (E1–E3
+  method: CV6), `profile-v2.md` (P2 local layer: CV4 follows the same
+  pattern), `modes-v2.md` (risk tiers: CV10).
 
 ## Spec
 
-- **C1 — enforce P18.** Router rule: when a phase runs on its fallback
+- **CV1 — enforce P18.** Router rule: when a phase runs on its fallback
   and a card or catalog candidate exists for it on this host, the reply
   names it in one line; `core/triggers.md` row so `declined.md` stops
   repeats. R33's "W3, W5, W6, W7 have none" corrected (SPEC edit after
   the user's yes).
-- **C2 — `tt_resolve.sh`.** POSIX `sh` over the catalog (and C4's local
-  file, C3's cards): input profile and host; output one line per
+- **CV2 — `tt_resolve.sh`.** POSIX `sh` over the catalog (and CV4's local
+  file, CV3's cards): input profile and host; output one line per
   capability: served by, or fallback, plus the dropped candidates and
   why (`brick not in bricks`, `host`, `when.stack`, `not in session`
   when the host adapter can list skills). Tests with fixture profiles.
-- **C3 — pack cards.** Card per skill: id, plugin and version or content
+- **CV3 — pack cards.** Card per skill: id, plugin and version or content
   hash, kind, model-invocable (`disable-model-invocation`), phases it may
   serve (proposed), gates it keeps (read), side effects from a scan:
   `git commit`, `git push`, `gh pr`, `merge`, SessionStart or other
@@ -92,10 +92,10 @@ skill or a whole plugin does worse than the fallback.
   (P14: scan results `measured`, phase fit `inferred`). Stored under
   `.tientien/cards/` (Q2); regenerated when the version or hash changes;
   shipped catalog entries become reviewed cards.
-- **C4 — local catalog and split.** `.tientien/catalog.local.yaml`,
+- **CV4 — local catalog and split.** `.tientien/catalog.local.yaml`,
   checked by `tt_check.sh` with the same rules; `catalog/bricks/<name>.yaml`
   per brick so only installed bricks are read.
-- **C5 — evaluate skills and plugins in use (the user's question,
+- **CV5 — evaluate skills and plugins in use (the user's question,
   2026-12-19).**
   - Unit: one phase run. The agent appends one line when a phase ends
     (text rule, R54-friendly TSV):
@@ -114,7 +114,7 @@ skill or a whole plugin does worse than the fallback.
     4. Rework: friction lines tied to the phase; reverts of its commits
        (`git log --grep=Revert`); later W4 bugs traced to its commits.
     5. Cost: turns, tool calls, tokens, wall time from the transcript
-       (H1, H7 of `harness-improvement-v2.md`).
+       (HI1, HI7 of `harness-improvement-v2.md`).
     6. Human interventions: corrections and re-asks in the phase.
   - Scorer `tt_score.sh`: per `served_by` and per plugin, grouped by
     work type and size; compared with `fallback` in the same group;
@@ -170,23 +170,23 @@ skill or a whole plugin does worse than the fallback.
   - The Done check read for a candidate's output is only the fallback's
     `## Done check` section, checked in the turn that ends the phase:
     the one always-on model cost (inferred: a few hundred tokens).
-- **C6 — combination evals.** v0.5 scenarios run whole chains
+- **CV6 — combination evals.** v0.5 scenarios run whole chains
   (clarify → plan → implement → review) per combination, k ≥ 3, against
   the all-fallback chain; hand-offs between packs are where a greedy
   per-phase choice fails.
-- **C7 — R32 change.** Suggestions from cards and evidence; the shipped
+- **CV7 — R32 change.** Suggestions from cards and evidence; the shipped
   allowlist stays as reviewed cards with pinned commits, not the only
   source; still never installed by the agent.
-- **C8 — Codex.** Map Superpowers, spec-kit and pstack on Codex after
+- **CV8 — Codex.** Map Superpowers, spec-kit and pstack on Codex after
   reading their Codex integrations; check in the Codex acceptance runs.
-- **C9 — pins.** ECC gets the four R32 fields; `scripts/upstream_check.py`
+- **CV9 — pins.** ECC gets the four R32 fields; `scripts/upstream_check.py`
   (dev tooling, this repo only) compares pins, latest releases and skill
   names with upstream via `gh api`.
-- **C10 — `when.risk`.** Review candidates gated by risk tier so a
+- **CV10 — `when.risk`.** Review candidates gated by risk tier so a
   docs-only diff does not start four reviewers.
-- **C11 — fill capabilities** with mapped candidates where cards show a
+- **CV11 — fill capabilities** with mapped candidates where cards show a
   fit, through `map-a-pack.md`.
-- **C12 — docs.** Example block in `map-a-pack.md`; block-style YAML.
+- **CV12 — docs.** Example block in `map-a-pack.md`; block-style YAML.
 
 Rejected:
 - Discovery only (option C of 0001): loses gates and side effects.
@@ -200,25 +200,25 @@ Rejected:
   upstream check is dev tooling in `scripts/`). R31 kept (plugin text is
   data; cards need the user's yes). P4 kept (cards flag competing
   routers; ours wins).
-- Order: C1 → C2 → C9, C10, C12 → decision 0001 → C3, C4 → C5 → C6, C7,
-  C8, C11.
+- Order: CV1 → CV2 → CV9, CV10, CV12 → decision 0001 → CV3, CV4 → CV5 → CV6, CV7,
+  CV8, CV11.
 
 ## Tasks
 
 - [x] T001 Branch; Gate 1 with the `SPEC.md` wording for R10, R31, R32,
   P18, R33 (decision 0001 = B, logged 2026-12-19).
-- [x] T002 C1: router line, triggers row, SPEC R33 fix after the yes;
+- [x] T002 CV1: router line, triggers row, SPEC R33 fix after the yes;
   test that a fallback reply names a candidate when one exists.
-- [x] T003 C2: `tt_resolve.sh` with fixture tests (only ECC; ECC and
+- [x] T003 CV2: `tt_resolve.sh` with fixture tests (only ECC; ECC and
   spec-kit; none; missing `stack`).
-- [x] T004 C9, C12 (C10 done in `size-tier-v2.md` Z5).
-- [ ] T005 C3: card format, scan script, approval step in `plugins.md`;
+- [x] T004 CV9, CV12 (CV10 done in `size-tier-v2.md` Z5).
+- [ ] T005 CV3: card format, scan script, approval step in `plugins.md`;
   positive and negative scan tests (a skill with `git push`, one
   without).
-- [ ] T006 C4: local catalog merge and per-brick split; `tt_check.sh`.
-- [ ] T007 C5: phase-run log rule, `tt_score.sh`, ladder rows in
+- [ ] T006 CV4: local catalog merge and per-brick split; `tt_check.sh`.
+- [ ] T007 CV5: phase-run log rule, `tt_score.sh`, ladder rows in
   `triggers.md`; tests with a seeded candidate that fails its Done check.
-- [ ] T008 C6–C8, C11 with the v0.5 plan and the Codex acceptance runs.
+- [ ] T008 CV6–CV8, CV11 with the v0.5 plan and the Codex acceptance runs.
 - [ ] T009 `bash scripts/check.sh`; CHANGELOG; `GLOSSARY.md` lines (card,
   phase run, baseline sampling).
 
@@ -244,11 +244,11 @@ Rejected:
 - U2: is 5 runs per side a useful minimum? Decide from the first dogfood
   data.
 - U3: how often does a phase's Done check reject a brick's output today?
-  Measure before C5 thresholds.
+  Measure before CV5 thresholds.
 
 ## Decisions
 
-- 2026-12-22 (auto): C12's block-style YAML is dropped: `tt_resolve.sh`
+- 2026-12-22 (auto): CV12's block-style YAML is dropped: `tt_resolve.sh`
   (awk, R54) reads one candidate per line, so candidates stay flow-style
   on one line; `map-a-pack.md` says so. Reverse by teaching the resolver
   block style first.
@@ -266,12 +266,12 @@ Rejected:
   names `tt_resolve.sh`. Each lands with the step that builds it.
 
 - 2026-12-19 (user): record decision 0001 (proposed) and this plan,
-  including C5 (evaluate skills and plugins in use against the fallback);
+  including CV5 (evaluate skills and plugins in use against the fallback);
   not started.
-- 2026-12-19 (user): C5 keeps the five cost rules and adds shadow mode
+- 2026-12-19 (user): CV5 keeps the five cost rules and adds shadow mode
   (sampled, read-only phases, off by default). Replay only on small,
   cheap tasks with k = 2 per arm; a split result is no verdict. Differs
-  from H3 in `harness-improvement-v2.md` (k ≥ 3 for harness changes): a
+  from HI3 in `harness-improvement-v2.md` (k ≥ 3 for harness changes): a
   replay here only confirms a flag the scorer already raised.
 
 ## Needs your input
@@ -293,8 +293,8 @@ Rejected:
 - [x] Gate 1 (user, 2026-12-22): first-half wording approved ("ok
   duyệt wording"); branch `feat/catalog-v2`.
 - [x] First half on `feat/catalog-v2` (2026-12-22), `bash scripts/check.sh`
-  green after each step (local): C1 06c5920, C2 a376064, AU6 and AU9
-  18bbd99, C9 and C12 97fdea9. `tt_resolve.sh` output for this repo's
+  green after each step (local): CV1 06c5920, CV2 a376064, AU6 and AU9
+  18bbd99, CV9 and CV12 97fdea9. `tt_resolve.sh` output for this repo's
   profile: 2,350 bytes against 13,946 for the catalog (measured).
 - [x] First half merged 2026-12-22: PR #16, CI on `main` green (run
   51011836832, measured with `gh run list`).

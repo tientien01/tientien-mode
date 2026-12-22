@@ -72,7 +72,7 @@ Wave 2 — less ceremony per task:
 - [ ] AU17 About 11.7k tokens read before the first reply (agent): a
   short tiers reference and a resolver script so the catalog is not
   read. Prior art: Anthropic skill authoring best practices (scripts for
-  deterministic work, load only what is needed). Plan: `catalog-v2.md` C2.
+  deterministic work, load only what is needed). Plan: `catalog-v2.md` CV2.
   Half done 2026-12-22: the resolver (`tt_resolve.sh`, 2,350 bytes
   against the catalog's 13,946); the short tiers reference is open.
 - [x] AU18 Context-budget hook runs on every prompt and Stop (about
@@ -187,19 +187,19 @@ before rules change, so their baseline is not mixed.
    `docs/plans/completed/`; X1 and X2 moved to wave 5.
 4. Done 2026-12-22: `size-tier-v2.md` (Z1–Z5, AU7, AU8, AU15), PR #12,
    eval slice rerun in its Result; plan in `docs/plans/completed/`.
-5. `catalog-v2.md`, first half only: C1, C2 (AU17), C9, C12, plus AU6
-   (`after:`) and AU9 (`covers:`). C10 moved to `size-tier-v2.md` Z5.
-   C3–C8 and C11 wait for the eval results (C5 needs at least 5 runs a
+5. `catalog-v2.md`, first half only: CV1, CV2 (AU17), CV9, CV12, plus AU6
+   (`after:`) and AU9 (`covers:`). CV10 moved to `size-tier-v2.md` Z5.
+   CV3–CV8 and CV11 wait for the eval results (CV5 needs at least 5 runs a
    side on one machine: check it can reach that before building it).
 6. `core-text-fixes.md`, fixes only: K3, K4, K5 widened to AU19. K1
    (new principle P21), K2 and K6 add rules: after the evals.
 7. Done 2026-12-22: `modes-v2.md` (completed): M1 (AU10) and M3; M2, M4–M6 after the evals.
 8. Wave 3 onboarding (AU13, AU14, rest of AU16) with
-   `docs-scaffold-v2.md` D3; D1, D2, D4, D5 later (now in `backlog/`).
-9. Wave 4 subtraction (AU20–AU23) and `profile-v2.md` P1, P5, P7; P2–P4
-   and P6 after the evals.
+   `docs-scaffold-v2.md` DS3; DS1, DS2, DS4, DS5 later (now in `backlog/`).
+9. Wave 4 subtraction (AU20–AU23) and `profile-v2.md` PV1, PV5, PV7; PV2–PV4
+   and PV6 after the evals.
 10. `backlog/harness-improvement-v2.md`: after v0.4.2 has collected lines; its
-    H1 metrics and H3 k ≥ 3 reuse the eval scripts of step 3.
+    HI1 metrics and HI3 k ≥ 3 reuse the eval scripts of step 3.
 - Blocked outside the repo: `backlog/codex-acceptance.md` (the user's Codex
   subscription). `known-defects.md`: none open (D18 fixed 2026-12-22 on
   `fix/d18-next-phase`, proved by `evals/ev6`).
@@ -327,9 +327,9 @@ before rules change, so their baseline is not mixed.
   1.00, 0 of 6 a1s runs wrote a profile (init and interview skipped);
   AU13's premise refuted, question moved to `onboarding-v2.md` Q1.
 - [x] Step 8 done 2026-12-22: `onboarding-v2.md` (completed), ev9–ev11 at
-  1.00 with contract checks; D3's index check waits for D1.
+  1.00 with contract checks; DS3's index check waits for DS1.
 - [ ] Next: priority step 9, wave 4 subtraction (AU20–AU23) with
-  `profile-v2.md` P1, P5, P7; Q-E revisit on 2026-12-29 from
+  `profile-v2.md` PV1, PV5, PV7; Q-E revisit on 2026-12-29 from
   `halt-asks.log`.
 
 ## Result

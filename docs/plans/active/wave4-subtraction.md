@@ -1,4 +1,4 @@
-# Execution Plan: wave 4 — subtract (AU20–AU23, profile P1, P5, P7)
+# Execution Plan: wave 4 — subtract (AU20–AU23, profile PV1, PV5, PV7)
 
 Date: 2026-12-22
 
@@ -27,7 +27,7 @@ in one place, with one ID.
 - The profile template carries no line a user's project never reads.
 
 Nothing in this plan changes what the plugin does for a user's project,
-except P1 and P5 (template and `roles`), which keep old profiles valid.
+except PV1 and PV5 (template and `roles`), which keep old profiles valid.
 
 ## Context
 
@@ -94,7 +94,7 @@ What changes, item by item. Each item lands as its own commit.
     nobody works on; moving one back to `active/` opens it.
   - Move there: `docs-scaffold-v2.md`, `harness-improvement-v2.md`, and
     `codex-acceptance.md` if Q2 says so. `profile-v2.md` moves there at
-    the end of this plan with P2–P4, P6 still open.
+    the end of this plan with PV2–PV4, PV6 still open.
   - Delete `docs/design.md` (git keeps it); the four lines that name it
     point to git history or are removed.
   - The roadmap's priority list names the new paths.
@@ -137,7 +137,7 @@ What changes, item by item. Each item lands as its own commit.
   shows `lead` and one commented example; the long form stays valid;
   `references/agents.md` says so in one line.
 
-Not in this plan: P2–P4 and P6 of `profile-v2.md` (after the evals),
+Not in this plan: PV2–PV4 and PV6 of `profile-v2.md` (after the evals),
 any new rule, a release.
 
 ## Plan
@@ -167,7 +167,7 @@ any new rule, a release.
 - [x] T005 AU21b: split §6 if `SPEC.md` is still past about 400 lines;
   ID → file table; tests that read §6 follow the text; profile
   `authority`, `AGENTS.md` and README lines; check.
-- [ ] T006 AU22: prefixes in active and backlog plans and their
+- [x] T006 AU22: prefixes in active and backlog plans and their
   references; ask Q-C (S1–S21); check.
 - [ ] T007 PV1, PV7: template, this repo's profile, `tt_check.sh` test
   both ways; check.
@@ -255,3 +255,6 @@ any new rule, a release.
   and after; glossary reader finds the same 42 bold phrases and 17 terms;
   `tests/test_spec_split.py` guards the index and the ids. U1: seven
   areas, not five.
+- [x] T006 AU22: 169 ids renamed in four plans (CV, DS, PV, HI) and 28
+  references in the roadmap; SPEC principles P7, P13 left as they are;
+  completed plans unchanged. Q-C (S1–S21) asked after this step.

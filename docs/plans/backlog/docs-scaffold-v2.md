@@ -6,7 +6,7 @@ Date: 2026-12-18
 
 Backlog — not started; the user starts it (move to `../active/`). Touches the scaffold
 (`SPEC.md` R15), templates and the profile, so Gate 1 when it opens.
-Size: large (authority file, scaffold behaviour under test). D5 is a W3
+Size: large (authority file, scaffold behaviour under test). DS5 is a W3
 choice on its own.
 
 ## Outcome
@@ -14,15 +14,15 @@ choice on its own.
 The `docs/` folder a user's project gets stays small (grow as you go,
 R30), and gains what the surveyed projects show it lacks:
 
-- D1. A user project's done command checks its docs: links and paths in
+- DS1. A user project's done command checks its docs: links and paths in
   `docs/`, `README.md` and `AGENTS.md` resolve.
-- D2. The decision template records drivers, how the decision is
+- DS2. The decision template records drivers, how the decision is
   confirmed, who approved it, and a `superseded by NNNN` status (S14).
-- D3. The decisions and plans READMEs state the naming rule and hold an
+- DS3. The decisions and plans READMEs state the naming rule and hold an
   index table, so an agent reads one file instead of every record.
-- D4. The profile names a default place for runbooks, the architecture
+- DS4. The profile names a default place for runbooks, the architecture
   document and a debt list; nothing is created until it is needed.
-- D5 (backlog, W3). Whether large-feature specs merge into a living spec
+- DS5 (backlog, W3). Whether large-feature specs merge into a living spec
   of current behaviour when they ship.
 
 ## Context
@@ -74,7 +74,7 @@ R30), and gains what the surveyed projects show it lacks:
 
 ## Spec
 
-- **D1 — docs check in the user's done command.**
+- **DS1 — docs check in the user's done command.**
   - A POSIX `sh` script (R54: `grep`, `sed`, `awk`) that lists relative
     Markdown links and backticked paths in `docs/`, `README.md` and
     `AGENTS.md`, and fails on one that does not exist. External URLs are
@@ -83,7 +83,7 @@ R30), and gains what the surveyed projects show it lacks:
     profile.
   - Learned from: OpenAI (linters and CI on the knowledge base), BMAD
     Audit, this repo's `tests/test_doc_links.py`.
-- **D2 — decision template.**
+- **DS2 — decision template.**
   - Add: Decision drivers; Confirmation (how it will be checked that the
     decision is followed: a test, a check, a review); Approved by (the
     user, date: P13); Status values `proposed | accepted | superseded by
@@ -91,16 +91,16 @@ R30), and gains what the surveyed projects show it lacks:
   - `playbooks/undo.md` (S14) sets the old record to `superseded by
     NNNN` instead of editing its text.
   - Learned from: MADR, adr-tools.
-- **D3 — README index and naming.**
+- **DS3 — README index and naming.**
   - `decisions/README.md`: naming `NNNN-short-title.md`, and a table
     `| NNNN | Title | Status | Date |`, one row per record, written by
     whoever adds a record.
   - `plans/active/README.md`: naming rule and a table `| Plan | Status |
     Next |`; the completed README keeps its "read only when" line.
-  - Index rows are checked against the files by D1's script (a row
+  - Index rows are checked against the files by DS1's script (a row
     without a file, or a file without a row, fails).
   - Learned from: OpenAI `index.md` files, Agent OS `index.yml`; R52.
-- **D4 — profile defaults, created on demand.**
+- **DS4 — profile defaults, created on demand.**
   - New keys: `runbooks` (default `docs/runbooks/`), `architecture`
     (default `ARCHITECTURE.md`), `debt` (default `docs/debt.md`).
   - `fallbacks/operate` writes runbooks there; S18 "draw the
@@ -111,7 +111,7 @@ R30), and gains what the surveyed projects show it lacks:
     land both in one bump if they open together.
   - Learned from: OpenAI `ARCHITECTURE.md` and `tech-debt-tracker.md`;
     the runbook gap found 2026-12-18.
-- **D5 — backlog: living spec.** OpenSpec merges each change's delta into
+- **DS5 — backlog: living spec.** OpenSpec merges each change's delta into
   the current spec; tientien-mode's `docs/specs/NNN-name/` stays as
   shipped, and R52 stops reading shipped folders. Open as a W3 with at
   least two options (keep, merge on ship, generate a current-behaviour
@@ -127,9 +127,9 @@ Rejected:
 
 ## Plan
 
-- Principles check before design: R30, R41 kept (D4 creates nothing up
-  front). R54 kept (D1 is `sh`). R28 kept (D1 and the D3 index check
-  come before any prose rule). P13 kept (D2 records the user's
+- Principles check before design: R30, R41 kept (DS4 creates nothing up
+  front). R54 kept (DS1 is `sh`). R28 kept (DS1 and the DS3 index check
+  come before any prose rule). P13 kept (DS2 records the user's
   approval). R11, R40: profile keys and templates name no engine or host.
 - Design: scaffold files and `manifest.txt`; `templates/decision.md`,
   `templates/profile.yaml`; `playbooks/undo.md`; `fallbacks/operate`;
@@ -141,48 +141,48 @@ Rejected:
 
 - [ ] T001 Branch; Gate 1; `docs/research/prior-art.md` notes from
   Context, each dated with its commit.
-- [ ] T002 D1: tests first (a broken link fails, a good one passes, a
+- [ ] T002 DS1: tests first (a broken link fails, a good one passes, a
   URL is skipped; BSD and Git Bash behaviour), then the script and the
   stack wiring.
-- [ ] T003 D3: README tables and naming; index check in D1's script with
+- [ ] T003 DS3: README tables and naming; index check in DS1's script with
   a positive and a negative case. Tables and naming done 2026-12-22
-  (`onboarding-v2.md`, completed); the index check waits for D1.
-- [ ] T004 D2: decision template, `playbooks/undo.md`; SPEC and decision
+  (`onboarding-v2.md`, completed); the index check waits for DS1.
+- [ ] T004 DS2: decision template, `playbooks/undo.md`; SPEC and decision
   log entry if a requirement changes.
-- [ ] T005 D4: profile keys, operate fallback, S18 route; `GLOSSARY.md`
+- [ ] T005 DS4: profile keys, operate fallback, S18 route; `GLOSSARY.md`
   lines for new terms.
 - [ ] T006 `bash scripts/check.sh`; CHANGELOG line.
 
 ## Risks And Recovery
 
-- D1 false failures (paths in code blocks, placeholders like
+- DS1 false failures (paths in code blocks, placeholders like
   `{{plans}}`): skip fenced blocks and `<...>`, `{{...}}` patterns; tests
   carry each case.
-- Index tables drift when an agent forgets a row: D3's check makes the
+- Index tables drift when an agent forgets a row: DS3's check makes the
   drift a red done command, not a silent gap.
 - Existing users' READMEs: `create` rows never overwrite; the new tables
   reach only new projects unless a `block` row is used. Decide in T003.
 
 ## Unknowns
 
-- U1: should D1 also check `SPEC.md` links, or only `docs/`? Decide in
+- U1: should DS1 also check `SPEC.md` links, or only `docs/`? Decide in
   T002 from what the R52 split creates.
 - U2: licenses of MADR, adr-tools and BMAD (the API returned
   NOASSERTION); ideas only until read.
 
 ## Decisions
 
-- 2026-12-18 (user): record D1–D5 from the docs-layout survey; not
+- 2026-12-18 (user): record DS1–DS5 from the docs-layout survey; not
   started.
 
 ## Needs your input
 
-- [x] 2026-12-18 — Q1: D4 default for the debt list. Options: (a)
+- [x] 2026-12-18 — Q1: DS4 default for the debt list. Options: (a)
   `docs/debt.md`; (b) a file in the plans folder as OpenAI does; (c) no
   key, debt stays in plans. Recommend (a): one place outside the plan
   lifecycle. Blocks: T005.
   Answered 2026-12-22 (user): (a) `docs/debt.md`.
-- [x] 2026-12-18 — Q2: should D3's tables reach existing projects (a
+- [x] 2026-12-18 — Q2: should DS3's tables reach existing projects (a
   `block` row that rewrites part of the README) or only new ones?
   Recommend new ones only, with the `adopt` playbook offering it.
   Blocks: T003.

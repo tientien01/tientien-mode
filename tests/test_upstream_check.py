@@ -1,4 +1,4 @@
-"""upstream_check.py: catalog pins against upstream (catalog-v2 C9). The
+"""upstream_check.py: catalog pins against upstream (catalog-v2 CV9). The
 GitHub API is replaced by a dict, so no network is used."""
 
 import sys

@@ -1,4 +1,4 @@
-"""This repo's glossary stays complete (SPEC R55, C9): every term `SPEC.md`
+"""This repo's glossary stays complete (SPEC R55, catalog-v2 CV9): every term `SPEC.md`
 sections 2-6 defines in bold and every capability id in the catalog has a
 line in `GLOSSARY.md`, and every file a line names exists.
 

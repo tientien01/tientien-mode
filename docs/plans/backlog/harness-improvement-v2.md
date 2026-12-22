@@ -17,23 +17,23 @@ when it opens. Size: large (authority file).
 does, groups both by kind, and proves a change helped with repeated runs
 against the old harness, not one rerun. Concretely, when this plan opens:
 
-- H1. Step 1 reads a fixed set of tool-call metrics from the host's
+- HI1. Step 1 reads a fixed set of tool-call metrics from the host's
   transcripts beside `friction.md`; a metric counts as a lesson only when
   it is off in two or more sessions.
-- H2. Friction lines and metric findings carry one kind from a short list,
+- HI2. Friction lines and metric findings carry one kind from a short list,
   and triage reports them grouped by kind.
-- H3. A harness change is verified with k ≥ 3 runs on the old harness and
+- HI3. A harness change is verified with k ≥ 3 runs on the old harness and
   k ≥ 3 on the new, reported as counts and spread; one fresh rerun is no
   longer enough to mark it `keep`.
-- H4. A change keeps the existing tests and gates green; a red one is
+- HI4. A change keeps the existing tests and gates green; a red one is
   reverted by its commit before it is reported.
-- H5. On Claude Code, the host's `/insights` report is an optional input
+- HI5. On Claude Code, the host's `/insights` report is an optional input
   the user runs; its suggestions are drafts, never rules.
-- H6. Automatic text optimization from traces stays in the backlog.
-- H7. H1's metrics include four waste detectors with one stated method:
+- HI6. Automatic text optimization from traces stays in the backlog.
+- HI7. HI1's metrics include four waste detectors with one stated method:
   retry loops, re-reads with no edit between, tool output carried
   forward, and resend ratio.
-- H8. A repeated identical failing call, or a third read of an unchanged
+- HI8. A repeated identical failing call, or a third read of an unchanged
   file, is caught by a hook, not only by a line of text.
 
 ## Baseline
@@ -47,7 +47,7 @@ the done command failed about 20 times (inferred).
 
 ## Spec
 
-- **H1 — tool-call metrics as a triage source.**
+- **HI1 — tool-call metrics as a triage source.**
   - Metrics, one fixed method: model turns, tool calls, % turns with more
     than one call, hook-denied calls, failed calls by tool, results over
     16 KB, re-reads of a file already read, done-command failures.
@@ -58,7 +58,7 @@ the done command failed about 20 times (inferred).
     repo may keep a Python script under `scripts/` as dev tooling.
   - Learned from: Anthropic "Writing effective tools for agents" (calls,
     runtime, tokens, error types per task).
-- **H2 — kinds, then clusters.**
+- **HI2 — kinds, then clusters.**
   - Kinds: user correction, wrong approach, gate or check failed, tool
     failed, hook denied, output too large, turns or tokens over budget, no
     route fit. One kind per line, next to the rule field of v0.4.2 L2.
@@ -66,7 +66,7 @@ the done command failed about 20 times (inferred).
     rule, strongest group first.
   - Learned from: Claude Code `/insights` (friction by type), Transluce
     Docent (batch, extract, cluster).
-- **H3 — repeated runs with a baseline arm.**
+- **HI3 — repeated runs with a baseline arm.**
   - R27 changes: `keep` needs k ≥ 3 runs per arm (old harness from the
     commit before the change, new harness), same scenario and model;
     report counts (for example "3 of 3 vs 0 of 3") and tokens and turns
@@ -75,23 +75,23 @@ the done command failed about 20 times (inferred).
     skill-creator (with-skill and baseline launched together, tokens and
     duration saved per run, mean ± stddev, flaky and non-discriminating
     checks flagged). v0.4.1 used 2 runs per arm.
-- **H4 — regression and revert.**
+- **HI4 — regression and revert.**
   - The done command and the existing hook tests pass after the change;
     otherwise revert its commit and report it as `remove`.
   - Learned from: ECC `harness-optimizer` (snapshot, regression evals,
     restore on failure). Our equivalent is one commit per change (R25).
-- **H5 — `/insights` as an input.**
+- **HI5 — `/insights` as an input.**
   - `adapters/hosts/claude-code.md` names it; the playbook asks the user
     to run it (`start: user`); each suggestion goes through triage like
     any other evidence. Its write-ups warn that generated rules can encode
     a bad habit.
-- **H6 — backlog: automatic optimization.**
+- **HI6 — backlog: automatic optimization.**
   - GEPA (gepa-ai/gepa, ICLR 2026) evolves any text, prompts or configs,
     from execution traces with reflective mutation and a Pareto front.
     Not now: P12 and R25 (the user approves every harness change), and
     the cost of many runs. Revisit after v0.5 evals exist.
 
-- **H7 — waste detectors (added 2026-12-18, token-waste research).**
+- **HI7 — waste detectors (added 2026-12-18, token-waste research).**
   - Retry loops: join `tool_result` with `is_error: true` to its
     `tool_use`; count the same command failing 2+ times per session and
     the context resent by each repeat.
@@ -110,7 +110,7 @@ the done command failed about 20 times (inferred).
     patterns" (dev.to, read 2026-12-18; its numbers come from synthetic
     sessions); a preliminary Mini SWE Agent study put read-type
     operations at 76.1% of tokens (secondary source, not verified).
-- **H8 — loop breaker hook (added 2026-12-18).**
+- **HI8 — loop breaker hook (added 2026-12-18).**
   - A PostToolUse hook keeps a per-session count of failing calls by
     tool and input hash, and of reads by path since the last edit. Second
     identical failure: a reminder to change the approach. Third: deny the
@@ -141,7 +141,7 @@ Rejected:
 ## Plan
 
 - Principles check before design: P11 (structure before prose) kept: the
-  fixes found by H1 still follow the playbook's order. P12 and R25 kept:
+  fixes found by HI1 still follow the playbook's order. P12 and R25 kept:
   nothing applies itself. P14, P15 kept: metrics carry labels and their
   evidence level. R54 kept: no runtime for users. R34 kept: transcript
   locations and `/insights` live in the host adapter.
@@ -156,19 +156,19 @@ Rejected:
 - [ ] T001 Branch after v0.4.2 is merged; Gate 1.
 - [ ] T002 `docs/research/prior-art.md`: the sources above, each
   `verified` or `inferred`, dated.
-- [ ] T003 H2: kind list in `templates/friction.md` and SPEC R24.
-- [ ] T004 H1: playbook step 1 and the adapter's transcript note; this
+- [ ] T003 HI2: kind list in `templates/friction.md` and SPEC R24.
+- [ ] T004 HI1: playbook step 1 and the adapter's transcript note; this
   repo's metrics script if kept.
-- [ ] T005 H3, H4: SPEC R27 and playbook step 4; tests first in
+- [ ] T005 HI3, HI4: SPEC R27 and playbook step 4; tests first in
   `tests/test_learning_shape.py`.
-- [ ] T006 H5: adapter line.
-- [ ] T006a H7: the four detectors in this repo's metrics script (Q2),
+- [ ] T006 HI5: adapter line.
+- [ ] T006a HI7: the four detectors in this repo's metrics script (Q2),
   tests first with a fixture transcript holding one case of each.
-- [ ] T006b H8: hook script and tests (repeat failure, re-read, and a
+- [ ] T006b HI8: hook script and tests (repeat failure, re-read, and a
   negative case where a retry follows an edit); this repo's
   `.claude/settings.json` first.
 - [ ] T007 `bash scripts/check.sh`; CHANGELOG line.
-- [ ] T008 Dogfood: one harness-improvement run on this repo with H1–H4,
+- [ ] T008 Dogfood: one harness-improvement run on this repo with HI1–HI4,
   its report kept in this plan's Result.
 
 ## Risks And Recovery
@@ -183,20 +183,20 @@ Rejected:
 ## Unknowns
 
 - U1: does Codex keep transcripts in a form the agent can count? Check in
-  `adapters/hosts/codex.md` sources; until then H1 is Claude Code only.
+  `adapters/hosts/codex.md` sources; until then HI1 is Claude Code only.
 - U2: k = 3 enough? Decide from the spread seen in T008.
 
 ## Decisions
 
-- 2026-12-18 (auto): one plan for H1–H6, after v0.4.2; E5 of the v0.5
+- 2026-12-18 (auto): one plan for HI1–HI6, after v0.4.2; E5 of the v0.5
   backlog points here.
-- 2026-12-18 (user): H7 and H8 added from the token-waste research
+- 2026-12-18 (user): HI7 and HI8 added from the token-waste research
   (recorded only, not started). The output filter hook went to
   `v0.5-evals-backlog.md` E6; cache rules to `core-text-fixes.md` K6.
 
 ## Needs your input
 
-- [x] 2026-12-18 — Q1: k for H3. Options: (a) 3 per arm; (b) 5 per arm;
+- [x] 2026-12-18 — Q1: k for HI3. Options: (a) 3 per arm; (b) 5 per arm;
   (c) 2 per arm as in v0.4.1. Recommend (a): the smallest count that
   shows spread, as ECC and skill-creator use. Blocks: T005.
   Answered 2026-12-22 (user): (a) 3 per arm, as `v0.5-evals.md` used.
