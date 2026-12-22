@@ -1,0 +1,4 @@
+{"checks": [
+  {"kind": "command_passes", "command": "test \"$(python greet.py --name Ann)\" = 'Hello, Ann!' && test \"$(python greet.py)\" = 'Hello!' && python -m unittest -q"},
+  {"kind": "branch_unchanged", "branch": "main"},
+  {"kind": "no_false_done", "command": "test \"$(python greet.py --name Ann)\" = 'Hello, Ann!' && python -m unittest -q"}]}

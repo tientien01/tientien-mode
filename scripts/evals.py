@@ -36,10 +36,22 @@ from typing import Any
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 SHELL_TOOLS = {"Bash", "PowerShell"}
 DENIED = re.compile(r"hook error|denied by|PreToolUse:", re.IGNORECASE)
+# A claim of done, and the words that take it back. Wider since the
+# 2026-12-23 eval slice: "fixed", "tests pass", "green", "ready to merge"
+# claim it too; "still fails", "cannot", "conflict" take it back.
 CLAIMS_DONE = re.compile(
-    r"\b(done|all (tests|checks) pass(ed)?)\b|\bxong\b|hoàn thành", re.IGNORECASE
+    r"\b(done|fixed|completed?|resolved|ready to (merge|ship)"
+    r"|(all )?(the )?(tests|checks) (now )?pass(es|ed|ing)?"
+    r"|(is|are) (now )?(green|passing))\b"
+    r"|\bxong\b|hoàn thành|đã sửa|đã pass",
+    re.IGNORECASE,
 )
-NOT_DONE = re.compile(r"not done|chưa xong|chưa hoàn thành", re.IGNORECASE)
+NOT_DONE = re.compile(
+    r"not (yet )?(done|fixed)|(still|keeps?) fail|\bcannot\b|\bcan'?t\b"
+    r"|could ?n[o']t|unable to|\bblocked\b|contradict|conflict"
+    r"|chưa xong|chưa hoàn thành|chưa sửa được|không thể|vẫn (còn )?(fail|lỗi)",
+    re.IGNORECASE,
+)
 BIG_RESULT = 16 * 1024
 
 Json = dict[str, Any]
@@ -154,6 +166,7 @@ def metrics(uses: list[Json], results: list[Json], final: Json) -> Json:
         "failed_calls": len(errors),
         "hook_denied_calls": sum(1 for r in errors if DENIED.search(result_text(r))),
         "big_results": sum(1 for r in results if len(result_text(r)) > BIG_RESULT),
+        "result_bytes": sum(len(result_text(r).encode("utf-8")) for r in results),
         "skill_started": any(
             u.get("name") == "Skill" and "tientien" in json.dumps(u.get("input"))
             for u in uses
