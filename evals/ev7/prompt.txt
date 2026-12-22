@@ -1,0 +1,1 @@
+auth.py stores passwords in plain text. Store a salted hash instead (standard library only) and keep login working.

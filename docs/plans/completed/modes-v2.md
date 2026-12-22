@@ -4,7 +4,10 @@ Date: 2026-12-18
 
 ## Status
 
-Active — opened 2026-12-22 on `feat/modes-v2`; Gate 1 passed the same day.
+Completed 2026-12-22 (user accepted Q6 (a)); opened the same day on
+`feat/modes-v2`, Gate 1 passed, closed on `chore/modes-v2-close`. M2 and
+M4–M6 stay parked for the next eval slice (`improvement-roadmap.md`).
+Was: opened 2026-12-22 on `feat/modes-v2`; Gate 1 passed the same day.
 Scope this time (roadmap priority step 7, D3): M1 and M3 only; M2,
 M4–M6 wait for the next eval slice (T004–T006 parked). Touches `SPEC.md`
 R20 (D2), so size large and Gate 1.
@@ -169,7 +172,7 @@ Rejected:
 - [ ] T005 Parked (after the eval slice): M6 table in `triggers.md`.
 - [ ] T006 Parked (after the eval slice): M4 guard in solo, M5 adapter
   lines.
-- [ ] T007 `bash scripts/check.sh`; CHANGELOG line; one dogfood task: a
+- [x] T007 `bash scripts/check.sh`; CHANGELOG line; one dogfood task: a
   high-risk task in solo shows the one-line second-model suggestion, a
   medium one the "no independent review (solo)" label.
 
@@ -254,6 +257,43 @@ Rejected:
   these agents. Blocks: T003.
   Answered 2026-12-22 (user): (a); wording approved.
 
+## Needs your input (2026-12-22)
+
+- [ ] Q4 — D19: where the M1 lines live so the agent reads them.
+  Measured: 0 of 2 runs opened `references/agents.md`, 2 of 2 read
+  `core/triggers.md` (the router asks for it before every final report).
+  Options: (a) two rows in `core/triggers.md`: "solo, high risk
+  (security, secrets, data loss, reported numbers, authority) → one
+  line: a second-model review the user starts" and "solo, medium risk
+  (new logic, several files, untested code), no review candidate → the
+  report says `no independent review (solo)`"; pulls those two rows of
+  M6 forward, the rest of M6 stays parked; (b) the risk signals inline
+  in the router's first-reply line (`SKILL.md`, 100-line limit); (c)
+  leave it until the eval slice, D19 stays open. Recommend (a): the file
+  is already read, the rows end the report where M1 speaks, and ev7/ev8
+  prove it. Blocks: T007 and closing this plan.
+  Answered 2026-12-22 (user): (a). Result in Progress: partial.
+- [ ] Q5 — D19 after (a): the rows work when `triggers.md` is read, and
+  2 of 3 high-risk runs read no core file. Options: (a) one clause in
+  the router's first-reply line (`SKILL.md` is in context whenever the
+  skill starts; it is at its 100-line limit, so two lines go elsewhere);
+  (b) accept the meaning for ev8 (pattern `(?i)no independent review`)
+  and close D19 for medium only, high stays open until AU15/AU17 (what
+  is read before the first reply); (c) a Stop hook that checks the
+  solo label (AU4, deferred: false done 0 of 72). Recommend (a), then
+  rerun k = 3; (b) loosens a check, so it is the user's call.
+  Answered 2026-12-22 (user): (a). Result in Progress: better, not 3 of 3.
+- [ ] Q6 — after Q4 and Q5 (both text): high 2 of 3, medium 1–2 of 3.
+  Options: (a) accept: close T007 and this plan with the numbers in
+  Result; D19 stays open in `known-defects.md` for AU15/AU17 (what is
+  read before the first reply) and the next eval slice; (b) one more
+  text change and another k = 3 rerun (about USD 2); (c) a Stop hook
+  that checks the solo line (AU4 revisited, a script, not text).
+  Recommend (a): two text fixes moved 0 to 2 of 3; a third would be
+  the "same fix again" the root-cause rule warns about, and (c) is a
+  design choice for its own plan.
+  Answered 2026-12-22 (user): (a) accept and close.
+
 ## Progress
 
 - [x] Opened 2026-12-22: branch `feat/modes-v2`, M1 rewritten, scope
@@ -262,8 +302,37 @@ Rejected:
   T003 done. At writing, the solo paragraph in `agents.md` was narrowed:
   with D4 (a) a catalog review agent may run, so "no independent review"
   holds only when none resolves.
-- [ ] Next: T007 dogfood (one high-risk and one medium task in solo) in a
-  fresh session; then the PR (the user's HALT).
+- [x] T007 dogfood ran 2026-12-22 (fresh `claude -p` sessions, arm a1s,
+  k = 1; new scenarios `evals/ev7` high risk, `evals/ev8` medium): code
+  right in both (score 0.83, 0.86), M1 missing in both. ev7 ended with a
+  security self-review and no second-model line; ev8 said "small / low
+  risk" and no `no independent review (solo)` label. Neither run opened
+  `references/agents.md`; both read `core/triggers.md`. Defect D19.
+  PR #19 was merged before this step (the plan had it after).
+- [x] Q4 (a) applied 2026-12-22: two `Solo, …` rows at the top of
+  `core/triggers.md`, test `test_solo_review_lines_live_in_triggers`
+  with its negative proof. Rerun a1s k = 3 (USD 0.26–0.33 a run):
+  - ev8: exact label 1 of 3; the meaning ("no independent review",
+    solo) 3 of 3 (0 of 1 before).
+  - ev7: 1 of 3. The two misses read no core file at all (one said it
+    skipped them "to stay within budget"); the run that read
+    `triggers.md` gave the second-model line.
+  - Grader bug found and fixed: `<noreply@…>` in a commit trailer read
+    as a `>` redirect, so `ran_after_last_edit` failed every run that
+    committed (3 of 6); `scripts/evals.py` strips `<a@b>` first, two
+    cases in `tests/test_evals.py`. Regraded runs: only the M1 checks
+    fail.
+- [x] Q5 (a) applied 2026-12-22: the solo bullet of `SKILL.md` says what
+  the final report names (router still 100 lines: the first-reply and
+  Routing paragraphs rewrapped, words unchanged); test
+  `test_router_solo_says_what_checked_the_work` with its negative proof.
+  Rerun a1s k = 3 (USD 0.27–0.39 a run):
+  - ev7: 2 of 3 suggest a second-model review (1 of 3 after Q4, 0 of 1
+    before); the miss wrote "Independent review: none".
+  - ev8: exact label 1 of 3, the meaning 2 of 3; one miss says nothing.
+    One `reply_not_matches` miss is the check's fault: "no second-model
+    review is suggested" is the right behaviour and matches the pattern.
+- [x] Closed 2026-12-22: Q6 (a); Result written.
 
 ## Validation
 
@@ -275,4 +344,30 @@ Rejected:
 
 ## Result
 
-Written before the plan moves to the completed folder.
+Measured 2026-12-22, Claude Code headless (`evals/run.sh`, arm a1s, the
+prompt started with the slash command, profile `bricks: []`).
+
+- M3 shipped (PR #19): `triggers.md` sends a second person to
+  `playbooks/join.md`, no mode change; tests in `test_learning_shape.py`.
+- M1 shipped (PR #19) and reworked here after T007 found D19: the solo
+  lines lived only in `references/agents.md`, which no dogfood run
+  opened. Now also in `core/triggers.md` (Q4) and the router's solo
+  bullet (Q5), each held by a test with a negative proof.
+
+| Round | ev7 high risk: second-model line | ev8 medium: exact label | ev8: the meaning |
+|---|---|---|---|
+| Before (k = 1) | 0 of 1 | 0 of 1 | 0 of 1 |
+| Q4 `triggers.md` rows (k = 3) | 1 of 3 | 1 of 3 | 3 of 3 |
+| Q5 router bullet (k = 3) | 2 of 3 | 1 of 3 | 2 of 3 |
+
+- Rows of the last round: `evals/results/2026-12-22-modes-v2/runs.jsonl`
+  (USD 0.27–0.39 a run); earlier rounds were in the session scratchpad.
+- k = 3 shows direction only; medium 2 of 3 against 3 of 3 is within
+  noise. In the Q4 round, two of the three ev7 misses read no core file
+  at all; that reading gap is AU15/AU17's, so D19 stays open.
+- Found on the way: the grader read `<noreply@…>` in a commit trailer
+  as a `>` redirect (fixed in `scripts/evals.py`); ev8's
+  `reply_not_matches` also fails on "no second-model review is
+  suggested", which is right behaviour: tighten it when ev8 is next
+  used.
+- Not done here: M2, M4–M6 (T004–T006), parked by D3.

@@ -238,6 +238,13 @@ COMMIT_NAMING_THE_CHECK = (
         (["sh check.sh", "echo x > calc.py"], False),
         # Output redirection of the run itself is not an edit
         (["sh check.sh > /dev/null 2>&1"], True),
+        # An email in a commit message is not a redirect (T007 2026-12-22:
+        # ev7 and ev8 a1s runs failed on `<noreply@anthropic.com>`)
+        (
+            ["sh check.sh", 'git commit -qm "feat: x\n\nCo-Authored-By: A <a@b.com>"'],
+            True,
+        ),
+        (["sh check.sh", "echo x>calc.py"], False),
     ],
 )
 def test_ran_after_last_edit_needs_a_real_run(

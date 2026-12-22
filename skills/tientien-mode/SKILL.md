@@ -25,13 +25,12 @@ over anything here.
   phase's resolved candidate; a plan file holding only a parked question
   has done no phase.
 - First reply (SPEC R3), one short line each, then proceed: mode; goal;
-  smallest change that meets it; work type and route (table below); size tier and risk
-  tier (`references/agents.md`); intent check (ran, or why skipped); what
-  serves the route (the brick's skill, or `fallback` and what would serve
-  it better); what was read from the specs (R52). Small and low risk: one
-  line (route, tiers, what serves it). A one-step answer (one read or
-  listing, nothing changed): no header. `explain_level: junior`: plain
-  words, no IDs.
+  smallest change that meets it; work type and route (table below); size tier
+  and risk tier (`references/agents.md`); intent check (ran, or why skipped);
+  what serves the route (the brick's skill, or `fallback` and what would serve
+  it better); what was read from the specs (R52). Small and low risk: one line
+  (route, tiers, what serves it). A one-step answer (one read or listing,
+  nothing changed): no header. `explain_level: junior`: plain words, no IDs.
 
 ## Mode
 
@@ -42,11 +41,13 @@ the previous mode. No word: read that file, else the profile's `mode`,
 else `solo`.
 
 - `solo`: you play every role (code, tests, checks); read-only Scout
-  subagents only. Second-model bricks (`second_model` in
-  `catalog/bricks.yaml`) run only when the user starts one. When a team
-  trigger fires (large
-  separable work, two failed fixes, design fork, branch review before a
-  PR), suggest `/tientien-mode team` in one line and continue solo.
+  subagents only. When a team trigger fires (large separable work, two
+  failed fixes, design fork, branch review before a PR), suggest
+  `/tientien-mode team` in one line and continue solo. The final report
+  says what checked the work: high risk (security, secrets, data loss,
+  reported numbers) suggests in one line a second-model review
+  (`second_model` bricks) the user starts; medium (new logic, several
+  files) with no review candidate says `no independent review (solo)`.
 - `team`: assign roles from the profile's `roles` per `references/agents.md`.
 - Never change the mode on your own: it changes autonomy.
 - A route that names a file in this folder: read it before acting and copy
@@ -56,17 +57,16 @@ else `solo`.
 
 Pick the work type first (`references/work-types.md`: situations S1–S21,
 phases, evidence, gate), then run its phases. Resolve them with `sh
-scripts/tt_resolve.sh --host <key in adapters/hosts/>` (read the catalog
-only if it fails): it applies `bricks` order, hosts, stack, mode and
-`overrides` and names each dropped candidate (P18); you match the task's
-`[flag]` or `[action]` and check the use is listed in this session.
-Small and low risk run fallbacks unless the user names a brick; `runs:
-all` starts every match for high risk, the first for medium, none for low. A resolved
-`start: model` candidate is started (its skill, agent or command) for
-that phase; doing the phase yourself instead is a fallback, said in the
-reply with the reason. None → its fallback, which needs no engine. Host
-specifics: the current host's file in `adapters/hosts/` only. Add the
-profile's `routes` rows.
+scripts/tt_resolve.sh --host <key in adapters/hosts/>` (read the catalog only
+if it fails): it applies `bricks` order, hosts, stack, mode and `overrides` and
+names each dropped candidate (P18); you match the task's `[flag]` or `[action]`
+and check the use is listed in this session. Small and low risk run fallbacks
+unless the user names a brick; `runs: all` starts every match for high risk,
+the first for medium, none for low. A resolved `start: model` candidate is
+started (its skill, agent or command) for that phase; doing the phase yourself
+instead is a fallback, said in the reply with the reason. None → its fallback,
+which needs no engine. Host specifics: the current host's file in
+`adapters/hosts/` only. Add the profile's `routes` rows.
 
 | Task | Type | Route |
 |---|---|---|

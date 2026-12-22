@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The solo review lines now reach the agent: the router's solo bullet
+  and two rows at the top of `core/triggers.md` say what the final
+  report names (high risk: one line suggesting a second-model review
+  the user starts; medium with no review candidate: `no independent
+  review (solo)`). Before, they lived only in `references/agents.md`,
+  which no dogfood run opened. New eval scenarios `evals/ev7` (high
+  risk) and `evals/ev8` (medium); measured k = 3: high 2 of 3, medium
+  1–2 of 3 (D19 stays open). The eval grader no longer reads an email in
+  a commit trailer as a shell redirect.
 - Solo says what checked the work (SPEC R18, R20): medium risk with no
   read-only review candidate ends at self-review, labelled `no
   independent review (solo)`; high risk suggests, in one line, a
