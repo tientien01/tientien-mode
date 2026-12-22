@@ -10,7 +10,8 @@ Input: the clarified intent (`fallbacks/clarify/SKILL.md`), the project
 `references/agents.md`.
 
 1. Where it goes. Small: no spec; the task's acceptance in one line.
-   Medium: the plan's `## Spec` section (`templates/plan.md`). Large: a
+   Medium: add a `## Spec` section to the plan (`templates/plan.md`
+   lists where it goes; the shape is `templates/feature-spec.md`). Large: a
    folder in the profile's `specs` (default `docs/specs/`) named
    `<NNN>-<short-name>` (NNN = the highest number there + 1), with
    `spec.md` from `templates/feature-spec.md`.

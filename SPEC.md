@@ -415,14 +415,17 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
     version line `Version | Ratified | Last amended`), scope and non-goals,
     milestones with the MVP first, Clarifications, Assumptions;
   - small: no spec files; the task, its acceptance and the done command;
-  - medium: one plan file in the profile's `plans` folder with sections
-    Spec, Clarifications, Plan, Tasks, Decisions, Needs your input,
-    Progress;
+  - medium: one plan file in the profile's `plans` folder; sections
+    appear when their phase runs (R50);
   - large: a folder `<specs>/<NNN-short-name>/` (the profile's `specs`,
-    default `docs/specs/`) with `spec.md` and `tasks.md`, plus
-    `research.md`, `data-model.md`, `contracts/` only when the plan needs
-    them; the plan file stays in the `plans` folder and links the folder,
-    so resume and what-next find it.
+    default `docs/specs/`) with `spec.md` and `tasks.md`; the plan file
+    stays in the `plans` folder and links the folder, so resume and
+    what-next find it;
+  - any tier with a plan: a data model when stored data needs a
+    migration, contracts when an interface breaks, research when a new
+    dependency or an open technical choice is in play; medium writes them
+    as plan sections, large as files in the spec folder (`data-model.md`,
+    `contracts/`, `research.md`).
   - Spec content: user stories with priority (P1 = MVP) and an independent
     test each; acceptance scenarios as Given / When / Then; `FR-001`
     requirements with MUST; measurable, technology-agnostic `SC-001`
@@ -469,9 +472,10 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
     version bump (`Last amended`, R41), and waits for the user's yes; it
     never edits the authority silently. Milestones the change touches are
     re-checked by analyze (R44).
-  - The plan template matches R41 and R43: sections Spec, Clarifications,
-    Plan, Tasks (`T001 [P] [US1]` format, phases with checkpoints),
-    Decisions, Needs your input, Progress.
+  - The plan template holds Status, Outcome, Decisions, Needs your
+    input and Progress, plus a list of optional sections (Spec,
+    Clarifications, Plan, Tasks in the R43 format, and the rest) and the
+    phase that adds each; resume reads Progress, never a heading.
 - R55. **Glossary.** A project's `GLOSSARY.md` (repo root) holds one line
   per settled term: the term, its meaning, where it is defined. It is
   created when clarify (R29) settles the first term, never as an empty

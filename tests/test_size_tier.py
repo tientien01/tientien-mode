@@ -3,6 +3,7 @@ by scope only, in SPEC and in the reference the agent reads (Z1, Z4); size
 and risk decide which bricks start (Z5)."""
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -114,3 +115,43 @@ def flat(text: str) -> str:
     """Text with line breaks and runs of spaces folded, so wrapping does not
     hide a phrase."""
     return re.sub(r"\s+", " ", text)
+
+
+TEMPLATE = SKILL / "templates/plan.md"
+ALWAYS = ("Status", "Outcome", "Decisions", "Needs your input", "Progress")
+OPTIONAL = (
+    "Context",
+    "Spec",
+    "Clarifications",
+    "Plan",
+    "Tasks",
+    "Validation",
+    "Result",
+)
+
+
+def template_problems(text: str) -> list[str]:
+    """Z3: the plan template holds only the always-present sections as
+    headings; optional ones are listed with the phase that adds them."""
+    headings = re.findall(r"^## (.+?)\s*$", text, re.MULTILINE)
+    found = [f"missing ## {h}" for h in ALWAYS if h not in headings]
+    found += [f"optional heading ## {h}" for h in headings if h in OPTIONAL]
+    listed = flat(text)
+    found += [f"{h} not listed" for h in OPTIONAL if f"- {h}:" not in listed]
+    return found
+
+
+def test_plan_template_is_lean() -> None:
+    assert template_problems(read(TEMPLATE)) == []
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda t: t.replace("## Progress", "## Log"),
+        lambda t: t + "\n## Spec\n\n- US1\n",
+        lambda t: t.replace("- Tasks:", "- Steps:"),
+    ],
+)
+def test_template_problems_catch_drift(mutate: Callable[[str], str]) -> None:
+    assert template_problems(mutate(read(TEMPLATE)))

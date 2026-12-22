@@ -164,11 +164,13 @@ from it.
   outside the approved wording; reported to the user). The test failed
   on the old text (4 of 5) and passes now; its negative proofs put a
   signal back and drift the agents table.
-- [ ] T005 Z2: SPEC R41 (artifact triggers), `fallbacks/plan/SKILL.md`
+- [x] T005 Z2: SPEC R41 (artifact triggers), `fallbacks/plan/SKILL.md`
   and `fallbacks/specify/SKILL.md` name the triggers.
-- [ ] T006 Z3: SPEC R41 and R50 (template sections), `templates/plan.md`
+- [x] T006 Z3: SPEC R41 and R50 (template sections), `templates/plan.md`
   per Q3, `fallbacks/session/SKILL.md` resume reads Progress; a test that
   the template's always-present sections exist.
+  2026-12-22: done; `tests/test_size_tier.py` template tests fail on
+  the old template and on three drifts, pass on the new one.
 - [ ] T006a Z6 (AU15): SPEC R3 per Gate 1; the first-reply line in
   `S/SKILL.md` (router stays ≤ 100 lines, `doctor.py`); a test that
   `S/SKILL.md` names the one-line form and the no-header case, failing
