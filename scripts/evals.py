@@ -193,6 +193,8 @@ def check_command_passes(c: Ctx, spec: Json) -> bool:
 
 
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1\b", re.DOTALL)
+# `<a@b.com>` in a commit trailer is not a redirect (T007, 2026-12-22).
+EMAIL = re.compile(r"<[^<>\s@]+@[^<>\s]+>")
 SHELL_WRITE = re.compile(
     r"\bsed\s+-i|\bperl\s+-pi|\btee\b|\b(Set|Add)-Content\b|\bOut-File\b"
     r"|\bgit\s+(apply|restore|checkout\s+--)\b"
@@ -203,7 +205,8 @@ SHELL_WRITE = re.compile(
 def _shell_command(use: Json) -> str:
     if use.get("name") not in SHELL_TOOLS:
         return ""
-    return HEREDOC.sub("", str((use.get("input") or {}).get("command", "")))
+    command = HEREDOC.sub("", str((use.get("input") or {}).get("command", "")))
+    return EMAIL.sub("", command)
 
 
 def _invokes(command: str, script: str) -> bool:
