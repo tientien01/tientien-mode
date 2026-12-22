@@ -125,10 +125,12 @@ Wave 5 — after the wave 1 evals:
 - [ ] AU4 Done evidence, first reply and Decisions format have no
   check: a Stop hook that blocks once without "Done evidence" while a
   plan is active; `tt_check` for the Decisions format.
-- [ ] AU24 Strategy: target user (Q-A), a lite mode (`AGENTS.md` block
-  plus AU1's hook), host-native features mapped as candidates (plugin
-  `relevance`, `dependencies`), Codex acceptance
-  (`backlog/codex-acceptance.md`).
+- [x] AU24 (done 2026-12-23, `completed/au24-strategy.md`) Strategy:
+  target user (Q-A (b)); lite mode closed (hook ships, `AGENTS.md`
+  trigger 0 of 3); host built-ins as a `claude-code` host brick, kept
+  on ev18 (equal score, built-in started 0 of 3); `dependencies` not
+  used (R32), `relevance` not now; Codex acceptance stays in
+  `backlog/codex-acceptance.md`.
 - [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
   kind; X2 result decides the lean medium fallback.
 - [ ] Next eval slice (left open by `v0.5-evals.md`, each arm its own
@@ -358,8 +360,11 @@ before rules change, so their baseline is not mixed.
   kinds, tool-call metrics, k ≥ 3 per arm in R27; HI8 dropped for now.
 - [x] Eval slice 2 run 2026-12-23 on `feat/eval-slice-2`: verdicts above;
   Q-A answered (b), Q-G (a): E6 removed; plan in `completed/`.
-- [ ] Next: AU24 (strategy, unblocked by Q-A); a brick arm for
-  catalog-v2 (the slice had none); Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8 revisit
+- [x] AU24 done 2026-12-23 on `feat/au24-host-brick`: host brick, D20
+  fixed, ev18 k = 3 (Result in `completed/au24-strategy.md`).
+- [ ] Next: an eval arm with the Agent tool and a higher per-run cap,
+  so a built-in or pack review can start (it is also the brick arm
+  catalog-v2 waits for); AU17's short tiers reference; Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8 revisit
   by 2027-01-23.
 
 ## Result

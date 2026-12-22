@@ -557,3 +557,65 @@ def test_missing_situation_row_fails(tmp_path: Path) -> None:
     result = _run(root, skill)
     assert result.returncode == 1
     assert "no row for S17" in result.stdout
+
+
+# AU24 (plan au24-strategy.md ST-A5): the host itself as a brick. Never
+# installed, so no plugin or R32 fields; its candidates run on that host only.
+HOST_BRICK = '  claude-code: {{source: host, host: claude-code, names: ["code-review"]{extra}}}\n'
+HOST_SERVE = (
+    '      - {{brick: claude-code, kind: skill, use: "code-review", start: model,'
+    " hosts: [{on}]}}\n"
+)
+
+
+def _host_brick(extra: str = "", on: str = "claude-code") -> str:
+    text = CATALOG.replace("hosts:\n", HOST_BRICK.format(extra=extra) + "hosts:\n", 1)
+    return text.replace(
+        "start: user, hosts: [claude-code]}\n",
+        "start: user, hosts: [claude-code]}\n" + HOST_SERVE.format(on=on),
+        1,
+    )
+
+
+def test_host_brick_passes(tmp_path: Path) -> None:
+    root, skill = _fixture(tmp_path)
+    _write(skill / "catalog" / "bricks.yaml", _host_brick())
+    result = _run(root, skill)
+    assert result.returncode == 0, result.stdout
+
+
+@pytest.mark.parametrize(
+    ("catalog", "message"),
+    [
+        (
+            _host_brick().replace("host: claude-code, ", ""),
+            "`source: host` needs `host` (a key of `hosts`)",
+        ),
+        (
+            _host_brick().replace("host: claude-code, ", "host: vim, "),
+            "`source: host` needs `host` (a key of `hosts`)",
+        ),
+        (
+            _host_brick(", plugin: x"),
+            "`source: host` is never installed; drop `plugin`",
+        ),
+        (
+            _host_brick(PINNED),
+            "`source: host` is never installed; drop `repository`, `commit`, `install`, `adds`",
+        ),
+        (
+            _host_brick(on="claude-code, codex"),
+            "runs only on its brick's host `claude-code`",
+        ),
+        (
+            _pack(", host: claude-code"),
+            "brick `newpack`: `host` is only for `source: host`",
+        ),
+    ],
+)
+def test_host_brick_mistake_fails(tmp_path: Path, catalog: str, message: str) -> None:
+    root, skill = _fixture(tmp_path)
+    _write(skill / "catalog" / "bricks.yaml", catalog)
+    result = _run(root, skill)
+    assert result.returncode == 1
+    assert message in result.stdout

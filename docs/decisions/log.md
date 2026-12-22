@@ -282,3 +282,16 @@ a requirement also changes `SPEC.md` in the same commit.
 - 2026-12-23 (user): Q-G of `eval-slice-2.md`: (a) remove the E6 output
   filter hook, its tests and ev15; keep ev14. Evidence: 0 wrapped calls
   in 3 ev15 runs, no byte saving. Same answer.
+- 2026-12-23 (user): AU24 plan (`docs/plans/completed/au24-strategy.md`,
+  Gate 1). A host brick (`source: host`) holds the host's built-ins as
+  candidates, listed in `bricks` like any brick (Q-H (a)); SPEC R10 and
+  R31 changed. Lite mode closed: its hook part ships, the `AGENTS.md`
+  trigger measured 0 of 3 (ev13) (Q-I (a)). No `relevance` in
+  `marketplace.json` for now (Q-J (b)). `dependencies` not used: it
+  installs packs, against R32 and P12. Answer: "duyệt plan, chọn theo
+  khuyến nghị của bạn cho cả ba câu".
+- 2026-12-23 (auto): AU24 eval (Q-K (a), user approved USD 2.5): the
+  host brick is kept; ev18 and ev18h both 1.00 in 3 of 3, built-in
+  started 0 of 3 (the runner's USD 1 cap and no Agent tool); D20 fixed,
+  `tt_resolve.sh` needs `--root`. Result in
+  `docs/plans/completed/au24-strategy.md`.

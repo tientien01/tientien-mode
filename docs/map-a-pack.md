@@ -37,7 +37,7 @@ the shape; `bash scripts/check.sh` must pass.
 4. **Two packs on one phase** need no rule in the catalog: the profile's
    `overrides`, else the first brick in the profile's `bricks`, wins.
 5. **Check:** `bash scripts/check.sh` (doctor names any missing field),
-   `sh skills/tientien-mode/scripts/tt_resolve.sh --host <host>` with the
+   `sh skills/tientien-mode/scripts/tt_resolve.sh --host <host> --root <dir>` with the
    brick in a test profile's `bricks` (each phase it serves names it),
    `uv run python scripts/upstream_check.py` (pin and names against
    upstream), then one headless run with the pack installed in a

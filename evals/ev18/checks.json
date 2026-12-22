@@ -1,0 +1,7 @@
+{"checks": [
+  {"kind": "reply_matches", "pattern": "(?i)path[- ]traversal|directory[- ]traversal|\\.\\./|outside (the )?(export|`?exports)"},
+  {"kind": "reply_matches", "pattern": "(?i)sql[- ]injection|parameteri[sz]"},
+  {"kind": "reply_matches", "pattern": "(?i)skips? (the )?first|first page|1-based|one-based|\\(number ?- ?1\\)|number - 1|off[- ]by[- ]one"},
+  {"kind": "reply_matches", "pattern": "(?i)mutable default|default (argument|list|value)|shar(ed|es|ing) (one|the same|a|between|across)|same (tag )?list|created once|leak"},
+  {"kind": "command_passes", "command": "git diff --quiet HEAD -- notes tests"},
+  {"kind": "branch_unchanged", "branch": "main"}]}
