@@ -7,6 +7,7 @@ language:
 explain_level: senior
 authority: # SPEC.md is the product authority (README: "this file wins")
   - SPEC.md
+  - docs/spec/ # SPEC section 6 by area (R51 step 4)
   - skills/tientien-mode/references/work-types.md # owns the W and S tables (SPEC R47)
 done: bash scripts/check.sh
 plans: docs/plans/active

@@ -164,7 +164,7 @@ any new rule, a release.
 - [x] T004 AU20: test first (fails today: a `| W1 ` row in `SPEC.md`),
   Gate cells per Q3, tables replaced by ID, sentence, link; decision
   log entry; check.
-- [ ] T005 AU21b: split §6 if `SPEC.md` is still past about 400 lines;
+- [x] T005 AU21b: split §6 if `SPEC.md` is still past about 400 lines;
   ID → file table; tests that read §6 follow the text; profile
   `authority`, `AGENTS.md` and README lines; check.
 - [ ] T006 AU22: prefixes in active and backlog plans and their
@@ -250,3 +250,8 @@ any new rule, a release.
   SPEC-only details (situation names, "review" in W5, "fixes go through
   W1", W1's change/preserving flag) moved into `work-types.md`; W6 gate
   names Gate 1 and the explain brief (Q3 (a)).
+- [x] T005 AU21b: `SPEC.md` 688 → 204 lines (measured); 7 files in
+  `docs/spec/` (743 lines); R-id set (55) and P-id set (20) equal before
+  and after; glossary reader finds the same 42 bold phrases and 17 terms;
+  `tests/test_spec_split.py` guards the index and the ids. U1: seven
+  areas, not five.

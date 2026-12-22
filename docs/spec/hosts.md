@@ -1,0 +1,32 @@
+# Hosts, data and lifecycle
+
+Part of section 6 of [`SPEC.md`](../../SPEC.md), the product authority
+for this repo; requirement IDs never change and section numbers stay as
+they were before the split (R51 step 4).
+
+## 6.11 Hosts, data and lifecycle
+
+- R34. **One adapter per host**: `adapters/hosts/{claude-code,codex,
+  cursor,gemini}.md`, and second models apart in
+  `adapters/second-model/<provider>.md`. The router reads the current
+  host's adapter only. "codex" stops meaning three things: the Claude Code
+  review plugin, the role runtime and the host get separate names. Skill
+  copies for Codex, Cursor and Gemini install to `.agents/skills/` by
+  default; the Codex copy turns off implicit invocation if Codex supports
+  it (unverified, section 9). Bricks are identified by skill name or
+  manifest, never by a folder prefix.
+- R35. **Data consent lives in the profile**: `data_consent` lists the
+  providers the user allows to receive diffs; default empty. A second
+  model runs only for a provider listed there. No portable file states a
+  consent.
+- R37. **Uninstall and upgrade**: the profile carries a schema version;
+  `tt_check.sh` reports an old schema and proposes the migration; an
+  uninstall path removes the marker blocks and `.tientien/` after a dry
+  run and the user's yes.
+- R38. **Teammate joins (S13)**: a profile exists but no personal mode
+  file → a short intro (profile summary, active plans, how to run and
+  check), no onboarding rerun.
+- R39. **Undo an auto decision (S14)**: the agent finds the decision line
+  and its commits (R7), shows what reverting would change, and reverts on
+  the feature branch after the user's yes; the decision is marked
+  overridden and logged as friction.

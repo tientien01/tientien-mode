@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+from spec_text import authority_text
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "SPEC.md"
 DOCS = [ROOT / "README.md", SPEC, *sorted((ROOT / "docs").rglob("*.md"))]
@@ -24,7 +26,7 @@ def test_relative_links_resolve() -> None:
 
 
 def test_spec_section_references_exist() -> None:
-    text = SPEC.read_text(encoding="utf-8")
+    text = authority_text()
     headings = set(HEADING.findall(text))
     missing = sorted({s for s in SECTION.findall(text) if s not in headings})
     assert missing == []

@@ -257,3 +257,10 @@ a requirement also changes `SPEC.md` in the same commit.
   S1–S21 tables; `SPEC.md` §2 and R47 keep the ids and link there; the
   profile's `authority` lists that file. W6's gate names Gate 1 and the
   R22 explain brief. `tests/test_table_owner.py` fails on a second copy.
+- 2026-12-22 (user): AU21b, R51 step 4 run (`wave4-subtraction.md`, Gate
+  1). SPEC section 6 moves by area into `docs/spec/` (routing, autonomy,
+  onboarding, harness, spec-flow, work-types, hosts); section numbers and
+  ids unchanged; `SPEC.md` keeps an index table. 688 → 204 lines; R1–R55
+  and P1–P20 the same set before and after. (auto) within it: autonomy
+  and harness added to R51's five named areas, so no file mixes
+  unrelated rules.

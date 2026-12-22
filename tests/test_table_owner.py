@@ -5,6 +5,8 @@ never a second copy, so the two cannot drift."""
 import re
 from pathlib import Path
 
+from spec_text import authority_text
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "SPEC.md"
 OWNER = ROOT / "skills" / "tientien-mode" / "references" / "work-types.md"
@@ -17,7 +19,7 @@ def copied_rows(text: str) -> list[str]:
 
 
 def test_spec_holds_no_copy_of_the_owned_tables() -> None:
-    assert copied_rows(SPEC.read_text(encoding="utf-8")) == []
+    assert copied_rows(authority_text()) == []
 
 
 def test_owner_holds_every_row() -> None:

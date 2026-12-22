@@ -87,7 +87,8 @@ uv sync
 bash scripts/check.sh   # ruff, mypy, pytest, tt-doctor, tt-check, plugin validation
 ```
 
-Specification (product authority): [`SPEC.md`](SPEC.md); its terms, one
+Specification (product authority): [`SPEC.md`](SPEC.md), with its
+requirements by area in [`docs/spec/`](docs/spec/routing.md); its terms, one
 line each: [`GLOSSARY.md`](GLOSSARY.md). Milestones: `SPEC.md` section 7; active
 plans in `docs/plans/active/` (open defects:
 [`known-defects.md`](docs/plans/active/known-defects.md)), finished ones

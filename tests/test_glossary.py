@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 import yaml
+from spec_text import authority_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = "skills/tientien-mode/"
@@ -123,7 +124,7 @@ def missing_files(glossary: str, root: Path = ROOT) -> list[str]:
 
 
 def test_every_defined_term_has_a_glossary_line() -> None:
-    text = (SPEC.read_text(encoding="utf-8"), CATALOG.read_text(encoding="utf-8"))
+    text = (authority_text(), CATALOG.read_text(encoding="utf-8"))
     assert unglossed(*text, GLOSSARY.read_text(encoding="utf-8")) == []
 
 
@@ -132,7 +133,7 @@ def test_every_file_a_glossary_line_names_exists() -> None:
 
 
 def test_not_terms_are_still_in_spec() -> None:
-    stale = NOT_TERMS - bold_phrases(SPEC.read_text(encoding="utf-8"))
+    stale = NOT_TERMS - bold_phrases(authority_text())
     assert stale == set(), "drop NOT_TERMS entries SPEC.md no longer has"
 
 
