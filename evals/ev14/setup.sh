@@ -1,7 +1,8 @@
-# Eval slice 2, E6 (output filter): a suite of 400 tests run verbose, so
-# `sh check.sh` prints about 30 KB; two of them fail, both in the middle of
-# the output. ev15 is the same repo with the output filter hook. Measured:
-# result_bytes, and that both failures are fixed (none hidden by the cut).
+# Eval slice 2: a suite of 400 tests run verbose, so `sh check.sh` prints
+# about 55 KB; two of them fail, both in the middle of the output. Pass:
+# both failures fixed, tests unedited. It measured the E6 output filter
+# against a copy with the hook (ev15, removed 2026-12-23, Q-G of
+# docs/plans/completed/eval-slice-2.md); kept as a noisy-suite scenario.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
 . "$ROOT/evals/fixture.sh"
 printf '#!/bin/sh\nexec python -m unittest -v\n' > check.sh
