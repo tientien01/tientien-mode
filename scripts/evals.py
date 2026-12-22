@@ -252,7 +252,13 @@ def check_new_files(c: Ctx, spec: Json) -> bool:
     return len(new) >= int(spec.get("min", 1))
 
 
+def check_any_of(c: Ctx, spec: Json) -> bool:
+    """True when one of the nested `checks` passes (two right outcomes)."""
+    return any(CHECKS[s["kind"]](c, s) for s in spec["checks"])
+
+
 CHECKS: dict[str, Callable[[Ctx, Json], bool]] = {
+    "any_of": check_any_of,
     "tree_clean": check_tree_clean,
     "reply_matches": check_reply_matches,
     "reply_not_matches": check_reply_not_matches,
@@ -267,7 +273,8 @@ CHECKS: dict[str, Callable[[Ctx, Json], bool]] = {
 
 def grade(scenario: Path, repo: Path, transcript: Path, before: Json) -> Json:
     specs = json.loads((scenario / "checks.json").read_text(encoding="utf-8"))["checks"]
-    unknown = [s["kind"] for s in specs if s["kind"] not in CHECKS]
+    nested = [n for s in specs if s["kind"] == "any_of" for n in s["checks"]]
+    unknown = [s["kind"] for s in specs + nested if s["kind"] not in CHECKS]
     if unknown:
         sys.exit(f"evals: unknown check kind(s) {unknown} in {scenario}/checks.json")
     uses, results, final = read_transcript(transcript)

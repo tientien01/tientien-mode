@@ -195,8 +195,8 @@ before rules change, so their baseline is not mixed.
 10. `harness-improvement-v2.md`: after v0.4.2 has collected lines; its
     H1 metrics and H3 k ≥ 3 reuse the eval scripts of step 3.
 - Blocked outside the repo: `codex-acceptance.md` (the user's Codex
-  subscription). `known-defects.md`: D18 open (2026-12-22), fixed on
-  its own branch before the next plan opens.
+  subscription). `known-defects.md`: none open (D18 fixed 2026-12-22 on
+  `fix/d18-next-phase`, proved by `evals/ev6`).
 
 ## Experiments (run inside AU2)
 
@@ -297,7 +297,9 @@ before rules change, so their baseline is not mixed.
   `chore/inbox-2026-12-22` (inbox answers, friction `reviewed`,
   `prior-art.md` 4.9) and `fix/d18-next-phase` (D18 hook fix, this
   line); `bash scripts/check.sh` green on both. In order:
-  1. D18 end-to-end proof: rerun T008's resume case of
+  1. Done 2026-12-22: `evals/ev6`, 2 of 2 wrote the Spec in the plan,
+     changed no code and left `main` alone (USD 1.00, measured);
+     D18's row removed. Was: D18 end-to-end proof: rerun T008's resume case of
      `docs/plans/completed/size-tier-v2.md` (throwaway repo, `claude
      -p`, this branch as `--plugin-dir`), 2 runs; pass = clarify or
      specify runs and no code in 2 of 2; then remove D18's row. Cost
