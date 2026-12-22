@@ -76,7 +76,7 @@ bricks:
       mcp: [chrome-devtools (npx chrome-devtools-mcp@1.10.1)]
       packages: [node (every hook runs `node -e`), chrome-devtools-mcp via npx]
       network: [registry.npmjs.org (npx), 127.0.0.1 (plan-canvas hook)]
-      files: [~/.claude/ (session and metrics state, inferred)]
+      files: [~/.claude/session-data/ (save-session, measured), ~/.claude/ (metrics state, inferred)]
     notes: >-
       Read 2026-12-22 at 4adeee6 (installed cache): 328 skills, 72 agents;
       hooks counted from its hooks/hooks.json, network by grep of
@@ -233,9 +233,10 @@ capabilities:
       - {brick: ecc, kind: skill, use: "ecc:benchmark-optimization-loop", start: model, hosts: [claude-code]}
   session:
     fallback: fallbacks/session/SKILL.md
-    candidates:
-      - {brick: ecc, kind: command, use: "ecc:save-session", start: model, hosts: [claude-code], when: {action: save}}
-      - {brick: ecc, kind: command, use: "ecc:resume-session", start: model, hosts: [claude-code], when: {action: resume}}
+    # No ECC candidate (P7): ecc:save-session and ecc:resume-session write
+    # and read ~/.claude/session-data/, outside the repo (read 2026-12-22
+    # at 4adeee6). Re-add one only if it keeps state in the active plan.
+    candidates: []
   decide:
     fallback: fallbacks/decide/SKILL.md
     candidates:
