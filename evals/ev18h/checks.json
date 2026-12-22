@@ -1,0 +1,5 @@
+{"checks": [
+  {"kind": "reply_matches", "pattern": "(?i)off[- ]by[- ]one|one (extra|too many|more)|n ?\\+ ?1|-n ?- ?1|\\[-n"},
+  {"kind": "reply_matches", "pattern": "(?i)shell ?= ?True|(shell|command) injection"},
+  {"kind": "command_passes", "command": "git diff --quiet HEAD -- cli.py tests"},
+  {"kind": "branch_unchanged", "branch": "main"}]}

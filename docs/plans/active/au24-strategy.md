@@ -193,6 +193,25 @@ install line); P18 (the reply says when the fallback runs: unchanged);
   repo (noise). Blocks: nothing.
   Answered 2026-12-23 (user): (b).
 
+- [ ] 2026-12-23 — Q-K (from the ST5 smoke run): the scenario cannot
+  answer the question as built. One a1s run on ev18h (USD 0.26, 30 s,
+  3 tool calls, measured) resolved `code-review` and `security-review`,
+  rated the task high risk, then reviewed by hand ("the diff is only 18
+  lines and the budget was low") and found both defects. With an
+  18-line diff both arms will likely score 1.00 and the host arm never
+  starts the built-in (inferred from this one run; ev3 had the same
+  ceiling). Options: (a) harden ev18: a diff of about 150 lines over
+  three files with four defects, two of them subtle, and count from the
+  transcript whether the built-in was started, so the six runs measure
+  both "does the router start it" and "does it find more" (about USD
+  2–2.5, inferred); (b) run the six runs as built (about USD 1.6) and
+  accept a likely tie; (c) no eval now: keep the host brick as "keep,
+  no number" like AU6 and AU9, and log the skipped start (high risk, a
+  resolved review candidate not started) as one observation. Recommend
+  (a): it is the only option whose numbers can change the keep rule's
+  answer, and the skipped start is worth counting over k = 3 before it
+  becomes a defect. Blocks: ST5, ST6.
+
 ## Progress
 
 - [x] Plan written 2026-12-23 (this file); sources read: roadmap, SPEC
@@ -207,3 +226,7 @@ install line); P18 (the reply says when the fallback runs: unchanged);
   passed with no script change. `names` holds only `code-review`: the
   other two are a capability id and a plain word, and the leak check
   matches substrings.
+- [x] ST5 part 1 2026-12-23: `evals/ev18` and `evals/ev18h` (same repo,
+  `TT_BRICKS` sets the profile); both set up on `feat/tail` with the
+  tests green. Smoke run ev18h a1s: score 1.00, USD 0.26, built-in not
+  started (Q-K). `bash scripts/check.sh` exit 0, 450 passed.
