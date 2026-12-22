@@ -537,6 +537,12 @@ halt_guard() {
     [ "$here" = "$base" ] || exit 0
     kind="merge into $base"
   fi
+  # One line per ask (time, kind, branch; never the command, which may
+  # hold a token), so how often the user is asked can be counted.
+  branch=$(git -C "$ROOT" symbolic-ref --short -q HEAD 2>/dev/null | tr -d '|') || branch=
+  mkdir -p "$ROOT/.tientien/state" &&
+    printf '%s | %s | %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$kind" "${branch:--}" \
+      >>"$ROOT/.tientien/state/halt-asks.log" || :
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' \
     "$(halt_reason "$kind")"
 }

@@ -3,3 +3,4 @@
 !.env.example
 .tientien/state/mode
 .tientien/state/hook.log
+.tientien/state/halt-asks.log
