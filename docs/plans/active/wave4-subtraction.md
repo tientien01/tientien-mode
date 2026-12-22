@@ -159,7 +159,7 @@ any new rule, a release.
   archive, read from source, date and commit.
 - [x] T002 AU23: backlog folder and README, moves, `docs/design.md`
   removed, four references fixed, roadmap paths; check.
-- [ ] T003 AU21a: §7.1–7.5 into the completed plans, version tags out;
+- [x] T003 AU21a: §7.1–7.5 into the completed plans, version tags out;
   decision log entry; line count before and after; check.
 - [ ] T004 AU20: test first (fails today: a `| W1 ` row in `SPEC.md`),
   Gate cells per Q3, tables replaced by ID, sentence, link; decision
@@ -241,3 +241,7 @@ any new rule, a release.
 ## Progress
 
 - [x] Gate 1 passed 2026-12-22 (user: "duyệt plan, chọn theo khuyến nghị"): Q1–Q3 (a).
+- [x] T002 AU23 (427be60): session-state lists 6 plans, was 9 (measured).
+- [x] T003 AU21a: `SPEC.md` 827 → 712 lines (measured); 35 acceptance
+  items moved (A 7, B 9, C 10, F 5, V 4), ids unchanged; 0 version tags
+  left in §6 (13 before).

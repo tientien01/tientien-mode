@@ -1,5 +1,5 @@
 #!/bin/sh
-# v0.5 eval runner (SPEC 7.5 V1; plan docs/plans/active/v0.5-evals.md).
+# v0.5 eval runner (plan docs/plans/completed/v0.5-evals.md, Acceptance V1).
 #
 #   sh evals/run.sh ARMS K [SCENARIO...]
 #

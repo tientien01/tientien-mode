@@ -16,8 +16,9 @@ are tried. Then `SPEC.md` section 5.1 can say what Codex really supports.
 
 ## Context
 
-- Authority: [`SPEC.md`](../../../SPEC.md) section 7.1 (A1–A4) and 7.2
-  (B1–B9); section 5.1 (Codex row); section 9 (two Codex questions).
+- Authority: [`SPEC.md`](../../../SPEC.md) section 5.1 (Codex row) and
+  section 9 (two Codex questions); acceptance A1–A4 and B1–B9 in the
+  `## Acceptance` sections of the two plans below.
 - Moved here from the finished plans
   [`v0.2-onboarding.md`](../completed/v0.2-onboarding.md) (A4 on Codex)
   and [`v0.3-spec-flow.md`](../completed/v0.3-spec-flow.md) (H on Codex);

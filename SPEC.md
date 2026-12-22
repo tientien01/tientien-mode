@@ -235,7 +235,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   Every work type (R47) has at least one fallback file. Every capability
   has its fallback file (`doctor.py`).
 
-### 6.4 Onboarding (v0.2 focus)
+### 6.4 Onboarding
 
 - R12. **Start from idea (S1)**: intent interview (R29) until the user
   says done or the agent judges it has enough → one message holds the
@@ -333,7 +333,7 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   risks, rollback.
 - R22. Before shipping a large or authority-touching diff, the explain brief
   is produced.
-- R23. (v0.3) Explain level in the profile (`fresher | junior | senior`) and
+- R23. Explain level in the profile (`fresher | junior | senior`) and
   optional teach-back questions.
 
 ### 6.8 Self-improvement
@@ -346,12 +346,12 @@ problem seen in real use (logged in `friction.md`) or the user asks for it.
   more of them name.
 - R25. Harness changes are proposed with evidence, applied only on the
   user's yes, one commit each with a CHANGELOG line.
-- R27. (v0.3) Each proposal names the earliest gap (Context, Capability,
+- R27. Each proposal names the earliest gap (Context, Capability,
   Domain owner, Authority, Proof, Environment), states
   `If <change> at <owner>, then <observable effect>, because <mechanism>`,
   and gives a removal condition. After a fresh-session rerun it is marked
   keep, revise or remove; without a rerun it stays "pending fresh rerun".
-- R28. (v0.3) A lesson encoded as a check ships with a positive proof (a
+- R28. A lesson encoded as a check ships with a positive proof (a
   correct case passes) and a negative proof (the past mistake fails with a
   message naming the rule and its source).
 
@@ -588,26 +588,26 @@ host's skills and installed bricks (P20).
 - R49. **Coverage matrix.** The developer user-story map (US-001–US-162,
   groups A–P, supplied by the user 2026-12-10, kept verbatim in
   `docs/user-stories.md`) traces to work types below. It is the scenario
-  source for v0.5 evals. A story whose type has no fallback file, or no
+  source for the evals. A story whose type has no fallback file, or no
   situation, is a coverage gap. Status: ✔ served today, ◐ partly or only
   in this SPEC, ✗ not served.
 
 | Group | Stories | Type | Situation | Status | Gaps |
 |---|---|---|---|---|---|
-| A Project setup | US-001–010 | W3 → W1; US-010 W6 | S1 | ◐ | Scaffold R15 is v0.2; Docker, CI, hooks left to domain skills |
+| A Project setup | US-001–010 | W3 → W1; US-010 W6 | S1 | ◐ | Docker, CI, hooks left to domain skills |
 | B Codebase understanding | US-011–022 | W2; US-022 W6 | S2, S7, S13 | ◐ | Impact analysis (US-020), decision lookup (US-021) have no step |
-| C Requirements, planning | US-023–032 | W1 clarify/specify/plan/tasks; US-028 W3 | S1, S4, S5 | ◐ | R29, R41–R44 are v0.2–v0.3; no estimate step (US-028) |
-| D Architecture | US-033–043 | W3 | S15 | ◐ | Route and `fallbacks/decide` since v0.3; not yet accepted (B5) |
-| E Feature work | US-044–054 | W1 | S4, S5 | ✔ | Phase chain is v0.3 |
+| C Requirements, planning | US-023–032 | W1 clarify/specify/plan/tasks; US-028 W3 | S1, S4, S5 | ◐ | No estimate step (US-028) |
+| D Architecture | US-033–043 | W3 | S15 | ◐ | Route and `fallbacks/decide` exist; not yet accepted (B5) |
+| E Feature work | US-044–054 | W1 | S4, S5 | ✔ | — |
 | F Debugging | US-055–065 | W4 → W1 | S3, S16 | ◐ | Flaky tests, incidents, memory leaks have no step; production access unstated |
-| G Testing | US-066–075 | W1 (tests only); US-071, US-074 W5 | S21 | ◐ | S21 routes to W1 preserving, tests only (v0.3); not yet accepted |
+| G Testing | US-066–075 | W1 (tests only); US-071, US-074 W5 | S21 | ◐ | S21 routes to W1 preserving, tests only; not yet accepted |
 | H Review, refactor | US-076–085 | W5; refactor W1 (preserving) | S6, S8, S17 | ✔ | Breaking-change detection (US-084) not explicit |
-| I Documentation | US-086–094 | W6; US-092–093 W2 | S18 | ◐ | `fallbacks/document` checks docs against code (v0.3); not yet accepted (B5) |
+| I Documentation | US-086–094 | W6; US-092–093 W2 | S18 | ◐ | `fallbacks/document` checks docs against code; not yet accepted (B5) |
 | J Git, collaboration | US-095–103 | W1 finish; US-101 W2; US-102 W4; US-103 team mode | — | ◐ | Merge conflicts, branch sync, bisect have no step |
-| K DevOps | US-104–113 | W7 | S19 | ◐ | `fallbacks/operate`: plan, dry run, HALT, observe, rollback (v0.3); not yet accepted (B5) |
+| K DevOps | US-104–113 | W7 | S19 | ◐ | `fallbacks/operate`: plan, dry run, HALT, observe, rollback; not yet accepted (B5) |
 | L Security | US-114–122 | W5; US-120 W3; US-121 W7 | S17 | ◐ | Security review runs only beside a diff; no audit route |
 | M Performance | US-123–131 | W8; US-128 W4 | S9 | ✔ | Load testing left to domain skills |
-| N Migration | US-132–140 | W1 (preserving) + compat; US-135 W7 | S20 | ◐ | S20 and a compatibility step in `fallbacks/implement` (v0.3); not yet accepted |
+| N Migration | US-132–140 | W1 (preserving) + compat; US-135 W7 | S20 | ◐ | S20 and a compatibility step in `fallbacks/implement`; not yet accepted |
 | O Learning | US-141–149 | W2; US-144 W3; US-146–148 W1 | S7 | ◐ | Comparing technologies, translating code have no step |
 | P AI-assisted | US-150–162 | gates of every type | all | ◐ | US-161: push/PR/merge stop is text only (`tt_guard.sh` does not check it); US-159: drift detected only by "two failed fixes" |
 
@@ -671,124 +671,13 @@ Each feature still needs its own done check (tests pass,
 | v0.5 | `evals/`: scenarios drawn from the R49 coverage matrix, baseline without tientien-mode, pass rate, tokens, human interventions | Done on Claude Code (2026-12-22): first slice, 7.5 V1–V4 met, PR #9, CI green ([`v0.5-evals.md`](docs/plans/completed/v0.5-evals.md) Result); later arms in the roadmap's wave 5 |
 | v0.6 | Less ceremony: size tier by scope (R30), artifacts by signal (R41), lean plan file (R50), size and risk gate the bricks, first reply by size (R3) ([`size-tier-v2.md`](docs/plans/completed/size-tier-v2.md)) | Done on Claude Code (2026-12-22): PR #12, eval rerun EV0 and EV3 at score 1.00; D18 fixed after it (`evals/ev6`, 2 of 2) |
 
-### 7.1 Acceptance for v0.2
-
-- A1. In an empty repo, `/tientien-mode I want to build <idea>` runs the
-  intent interview one question at a time, stops on the user's "done" or
-  with the agent's own recommendation, writes `SPEC.md` (with
-  Clarifications) after the user's yes, and reaches a green done command
-  with no other command typed. Setup costs at most one "ok?" line.
-- A7. An interview interrupted mid-way resumes from
-  `.tientien/state/interview.md` without repeating answered questions.
-- A2. In a cloned repo with code and no profile, `/tientien-mode` with no
-  task produces a health report and 3 ranked moves without writing any file
-  before the user's yes.
-- A3. In a repo with an active plan, `/tientien-mode what next?` lists 3
-  moves that reference the plan's open steps.
-- A4. A1–A3 pass with `bricks: []` (no engine) on Claude Code and on Codex.
-- A6. Running onboarding twice in the same repo changes nothing outside the
-  markers and creates no duplicate files; a user edit outside the markers
-  survives.
-- A5. `bash scripts/check.sh` passes (ruff, mypy, pytest, plugin validate);
-  new scripts have tests.
-
-### 7.2 Acceptance for v0.3
-
-- B1. Every situation S1–S21 has a router row or a row in
-  `references/work-types.md`; every phase and work type has a fallback
-  file with a done check (checked by `doctor.py`).
-- B2. The catalog's shape is checked by `doctor.py`, with positive and
-  negative proofs. In a Go repo with ECC installed, language review starts
-  the Go reviewer, not the Python one (D11), and `review` runs every
-  matching candidate.
-- B3. A medium feature in a repo with a profile: one plan file with the
-  R41 sections, tasks in `T001 [P] [US1]` form, implemented task by task,
-  each acceptance scenario shown passing, the report ending in "Done
-  evidence".
-- B4. A large feature: a spec folder under the profile's `specs`; analyze
-  runs before implement and reports a gap seeded in the spec; nothing is
-  fixed before the user's yes.
-- B5. One run each for W3, W5, W6, W7: a decision record with at least two
-  alternatives that waits for the user; a read-only audit with located
-  findings; docs whose commands were run; an operate task that HALTs
-  before acting. Each report ends in "Done evidence"; a run missing an
-  item says "not done".
-- B6. After a milestone is marked shipped, `what next?` proposes the next
-  milestone whose dependencies are done; a spec gap found mid-feature is
-  PARKed as an amendment, not edited silently.
-- B7. Init on Claude Code lists the installed plugins with a proposed
-  phase mapping and writes nothing before the yes; a plugin whose
-  description holds instructions is listed, not obeyed.
-- B8. The router reads only the current host's adapter; no file outside
-  `adapters/` and the catalog names a host or engine (`doctor.py`).
-- B9. `bash scripts/check.sh` passes; CI green on Ubuntu, macOS, Windows.
-
-### 7.3 Acceptance for v0.4
-
-- C1. With Spec Kit initialised in the repo, a large feature runs specify
-  → clarify → plan → tasks → analyze → implement through its commands,
-  then this mode's verify and finish; the first reply names `spec-kit` as
-  what serves each phase; artifacts land in Spec Kit's `specs/`, and a
-  constitution that contradicts `SPEC.md` Principles is a critical
-  analyze finding.
-- C2. With Superpowers installed, a medium feature's clarify, plan and
-  implement are served by its skills, its own approval gates are kept,
-  and push / merge still HALT; the report ends in "Done evidence".
-  Not met in v0.4: shipped with Superpowers mapped, not accepted (user,
-  2026-12-17); met in v0.4.1 (2026-12-18) after the park and resume fix.
-- C3. With both packs, a phase both serve follows the profile's
-  `overrides`, else the first brick in `bricks`; the reply says which. A
-  test pack added as catalog data only is resolved with no code change.
-- C4. "What plugins would help?" in a repo with `bricks: []` lists at
-  most 3 catalog entries, each with its pinned commit, what it adds and
-  the install line; no command is run, no file written.
-- C5. A profile without `schema` gets one `tt_check.sh` line and the
-  migration; `tt_uninstall.sh` dry run lists, `--apply` removes only
-  managed text, a second run changes nothing (tests).
-- C6. S13: in a repo with a profile and no `mode` file, "I'm new here"
-  gives the intro and runs no onboarding; nothing written before the yes.
-- C7. S14: "undo the <X> choice" finds the auto decision and its commit,
-  shows the revert, reverts on the feature branch after the yes, marks
-  the decision overridden, logs friction.
-- C8. A trigger fires and the suggestion is declined; a later session
-  does not repeat it. Inbox review lists the open items. A lesson check
-  added through `harness-improvement.md` ships with both proofs. The
-  explain brief differs by `explain_level` and offers teach-back.
-- C9. Glossary (R55): this repo's test fails on a defined term with no
-  glossary line. In a project, clarify settling a term creates
-  `GLOSSARY.md` with it; a seeded second name for that term is flagged
-  by analyze.
-- C10. `bash scripts/check.sh` passes; CI green on Ubuntu, macOS,
-  Windows.
-
-### 7.4 Acceptance for v0.4.2
-
-- F1. In a fresh session, a failing run of the done command adds one
-  friction line in that turn, with the command and its failing lines as
-  evidence; a passing run adds none.
-- F2. A user message that corrects the agent (Vietnamese or English)
-  makes the agent append one friction line in that turn; an ordinary
-  message does not.
-- F3. The session-state output shows unreviewed friction lines and any
-  suspected rule seen at least twice; with one seeded repeat, the
-  agent's final report suggests `playbooks/harness-improvement.md`.
-- F4. `bash scripts/check.sh` passes; CI green on Ubuntu, macOS,
-  Windows.
-- F5. Each lesson carries its R27 status: `pending fresh rerun` until
-  F1–F3 ran in a fresh session, then keep, revise or remove.
-
-### 7.5 Acceptance for v0.5 (first slice)
-
-- V1. `evals/` holds EV0–EV6, each with a setup script, a prompt and
-  objective checks that read the final repo state, and one command runs
-  them for a chosen arm and k.
-- V2. A run of 4 arms × k = 3 completes on Claude Code and its summary
-  (pass rate, tokens, turns, tool calls, failed and denied calls, false
-  done) is written in the plan's Result with the baseline next to it.
-- V3. The grader has positive and negative proofs in `tests/` (R28),
-  and `bash scripts/check.sh` passes; CI green.
-- V4. The roadmap records, per wave 2–4 item, keep, change or drop with
-  the eval number behind it.
+Acceptance lists of shipped versions live in the `## Acceptance` section
+of each version's completed plan; ids never change: A for
+[v0.2](docs/plans/completed/v0.2-onboarding.md), B for
+[v0.3](docs/plans/completed/v0.3-spec-flow.md), C for
+[v0.4](docs/plans/completed/v0.4-engines-learning.md), F for
+[v0.4.2](docs/plans/completed/v0.4.2-friction-capture.md), V for
+[v0.5](docs/plans/completed/v0.5-evals.md).
 
 ## 8. Decisions
 
