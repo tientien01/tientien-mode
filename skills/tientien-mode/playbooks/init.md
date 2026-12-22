@@ -12,7 +12,9 @@ are for intent, not setup.
 
 1. Detect, read-only, by looking (no script needs a runtime, SPEC R54):
    - repo state: empty (only `.git`), a spec (`SPEC.md`, `docs/SPEC.md`,
-     `PRD.md`), `AGENTS.md`, `CLAUDE.md`;
+     `PRD.md`), `AGENTS.md`, `CLAUDE.md`; no `.git` at all: step 2's
+     setup line offers `git init` (run on the yes; gates and hooks need
+     git);
    - stack, written to the profile's `stack` (the catalog's `when` reads
      it): `pyproject.toml` or `requirements.txt` → `python` (with
      `uv.lock`: the python-uv scaffold); `package.json` → `typescript` with

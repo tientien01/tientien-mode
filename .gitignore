@@ -4,10 +4,8 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-.tientien/state/mode
-.tientien/state/hook.log
-.tientien/state/halt-asks.log
-.tientien/state/context-budget.last
+.tientien/state/*
+!.tientien/state/friction.md
 .env
 .env.*
 !.env.example
