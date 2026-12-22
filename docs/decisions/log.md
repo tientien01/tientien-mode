@@ -208,3 +208,9 @@ a requirement also changes `SPEC.md` in the same commit.
   junior). Q5 (b), Q6 (a) AU17 stays in `catalog-v2.md`, Q7 (a) eval
   rerun EV0 and EV3, Q8 (a) a v0.6 row for this plan only. Answer:
   "duyệt wording, chọn theo đề xuất của bạn hết".
+- 2026-12-22 (user): an authority edit the user dictated in so many
+  words, which changes no rule's meaning, is its own approval (Gate 1 in
+  `core/autonomy.md`); an authority change the agent proposes still
+  PARKs (R50). Evidence: T008 of `size-tier-v2.md`, 4 of 4 runs on both
+  versions already treated the request as the approval. Answer: "Q9
+  theo đề xuất".

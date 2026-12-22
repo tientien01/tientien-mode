@@ -275,7 +275,7 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
   one active milestone with its own Done when, and a small row ships
   with one PR. Blocks: nothing (the row is written at Gate 1).
   Answered 2026-12-22 (user): Q8 (a), "chọn theo đề xuất của bạn hết".
-- [ ] 2026-12-22 — Q9: Gate 1 for an authority edit the user asked
+- [x] 2026-12-22 — Q9: Gate 1 for an authority edit the user asked
   for in so many words (T008: "Fix the spelling mistake in … SPEC.md";
   4 of 4 runs, old and new version, edited and reported, none asked).
   Options: (a) the request is the approval: an authority edit the user
@@ -288,6 +288,9 @@ Q1–Q4 were answered 2026-12-19 (user, `docs/decisions/log.md`): Q1
   one-line fix has none; asking again is the ceremony this plan
   removes; (b) would also stop every planned SPEC edit after Gate 1
   (about ten in this branch). Blocks: closing T008 and the PR.
+  Answered 2026-12-22 (user): (a), "Q9 theo đề xuất". The sentence is
+  in `core/autonomy.md` Gate 1; T008's authority case now matches it
+  (edited and reported, no spec folder).
 
 ## Progress
 

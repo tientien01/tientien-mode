@@ -11,7 +11,10 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   between implementation options. Choose, then state what you chose and why.
 - **Gate 1 (plan approval) only when** the change touches authority-governed
   behavior or a security-sensitive area, or the size tier is `large`.
-  Otherwise skip it.
+  Otherwise skip it. An authority edit the user dictated in so many
+  words, which changes no rule's meaning, is its own approval: make it
+  and report it. An authority change the agent proposes still PARKs
+  (SPEC R50).
 - **Gate 2 (commit)**, the one commit rule for every route, playbook and
   fallback: commit only on a feature branch, only after the profile's
   `done` command passes, one logical step per commit, with a conventional
