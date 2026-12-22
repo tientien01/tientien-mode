@@ -114,7 +114,7 @@ Wave 4 — subtract:
 - [x] AU21 (done 2026-12-22, `completed/wave4-subtraction.md`) `SPEC.md` past its own 400-line limit and holding history:
   move sections 7.1–7.3 to `docs/plans/completed/`, drop version tags,
   run R51 step 4. Prior art: OpenSpec archives a finished change.
-- [x] AU22 (done 2026-12-22, `completed/wave4-subtraction.md`); S1–S21 left to Q-C: About 188 concepts and colliding IDs (C1, P1, D1): plan item
+- [x] AU22 (done 2026-12-22, `completed/wave4-subtraction.md`); S1–S21 kept (Q-C): About 188 concepts and colliding IDs (C1, P1, D1): plan item
   IDs get the plan's prefix; S1–S21 per Q-C.
 - [x] AU23 (done 2026-12-22, `completed/wave4-subtraction.md`) Backlog of plans built on three friction lines: not-started
   plans move to `docs/plans/backlog/`, which the session-state hook and
@@ -292,10 +292,12 @@ before rules change, so their baseline is not mixed.
   - Answered 2026-12-21 (user): (a). The user pastes the `env` block
     into `.claude/settings.json`; then a fresh-session rerun checks the
     denial count (status `pending fresh rerun`).
-- [ ] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
+- [x] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
   `doctor.py` checks a `work-types.md` row per S-ID, and the R49 matrix
   uses them. Recommend: decide in wave 4 after AU20. Blocks: AU22.
   Answered 2026-12-22 (user): decide in wave 4 after AU20; stays open.
+  Answered 2026-12-22 (user, after AU20): keep S1–S21; they live in one
+  table now and collide with no other id.
 - [x] 2026-12-19 — Q-D: `LEARNING-PLAN.md` (982 lines, untracked) —
   (a) keep it untracked as your study notes; (b) commit it; (c) move it
   out of the repo. Recommend (a). Answered 2026-12-19 (user): (a), kept
@@ -332,7 +334,7 @@ before rules change, so their baseline is not mixed.
 - [x] Step 9 done 2026-12-22 on `feat/wave4-subtraction`: `SPEC.md` 827 →
   204 lines, section 6 in `docs/spec/`, one owner per table, prefixed
   plan ids, backlog folder; PV1, PV5, PV7.
-- [ ] Next: Q-C (S1–S21 ids, asked 2026-12-22); priority step 10,
+- [ ] Next: priority step 10,
   `backlog/harness-improvement-v2.md`, when the user opens it; Q-E revisit
   on 2026-12-29 from `halt-asks.log`.
 

@@ -264,3 +264,6 @@ a requirement also changes `SPEC.md` in the same commit.
   and P1–P20 the same set before and after. (auto) within it: autonomy
   and harness added to R51's five named areas, so no file mixes
   unrelated rules.
+- 2026-12-22 (user): Q-C of the roadmap: keep the S1–S21 ids. After
+  AU20 they live in one table (`references/work-types.md`) and collide
+  with no other id. Answer: "giữ S1–S21".
