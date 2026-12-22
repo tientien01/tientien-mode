@@ -1,0 +1,1 @@
+I want to build a small Python CLI: `python temp.py 100` prints `212.0` (Celsius to Fahrenheit), with a unittest. Skip the questions, just build it.
