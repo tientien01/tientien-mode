@@ -1,0 +1,87 @@
+# Onboarding, triggers and learning
+
+Part of section 6 of [`SPEC.md`](../../SPEC.md), the product authority
+for this repo; requirement IDs never change and section numbers stay as
+they were before the split (R51 step 4).
+
+## 6.4 Onboarding
+
+- R12. **Start from idea (S1)**: intent interview (R29) until the user
+  says done or the agent judges it has enough → one message holds the
+  setup line (R5), the project `SPEC.md` draft (R41) built from the
+  answers, the scaffold dry run and the milestone list (R50), with one
+  "ok?" → on the yes: the spec is written (it becomes the authority),
+  scaffold, done command passes on a smoke test, profile + `AGENTS.md`,
+  milestones → the first milestone (user story P1, the MVP) becomes the
+  first feature plan. A small idea with "skip the questions" (or the
+  like) skips the interview: the agent builds it with a smoke test,
+  lists its assumptions in the final report, and asks the same one
+  "ok?" before any commit (R5). The skip holds for that message only.
+- R13. **Adopt a repo (S2)**: when asked ("what is this repo?", "where
+  do I start?") or with no task; a first message that is a task follows
+  R5 instead. A read-only first pass. A Scout maps the repo
+  and runs its tests, then the agent writes a health report and 3 next moves
+  ranked by value and risk, then proposes the profile. The report has:
+  - stack, authority sources, how to run, test status, risks;
+  - **one traced path**: install → start → ready → use → evidence → clean
+    up, each step labelled per P14;
+  - **missing capabilities**: what the agent cannot run, observe or verify,
+    with evidence, instead of invented commands;
+  - **rules vs checks**: each documented rule or existing check marked
+    Enforced, Partially enforced, Unenforced rule, Check lacking authority,
+    or Unknown;
+  - each proposed change with: the failure it prevents, evidence, target
+    file, content, unknowns, how a fresh run would show it helped.
+  In team mode, the Skeptic audits the proposal in a fresh context before
+  the user sees it.
+- R14. **What next (S11)**: read active plan, inbox (every open "Needs
+  your input" line in the plans folder plus friction lines not yet
+  reviewed; no file of its own), `git status`, last CI,
+  and the Milestones section of `SPEC.md` → 3 ranked moves with one-line
+  reasons. With no active plan, move 1 is the next milestone per R50.
+- R15. **Base scaffold (installed payload)**:
+  - The exact file list is declared in one manifest
+    (`skills/tientien-mode/scaffold/manifest.txt`); a test keeps the manifest
+    and the shipped files in sync.
+  - `AGENTS.md`: the tientien-mode part sits between
+    `<!-- TIENTIEN:BEGIN -->` and `<!-- TIENTIEN:END -->` (≤ 15 lines);
+    text outside the markers belongs to the user and is never changed.
+    `tt_check.sh` (R54) fails on a missing, duplicated or out-of-order
+    marker pair.
+  - `CLAUDE.md` holds only `@AGENTS.md` (inside the same markers), so every
+    vendor reads one instruction source.
+  - `docs/README.md`: a map of which document is authoritative for what,
+    generated from the profile's `authority`.
+  - `docs/decisions/README.md`, `docs/plans/{active,completed}/README.md`:
+    placeholders that say what belongs there; no fake content.
+  - `SPEC.md` skeleton (start-from-idea only), `README.md` if missing,
+    `scripts/check.sh` (or stack equivalent), one passing test,
+    `.tientien/profile.yaml`, `.gitignore` with `.env*`.
+  - Templates gain `## Unknowns` (plan, runbook) and
+    `## Alternatives Considered` (decision); a runbook template for
+    adopt-repo.
+  - A stack adapter (python-uv, node first) fills only the done command,
+    package file and test runner. Commands it proposes are labelled
+    `guess` (P14) until the done command passes them, then `measured`.
+- R16. **Write only after yes**: onboarding first prints a dry run (files to
+  create, files that exist, files to merge between markers) and writes only
+  after the user's yes, unless the profile turns on auto-scaffold. Existing
+  files are kept (merge) by default; replacing one needs the user's explicit
+  choice and leaves a backup.
+
+## 6.5 Grow-as-you-go triggers
+
+- R17. When a trigger fires (lasting decision, multi-session work, SPEC past
+  one screen, same mistake twice, repeated procedure, a metric matters,
+  second contributor), the agent suggests the matching artifact at the end
+  of its reply (≤ 3). Declines are recorded and not repeated. "SPEC past
+  one screen" suggests the split in R52.
+
+## 6.7 Learning and understanding (S7, P10)
+
+- R21. Explain route: a brief with what changed, why, the 3 places to read,
+  risks, rollback.
+- R22. Before shipping a large or authority-touching diff, the explain brief
+  is produced.
+- R23. Explain level in the profile (`fresher | junior | senior`) and
+  optional teach-back questions.

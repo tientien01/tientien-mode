@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Less to read in this repo (wave 4, AU20–AU23): `SPEC.md` is a 204-line
+  index (was 827); its section 6 lives by area in `docs/spec/` with the
+  same section numbers and ids; acceptance lists of shipped versions sit
+  in their completed plans. `references/work-types.md` owns the work-type
+  and situation tables (`SPEC.md` keeps the ids; a test fails on a second
+  copy); W6's gate names Gate 1 and the explain brief. Plan item ids
+  carry their plan's prefix (CV, DS, PV, HI). Plans not started or blocked
+  move to `docs/plans/backlog/`, which session start and "what next?"
+  do not read; `docs/design.md` is gone (git keeps it).
+- Profile template: `project_terms` left it (this repo's dev tooling
+  only), and `roles` may list only the roles that differ from `lead`: a
+  role left out runs as `lead`. Old profiles stay valid.
+
 - Onboarding v2 (SPEC R5, R12, R13, R26, R29): a small, low-risk task in
   a repo without a profile runs first, commits nothing, lists its
   assumptions and ends with init's setup line; adopt's health report runs

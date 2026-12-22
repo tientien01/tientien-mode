@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from spec_text import authority_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/tientien-mode"
@@ -73,7 +74,7 @@ def read(path: Path) -> str:
 
 
 def test_size_tier_is_one_definition_by_scope() -> None:
-    assert size_problems(read(SPEC), read(AGENTS)) == []
+    assert size_problems(authority_text(), read(AGENTS)) == []
 
 
 @pytest.mark.parametrize(
@@ -90,14 +91,14 @@ def test_size_tier_is_one_definition_by_scope() -> None:
     ],
 )
 def test_size_problems_catch_a_signal_put_back(old: str, new: str) -> None:
-    spec = read(SPEC)
+    spec = authority_text()
     assert old in spec, "fixture text moved: update the negative proof"
     assert size_problems(spec.replace(old, new), read(AGENTS))
 
 
 def test_size_problems_catch_a_drifted_agents_table() -> None:
     agents = read(AGENTS).replace("new user-facing dependency", "new dependency", 1)
-    assert size_problems(read(SPEC), agents)
+    assert size_problems(authority_text(), agents)
 
 
 def test_bricks_follow_size_and_risk() -> None:

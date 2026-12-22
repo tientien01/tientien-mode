@@ -72,7 +72,7 @@ Wave 2 — less ceremony per task:
 - [ ] AU17 About 11.7k tokens read before the first reply (agent): a
   short tiers reference and a resolver script so the catalog is not
   read. Prior art: Anthropic skill authoring best practices (scripts for
-  deterministic work, load only what is needed). Plan: `catalog-v2.md` C2.
+  deterministic work, load only what is needed). Plan: `catalog-v2.md` CV2.
   Half done 2026-12-22: the resolver (`tt_resolve.sh`, 2,350 bytes
   against the catalog's 13,946); the short tiers reference is open.
 - [x] AU18 Context-budget hook runs on every prompt and Stop (about
@@ -108,15 +108,15 @@ Wave 3 — onboarding:
 
 Wave 4 — subtract:
 
-- [ ] AU20 Tables written two or three times and already drifted (W1,
+- [x] AU20 (done 2026-12-22, `completed/wave4-subtraction.md`) Tables written two or three times and already drifted (W1,
   W6 gates): the runtime file owns each rule; `SPEC.md` keeps the ID,
   one sentence and a link; a test compares them until then.
-- [ ] AU21 `SPEC.md` past its own 400-line limit and holding history:
+- [x] AU21 (done 2026-12-22, `completed/wave4-subtraction.md`) `SPEC.md` past its own 400-line limit and holding history:
   move sections 7.1–7.3 to `docs/plans/completed/`, drop version tags,
   run R51 step 4. Prior art: OpenSpec archives a finished change.
-- [ ] AU22 About 188 concepts and colliding IDs (C1, P1, D1): plan item
+- [x] AU22 (done 2026-12-22, `completed/wave4-subtraction.md`); S1–S21 kept (Q-C): About 188 concepts and colliding IDs (C1, P1, D1): plan item
   IDs get the plan's prefix; S1–S21 per Q-C.
-- [ ] AU23 Backlog of plans built on three friction lines: not-started
+- [x] AU23 (done 2026-12-22, `completed/wave4-subtraction.md`) Backlog of plans built on three friction lines: not-started
   plans move to `docs/plans/backlog/`, which the session-state hook and
   what-next do not read; `docs/design.md` is deleted (git keeps it).
 
@@ -128,7 +128,7 @@ Wave 5 — after the wave 1 evals:
 - [ ] AU24 Strategy: target user (Q-A), a lite mode (`AGENTS.md` block
   plus AU1's hook), host-native features mapped as candidates (plugin
   `relevance`, `dependencies`), Codex acceptance
-  (`codex-acceptance.md`).
+  (`backlog/codex-acceptance.md`).
 - [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
   kind; X2 result decides the lean medium fallback.
 - [ ] Next eval slice (left open by `v0.5-evals.md`, each arm its own
@@ -187,20 +187,21 @@ before rules change, so their baseline is not mixed.
    `docs/plans/completed/`; X1 and X2 moved to wave 5.
 4. Done 2026-12-22: `size-tier-v2.md` (Z1–Z5, AU7, AU8, AU15), PR #12,
    eval slice rerun in its Result; plan in `docs/plans/completed/`.
-5. `catalog-v2.md`, first half only: C1, C2 (AU17), C9, C12, plus AU6
-   (`after:`) and AU9 (`covers:`). C10 moved to `size-tier-v2.md` Z5.
-   C3–C8 and C11 wait for the eval results (C5 needs at least 5 runs a
+5. `catalog-v2.md`, first half only: CV1, CV2 (AU17), CV9, CV12, plus AU6
+   (`after:`) and AU9 (`covers:`). CV10 moved to `size-tier-v2.md` Z5.
+   CV3–CV8 and CV11 wait for the eval results (CV5 needs at least 5 runs a
    side on one machine: check it can reach that before building it).
 6. `core-text-fixes.md`, fixes only: K3, K4, K5 widened to AU19. K1
    (new principle P21), K2 and K6 add rules: after the evals.
 7. Done 2026-12-22: `modes-v2.md` (completed): M1 (AU10) and M3; M2, M4–M6 after the evals.
 8. Wave 3 onboarding (AU13, AU14, rest of AU16) with
-   `docs-scaffold-v2.md` D3; D1, D2, D4, D5 later.
-9. Wave 4 subtraction (AU20–AU23) and `profile-v2.md` P1, P5, P7; P2–P4
-   and P6 after the evals.
-10. `harness-improvement-v2.md`: after v0.4.2 has collected lines; its
-    H1 metrics and H3 k ≥ 3 reuse the eval scripts of step 3.
-- Blocked outside the repo: `codex-acceptance.md` (the user's Codex
+   `docs-scaffold-v2.md` DS3; DS1, DS2, DS4, DS5 later (now in `backlog/`).
+9. Done 2026-12-22: wave 4 subtraction (AU20–AU23) and PV1, PV5, PV7,
+   `completed/wave4-subtraction.md`; PV2–PV4 and PV6 after the evals
+   (`backlog/profile-v2.md`).
+10. `backlog/harness-improvement-v2.md`: after v0.4.2 has collected lines; its
+    HI1 metrics and HI3 k ≥ 3 reuse the eval scripts of step 3.
+- Blocked outside the repo: `backlog/codex-acceptance.md` (the user's Codex
   subscription). `known-defects.md`: none open (D18 fixed 2026-12-22 on
   `fix/d18-next-phase`, proved by `evals/ev6`).
 
@@ -291,10 +292,12 @@ before rules change, so their baseline is not mixed.
   - Answered 2026-12-21 (user): (a). The user pastes the `env` block
     into `.claude/settings.json`; then a fresh-session rerun checks the
     denial count (status `pending fresh rerun`).
-- [ ] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
+- [x] 2026-12-19 — Q-C: drop the S1–S21 IDs and keep the phrases?
   `doctor.py` checks a `work-types.md` row per S-ID, and the R49 matrix
   uses them. Recommend: decide in wave 4 after AU20. Blocks: AU22.
   Answered 2026-12-22 (user): decide in wave 4 after AU20; stays open.
+  Answered 2026-12-22 (user, after AU20): keep S1–S21; they live in one
+  table now and collide with no other id.
 - [x] 2026-12-19 — Q-D: `LEARNING-PLAN.md` (982 lines, untracked) —
   (a) keep it untracked as your study notes; (b) commit it; (c) move it
   out of the repo. Recommend (a). Answered 2026-12-19 (user): (a), kept
@@ -327,10 +330,13 @@ before rules change, so their baseline is not mixed.
   1.00, 0 of 6 a1s runs wrote a profile (init and interview skipped);
   AU13's premise refuted, question moved to `onboarding-v2.md` Q1.
 - [x] Step 8 done 2026-12-22: `onboarding-v2.md` (completed), ev9–ev11 at
-  1.00 with contract checks; D3's index check waits for D1.
-- [ ] Next: priority step 9, wave 4 subtraction (AU20–AU23) with
-  `profile-v2.md` P1, P5, P7; Q-E revisit on 2026-12-29 from
-  `halt-asks.log`.
+  1.00 with contract checks; DS3's index check waits for DS1.
+- [x] Step 9 done 2026-12-22 on `feat/wave4-subtraction`: `SPEC.md` 827 →
+  204 lines, section 6 in `docs/spec/`, one owner per table, prefixed
+  plan ids, backlog folder; PV1, PV5, PV7.
+- [ ] Next: priority step 10,
+  `backlog/harness-improvement-v2.md`, when the user opens it; Q-E revisit
+  on 2026-12-29 from `halt-asks.log`.
 
 ## Result
 

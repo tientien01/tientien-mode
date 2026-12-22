@@ -246,3 +246,24 @@ a requirement also changes `SPEC.md` in the same commit.
   ignores `.tientien/state/` except `friction.md` (Q3 (b)). Answers:
   "rồi đổi theo phương án mới đi"; "Q3 giữ friction.md, duyệt plan, push
   và mở PR luôn".
+- 2026-12-22 (user): wave 4 subtraction (`docs/plans/completed/wave4-subtraction.md`,
+  Gate 1, Q1–Q3 (a)). AU21a: the acceptance lists of shipped versions
+  (SPEC 7.1–7.5) move into the `## Acceptance` section of each version's
+  completed plan; ids unchanged; version tags leave §6. No requirement
+  changes meaning. Answer: "duyệt plan, chọn theo khuyến nghị của bạn
+  cho cả ba câu".
+- 2026-12-22 (user): AU20, Q1 (a) and Q3 (a) of `wave4-subtraction.md`.
+  `skills/tientien-mode/references/work-types.md` owns the W1–W8 and
+  S1–S21 tables; `SPEC.md` §2 and R47 keep the ids and link there; the
+  profile's `authority` lists that file. W6's gate names Gate 1 and the
+  R22 explain brief. `tests/test_table_owner.py` fails on a second copy.
+- 2026-12-22 (user): AU21b, R51 step 4 run (`wave4-subtraction.md`, Gate
+  1). SPEC section 6 moves by area into `docs/spec/` (routing, autonomy,
+  onboarding, harness, spec-flow, work-types, hosts); section numbers and
+  ids unchanged; `SPEC.md` keeps an index table. 688 → 204 lines; R1–R55
+  and P1–P20 the same set before and after. (auto) within it: autonomy
+  and harness added to R51's five named areas, so no file mixes
+  unrelated rules.
+- 2026-12-22 (user): Q-C of the roadmap: keep the S1–S21 ids. After
+  AU20 they live in one table (`references/work-types.md`) and collide
+  with no other id. Answer: "giữ S1–S21".

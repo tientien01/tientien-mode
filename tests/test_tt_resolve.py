@@ -1,5 +1,5 @@
 """tt_resolve.sh: the catalog resolved for one profile and host (SPEC R10,
-P18; plan catalog-v2 C1, C2). Each case pairs what resolves with what is
+P18; plan catalog-v2 CV1, CV2). Each case pairs what resolves with what is
 dropped and why, so the script proves both directions (R28)."""
 
 import subprocess
@@ -92,7 +92,7 @@ def test_one_brick(tmp_path: Path) -> None:
     assert got["clarify"] == (
         "alpha:clarify; dropped: beta-clarify (brick beta not in bricks)"
     )
-    # P18 / C1: the fallback line names what would serve it.
+    # P18 / CV1: the fallback line names what would serve it.
     assert got["specify"] == (
         "fallback fallbacks/specify/SKILL.md; "
         "dropped: beta-specify (brick beta not in bricks)"

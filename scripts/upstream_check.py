@@ -1,4 +1,4 @@
-"""Compare the catalog's pins with upstream (catalog-v2 C9; SPEC R32).
+"""Compare the catalog's pins with upstream (catalog-v2 CV9; SPEC R32).
 
 Dev tooling for this repo only (R54: users never run it). Needs `gh` and
 network; not part of `scripts/check.sh`. For every brick with `repository`

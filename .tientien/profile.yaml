@@ -7,11 +7,15 @@ language:
 explain_level: senior
 authority: # SPEC.md is the product authority (README: "this file wins")
   - SPEC.md
+  - docs/spec/ # SPEC section 6 by area (R51 step 4)
+  - skills/tientien-mode/references/work-types.md # owns the W and S tables (SPEC R47)
 done: bash scripts/check.sh
 plans: docs/plans/active
 decisions: docs/decisions
+specs: docs/specs # large features (SPEC R41); this repo plans in docs/plans
 tooling: ["Use uv; never pip install"]
 bricks: [ecc]
+stack: [python] # pyproject.toml, as init detects it (playbooks/init.md)
 mode: solo
 data_consent: []
 tests: ["tests/*"]
@@ -27,4 +31,4 @@ context_window: 1000000
 hooks:
   session_state: on
   context_budget: on
-project_terms: [LuatGT]
+project_terms: [LuatGT] # this repo only: scripts/doctor.py keeps these out of skills/

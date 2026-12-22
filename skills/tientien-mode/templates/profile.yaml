@@ -24,14 +24,11 @@ mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode
 data_consent: [] # providers allowed to receive diffs (a second model), e.g. [openai]
 tests: ["tests/*"] # files a tests-only role may change
 # who plays each role in team mode (references/agents.md); entry syntax:
-# claude | claude-<model> | codex | codex:<model>, optional @<effort>
+# claude | claude-<model> | codex | codex:<model>, optional @<effort>;
+# a role left out runs as lead
 roles:
   lead: claude
-  builder: claude
-  test-author: claude
-  reviewer: claude
-  skeptic: claude
-  scout: claude
+  # reviewer: claude-opus@high # only roles that differ from lead
 routes: [] # project-only router rows: {task, route}
 # size_tiers: {small: 3, large: 10} # optional: file counts for the size tier
 context_window: 200000 # tokens in your model's window, e.g. 1000000 for a 1M model
@@ -39,4 +36,3 @@ context_window: 200000 # tokens in your model's window, e.g. 1000000 for a 1M mo
 hooks: # on | off for each tientien-mode hook (needs sh: Git Bash on Windows)
   session_state: on # session start: mode, active plans, friction count
   context_budget: on # warns when the context grows past the budget
-project_terms: [] # names that must never appear in the portable skill files

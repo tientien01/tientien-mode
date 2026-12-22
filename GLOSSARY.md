@@ -92,6 +92,7 @@ exist. Add the line in the same commit as the term.
 | **marker** (also: marker block) | `<!-- TIENTIEN:BEGIN -->` … `END`: the only text the mode owns in a user's file. | `SPEC.md` R15 |
 | **dry run** | The list of files a write would create, keep or merge, shown before the yes. | `SPEC.md` R16 |
 | **plan file** (also: active plan) | A plan in the profile's `plans` folder; holds Decisions, Needs your input, Progress. | `SPEC.md` R41, `S/templates/plan.md` |
+| **backlog** (this repo) | Plans not started or blocked outside the repo, in `docs/plans/backlog/`; the session-state hook and what-next do not read it; moving a plan to `active/` opens it. | `docs/plans/backlog/README.md` |
 | **spec folder** | `<specs>/<NNN-short-name>/` for a `large` feature. | `SPEC.md` R41 |
 | **milestone** (also: roadmap, MVP) | A slice of the project `SPEC.md` with stories, `Done when`, size and dependencies; the MVP comes first. | `SPEC.md` R50 |
 | **user story** (also: US1, P1 story) | A story with priority and an independent test. | `SPEC.md` R41 |

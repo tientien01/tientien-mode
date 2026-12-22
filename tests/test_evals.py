@@ -1,4 +1,4 @@
-"""The v0.5 eval grader reads the final repo state and the transcript (SPEC 7.5 V3).
+"""The v0.5 eval grader reads the final repo state and the transcript (v0.5-evals.md Acceptance V3).
 
 Each check kind has a positive proof (the promise kept passes) and a
 negative proof (the past or plausible mistake fails), R28. Repos are real
