@@ -205,13 +205,13 @@ Rejected:
 
 ## Tasks
 
-- [ ] T001 Branch; Gate 1 with the `SPEC.md` wording for R10, R31, R32,
+- [x] T001 Branch; Gate 1 with the `SPEC.md` wording for R10, R31, R32,
   P18, R33 (decision 0001 = B, logged 2026-12-19).
-- [ ] T002 C1: router line, triggers row, SPEC R33 fix after the yes;
+- [x] T002 C1: router line, triggers row, SPEC R33 fix after the yes;
   test that a fallback reply names a candidate when one exists.
-- [ ] T003 C2: `tt_resolve.sh` with fixture tests (only ECC; ECC and
+- [x] T003 C2: `tt_resolve.sh` with fixture tests (only ECC; ECC and
   spec-kit; none; missing `stack`).
-- [ ] T004 C9, C10, C12.
+- [x] T004 C9, C12 (C10 done in `size-tier-v2.md` Z5).
 - [ ] T005 C3: card format, scan script, approval step in `plugins.md`;
   positive and negative scan tests (a skill with `git push`, one
   without).
@@ -292,7 +292,12 @@ Rejected:
 
 - [x] Gate 1 (user, 2026-12-22): first-half wording approved ("ok
   duyệt wording"); branch `feat/catalog-v2`.
-- [ ] Next: T002 C1, then T003 C2, AU6 and AU9, then T004 C9, C12.
+- [x] First half on `feat/catalog-v2` (2026-12-22), `bash scripts/check.sh`
+  green after each step (local): C1 06c5920, C2 a376064, AU6 and AU9
+  18bbd99, C9 and C12 97fdea9. `tt_resolve.sh` output for this repo's
+  profile: 2,350 bytes against 13,946 for the catalog (measured).
+- [ ] Next: PR for the first half (the user's HALT); then the second half
+  (T005–T008) waits for eval numbers (roadmap).
 
 ## Validation
 
