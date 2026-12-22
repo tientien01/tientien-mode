@@ -107,7 +107,7 @@ R30), and gains what the surveyed projects show it lacks:
     architecture" writes `architecture`; a known defect or deferred fix
     found in W4, W5 goes to `debt`.
   - Nothing is scaffolded for them (R30).
-  - Same profile schema change as `docs/plans/active/profile-v2.md`;
+  - Same profile schema change as `docs/plans/backlog/profile-v2.md`;
     land both in one bump if they open together.
   - Learned from: OpenAI `ARCHITECTURE.md` and `tech-debt-tracker.md`;
     the runbook gap found 2026-12-18.

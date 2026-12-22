@@ -68,7 +68,7 @@ skill or a whole plugin does worse than the fallback.
   `recommend.md` runs only when asked.
 - Related plans: `harness-improvement-v2.md` (HI1 transcript metrics, HI7
   waste detectors: CV5 reuses them), `v0.5-evals-backlog.md` (E1–E3
-  method: CV6), `profile-v2.md` (P2 local layer: CV4 follows the same
+  method: CV6), `profile-v2.md` (PV2 local layer: CV4 follows the same
   pattern), `modes-v2.md` (risk tiers: CV10).
 
 ## Spec

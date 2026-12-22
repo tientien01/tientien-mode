@@ -108,15 +108,15 @@ Wave 3 — onboarding:
 
 Wave 4 — subtract:
 
-- [ ] AU20 Tables written two or three times and already drifted (W1,
+- [x] AU20 (done 2026-12-22, `completed/wave4-subtraction.md`) Tables written two or three times and already drifted (W1,
   W6 gates): the runtime file owns each rule; `SPEC.md` keeps the ID,
   one sentence and a link; a test compares them until then.
-- [ ] AU21 `SPEC.md` past its own 400-line limit and holding history:
+- [x] AU21 (done 2026-12-22, `completed/wave4-subtraction.md`) `SPEC.md` past its own 400-line limit and holding history:
   move sections 7.1–7.3 to `docs/plans/completed/`, drop version tags,
   run R51 step 4. Prior art: OpenSpec archives a finished change.
-- [ ] AU22 About 188 concepts and colliding IDs (C1, P1, D1): plan item
+- [x] AU22 (done 2026-12-22, `completed/wave4-subtraction.md`); S1–S21 left to Q-C: About 188 concepts and colliding IDs (C1, P1, D1): plan item
   IDs get the plan's prefix; S1–S21 per Q-C.
-- [ ] AU23 Backlog of plans built on three friction lines: not-started
+- [x] AU23 (done 2026-12-22, `completed/wave4-subtraction.md`) Backlog of plans built on three friction lines: not-started
   plans move to `docs/plans/backlog/`, which the session-state hook and
   what-next do not read; `docs/design.md` is deleted (git keeps it).
 
@@ -196,8 +196,9 @@ before rules change, so their baseline is not mixed.
 7. Done 2026-12-22: `modes-v2.md` (completed): M1 (AU10) and M3; M2, M4–M6 after the evals.
 8. Wave 3 onboarding (AU13, AU14, rest of AU16) with
    `docs-scaffold-v2.md` DS3; DS1, DS2, DS4, DS5 later (now in `backlog/`).
-9. Wave 4 subtraction (AU20–AU23) and `profile-v2.md` PV1, PV5, PV7; PV2–PV4
-   and PV6 after the evals.
+9. Done 2026-12-22: wave 4 subtraction (AU20–AU23) and PV1, PV5, PV7,
+   `completed/wave4-subtraction.md`; PV2–PV4 and PV6 after the evals
+   (`backlog/profile-v2.md`).
 10. `backlog/harness-improvement-v2.md`: after v0.4.2 has collected lines; its
     HI1 metrics and HI3 k ≥ 3 reuse the eval scripts of step 3.
 - Blocked outside the repo: `backlog/codex-acceptance.md` (the user's Codex
@@ -328,9 +329,12 @@ before rules change, so their baseline is not mixed.
   AU13's premise refuted, question moved to `onboarding-v2.md` Q1.
 - [x] Step 8 done 2026-12-22: `onboarding-v2.md` (completed), ev9–ev11 at
   1.00 with contract checks; DS3's index check waits for DS1.
-- [ ] Next: priority step 9, wave 4 subtraction (AU20–AU23) with
-  `profile-v2.md` PV1, PV5, PV7; Q-E revisit on 2026-12-29 from
-  `halt-asks.log`.
+- [x] Step 9 done 2026-12-22 on `feat/wave4-subtraction`: `SPEC.md` 827 →
+  204 lines, section 6 in `docs/spec/`, one owner per table, prefixed
+  plan ids, backlog folder; PV1, PV5, PV7.
+- [ ] Next: Q-C (S1–S21 ids, asked 2026-12-22); priority step 10,
+  `backlog/harness-improvement-v2.md`, when the user opens it; Q-E revisit
+  on 2026-12-29 from `halt-asks.log`.
 
 ## Result
 

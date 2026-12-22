@@ -4,7 +4,9 @@ Date: 2026-12-18
 
 ## Status
 
-Active — backlog, not started; the user starts it. Touches
+Backlog — PV1, PV5 and PV7 done 2026-12-22 in
+`docs/plans/completed/wave4-subtraction.md` (commits 1092e6f, a82317e);
+PV2–PV4 and PV6 wait for the evals; the user starts them. Touches
 `templates/profile.yaml`, `scripts/tt_check.sh`, `hooks/scripts/tt_hook.sh`
 and `SPEC.md` R37 (schema), so Gate 1 when it opens. Size: large
 (authority file, a profile schema change).
@@ -118,12 +120,13 @@ Rejected:
 ## Tasks
 
 - [ ] T001 Branch; Gate 1; prior-art notes from Context.
-- [ ] T002 PV1, PV7: template and this repo's profile; `tt_check.sh` test
+- [x] T002 PV1, PV7 (1092e6f, wave 4): template and this repo's profile; `tt_check.sh` test
   for both.
 - [ ] T003 PV2: tests first (local overrides profile; a team key in the
   local file is reported; `state/mode` still wins over the profile),
   then `tt_check.sh`, `tt_hook.sh`, `gitignore.lines`, `join.md`.
-- [ ] T004 PV5: short `roles` in `gen_roles.sh`, `tt_run.sh`, `tt_check.sh`
+- [x] T004 PV5 (a82317e, wave 4; `tt_run.sh` reads it through
+  `gen_roles.sh runtime`, `tt_check.sh` already accepted a short map): short `roles` in `gen_roles.sh`, `tt_run.sh`, `tt_check.sh`
   with tests for both forms.
 - [ ] T005 PV3, PV4: profile keys, `core/principles.md`, `worker.md`,
   guard; `GLOSSARY.md` lines for new terms.

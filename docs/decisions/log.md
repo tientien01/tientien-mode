@@ -246,7 +246,7 @@ a requirement also changes `SPEC.md` in the same commit.
   ignores `.tientien/state/` except `friction.md` (Q3 (b)). Answers:
   "rồi đổi theo phương án mới đi"; "Q3 giữ friction.md, duyệt plan, push
   và mở PR luôn".
-- 2026-12-22 (user): wave 4 subtraction (`docs/plans/active/wave4-subtraction.md`,
+- 2026-12-22 (user): wave 4 subtraction (`docs/plans/completed/wave4-subtraction.md`,
   Gate 1, Q1–Q3 (a)). AU21a: the acceptance lists of shipped versions
   (SPEC 7.1–7.5) move into the `## Acceptance` section of each version's
   completed plan; ids unchanged; version tags leave §6. No requirement

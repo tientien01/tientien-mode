@@ -4,8 +4,8 @@ Date: 2026-12-22
 
 ## Status
 
-Active — opened 2026-12-22 (user: "mở bước 9 wave 4"), roadmap
-priority step 9. Waits for Gate 1: it moves text out of `SPEC.md` and
+Completed 2026-12-22 (Result below). Opened 2026-12-22 (user: "mở bước 9
+wave 4"), roadmap priority step 9. Gate 1 passed the same day: it moves text out of `SPEC.md` and
 changes where some rules live, so the authority changes and the user
 approves first (`core/autonomy.md`). Size: large (authority file, about
 25 files). Branch `feat/wave4-subtraction`. No code is written before
@@ -173,7 +173,7 @@ any new rule, a release.
   both ways; check.
 - [x] T008 PV5: tests first (missing role → `lead`'s runtime; long form
   unchanged), `gen_roles.sh`, template, `agents.md` line; check.
-- [ ] T009 `GLOSSARY.md` line for backlog; CHANGELOG; roadmap Progress
+- [x] T009 `GLOSSARY.md` line for backlog; CHANGELOG; roadmap Progress
   ticks AU20–AU23; `profile-v2.md` to backlog with what is left; Result.
 
 ## Risks And Recovery
@@ -255,7 +255,7 @@ any new rule, a release.
   and after; glossary reader finds the same 42 bold phrases and 17 terms;
   `tests/test_spec_split.py` guards the index and the ids. U1: seven
   areas, not five.
-- [x] T006 AU22: 169 ids renamed in four plans (CV, DS, PV, HI) and 28
+- [x] T006 AU22: 168 ids renamed in four plans (CV 78, DS 30, PV 27, HI 33) and 28
   references in the roadmap; SPEC principles P7, P13 left as they are;
   completed plans unchanged. Q-C (S1–S21) asked after this step.
 - [x] T007 PV1, PV7: two tests failed first (`project_terms` in the
@@ -266,3 +266,33 @@ any new rule, a release.
   now; the long form keeps its own runtime (test); template `roles` is
   `lead` plus one commented example. U2 of `profile-v2.md` (should
   `roles` be personal): not touched, it belongs to PV2.
+- [x] T009: glossary line for backlog (with T002), CHANGELOG, roadmap
+  AU20–AU23 and step 9 ticked, `profile-v2.md` in the backlog with PV2–PV4
+  and PV6 open.
+
+## Validation
+
+- Done command: `bash scripts/check.sh` exit 0 after every commit; last
+  run 418 passed (measured, local; not a CI run).
+- Outcome, each line measured on this branch:
+  - `SPEC.md` 827 → 204 lines; section 6 in seven `docs/spec/` files;
+    R1–R55 and P1–P20 the same sets before and after
+    (`tests/test_spec_split.py`).
+  - No table twice: `tests/test_table_owner.py` fails on a W or S row
+    outside `references/work-types.md`; its negative proof passes.
+  - Prefixed ids: no active or backlog plan uses a bare C, D, P or H
+    item id for its own items.
+  - Session start lists 4 plans (was 9), this plan moved out: measured
+    with `tt_hook.sh session-state` after the move.
+  - Template without `project_terms`; this repo's profile has every
+    template key; a role left out runs as `lead` (tests).
+
+## Result
+
+Wave 4 landed in eight commits on `feat/wave4-subtraction` (29069f1 …
+a82317e plus this close). What a developer of this repo reads first fell
+from an 827-line `SPEC.md` to a 204-line index; the requirements are the
+same text in area files. Limits: the plugin's runtime read cost is
+unchanged (it never read `SPEC.md`; inferred from R51's text, not
+measured here); S1–S21 ids wait for Q-C; three completed plans keep
+the old colliding ids as history. Follow-up: Q-C; roadmap step 10.

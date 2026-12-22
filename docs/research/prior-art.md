@@ -643,7 +643,7 @@ or run.
 ## 4.12 One spec per area, history archived (wave 4 subtraction)
 
 Read 2026-12-22 with `gh api` at the commit shown, for
-`docs/plans/active/wave4-subtraction.md` (AU21, AU23). Nothing was
+`docs/plans/completed/wave4-subtraction.md` (AU21, AU23). Nothing was
 installed or run.
 
 - **OpenSpec** (`Fission-AI/OpenSpec` at `4f28a56`, `docs/concepts.md`):
