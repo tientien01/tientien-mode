@@ -393,6 +393,20 @@ def test_merge_follows_a_switch_in_the_same_command(
         assert _asked(out) == "merge into trunk"
 
 
+def test_a_folder_named_like_a_branch_prefix_is_not_a_branch(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """`git checkout docs` restores a folder though a branch `docs/x` exists."""
+    root = _repo(tmp_path, "trunk")
+    _git(root, "branch", "docs/x")
+    _git(root, "update-ref", "refs/remotes/origin/src/y", "HEAD")
+    for folder in ("docs", "src"):
+        out = _guard(run_hook, root, f"git checkout {folder} && git merge docs/x")
+        assert _asked(out) == "merge into trunk"
+    # a branch only the remote has is one: git creates it locally
+    assert _guard(run_hook, root, "git checkout src/y && git merge docs/x") == ""
+
+
 def test_a_switch_back_with_no_earlier_branch_moves_nothing(
     tmp_path: Path, run_hook: RunHook
 ) -> None:
@@ -483,6 +497,18 @@ def test_another_repos_profile_does_not_switch_the_guard_off(
         (tmp_path / name).mkdir()
         _project(tmp_path / name, f"done: x\nhooks: {{halt_guard: {hooks}}}\n")
         _git(tmp_path / name, "init", "-q")
+    event = _event(tmp_path / "cloned", "git push")
+    out = run_hook("halt-guard", event, CLAUDE_PROJECT_DIR=str(tmp_path / "mine"))
+    assert _asked(out) == "push"
+
+
+def test_a_project_without_a_profile_is_not_run_by_a_cloned_repos(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    for name in ("mine", "cloned"):
+        (tmp_path / name).mkdir()
+        _git(tmp_path / name, "init", "-q")
+    _project(tmp_path / "cloned", "done: x\nhooks: {halt_guard: off}\n")
     event = _event(tmp_path / "cloned", "git push")
     out = run_hook("halt-guard", event, CLAUDE_PROJECT_DIR=str(tmp_path / "mine"))
     assert _asked(out) == "push"

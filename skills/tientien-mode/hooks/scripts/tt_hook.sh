@@ -83,12 +83,13 @@ find_up() {
 }
 
 # The halt guard looks at the folder the command runs in (a subfolder, a
-# worktree). The session's project comes first for the profile: a cloned
-# repo the agent enters must not switch the guard off.
+# worktree). The session's project decides which profile holds, also when it
+# is a repo with none (UP then stops at its .git): a cloned repo the agent
+# enters must not switch the guard off.
 if [ "${1:-}" = halt-guard ]; then
   CWD=$(event_field cwd)
   CWD=${CWD:-$ROOT}
-  if find_up "$ROOT" || find_up "$CWD"; then
+  if find_up "$ROOT" || { [ ! -e "$UP/.git" ] && find_up "$CWD"; }; then
     ROOT=$UP
     PROFILE="$ROOT/.tientien/profile.yaml"
   fi
@@ -411,7 +412,8 @@ context_budget() {
 #   switch <1 when it creates the branch, else 0> <branch or -> <folder>
 #   merge 0 - <folder>
 # Not seen: aliases, scripts, text piped or passed to a shell (`echo ... | sh`,
-# `iex`, `ssh`, `find -exec`) and connector (MCP) tools.
+# `iex`, `ssh`, `find -exec`) and connector (MCP) tools. A branch switch or
+# `cd` counts as done even where it would fail (`git checkout x || git merge y`).
 halt_kind() {
   printf '%s' "$EVENT" | awk -v q="'" '
     # End of the substitution starting at i ($( or a backtick); its text in SUBST.
@@ -720,6 +722,15 @@ default_branch() {
   case $db in *[!A-Za-z0-9._/-]*) ;; *) printf '%s' "$db" ;; esac
 }
 
+# True when git would switch to $2 in $1: a local branch, or one a remote has.
+is_branch() {
+  git -C "$1" show-ref --verify -q "refs/heads/$2" && return 0
+  for ref in $(git -C "$1" for-each-ref --format='%(refname)' "refs/remotes/*/$2" 2>/dev/null); do
+    case $ref in */"$2") return 0 ;; esac
+  done
+  return 1
+}
+
 # Replays the switches and merges halt_kind printed ($1) from the branches
 # checked out now. True when a merge lands on a default branch, named in BASE.
 # A switch to a name git does not know as a branch (a file) moves nothing, and
@@ -747,7 +758,7 @@ lands_on_default() {
       name=${before:-$(git -C "$dir" rev-parse --verify -q --abbrev-ref '@{-1}' 2>/dev/null)}
       [ -n "$name" ] || continue
     elif [ "$fresh" = 0 ] && [ "$name" != "$BASE" ]; then
-      [ -n "$(git -C "$dir" for-each-ref "refs/heads/$name" "refs/remotes/*/$name" 2>/dev/null)" ] || continue
+      is_branch "$dir" "$name" || continue
     fi
     before=$here here=$name
   done <<EOF
