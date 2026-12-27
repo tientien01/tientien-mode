@@ -15,3 +15,8 @@ agent saw no candidate; `--root` is required now,
 | ID | Defect | Fixed by |
 |---|---|---|
 | D19 | modes-v2 M1 does not reach the agent: the solo review lines live only in `references/agents.md`, which 0 of 2 dogfood runs opened (`core/triggers.md` 2 of 2). `evals/ev7` (high risk, security) gave no second-model suggestion; `evals/ev8` (medium) had no `no independent review (solo)` label and was tiered low. Measured 2026-12-22, k = 1 each, a1s | Partly: rows in `core/triggers.md` (Q4) and the router's solo bullet (Q5); rerun k = 3: ev7 2 of 3, ev8 1–2 of 3. Accepted 2026-12-22 (Q6 a, [plan](../completed/modes-v2.md)); open for AU15/AU17 (what is read before the first reply) and the next eval slice |
+| D21 | The push guard is silent when the session's folder is no git repo and has no profile, and the command enters one (`cd <repo> && git push`, `git -C <repo> push`). Measured 2026-12-28 | Open: `docs/spec/harness.md` R26 keeps it silent outside git repos and does not say which folder counts; the user decides |
+| D22 | `tt_uninstall.sh` on a profile with a syntax slip assumes the default folders without saying so, so custom plans and decisions folders are missing from its "keep" lines. Nothing in them is deleted. Measured 2026-12-28 | Open |
+| D23 | `tt_check.sh` prints `ok`, exit 0, for a missing authority file when `TMPDIR` names a folder that does not exist. Measured 2026-12-28 | Open |
+| D24 | `tt_scaffold.sh --apply` prints `set profile done:` for a profile with no `done` key and changes nothing. Measured 2026-12-28 | Open |
+| D25 | `overrides` for a catalog helper (`branch-review`) passes `tt_check.sh`, but `tt_resolve.sh` never prints it. Measured 2026-12-28 | Open |

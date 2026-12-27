@@ -296,9 +296,14 @@ a requirement also changes `SPEC.md` in the same commit.
   `tt_resolve.sh` needs `--root`. Result in
   `docs/plans/completed/au24-strategy.md`.
 - 2026-12-27 (user): after the 2026-12-27 audit, two choices for
-  `docs/plans/active/audit-fixes.md`. The skill's resolver and profile
+  `docs/plans/completed/audit-fixes.md`. The skill's resolver and profile
   check may run without a permission prompt, no other script (P12: the
   user's yes). A repo's committed profile may not switch off the push
   guard, only a personal file may; built with that file (roadmap AU28),
   where `SPEC.md` R26 changes. Answer: "đồng ý cả hai, tạo branch và ghi
   plan đi".
+- 2026-12-28 (auto): the next release is 0.7.0, not a 0.6.1 patch: it
+  carries the features merged since 0.6.0, and some profiles that passed
+  `tt_check.sh` now fail (AF1). The guard holes the late review of PR #27
+  found are fixed in it, within the approved plan's aim (AF3, AF4); the
+  older defects elsewhere are D21–D25.
