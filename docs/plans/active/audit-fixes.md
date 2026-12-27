@@ -82,7 +82,7 @@ Each task: a test that fails today, then the fix, then one commit.
   T001).
 - [x] T007 AF7: `scaffold/AGENTS.block.md` and this repo's `AGENTS.md`; a
   test that the block orders no start while the flag is set.
-- [ ] T008 AF8: `tt_resolve.sh`, `tt_check.sh`; resolver tests (after T001).
+- [x] T008 AF8: `tt_resolve.sh`, `tt_check.sh`; resolver tests (after T001).
 - [ ] T009 AF9: `scripts/tt_uninstall.sh`; round trip leaves only listed
   files.
 - [ ] T010 AF10: `SKILL.md`; read the host's current docs for the form,

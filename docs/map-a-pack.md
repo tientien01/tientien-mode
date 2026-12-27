@@ -81,5 +81,7 @@ capabilities:
 ```
 
 With `bricks: [acme]` and `stack: [go]`, `tt_resolve.sh --host
-claude-code` prints `clarify: acme:brainstorm [covers: specify]` and
-`review: all of acme:go-review`.
+claude-code` prints
+`clarify: acme:brainstorm [covers: specify], else fallback fallbacks/clarify/SKILL.md`
+and
+`review: all of acme:go-review, else fallback fallbacks/review/SKILL.md`.

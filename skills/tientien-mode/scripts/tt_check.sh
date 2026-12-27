@@ -69,7 +69,9 @@ read_profile() {
         if (kind == "list") { print key "[]=" unq(item); continue }
         if (!match(item, /^[^:]+:/)) bad("flow map item `" item "` has no key")
         k = unq(substr(item, 1, RLENGTH - 1))
-        print key "." k "=" unq(substr(item, RLENGTH + 1))
+        item = trim(substr(item, RLENGTH + 1))
+        if (item ~ /^[\[{]/) bad("`" k "` holds a list or map; a flow map takes single values only")
+        print key "." k "=" unq(item)
       }
     }
     function value(key, rest) {
@@ -258,6 +260,33 @@ if [ -f "$CATALOG" ]; then
     /^[^ \t#]/ { inside = ($0 ~ /^bricks:/) }
     inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
   ' "$CATALOG")
+  # The provider an `overrides` value sends diffs to, or nothing: it starts
+  # with a name of a `second_model` brick, or it is a runtime.
+  second_provider() {
+    awk -v use="$1" '
+      function flush(   rest, v) {
+        if (section == "bricks:" && second) {
+          rest = names
+          while (match(rest, /"[^"]*"/)) {
+            v = substr(rest, RSTART + 1, RLENGTH - 2)
+            if (v != "" && index(use, v) == 1) hit = prov
+            rest = substr(rest, RSTART + RLENGTH)
+          }
+        } else if (section == "runtimes:" && name != "") {
+          if (use == name || (index(use, name) == 1 && substr(use, length(name) + 1, 1) ~ /[-:@ ]/)) hit = prov
+        }
+        name = ""; names = ""; second = 0; prov = ""
+      }
+      { sub(/\r$/, "") }
+      /^[^ \t#]/ { flush(); section = $1 }
+      /^  [A-Za-z0-9_-]+:/ { flush(); name = $1; sub(/:$/, "", name); prov = name }
+      /^    names:/ { names = $0 }
+      /^    second_model: true/ { second = 1 }
+      /^    provider:/ { prov = $2 }
+      END { flush(); print hit }
+    ' "$CATALOG"
+  }
+  consent=$(items data_consent)
   # SPEC R9-R10: `overrides` names capabilities the catalog has.
   caps=$(awk '
     { sub(/\r$/, "") }
@@ -265,7 +294,17 @@ if [ -f "$CATALOG" ]; then
     inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
   ' "$CATALOG")
   for cap in $(subkeys overrides); do
-    printf '%s\n' "$caps" | grep -qxF "$cap" && continue
+    if printf '%s\n' "$caps" | grep -qxF "$cap"; then
+      use=$(get "overrides.$cap")
+      if [ -n "$(items "overrides.$cap")" ] || [ "$use" = "[]" ]; then
+        problem "profile: \`overrides.$cap\` must be one skill or agent, not a list"
+        continue
+      fi
+      provider=$(second_provider "$use")
+      [ -z "$provider" ] || printf '%s\n' "$consent" | grep -qxF "$provider" ||
+        problem "profile: \`overrides.$cap\` runs on a second model, but \`$provider\` is not in \`data_consent\` (SPEC R35)"
+      continue
+    fi
     case $cap in
       add-feature | fix-defect | change-feature | refine-code) new=implement ;;
       clarify-intent) new=clarify ;;
@@ -287,7 +326,6 @@ if [ -f "$CATALOG" ]; then
       *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml" ;;
     esac
   done
-  consent=$(items data_consent)
   for role in $(subkeys roles); do
     for entry in $(get "roles.$role") $(items "roles.$role"); do
       vendor=$(printf '%s' "$entry" | sed 's/[-:@].*$//')

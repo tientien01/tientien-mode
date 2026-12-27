@@ -2,23 +2,26 @@
 # tt-resolve: the catalog resolved for this project and host (SPEC R10, P18).
 # POSIX sh with awk and sed only: no Python, Node or uv (R54).
 #
-#   sh tt_resolve.sh --host HOST --root DIR [--catalog FILE]
+#   sh tt_resolve.sh --host HOST --root DIR [--catalog FILE] [--install]
 #
 # --root is required (D20): run from the skill folder with a default of `.`,
 # it found no profile and an agent that filtered the output saw nothing.
 #
 # One line per capability, in the catalog's order:
-#   <cap>: <use>[, <use>...]; dropped: <use> (<why>), ...
+#   <cap>: <use>[, <use>...], else fallback <file>; dropped: <use> (<why>), ...
 #   <cap>: fallback <file>; dropped: ...
 # `all of` marks a `runs: all` capability. A candidate whose `when` needs
 # the task (flag, action) or whose `after` phase must have run is shown with
-# it in brackets and the next one after it, ending in `else fallback` when
-# none resolves unconditionally. `covers` is shown the same way: after that
+# it in brackets and the next one after it. `else fallback` is what serves
+# when no use named before it can run or is listed. `covers` is shown the same way: after that
 # candidate runs, the covered phase is skipped.
 # Dropped reasons: brick not in bricks, brick listed after the winner's,
-# not on the host, needs a stack or a mode. A brick not in bricks that has an
-# `install` line gets one `# install` line at the end (the user runs it,
-# never the agent: R32). The first line names what the script cannot
+# not on the host, needs a stack or a mode, overridden. A profile `overrides`
+# entry wins over the candidates; one that runs a second model obeys their
+# rules: dropped without data_consent (R35), else the user starts it (R18).
+# With --install, a brick not in bricks that has an `install` line and a
+# candidate for this host gets one `# install` line at the end (the user
+# runs it, never the agent: R32). The first line names what the script cannot
 # see: whether each candidate is listed in this session (the agent checks).
 
 ME=tt-resolve
@@ -31,12 +34,14 @@ here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
 ROOT=
 HOST=
 CATALOG="$here/../catalog/bricks.yaml"
+INSTALL=
 while [ $# -gt 0 ]; do
   case $1 in
     --root) ROOT=${2:?--root needs a folder} && shift ;;
     --host) HOST=${2:?--host needs a name} && shift ;;
     --catalog) CATALOG=${2:?--catalog needs a file} && shift ;;
-    *) die "unknown argument \`$1\` (usage: tt_resolve.sh --host HOST --root DIR [--catalog FILE])" ;;
+    --install) INSTALL=1 ;;
+    *) die "unknown argument \`$1\` (usage: tt_resolve.sh --host HOST --root DIR [--catalog FILE] [--install])" ;;
   esac
   shift
 done
@@ -50,6 +55,9 @@ norm=$(sh "$here/tt_check.sh" profile --root "$ROOT") || die "the profile does n
 list() { printf '%s\n' "$norm" | sed -n "s/^$1\\[\\]=//p" | tr '\n' ' ' | sed 's/ *$//'; }
 BRICKS=$(list bricks)
 STACK=$(list stack)
+CONSENT=$(list data_consent)
+bad=$(printf '%s\n' "$norm" | sed -n -e 's/^\(overrides\.[^=]*\)\[\]=.*/\1/p' -e 's/^\(overrides\.[^=]*\)=\[\]$/\1/p' | sed -n 1p)
+[ -z "$bad" ] || die "the profile's \`$bad\` must be one skill or agent, not a list"
 OVERRIDES=$(printf '%s\n' "$norm" | sed -n 's/^overrides\.\([^=]*\)=/\1=/p' | tr '\n' ';')
 # The mode as the session hook reads it: an unknown word counts as unset.
 MODE=
@@ -58,7 +66,7 @@ case $MODE in solo | team) ;; *) MODE=$(printf '%s\n' "$norm" | sed -n 's/^mode=
 case $MODE in solo | team) ;; *) MODE=solo ;; esac
 
 awk -v host="$HOST" -v bricks="$BRICKS" -v stack="$STACK" -v mode="$MODE" \
-  -v overrides="$OVERRIDES" '
+  -v overrides="$OVERRIDES" -v consent="$CONSENT" -v show_install="$INSTALL" '
 function field(s, key,    v) {
   if (!match(s, key ": [^,}]+")) return ""
   v = substr(s, RSTART + length(key) + 2, RLENGTH - length(key) - 2)
@@ -85,10 +93,30 @@ function rank(b,    n, i, a) {
   for (i = 1; i <= n; i++) if (a[i] == b) return i
   return 0
 }
+# The provider a use sends diffs to, or "": it starts with a name of a
+# `second_model` brick, or it is a runtime (tt_check.sh has the same rule).
+function provider(use,    b, rest, v, r) {
+  for (b in second) {
+    rest = names[b]
+    while (match(rest, /"[^"]*"/)) {
+      v = substr(rest, RSTART + 1, RLENGTH - 2)
+      if (v != "" && index(use, v) == 1) return prov[b]
+      rest = substr(rest, RSTART + RLENGTH)
+    }
+  }
+  for (r in runtime)
+    if (use == r || (index(use, r) == 1 && substr(use, length(r) + 1, 1) ~ /[-:@ ]/)) return runtime[r]
+  return ""
+}
 { sub(/\r$/, "") }
 /^[a-z]/ { section = $1; sub(/:.*/, "", section); next }
 section == "bricks" && /^  [a-z0-9-]+:$/ { b = $1; sub(/:$/, "", b); next }
 section == "bricks" && /^    install: / { v = $0; sub(/^    install: /, "", v); install[b] = v; next }
+section == "bricks" && /^    names: / { names[b] = $0; next }
+section == "bricks" && /^    second_model: true/ { second[b] = 1; next }
+section == "bricks" && /^    provider: / { prov[b] = $2; next }
+section == "runtimes" && /^  [a-z0-9-]+:$/ { rt = $1; sub(/:$/, "", rt); runtime[rt] = rt; next }
+section == "runtimes" && /^    provider: / { runtime[rt] = $2; next }
 section == "capabilities" && /^  [a-z-]+:$/ {
   cap = $1; sub(/:$/, "", cap); ncap++; caps[ncap] = cap; n[cap] = 0; next
 }
@@ -105,23 +133,28 @@ section == "capabilities" && /^      - \{/ {
 }
 END {
   m = split(overrides, ov, ";")
-  for (i = 1; i <= m; i++) if (split(ov[i], kv, "=") == 2) over[kv[1]] = kv[2]
+  for (i = 1; i <= m; i++) if (k = index(ov[i], "=")) over[substr(ov[i], 1, k - 1)] = substr(ov[i], k + 1)
   printf "# host %s, mode %s, bricks %s; stack %s; each use still has to be listed in this session (the agent checks)\n", \
     host, mode, (bricks == "" ? "none" : bricks), (stack == "" ? "none" : stack)
   for (k = 1; k <= ncap; k++) {
     cap = caps[k]
-    if (cap in over) { printf "%s: %s (override)\n", cap, over[cap]; continue }
     # candidates in profile-brick order, catalog order within a brick
     cnt = 0
     for (r = 1; r <= split(bricks, ba, " "); r++)
       for (j = 1; j <= n[cap]; j++) if (cb[cap, j] == ba[r]) order[++cnt] = j
     for (j = 1; j <= n[cap]; j++) if (!rank(cb[cap, j])) order[++cnt] = j
-    served = ""; dropped = ""; done = 0; winner = ""
+    served = ""; dropped = ""; done = 0; winner = ""; replaced = 0
+    if (cap in over) {
+      p = provider(over[cap])
+      if (p == "") { served = over[cap] " (override)"; done = replaced = 1 }
+      else if (has(consent, p)) served = over[cap] " [second model, start: user] (override)"
+      else dropped = over[cap] " (override; " p " not in data_consent)"
+    }
     for (o = 1; o <= cnt; o++) {
       j = order[o]; c = cap SUBSEP j; why = ""; cond = ""
       if (!rank(cb[c])) {
         why = "brick " cb[c] " not in bricks"
-        if (cb[c] in install) missing[cb[c]] = 1
+        if (cb[c] in install && has(commas(ch[c]), host)) missing[cb[c]] = 1
       } else if (!has(commas(ch[c]), host)) {
         why = "not on " host
       } else {
@@ -135,8 +168,8 @@ END {
         if (ca[c] != "") cond = cond (cond == "" ? "" : ", ") "after: " ca[c]
       }
       if (why == "" && done) {
-        if (cb[c] == winner) continue  # later candidates of the winning brick
-        why = "brick " cb[c] " listed after " winner
+        if (!replaced && cb[c] == winner) continue  # later candidates of the winning brick
+        why = replaced ? "overridden" : "brick " cb[c] " listed after " winner
       }
       if (why != "") {
         dropped = dropped (dropped == "" ? "" : ", ") cu[c] " (" why ")"
@@ -148,11 +181,10 @@ END {
       if (!all[cap] && cond == "") done = 1
     }
     if (served == "") out = "fallback " fb[cap]
-    else if (all[cap]) out = "all of " served
-    else out = served (done ? "" : ", else fallback " fb[cap])
+    else out = (all[cap] && !replaced ? "all of " : "") served ", else fallback " fb[cap]
     printf "%s: %s%s\n", cap, out, (dropped == "" ? "" : "; dropped: " dropped)
   }
-  for (b in missing) printf "# install %s (the user runs it): %s\n", b, install[b]
+  if (show_install) for (b in missing) printf "# install %s (the user runs it): %s\n", b, install[b]
 }
 function commas(s) { gsub(/,/, " ", s); return s }
 ' "$CATALOG"

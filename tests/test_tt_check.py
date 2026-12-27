@@ -231,6 +231,23 @@ def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
             lambda r: _profile(r, "bricks: []", "bricks: []\noverrides: {nope: x}"),
             "`overrides.nope` is not a capability",
         ),
+        (  # AF8, SPEC R35: an override sends diffs out like a role does
+            lambda r: _profile(
+                r,
+                "bricks: []",
+                "bricks: []\noverrides:\n  review: 'codex:codex-rescue'",
+            ),
+            (
+                "`overrides.review` runs on a second model, but `openai` is not in "
+                "`data_consent`"
+            ),
+        ),
+        (
+            lambda r: _profile(
+                r, "bricks: []", "bricks: []\noverrides:\n  review: [a, b]"
+            ),
+            "`overrides.review` must be one skill or agent, not a list",
+        ),
         (
             lambda r: _profile(r, "bricks: []", "bricks: []\nstack: python"),
             "`stack` must be a list",
@@ -327,6 +344,8 @@ def test_outside_the_yaml_subset_is_one_line(
 @pytest.mark.parametrize(
     ("slip", "line", "message"),
     [
+        ("overrides: {review: [a, b]}", 9, "`review` holds a list or map"),
+        ("overrides: {review: [a]}", 9, "`review` holds a list or map"),
         ("a stray line", 9, "expected `key: value`"),
         ("hooks: {session_state: off", 9, "must close on the same line"),
         ("hooks:\n  session_state:\n    x: off", 10, "deeper than one level"),
@@ -360,6 +379,14 @@ def test_block_list_at_column_0_is_read(tmp_path: Path) -> None:
         "authority[]=AGENTS.md",
         "authority[]=h.sh",
     ]
+
+
+def test_a_consented_second_model_override_passes(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    override = "bricks: []\noverrides: {review: '/codex:review --base=x'}"
+    _profile(root, "bricks: []", override + "\ndata_consent: [openai]")
+    result = _run(root)
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_a_clone_of_a_correct_setup_passes(tmp_path: Path) -> None:
