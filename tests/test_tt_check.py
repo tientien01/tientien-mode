@@ -322,6 +322,46 @@ def test_outside_the_yaml_subset_is_one_line(
     assert len(result.stderr.strip().splitlines()) == 1
 
 
+# AF1: a slip anywhere in the file stops the check and names its line. Before,
+# only a slip above the first valid key did; a later one dropped the rest.
+@pytest.mark.parametrize(
+    ("slip", "line", "message"),
+    [
+        ("a stray line", 9, "expected `key: value`"),
+        ("hooks: {session_state: off", 9, "must close on the same line"),
+        ("hooks:\n  session_state:\n    x: off", 10, "deeper than one level"),
+        ("hooks: {off}", 9, "has no key"),
+        ("tests:\n  - a\n  b: c", 11, "mixes list items and keys"),
+    ],
+)
+@pytest.mark.parametrize("command", [(), ("profile",)], ids=["check", "profile"])
+def test_a_slip_after_valid_keys_stops_with_its_line(
+    tmp_path: Path, command: tuple[str, ...], slip: str, line: int, message: str
+) -> None:
+    root = _fixture(tmp_path)
+    _profile(root, "bricks: []", f"bricks: []\n{slip}\nroles: {{reviewer: codex}}")
+    result = _run(root, *command)
+    assert result.returncode == 2, result.stdout
+    assert result.stdout == ""
+    start = f"tt-check: .tientien/profile.yaml line {line}: "
+    assert result.stderr.startswith(start), result.stderr
+    assert message in result.stderr
+    assert len(result.stderr.strip().splitlines()) == 1
+
+
+def test_block_list_at_column_0_is_read(tmp_path: Path) -> None:
+    """Valid YAML that editors and formatters write."""
+    root = _fixture(tmp_path)
+    _profile(root, "authority: [AGENTS.md]", "authority:\n- AGENTS.md\n- h.sh # x")
+    assert _run(root).returncode == 0
+    out = _run(root, "profile").stdout.splitlines()
+    assert "@authority=list" in out
+    assert [x for x in out if x.startswith("authority[]=")] == [
+        "authority[]=AGENTS.md",
+        "authority[]=h.sh",
+    ]
+
+
 def test_no_profile(tmp_path: Path) -> None:
     result = _run(tmp_path)
     assert result.returncode == 1

@@ -4,7 +4,7 @@ Date: 2026-12-27
 
 ## Status
 
-Active — plan written on `fix/audit-fixes`; no fix started. Bugs only: the
+Active — the user approved the plan 2026-12-27; fixes run in task order. Bugs only: the
 rest of the audit is waves 6–8 of
 [`improvement-roadmap.md`](improvement-roadmap.md). Size: large by file
 count. Risk: high (AF3 and AF4 change the push guard).
@@ -70,7 +70,7 @@ feature, removing the `disable-model-invocation` flag.
 
 Each task: a test that fails today, then the fix, then one commit.
 
-- [ ] T001 AF1: `scripts/tt_check.sh`; `tests/test_tt_check.py`.
+- [x] T001 AF1: `scripts/tt_check.sh`; `tests/test_tt_check.py`.
 - [ ] T002 AF2: `tt_hook.sh`, `tt_check.sh`, `tt_resolve.sh` (after T001).
 - [ ] T003 AF3: `tt_hook.sh`; `tests/test_halt_guard_hook.py`, asking and
   silent cases, and the time for `ls` before and after.

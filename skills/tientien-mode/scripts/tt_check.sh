@@ -7,8 +7,9 @@
 #
 # The profile is read as a YAML subset (anything else is a one-line error,
 # exit 2): top-level `key: value`; a block of `  sub: value` or `  - item`
-# under a key (one level); flow lists `[a, b]` and flow maps `{a: 1}` on one
-# line; quotes and trailing `# comments`. Normalized output, one per line:
+# under a key (one level, a list also at column 0); flow lists `[a, b]` and
+# flow maps `{a: 1}` on one line; quotes and trailing `# comments`.
+# Normalized output, one per line:
 #   @key=scalar|list|map|empty   the type of each top-level key
 #   key=value  key[]=item  key.sub=value  key.sub[]=item  key=[]  key={}
 
@@ -84,7 +85,7 @@ read_profile() {
       line = nocomment($0)
       if (trim(line) == "") next
     }
-    line ~ /^[^ \t]/ {
+    line ~ /^[^ \t]/ && !(parent != "" && line ~ /^-([ \t]|$)/) {
       close_parent()
       if (!match(line, /^[A-Za-z_][A-Za-z0-9_-]*:/)) bad("expected `key: value`")
       key = substr(line, 1, RLENGTH - 1)
@@ -123,9 +124,9 @@ read_profile() {
 load_profile() {
   [ -f "$PROFILE" ] || return 1
   P=$(read_profile) || die "cannot read $PROFILE"
-  case $P in
-    '!'*) die ".tientien/profile.yaml line $(printf '%s' "$P" | sed -n '1s/^!//p')" ;;
-  esac
+  # The error is the last line, after whatever was read before the slip.
+  slip=$(printf '%s\n' "$P" | sed -n 's/^!//p')
+  [ -z "$slip" ] || die ".tientien/profile.yaml line $slip"
   return 0
 }
 
