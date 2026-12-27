@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+- Ten bugs from the 2026-12-27 audit (AF1–AF10,
+  `docs/plans/active/audit-fixes.md`):
+  - Profile: `tt_check.sh` stops at a syntax slip wherever it is and names
+    the line; before, a slip after the first valid key dropped every later
+    setting and printed `ok`, so some profiles that passed now fail. A list
+    at column 0 is read. The hooks read `{a: b}` maps and quoted values as
+    the check does, a token count of 0 is refused, and an unknown word in
+    `state/mode` counts as unset in the resolver too.
+  - Push guard: it asks behind shell keywords, loops, wrappers with options
+    (`timeout 60`, `sudo -E`, `xargs`), git options that take a word,
+    continued lines and comments. A merge is checked against the branch of
+    the folder the command runs in, after any `cd`, `git -C` or branch
+    switch in the same command; `default_branch` counts when git has no
+    `origin/HEAD`; the profile is found from a subfolder. Commands with no
+    guarded word leave early: `ls` went from 255 ms to 58 ms (median of 25,
+    Windows, measured); a push takes about 0.1 s longer.
+  - Setup: a `CLAUDE.md` that is a link to `AGENTS.md` or already imports it
+    is left alone; init writes the personal mode file; a clone without the
+    plans or decisions folder passes with a note. The `AGENTS.md` block names
+    the command the user types and no longer tells agents to start it.
+  - `overrides`: a second model needs `data_consent` and is started by the
+    user; a list is refused; the resolver names what an override replaces
+    and the fallback file of every winner. Its `# install` lines appear only
+    with `--install`, for bricks that run on the host.
+  - Uninstall removes the generated `tt-*` role files and lists every
+    scaffold file that stays.
+  - `tt_resolve.sh` and `tt_check.sh` run without a permission prompt in the
+    turn that starts the skill (`allowed-tools`); no other script does.
+
 - Harness improvement measures before it changes (HI1–HI5, HI7): a
   friction line's signal is one of nine kinds and session start counts
   the unreviewed lines per kind; the playbook's triage counts tool-call

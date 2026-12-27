@@ -4,7 +4,8 @@ Date: 2026-12-27
 
 ## Status
 
-Active — the user approved the plan 2026-12-27; fixes run in task order. Bugs only: the
+Active — AF1–AF10 fixed 2026-12-28 on `fix/audit-fixes`; one interactive
+run by the user is open (T010). Bugs only: the
 rest of the audit is waves 6–8 of
 [`improvement-roadmap.md`](improvement-roadmap.md). Size: large by file
 count. Risk: high (AF3 and AF4 change the push guard).
@@ -60,8 +61,12 @@ feature, removing the `disable-model-invocation` flag.
   but only after quotes, backslashes and line joins are removed: without
   that, `git pu""sh` asks today and would go silent (measured by the
   audit). Every guarded word is tested against the filter.
-- Known limits to state, not fix: `sudo -u <user>`, PowerShell indirection
-  such as `iex`, scripts, git aliases and connector (MCP) tools.
+- Known limits to state, not fix: PowerShell indirection such as `iex`,
+  scripts, git aliases and connector (MCP) tools; text piped or passed to a
+  shell (`echo … | sh`, `ssh`, `find -exec`, a heredoc into `bash`); a
+  redirect written before the command (`>log git push`); a branch switch
+  that fails (`git checkout x || git merge y`). `sudo -u <user>` was on this
+  list and is covered: the option table AF3 needed handles it.
 - The user decided that a committed profile may not switch the guard off.
   That needs the personal file, so it is AU28 in the roadmap. Until then a
   cloned repo can still silence the guard (rerun: `halt_guard: off`).
@@ -70,24 +75,24 @@ feature, removing the `disable-model-invocation` flag.
 
 Each task: a test that fails today, then the fix, then one commit.
 
-- [x] T001 AF1: `scripts/tt_check.sh`; `tests/test_tt_check.py`.
-- [x] T002 AF2: `tt_hook.sh`, `tt_check.sh`, `tt_resolve.sh` (after T001).
-- [x] T003 AF3: `tt_hook.sh`; `tests/test_halt_guard_hook.py`, asking and
+- [x] T001 AF1 (77a4370): `scripts/tt_check.sh`; `tests/test_tt_check.py`.
+- [x] T002 AF2 (a2c883f): `tt_hook.sh`, `tt_check.sh`, `tt_resolve.sh` (after T001).
+- [x] T003 AF3 (cf764d7): `tt_hook.sh`; `tests/test_halt_guard_hook.py`, asking and
   silent cases, and the time for `ls` before and after.
-- [x] T004 AF4: `tt_hook.sh`; branch, worktree and subfolder cases (after
+- [x] T004 AF4 (788b4fe, a3191d1): `tt_hook.sh`; branch, worktree and subfolder cases (after
   T003).
-- [x] T005 AF5: `scripts/tt_scaffold.sh`; link and import fixtures, applied
+- [x] T005 AF5 (3c6bed4): `scripts/tt_scaffold.sh`; link and import fixtures, applied
   twice.
-- [x] T006 AF6: `tt_check.sh`, `playbooks/init.md`; clone fixture (after
+- [x] T006 AF6 (f4caf7b): `tt_check.sh`, `playbooks/init.md`; clone fixture (after
   T001).
-- [x] T007 AF7: `scaffold/AGENTS.block.md` and this repo's `AGENTS.md`; a
+- [x] T007 AF7 (db043fe): `scaffold/AGENTS.block.md` and this repo's `AGENTS.md`; a
   test that the block orders no start while the flag is set.
-- [x] T008 AF8: `tt_resolve.sh`, `tt_check.sh`; resolver tests (after T001).
-- [x] T009 AF9: `scripts/tt_uninstall.sh`; round trip leaves only listed
+- [x] T008 AF8 (c2456d2): `tt_resolve.sh`, `tt_check.sh`; resolver tests (after T001).
+- [x] T009 AF9 (367d8f8): `scripts/tt_uninstall.sh`; round trip leaves only listed
   files.
-- [ ] T010 AF10: `SKILL.md`; read the host's current docs for the form,
+- [x] T010 AF10 (c6bcdcb): `SKILL.md`; read the host's current docs for the form,
   then one interactive run by the user.
-- [ ] T011 CHANGELOG; `bash scripts/check.sh`; second look at the guard
+- [x] T011 (the commit that ticks this line) CHANGELOG; `bash scripts/check.sh`; second look at the guard
   diff (high risk).
 
 ## Risks And Recovery
@@ -116,14 +121,28 @@ Each task: a test that fails today, then the fix, then one commit.
 - 2026-12-27 (auto): bugs get their own plan and later waves go to the
   roadmap, so one plan is open at a time and there is one order of work.
 
+- 2026-12-28 (auto): the session's project decides which profile the guard
+  obeys; the profile of a repo the agent enters counts only when the project
+  is no git repo (AF4). Otherwise a cloned repo could switch the guard off.
+- 2026-12-28 (auto): an override that runs a second model stays `start: user`
+  with consent too, and the next candidate is named beside it (AF8, R18).
+
 ## Needs your input
 
-Nothing blocks these fixes. Questions for later waves are in the roadmap.
+- [ ] 2026-12-28 — AF10: start `claude --plugin-dir . --permission-mode
+  default` in this repo, type `/tientien-mode:tientien-mode what next?`, and
+  say whether a prompt appeared for `tt_resolve.sh` or `tt_check.sh`.
 
 ## Progress
 
 - [x] Audit done and the plan written, 2026-12-27.
-- [ ] Next: the user's go, then T001.
+- [x] All ten reproduced, then fixed test first, 2026-12-28. No item was
+  dropped. AF7: the flag was checked, the three ev13 replies were not.
+- [x] Second look at the guard diff by the same agent: 3,872 random
+  commands, old guard against new (JSON only), plus a dash and POSIX awk
+  run. It found two holes the AF4 fix had opened, closed in a3191d1. No
+  independent review (solo).
+- [ ] The user's interactive run (T010), then CI after a push (HALT).
 
 ## Validation
 
