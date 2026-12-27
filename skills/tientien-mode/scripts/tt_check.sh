@@ -216,8 +216,8 @@ done
 for key in context_window context_budget; do
   v=$(get "$key")
   [ -n "$(type_of "$key")" ] || continue
-  if ! printf '%s' "$v" | grep -Eq '^[0-9][0-9_,]*[kKmM]?$'; then
-    problem "profile: \`$key\` must be a token count like 200000 or 1m, not \`$v\`"
+  if ! printf '%s' "$v" | grep -Eq '^[0-9][0-9_,]*[kKmM]?$' || ! printf '%s' "$v" | grep -q '[1-9]'; then
+    problem "profile: \`$key\` must be a token count above 0 like 200000 or 1m, not \`$v\`"
   fi
 done
 

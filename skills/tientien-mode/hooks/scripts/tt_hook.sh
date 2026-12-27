@@ -58,36 +58,49 @@ if [ -d "$ROOT/.tientien/state" ]; then
   trap '[ -s "$ERRTMP" ] && cat "$ERRTMP" >>"$ROOT/.tientien/state/hook.log"; rm -f "$ERRTMP"' EXIT
 fi
 
-# Top-level `key: value` of the profile, without quotes or a trailing comment.
-profile_value() {
-  [ -f "$PROFILE" ] || return 0
-  awk -v key="$1" -v q="'" '
-    { sub(/\r$/, "") }
-    index($0, key ":") == 1 {
-      v = substr($0, length(key) + 2)
-      sub(/[ \t]+#.*$/, "", v)
-      gsub("^[ \t\"" q "]+|[ \t\"" q "]+$", "", v)
-      print v
-      exit
-    }' "$PROFILE"
-}
-
-# Value of an indented `<key>:` inside the profile's top-level `<block>:`.
+# profile_value KEY: a top-level `KEY: value` of the profile.
+# profile_nested BLOCK KEY: a value inside a block, indented or `{a: 1}`.
+# The same subset and rules as tt_check.sh's read_profile (quotes, comments).
+profile_value() { profile_nested "$1" ""; }
 profile_nested() {
   [ -f "$PROFILE" ] || return 0
-  awk -v block="$1" -v key="$2" -v q="'" '
-    { sub(/\r$/, "") }
-    index($0, block ":") == 1 { inside = 1; next }
-    inside && /^[^ \t#]/ { inside = 0 }
-    inside {
-      line = $0
-      sub(/[ \t]+#.*$/, "", line)
-      if (match(line, "^[ \t]+" key ":")) {
-        v = substr(line, RLENGTH + 1)
-        gsub("[ \t\"" q "]", "", v)
-        print v
-        exit
+  awk -v top="$1" -v want="$2" '
+    function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+    function unq(s, q) {
+      s = trim(s)
+      q = substr(s, 1, 1)
+      if ((q == "\"" || q == "\047") && length(s) >= 2 && substr(s, length(s), 1) == q)
+        s = substr(s, 2, length(s) - 2)
+      return s
+    }
+    function nocomment(s, i, c, q) {
+      q = ""
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q == "" && (c == "\"" || c == "\047")) q = c
+        else if (q != "" && c == q) q = ""
+        else if (q == "" && c == "#" && (i == 1 || substr(s, i - 1, 1) ~ /[ \t]/)) return substr(s, 1, i - 1)
       }
+      return s
+    }
+    { sub(/\r$/, "") }
+    /^[^ \t#]/ {
+      inside = 0
+      if (index($0, top ":") != 1) next
+      rest = trim(substr(nocomment($0), length(top) + 2))
+      if (want == "") { print unq(rest); exit }
+      if (rest == "") { inside = 1; next }
+      if (rest !~ /^\{.*\}$/) next
+      n = split(substr(rest, 2, length(rest) - 2), part, ",")
+      for (i = 1; i <= n; i++) {
+        k = index(part[i], ":")
+        if (k && unq(substr(part[i], 1, k - 1)) == want) { print unq(substr(part[i], k + 1)); exit }
+      }
+      next
+    }
+    inside {
+      line = trim($0)
+      if (index(line, want ":") == 1) { print unq(nocomment(substr(line, length(want) + 2))); exit }
     }' "$PROFILE"
 }
 
@@ -97,7 +110,8 @@ hook_on() {
   return 0
 }
 
-# A token count: digits, `_` or `,` allowed, optional k or m suffix.
+# A token count: digits, `_` or `,` allowed, optional k or m suffix. Prints
+# nothing for 0 or an unreadable count, which then counts as unset.
 count() {
   v=$(printf '%s' "$1" | tr -d '_,')
   mult=1
@@ -108,7 +122,7 @@ count() {
   case $v in '' | *[!0-9]*) return 0 ;; esac
   # A leading 0 would make the shell read the number as octal.
   while [ "${#v}" -gt 1 ] && [ "${v#0}" != "$v" ]; do v=${v#0}; done
-  printf '%s' $((v * mult))
+  [ "$v" = 0 ] || printf '%s' $((v * mult))
 }
 
 # Lines on stdin -> one JSON string body (escaped, joined with \n). Other
@@ -313,6 +327,7 @@ context_budget() {
     limit=$((window * 40 / 100))
     why="40 % of a $((window / 1000))k window"
   fi
+  [ "$limit" -gt 0 ] || limit=1 # 40 % of a window of 1 or 2 tokens
   # Warn once per crossing (AU18): band 1 past the limit, 2 past twice it,
   # remembered per session; under the limit (after /compact) resets it.
   band=$((tokens / limit))

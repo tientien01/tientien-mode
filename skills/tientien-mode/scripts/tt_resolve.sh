@@ -51,10 +51,11 @@ list() { printf '%s\n' "$norm" | sed -n "s/^$1\\[\\]=//p" | tr '\n' ' ' | sed 's
 BRICKS=$(list bricks)
 STACK=$(list stack)
 OVERRIDES=$(printf '%s\n' "$norm" | sed -n 's/^overrides\.\([^=]*\)=/\1=/p' | tr '\n' ';')
+# The mode as the session hook reads it: an unknown word counts as unset.
 MODE=
-[ -f "$ROOT/.tientien/state/mode" ] && MODE=$(sed -n '1{s/[^a-z]//g;p;}' "$ROOT/.tientien/state/mode")
-[ -n "$MODE" ] || MODE=$(printf '%s\n' "$norm" | sed -n 's/^mode=//p')
-[ -n "$MODE" ] || MODE=solo
+[ -f "$ROOT/.tientien/state/mode" ] && MODE=$(tr -d ' \t\r\n' <"$ROOT/.tientien/state/mode")
+case $MODE in solo | team) ;; *) MODE=$(printf '%s\n' "$norm" | sed -n 's/^mode=//p') ;; esac
+case $MODE in solo | team) ;; *) MODE=solo ;; esac
 
 awk -v host="$HOST" -v bricks="$BRICKS" -v stack="$STACK" -v mode="$MODE" \
   -v overrides="$OVERRIDES" '
