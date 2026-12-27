@@ -9,8 +9,9 @@ Host specifics the portable files leave out. Read with
 - Resolver key: `sh scripts/tt_resolve.sh --host claude-code --root <repo root>`.
 - Permission prompts: the router's `allowed-tools` lets `tt_resolve.sh`
   and `tt_check.sh`, by full path, run without one; no other script. The
-  host matches the command text, so write `sh <skill folder>/scripts/...`
-  with forward slashes, the path quoted or plain. The grant ends with the
+  host matches the command text: copy the script path as the router shows
+  it, with forward slashes, quoted or plain. The "Base directory" line the
+  host prints has backslashes on Windows, which no rule matches. The grant ends with the
   user's next message, so a later check may prompt again
   (code.claude.com/docs/en/skills, read 2026-12-28; measured on 2.1.355).
 - Subagents: the Agent tool. A parallel writer gets

@@ -55,18 +55,18 @@ previous mode. No word: read that file, else the profile's `mode`, else `solo`.
 
 ## Routing
 
-Pick the work type first (`references/work-types.md`: situations S1–S21,
-phases, evidence, gate), then run its phases. Resolve them with `sh <this
-folder>/scripts/tt_resolve.sh --host <key in adapters/hosts/> --root <repo
-root>` (read the catalog only if it fails): it applies `bricks` order, hosts, stack, mode and `overrides` and
-names each dropped candidate (P18); you match the task's `[flag]` or `[action]`
-and check the use is listed in this session. Small and low risk run fallbacks
-unless the user names a brick; `runs: all` starts every match for high risk,
-the first for medium, none for low. A resolved `start: model` candidate is
-started (its skill, agent or command) for that phase; doing the phase yourself
-instead is a fallback, said in the reply with the reason. None → its fallback,
-which needs no engine. Host specifics: the current host's file in
-`adapters/hosts/` only. Add the profile's `routes` rows.
+Pick the work type first (`references/work-types.md`: situations S1–S21, phases, evidence,
+gate), then run its phases. Resolve them with `sh "${CLAUDE_SKILL_DIR}/scripts/tt_resolve.sh"
+--host <key in adapters/hosts/> --root <repo root>` (read the catalog only if it fails;
+`<skill folder>` in any file here is `${CLAUDE_SKILL_DIR}`, slashes copied as shown, or this
+file's folder where the host left the name unfilled): it applies `bricks` order, hosts,
+stack, mode and `overrides` and names each dropped candidate (P18); you match the task's
+`[flag]` or `[action]` and check the use is listed in this session. Small and low risk run
+fallbacks unless the user names a brick; `runs: all` starts every match for high risk, the
+first for medium, none for low. A resolved `start: model` candidate is started (its skill,
+agent or command) for that phase; doing the phase yourself instead is a fallback, said in the
+reply with the reason. None → its fallback, which needs no engine. Host specifics: the
+current host's file in `adapters/hosts/` only. Add the profile's `routes` rows.
 
 | Task | Type | Route |
 |---|---|---|

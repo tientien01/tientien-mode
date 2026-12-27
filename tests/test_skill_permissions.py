@@ -26,6 +26,13 @@ def test_only_the_resolver_and_the_check_run_without_a_prompt() -> None:
     assert _allowed() == " ".join(rules)
 
 
-def test_the_router_names_the_resolver_as_the_rule_does() -> None:
+def test_the_router_gives_the_path_in_the_rules_own_form() -> None:
+    """The host fills the variable alike in the rule and the body. Told only
+    "this folder", an agent on Windows copied `D:\\...` from the host's
+    message; the rule has `D:/...`, so the user was asked (2026-12-28)."""
     body = (SKILL / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]
-    assert "`sh <this folder>/scripts/tt_resolve.sh" in " ".join(body.split())
+    text = " ".join(body.split())
+    assert '`sh "${CLAUDE_SKILL_DIR}/scripts/tt_resolve.sh" --host' in text
+    # the playbooks write `<skill folder>/scripts/tt_check.sh`
+    assert "`<skill folder>` in any file here is `${CLAUDE_SKILL_DIR}`" in text
+    assert "<this folder>" not in text
