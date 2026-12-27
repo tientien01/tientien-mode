@@ -4,8 +4,8 @@ Date: 2026-12-27
 
 ## Status
 
-Active — AF1–AF10 fixed 2026-12-28 on `fix/audit-fixes`; one interactive
-run by the user is open (T010). Bugs only: the
+Active — AF1–AF10 fixed 2026-12-28 on `fix/audit-fixes`, AF10 confirmed
+by the user; next is the push and CI (HALT). Bugs only: the
 rest of the audit is waves 6–8 of
 [`improvement-roadmap.md`](improvement-roadmap.md). Size: large by file
 count. Risk: high (AF3 and AF4 change the push guard).
@@ -132,9 +132,11 @@ Each task: a test that fails today, then the fix, then one commit.
 
 ## Needs your input
 
-- [ ] 2026-12-28 — AF10, second run: start `claude --plugin-dir . --permission-mode
-  default` in this repo, type `/tientien-mode:tientien-mode what next?`, and
-  say whether a prompt appeared for `tt_resolve.sh` or `tt_check.sh`.
+- [x] 2026-12-28 — AF10: does a prompt appear for `tt_resolve.sh` or
+  `tt_check.sh` in an interactive run (`claude --plugin-dir .
+  --permission-mode default`)? Answered 2026-12-28 (user): no, at 971ce74
+  in the terminal on 2.1.358. A run from the VS Code chat did not count: it
+  loaded the installed 0.6.0.
 
 ## Progress
 
@@ -145,7 +147,9 @@ Each task: a test that fails today, then the fix, then one commit.
   commands, old guard against new (JSON only), plus a dash and POSIX awk
   run. It found two holes the AF4 fix had opened, closed in a3191d1. No
   independent review (solo).
-- [ ] The user's second interactive run (T010), then CI after a push (HALT).
+- [x] The user's interactive run (T010): no prompt, 2026-12-28.
+- [ ] Push, PR and CI on macOS and Linux (HALT); an independent review of
+  the guard diff before the merge.
 
 ## Validation
 
