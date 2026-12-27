@@ -59,7 +59,9 @@ are for intent, not setup.
    `templates/friction.md` as `.tientien/state/friction.md`, the
    `.gitignore` line, and the `AGENTS.md` block. Text outside the markers
    belongs to the user and is never changed; an existing file gets the
-   block appended. `CLAUDE.md` holds `@AGENTS.md` inside the same markers.
+   block appended. `CLAUDE.md` holds `@AGENTS.md` inside the same markers;
+   one that is a link to `AGENTS.md` or already imports it is left alone,
+   and the report says so.
 4. Run `sh <skill folder>/scripts/tt_check.sh --root .`; fix every problem
    it reports. With `team` roles, run `sh <skill folder>/scripts/gen_roles.sh
    --root .` too. No `sh`: do the checks by reading the profile, and say so.

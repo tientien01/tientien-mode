@@ -9,6 +9,8 @@
 # scaffold/stacks/<stack>/manifest.txt (stack default `sh`):
 #   create  write the file only when it is missing; an existing file is kept
 #   block   keep one TIENTIEN:BEGIN/END block; text outside it is the user's
+#           (a CLAUDE.md that is a link to AGENTS.md or already imports it
+#           is left alone: a block there would replace or repeat the rules)
 #   line    append each line the file lacks
 #   done    the stack's done command; written to the profile when it is empty
 # Values ({{project}}, {{done}}, {{authority}}, ...) come from the profile.
@@ -97,6 +99,29 @@ markers() {
     END { if (b + e == 0) print "none"; else if (b != 1 || e != 1 || bl > el) print "broken"; else print "ok" }' "$1"
 }
 
+# True when the file imports AGENTS.md (`@AGENTS.md` as a word, outside code
+# and outside the TIENTIEN markers).
+imports_agents() {
+  awk '{ sub(/\r$/, "") }
+    /^[ \t]*```/ { code = !code; next }
+    /<!-- TIENTIEN:BEGIN -->/ { ours = 1 }
+    !code && !ours && /(^|[ \t])@(\.\/)?AGENTS\.md([^A-Za-z0-9_\/-]|$)/ { found = 1 }
+    /<!-- TIENTIEN:END -->/ { ours = 0 }
+    END { exit found ? 0 : 1 }' "$1"
+}
+
+# Why this block target must not be written, or nothing.
+leave_alone() {
+  [ "$1" = CLAUDE.md ] || return 0
+  if [ "$ROOT/$1" -ef "$ROOT/AGENTS.md" ]; then
+    echo "the same file as AGENTS.md"
+  elif [ -L "$ROOT/$1" ] && [ ! -e "$ROOT/$1" ]; then
+    echo "a link"
+  elif [ -f "$ROOT/$1" ] && [ "$(markers "$ROOT/$1")" = none ] && imports_agents "$ROOT/$1"; then
+    echo "it already imports AGENTS.md"
+  fi
+}
+
 TMP=$(mktemp -d) || die "cannot make a temporary folder"
 trap 'rm -rf "$TMP"' EXIT
 PLAN="$TMP/plan"
@@ -118,7 +143,10 @@ for manifest in "$BASE/manifest.txt" "$STACK_DIR/manifest.txt"; do
         if [ -e "$target" ]; then action=keep; else action=create; fi
         ;;
       block)
-        if [ ! -e "$target" ]; then
+        leave_alone "$dst" >"$TMP/$n.why"
+        if [ -s "$TMP/$n.why" ]; then
+          action=leave
+        elif [ ! -e "$target" ]; then
           action=create
         else
           case $(markers "$target") in
@@ -155,6 +183,7 @@ while read -r i action dst; do
   target="$ROOT/$dst"
   case $action in
     keep) printf '%s: keep %s (exists)\n' "$ME" "$dst" ;;
+    leave) printf '%s: keep %s (%s)\n' "$ME" "$dst" "$(cat "$TMP/$i.why")" ;;
     unchanged) printf '%s: unchanged %s\n' "$ME" "$dst" ;;
     create)
       changed=1

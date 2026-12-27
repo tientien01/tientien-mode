@@ -76,7 +76,7 @@ Each task: a test that fails today, then the fix, then one commit.
   silent cases, and the time for `ls` before and after.
 - [x] T004 AF4: `tt_hook.sh`; branch, worktree and subfolder cases (after
   T003).
-- [ ] T005 AF5: `scripts/tt_scaffold.sh`; link and import fixtures, applied
+- [x] T005 AF5: `scripts/tt_scaffold.sh`; link and import fixtures, applied
   twice.
 - [ ] T006 AF6: `tt_check.sh`, `playbooks/init.md`; clone fixture (after
   T001).
