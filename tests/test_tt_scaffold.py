@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -362,3 +363,22 @@ def test_a_mention_is_not_an_import(tmp_path: Path, text: str) -> None:
     after = (root / "CLAUDE.md").read_text(encoding="utf-8")
     assert after.startswith(text)
     assert "@AGENTS.md" in _block(after)
+
+
+@pytest.mark.parametrize("doc", [SCAFFOLD / "AGENTS.block.md", REPO / "AGENTS.md"])
+def test_agents_are_not_told_to_start_what_only_the_user_can(doc: Path) -> None:
+    """AF7: with `disable-model-invocation` the host hides the skill from the
+    agent, so an order to start it sends the agent looking for nothing."""
+    router = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    assert "\ndisable-model-invocation: true\n" in router, "flag gone: drop this test"
+    lines = [
+        line
+        for line in doc.read_text(encoding="utf-8").splitlines()
+        if line.startswith("- ") and "`/tientien-mode" in line
+    ]
+    assert len(lines) == 1 and "user" in lines[0]
+    order = re.compile(
+        r"^- (start|use|run|invoke|load|open)\b.*tientien-mode", re.IGNORECASE
+    )
+    text = doc.read_text(encoding="utf-8")
+    assert not [line for line in text.splitlines() if order.match(line)]

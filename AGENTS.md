@@ -6,7 +6,8 @@
 - Plans: `docs/plans/active`. Decisions: `docs/decisions`.
 - Commits only on a feature branch, one logical step each.
 - Never read `.env*` or credentials.
-- Start any task with the `tientien-mode` skill and a plain-language task.
+- The user starts the working mode by typing `/tientien-mode <task>`; agents
+  cannot start it: without it, follow the lines above.
 <!-- TIENTIEN:END -->
 
 ## This repo
