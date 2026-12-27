@@ -70,6 +70,29 @@ event_field() {
 ROOT=${CLAUDE_PROJECT_DIR:-$(event_field cwd)}
 ROOT=$(printf '%s' "${ROOT:-.}" | tr '\\' '/')
 PROFILE="$ROOT/.tientien/profile.yaml"
+
+# Sets UP to the nearest folder at or above $1 that holds a profile; stops
+# at the top of a git repo, so another project's profile is never used.
+find_up() {
+  UP=$1
+  while :; do
+    [ -f "$UP/.tientien/profile.yaml" ] && return 0
+    [ -e "$UP/.git" ] && return 1
+    case $UP in */*) UP=${UP%/*} ;; *) return 1 ;; esac
+  done
+}
+
+# The halt guard looks at the folder the command runs in (a subfolder, a
+# worktree). The session's project comes first for the profile: a cloned
+# repo the agent enters must not switch the guard off.
+if [ "${1:-}" = halt-guard ]; then
+  CWD=$(event_field cwd)
+  CWD=${CWD:-$ROOT}
+  if find_up "$ROOT" || find_up "$CWD"; then
+    ROOT=$UP
+    PROFILE="$ROOT/.tientien/profile.yaml"
+  fi
+fi
 # Errors go to a temporary file, kept in hook.log only when there were any.
 if [ -d "$ROOT/.tientien/state" ]; then
   ERRTMP="${TMPDIR:-/tmp}/tt_hook.$$"
@@ -382,8 +405,11 @@ context_budget() {
 # silent; `sh -c '...'`, `bash -c`, `eval`, PowerShell `-Command`, `$(...)`
 # and backticks are read as commands. Shell keywords (`then`, `do`), wrapper
 # commands with their options (`timeout -k 5 60`) and comments are skipped, and
-# lines ending in a backslash (PowerShell: a backtick) are joined. `merge`
-# comes last: the caller asks for it only on the default branch.
+# lines ending in a backslash (PowerShell: a backtick) are joined. When the
+# only guarded command is a merge, prints instead what decides its branch,
+# one per line, tab-separated, in order (lands_on_default reads it):
+#   switch <1 when it creates the branch, else 0> <branch or -> <folder>
+#   merge 0 - <folder>
 # Not seen: aliases, scripts, text piped or passed to a shell (`echo ... | sh`,
 # `iex`, `ssh`, `find -exec`) and connector (MCP) tools.
 halt_kind() {
@@ -423,8 +449,25 @@ halt_kind() {
       return 1
     }
 
+    # Folder d as seen from base.
+    function from(base, d) {
+      return (d ~ /^([\/~]|[A-Za-z]:)/ || base == ".") ? d : base "/" d
+    }
+
+    # The branch `git switch` or `git checkout` (at t[j]) moves to, logged.
+    function log_switch(t, nt, j, dir,   a, name, fresh, words) {
+      for (a = j + 1; a <= nt; a++) {
+        if (t[a] == "--") return # files follow
+        if (t[a] ~ /^(-b|-B|-c|-C|--create|--force-create|--orphan)$/) { fresh = 1; name = t[++a]; break }
+        if (t[a] ~ /^-./ || t[a] ~ /^[0-9]*[<>]/) continue
+        name = t[a]; words++
+      }
+      if (name == "" || (!fresh && words != 1)) return # `checkout <branch> <file>`
+      LOG = LOG "switch\t" (fresh + 0) "\t" name "\t" dir "\n"
+    }
+
     # One simple command, its words in t[1..nt].
-    function check(t, nt, depth,   j, w, a, sc, listing, stop, w1, w2, script) {
+    function check(t, nt, depth,   j, w, a, sc, listing, stop, w1, w2, script, dir) {
       j = 1
       while (j <= nt) {
         if (t[j] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[j] ~ /^(!|if|then|elif|else|while|until|do)$/) { j++; continue }
@@ -449,9 +492,21 @@ halt_kind() {
         for (a = j + 1; a <= nt; a++) script = script " " t[a]
         return scan(script, depth + 1)
       }
+      if (w ~ /^(cd|chdir|pushd|popd|set-location)$/) {
+        a = j + 1
+        while (a <= nt && t[a] ~ /^-./) a++
+        dir = (a <= nt) ? t[a] : "~"
+        dir = (w == "popd" || dir == "-") ? OLDCD : from(CD, dir)
+        OLDCD = CD; CD = dir
+        return ""
+      }
       if (w == "git") {
         j++
-        while (j <= nt && t[j] ~ /^-/) j += (t[j] ~ /^(-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--attr-source)$/) ? 2 : 1
+        dir = CD
+        while (j <= nt && t[j] ~ /^-/) {
+          if (t[j] == "-C") dir = from(dir, t[j + 1])
+          j += (t[j] ~ /^(-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--attr-source)$/) ? 2 : 1
+        }
         sc = t[j]
         if (sc == "push") return "push"
         if (sc == "tag" && j < nt) {
@@ -463,8 +518,9 @@ halt_kind() {
         if (sc == "merge") {
           stop = 0
           for (a = j + 1; a <= nt; a++) if (t[a] ~ /^--(abort|continue|quit)$/) stop = 1
-          if (!stop) MERGE = 1
+          if (!stop) { MERGE = 1; LOG = LOG "merge\t0\t-\t" dir "\n" }
         }
+        if (sc == "switch" || sc == "checkout") log_switch(t, nt, j, dir)
         return ""
       }
       if (w == "gh") {
@@ -490,9 +546,11 @@ halt_kind() {
 
     # Split cmd into simple commands (words joined by \034, commands by
     # \035), read substitutions and wrapped scripts as it goes, then check
-    # each command.
-    function scan(cmd, depth,   n, i, c, tok, has, inq, out, delim, strip, rest, k, line, off, r, segs, ns, s, t, nt) {
+    # each command. A `cd` inside ( ), a substitution or a wrapped script
+    # ends there; a branch switch does not.
+    function scan(cmd, depth,   n, i, c, tok, has, inq, out, delim, strip, rest, k, line, off, r, segs, ns, s, t, nt, cd0, old0, sp, cds) {
       if (depth > 4) return ""
+      cd0 = CD; old0 = OLDCD; sp = 0
       n = length(cmd); i = 1; tok = ""; has = 0; inq = ""; out = ""; delim = ""
       while (i <= n) {
         c = substr(cmd, i, 1)
@@ -566,7 +624,7 @@ halt_kind() {
         }
         if (c ~ /[;&|(){}\n]/) {
           if (has) { out = out tok "\034"; tok = ""; has = 0 }
-          out = out "\035"; i++
+          out = out "\035" ((c == "(" || c == ")") ? c "\034\035" : ""); i++
           continue
         }
         tok = tok c; has = 1; i++
@@ -576,9 +634,12 @@ halt_kind() {
       for (s = 1; s <= ns; s++) {
         nt = split(segs[s], t, "\034")
         if (nt && t[nt] == "") nt--
+        if (nt == 1 && t[1] == "(") { cds[++sp] = CD; continue }
+        if (nt == 1 && t[1] == ")") { if (sp) CD = cds[sp--]; continue }
         r = check(t, nt, depth)
         if (r != "") return r
       }
+      if (depth) { CD = cd0; OLDCD = old0 }
       return ""
     }
 
@@ -614,10 +675,10 @@ halt_kind() {
         cmd = cmd c
         rest = substr(rest, 2)
       }
-      MERGE = 0
+      MERGE = 0; LOG = ""; CD = "."; OLDCD = "."
       kind = scan(cmd, 0)
       if (kind != "") print kind
-      else if (MERGE) print "merge"
+      else if (MERGE) printf "%s", LOG
     }'
 }
 
@@ -649,6 +710,52 @@ halt_reason() {
   printf '%s [HALT: %s]' "$m" "$1"
 }
 
+# The default branch of the repo at $1: git's, else the profile's
+# `default_branch` (init writes it when git has no origin/HEAD). Nothing when
+# neither knows, or for a name that could not go into JSON as it is.
+default_branch() {
+  db=$(git -C "$1" symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null)
+  db=${db#origin/}
+  [ -n "$db" ] || db=$(profile_value default_branch)
+  case $db in *[!A-Za-z0-9._/-]*) ;; *) printf '%s' "$db" ;; esac
+}
+
+# Replays the switches and merges halt_kind printed ($1) from the branches
+# checked out now. True when a merge lands on a default branch, named in BASE.
+# A switch to a name git does not know as a branch (a file) moves nothing, and
+# a folder that cannot be found counts as the event's.
+lands_on_default() {
+  top='' here='' before='' BASE=''
+  while IFS='	' read -r op fresh name dir; do
+    case $dir in
+      '~'*) dir=$HOME${dir#?} ;;
+      /* | ?:*) ;;
+      *) dir=$CWD/$dir ;;
+    esac
+    [ -d "$dir" ] || dir=$CWD
+    repo=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || continue
+    if [ "$repo" != "$top" ]; then
+      top=$repo before=''
+      here=$(git -C "$dir" symbolic-ref --short -q HEAD)
+      BASE=$(default_branch "$dir")
+    fi
+    if [ "$op" = merge ]; then
+      [ -n "$BASE" ] && [ "$here" = "$BASE" ] && return 0
+      continue
+    fi
+    if [ "$name" = - ]; then
+      name=${before:-$(git -C "$dir" rev-parse --verify -q --abbrev-ref '@{-1}' 2>/dev/null)}
+      [ -n "$name" ] || continue
+    elif [ "$fresh" = 0 ] && [ "$name" != "$BASE" ]; then
+      [ -n "$(git -C "$dir" for-each-ref "refs/heads/$name" "refs/remotes/*/$name" 2>/dev/null)" ] || continue
+    fi
+    before=$here here=$name
+  done <<EOF
+$1
+EOF
+  return 1
+}
+
 # PreToolUse on the shell tools: ask the user before a HALT command
 # (core/autonomy.md). Answers `ask`, never `deny`: the user may approve.
 halt_guard() {
@@ -657,23 +764,24 @@ halt_guard() {
   if [ -f "$PROFILE" ]; then
     hook_on halt_guard || exit 0
   else
-    git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 || exit 0
+    git -C "$CWD" rev-parse --git-dir >/dev/null 2>&1 ||
+      git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 || exit 0
   fi
   kind=$(halt_kind)
   [ -n "$kind" ] || exit 0
-  if [ "$kind" = merge ]; then
-    here=$(git -C "$ROOT" symbolic-ref --short -q HEAD 2>/dev/null) || exit 0
-    base=$(git -C "$ROOT" symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null) || exit 0
-    base=${base#origin/}
-    case $base in '' | *[!A-Za-z0-9._/-]*) exit 0 ;; esac
-    [ "$here" = "$base" ] || exit 0
-    kind="merge into $base"
-  fi
+  here=
+  case $kind in
+    "merge	"* | "switch	"*)
+      lands_on_default "$kind" || exit 0
+      kind="merge into $BASE"
+      ;;
+  esac
   # One line per ask (time, kind, branch; never the command, which may
   # hold a token), so how often the user is asked can be counted.
   # Without a profile nothing is written: a `.tientien/` folder would
   # switch the other hooks on.
-  branch=$(git -C "$ROOT" symbolic-ref --short -q HEAD 2>/dev/null | tr -d '|') || branch=
+  branch=${here:-$(git -C "$CWD" symbolic-ref --short -q HEAD 2>/dev/null)}
+  branch=$(printf '%s' "$branch" | tr -d '|')
   [ -f "$PROFILE" ] && mkdir -p "$ROOT/.tientien/state" &&
     printf '%s | %s | %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$kind" "${branch:--}" \
       >>"$ROOT/.tientien/state/halt-asks.log" || :

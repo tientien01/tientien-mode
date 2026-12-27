@@ -356,3 +356,149 @@ def test_no_line_when_nothing_is_asked(tmp_path: Path, run_hook: RunHook) -> Non
     assert _guard(run_hook, root, "git status") == ""
     assert _guard(run_hook, root, "git merge trunk") == ""  # feature branch
     assert not (root / ASKS).exists()
+
+
+# AF4: the branch is read where the command runs, not where the session began.
+@pytest.mark.parametrize(
+    ("branch", "command", "asked"),
+    [
+        ("feat/x", "git checkout trunk && git merge feat/x", True),
+        ("feat/x", "git switch trunk; git merge feat/x", True),
+        ("feat/x", "git checkout -q trunk\ngit pull\ngit merge feat/x", True),
+        ("feat/x", "sh -c 'git checkout trunk && git merge feat/x'", True),
+        ("feat/x", "(git checkout trunk); git merge feat/x", True),
+        ("feat/x", "git checkout trunk && git checkout - && git merge trunk", False),
+        ("feat/x", "git switch trunk; git switch feat/x; git merge trunk", False),
+        ("feat/x", "git merge trunk && git checkout trunk", False),
+        ("trunk", "git checkout feat/x && git merge trunk", False),
+        ("trunk", "git switch -c new && git merge feat/x", False),
+        ("trunk", "git checkout -b new trunk && git merge feat/x", False),
+        ("trunk", "git checkout - && git merge trunk", False),
+        # not a switch: files, or a name git does not know as a branch
+        ("trunk", "git checkout . && git merge feat/x", True),
+        ("trunk", "git checkout -- a.txt && git merge feat/x", True),
+        ("trunk", "git checkout feat/x a.txt && git merge feat/x", True),
+        ("trunk", "git checkout nope; git merge feat/x", True),
+    ],
+)
+def test_merge_follows_a_switch_in_the_same_command(
+    tmp_path: Path, run_hook: RunHook, branch: str, command: str, asked: bool
+) -> None:
+    root = _repo(tmp_path, "feat/x")
+    if branch == "trunk":
+        _git(root, "switch", "-q", "trunk")
+    out = _guard(run_hook, root, command)
+    assert (out != "") is asked, out
+    if asked:
+        assert _asked(out) == "merge into trunk"
+
+
+def test_a_switch_back_with_no_earlier_branch_moves_nothing(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    root = _repo(tmp_path, "trunk")
+    out = _guard(run_hook, root, "git switch -; git merge feat/x")
+    assert _asked(out) == "merge into trunk"
+
+
+def _worktree(tmp: Path) -> tuple[Path, Path]:
+    """The repo on `trunk`, and a worktree of it on `feat/x`."""
+    (tmp / "repo").mkdir()
+    root = _repo(tmp / "repo", "trunk")
+    _git(root, "worktree", "add", "-q", str(tmp / "my wt"), "-b", "feat/x")
+    return root, tmp / "my wt"
+
+
+def test_merge_reads_the_branch_of_the_events_folder(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    root, tree = _worktree(tmp_path)
+
+    def ask(project: Path, cwd: Path, command: str) -> str:
+        event = _event(cwd, command)
+        return run_hook("halt-guard", event, CLAUDE_PROJECT_DIR=str(project))
+
+    assert ask(root, tree, "git merge trunk") == ""
+    assert _asked(ask(tree, root, "git merge feat/x")) == "merge into trunk"
+    assert _asked(ask(root, root, "git merge feat/x")) == "merge into trunk"
+
+
+@pytest.mark.parametrize(
+    ("start", "command", "asked"),
+    [
+        ("tree", "cd ../repo && git merge feat/x", True),
+        ("tree", "git -C ../repo merge feat/x", True),
+        ("tree", "pushd ../repo; git merge feat/x; popd", True),
+        ("tree", "cd ../repo && cd - && git merge trunk", False),
+        ("tree", "(cd ../repo && git status); git merge trunk", False),
+        ("tree", "echo $(cd ../repo; pwd); git merge trunk", False),
+        ("repo", "cd '../my wt' && git merge trunk", False),
+        ("repo", 'git -C "../my wt" merge trunk', False),
+        ("repo", "(cd '../my wt'); git merge feat/x", True),
+        ("repo", "cd $SOMEWHERE && git merge feat/x", True),  # unknown folder
+        ("repo", "git -C '../my wt' switch -c y; git merge feat/x", True),
+    ],
+)
+def test_merge_follows_the_folder_in_the_command(
+    tmp_path: Path, run_hook: RunHook, start: str, command: str, asked: bool
+) -> None:
+    root, tree = _worktree(tmp_path)
+    out = _guard(run_hook, root if start == "repo" else tree, command)
+    assert (out != "") is asked, out
+
+
+@pytest.mark.parametrize("env", [True, False], ids=["project-dir", "cwd-only"])
+def test_the_profile_is_found_from_a_subfolder(
+    tmp_path: Path, run_hook: RunHook, env: bool
+) -> None:
+    root = _repo(tmp_path, "feat/x")
+    sub = root / "src" / "deep"
+    sub.mkdir(parents=True)
+    extra = {"CLAUDE_PROJECT_DIR": str(sub)} if env else {}
+    _project(root, "done: x\nlanguage: {chat: vi}\n")
+    out = run_hook("halt-guard", _event(sub, "git push"), **extra)
+    assert _reason(out).startswith("Đẩy code")
+    assert (root / ASKS).exists()  # logged beside the profile
+    assert not (sub / ".tientien").exists()
+    _project(root, "done: x\nhooks: {halt_guard: off}\n")
+    assert run_hook("halt-guard", _event(sub, "git push"), **extra) == ""
+
+
+def test_the_search_for_a_profile_stops_at_the_repo(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """A repo inside another project's folder is not run by its profile."""
+    _project(tmp_path, "done: x\nhooks: {halt_guard: off}\n")
+    inner = tmp_path / "inner"
+    inner.mkdir()
+    _git(inner, "init", "-q")
+    assert _asked(_guard(run_hook, inner, "git push")) == "push"
+
+
+def test_another_repos_profile_does_not_switch_the_guard_off(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """The session's project decides; a cloned repo the agent enters does not."""
+    for name, hooks in (("mine", "on"), ("cloned", "off")):
+        (tmp_path / name).mkdir()
+        _project(tmp_path / name, f"done: x\nhooks: {{halt_guard: {hooks}}}\n")
+        _git(tmp_path / name, "init", "-q")
+    event = _event(tmp_path / "cloned", "git push")
+    out = run_hook("halt-guard", event, CLAUDE_PROJECT_DIR=str(tmp_path / "mine"))
+    assert _asked(out) == "push"
+
+
+def test_default_branch_comes_from_the_profile_without_origin_head(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    root = _project(tmp_path, "done: x\ndefault_branch: main # no remote yet\n")
+    _git(root, "init", "-q", "-b", "main")
+    assert _asked(_guard(run_hook, root, "git merge feat/x")) == "merge into main"
+    _git(root, "symbolic-ref", "HEAD", "refs/heads/feat/x")
+    assert _guard(run_hook, root, "git merge main") == ""
+
+
+def test_origin_head_wins_over_the_profile(tmp_path: Path, run_hook: RunHook) -> None:
+    root = _repo(tmp_path, "feat/x")
+    _project(root, "done: x\ndefault_branch: feat/x\n")
+    assert _guard(run_hook, root, "git merge trunk") == ""

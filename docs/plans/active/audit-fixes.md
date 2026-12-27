@@ -74,7 +74,7 @@ Each task: a test that fails today, then the fix, then one commit.
 - [x] T002 AF2: `tt_hook.sh`, `tt_check.sh`, `tt_resolve.sh` (after T001).
 - [x] T003 AF3: `tt_hook.sh`; `tests/test_halt_guard_hook.py`, asking and
   silent cases, and the time for `ls` before and after.
-- [ ] T004 AF4: `tt_hook.sh`; branch, worktree and subfolder cases (after
+- [x] T004 AF4: `tt_hook.sh`; branch, worktree and subfolder cases (after
   T003).
 - [ ] T005 AF5: `scripts/tt_scaffold.sh`; link and import fixtures, applied
   twice.
