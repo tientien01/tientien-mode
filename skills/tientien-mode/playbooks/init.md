@@ -41,9 +41,8 @@ are for intent, not setup.
      files <lang> · stack <list> · bricks <list> · mode solo — ok?`;
    - the dry run: files to create (`.tientien/profile.yaml`,
      `.tientien/state/friction.md`, the `plans` and `decisions` folders,
-     the `.gitignore` line for the personal `mode` file in `.tientien/state/`),
-     files that exist and
-     are kept, and an `AGENTS.md` block to add between
+     your personal `mode` file in `.tientien/state/` and the `.gitignore`
+     line for it), files that exist and are kept, and an `AGENTS.md` block to add between
      `<!-- TIENTIEN:BEGIN -->` and `<!-- TIENTIEN:END -->` (at most 15
      lines: commands, authority, conventions), shown in full;
    - only a value detection could not settle becomes a question, one at a
@@ -56,8 +55,10 @@ are for intent, not setup.
      on it.
 3. After the yes, write: the profile from `templates/profile.yaml` (with
    `default_branch` only when git has no `origin/HEAD` yet), the folders,
-   `templates/friction.md` as `.tientien/state/friction.md`, the
-   `.gitignore` line, and the `AGENTS.md` block. Text outside the markers
+   `templates/friction.md` as `.tientien/state/friction.md`, the chosen
+   mode (`solo` or `team`) as the one word in the `mode` file in
+   `.tientien/state/` (without it this person is greeted as a new teammate
+   next time), the `.gitignore` line, and the `AGENTS.md` block. Text outside the markers
    belongs to the user and is never changed; an existing file gets the
    block appended. `CLAUDE.md` holds `@AGENTS.md` inside the same markers;
    one that is a link to `AGENTS.md` or already imports it is left alone,

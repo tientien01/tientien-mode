@@ -362,6 +362,42 @@ def test_block_list_at_column_0_is_read(tmp_path: Path) -> None:
     ]
 
 
+def test_a_clone_of_a_correct_setup_passes(tmp_path: Path) -> None:
+    """AF6: git keeps no empty folder, so a clone lacks plans and decisions."""
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    _fixture(origin)
+    _profile(origin, "plans: plans", "plans: plans\ndecisions: docs/decisions")
+    (origin / "docs/decisions").mkdir(parents=True)
+    assert _run(origin).stdout == "tt-check: ok\n"
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(origin)]
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "setup"]):
+        subprocess.run([*git, *args], check=True, capture_output=True)
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(origin), str(clone)], check=True)
+    result = _run(clone)
+    assert result.returncode == 0, result.stdout + result.stderr
+    lines = result.stdout.splitlines()
+    assert lines[-1] == "tt-check: ok"
+    assert [x.split("`")[1] for x in lines[:-1]] == ["plans", "docs/decisions"]
+    assert all(x.startswith("tt-check: note: no folder ") for x in lines[:-1])
+
+
+def test_a_missing_workflow_file_still_fails(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    _profile(root, "workflow: AGENTS.md", "workflow: docs/WORKFLOW.md")
+    result = _run(root)
+    assert result.returncode == 1
+    assert "path not found `docs/WORKFLOW.md`" in result.stdout
+
+
+def test_init_writes_the_personal_mode_file() -> None:
+    """AF6: the router greets a person without it as a new teammate (S13)."""
+    init = (SKILL / "playbooks/init.md").read_text(encoding="utf-8")
+    write_step = init.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
+    assert "`mode` file" in write_step
+
+
 def test_no_profile(tmp_path: Path) -> None:
     result = _run(tmp_path)
     assert result.returncode == 1

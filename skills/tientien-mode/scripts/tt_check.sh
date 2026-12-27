@@ -3,6 +3,7 @@
 # POSIX sh with awk, sed, grep and git only: no Python, Node or uv.
 #
 #   sh tt_check.sh [--root DIR] [--skill DIR]   check; exit 1 and list problems
+#                                               (a `note:` line is no problem)
 #   sh tt_check.sh profile [--root DIR]         print the profile, normalized
 #
 # The profile is read as a YAML subset (anything else is a one-line error,
@@ -193,13 +194,20 @@ esac
 {
   items authority
   for k in $(subkeys templates); do get "templates.$k"; done
-  for k in plans decisions workflow; do get "$k"; done
+  get workflow
 } | while IFS= read -r path; do
   [ -n "$path" ] || continue
   [ -e "$ROOT/$path" ] || printf 'profile: path not found `%s`\n' "$path"
 done >"${TMPDIR:-/tmp}/tt_check.$$"
 while IFS= read -r line; do problem "$line"; done <"${TMPDIR:-/tmp}/tt_check.$$"
 rm -f "${TMPDIR:-/tmp}/tt_check.$$"
+
+# Git keeps no empty folder, so a fresh clone may lack these two: a note.
+for key in plans decisions; do
+  path=$(get "$key")
+  [ -z "$path" ] || [ -e "$ROOT/$path" ] ||
+    printf '%s: note: no folder `%s` yet (`%s`); the first file in it creates it\n' "$ME" "$path" "$key"
+done
 
 for hook in $(subkeys hooks); do
   case $hook in

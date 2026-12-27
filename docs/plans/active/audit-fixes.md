@@ -78,7 +78,7 @@ Each task: a test that fails today, then the fix, then one commit.
   T003).
 - [x] T005 AF5: `scripts/tt_scaffold.sh`; link and import fixtures, applied
   twice.
-- [ ] T006 AF6: `tt_check.sh`, `playbooks/init.md`; clone fixture (after
+- [x] T006 AF6: `tt_check.sh`, `playbooks/init.md`; clone fixture (after
   T001).
 - [ ] T007 AF7: `scaffold/AGENTS.block.md` and this repo's `AGENTS.md`; a
   test that the block orders no start while the flag is set.
