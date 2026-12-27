@@ -101,8 +101,11 @@ Each task: a test that fails today, then the fix, then one commit.
 ## Unknowns
 
 - macOS and Linux behaviour before CI runs (CI needs a push: HALT).
-- Whether the host really prompts for our scripts (AF10): only an
-  interactive run shows it. If it does not, drop AF10.
+- Closed 2026-12-28: the host does prompt for our scripts (AF10). Measured
+  with `claude -p` 2.1.355 in scratch projects: a script with no
+  `allowed-tools` rule "requires approval"; with the rules both scripts run,
+  and another script, `&&` with another script and `$(...)` are still
+  stopped. The interactive run by the user is still open (T010).
 
 ## Decisions
 

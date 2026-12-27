@@ -2,9 +2,9 @@
 name: tientien-mode
 description: tientien's working mode. Routes each task to a capability served by an installed brick (engine or skill pack) or a fallback playbook, acts on reversible work without asking, and gates only authority-governed or large changes. Project specifics come from .tientien/profile.yaml; without one it starts with init. Use for /tientien-mode.
 disable-model-invocation: true
+allowed-tools: Bash(sh "${CLAUDE_SKILL_DIR}/scripts/tt_resolve.sh" *) Bash(sh ${CLAUDE_SKILL_DIR}/scripts/tt_resolve.sh *) Bash(sh "${CLAUDE_SKILL_DIR}/scripts/tt_check.sh" *) Bash(sh ${CLAUDE_SKILL_DIR}/scripts/tt_check.sh *)
 argument-hint: "[solo|team] [task]"
 ---
-
 # tientien mode
 
 A working contract, not an engine: it decides who does what, when to stop
