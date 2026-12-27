@@ -5,6 +5,7 @@ and what it lets through (plan `halt-guard.md` FR-001 to FR-003)."""
 
 import json
 import subprocess
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -227,6 +228,13 @@ def test_merge_without_a_known_default_is_silent(
         "sudo -nu me git push",
         "env -i -u FOO A=1 git push",
         "builtin command -p git push",
+        "nohup git push",
+        "doas -u me git push",
+        "caffeinate -t 5 git push",
+        "ionice -c 3 git push",
+        "exec git push",
+        "winpty git push",
+        "! git push",
         "timeout 60 env A=1 nice git push",
         "timeout 60 sh -c 'git push'",
         "echo origin | xargs git push",
@@ -367,6 +375,8 @@ def test_no_line_when_nothing_is_asked(tmp_path: Path, run_hook: RunHook) -> Non
         ("feat/x", "git checkout -q trunk\ngit pull\ngit merge feat/x", True),
         ("feat/x", "sh -c 'git checkout trunk && git merge feat/x'", True),
         ("feat/x", "(git checkout trunk); git merge feat/x", True),
+        ("feat/x", "git checkout -B trunk feat/x && git merge a", True),
+        ("feat/x", "git switch -C trunk && git merge a", True),
         ("feat/x", "git checkout trunk && git checkout - && git merge trunk", False),
         ("feat/x", "git switch trunk; git switch feat/x; git merge trunk", False),
         ("feat/x", "git merge trunk && git checkout trunk", False),
@@ -528,3 +538,216 @@ def test_origin_head_wins_over_the_profile(tmp_path: Path, run_hook: RunHook) ->
     root = _repo(tmp_path, "feat/x")
     _project(root, "done: x\ndefault_branch: feat/x\n")
     assert _guard(run_hook, root, "git merge trunk") == ""
+
+
+# The review after PR #27: shapes agents write that the guard did not see.
+@pytest.mark.parametrize(
+    ("command", "kind"),
+    [
+        ("git commit -m @'\nfix: don't crash\n'@\ngit push", "push"),
+        ('git commit -m @"\nfix: the 6" case\n"@\ngit push', "push"),
+        ('$x = @"\n$(git push)\n"@', "push"),
+        ('Write-Host "done`n"; git push', "push"),
+        ('git commit -m "rename `"foo`""; git push', "push"),
+        ("$out = git push 2>&1", "push"),
+        ("[string]$out = git push", "push"),
+        ("$url=gh pr create --fill", "pr create"),
+        ("$script:url = gh pr create --fill", "pr create"),
+        ('& "C:\\Program Files\\Git\\cmd\\git.exe" push', "push"),
+        ("C:\\Git\\cmd\\GIT.EXE push", "push"),
+        ("cd .\\sub\\; git push", "push"),
+        ('cd "D:\\a b\\"; git push', "push"),
+        ('git -C "D:\\repo\\" push', "push"),
+        ("<# it's time #>\ngit push", "push"),
+        ("cmd /c git push", "push"),
+        ('cmd /c "git push"', "push"),
+        ("pwsh -NoProfile -Command git push", "push"),
+        ("powershell -NoProfile -com 'git push'", "push"),
+        ("pwsh -cwa 'git push'", "push"),
+        ("git commit -m \"$(@'\nit's\n'@)\"; git push", "push"),
+        ('bash -c "git status \\\\\n; git push"', "push"),
+        ("git add .; if ($?) { git push }", "push"),
+    ],
+)
+def test_powershell_shapes_are_asked(
+    tmp_path: Path, run_hook: RunHook, command: str, kind: str
+) -> None:
+    root = _project(tmp_path)
+    assert _asked(_guard(run_hook, root, command, "PowerShell")) == kind
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git commit -m @'\ndon't\ngit push\n'@",
+        'git commit -m @"\nthe 6" case\ngit push\n"@',
+        'Write-Host "a`"; git push"',
+        "<# it's\ngit push #>\ngit status",
+        "$out = 'git push'",
+        "$push = git status",
+        'cd "D:\\a b\\"; git status; echo push',
+        "cmd /c echo git push",
+        "git log 2>&1 | Select-String 'git push'",
+    ],
+)
+def test_other_powershell_shapes_are_silent(
+    tmp_path: Path, run_hook: RunHook, command: str
+) -> None:
+    assert _guard(run_hook, _project(tmp_path), command, "PowerShell") == ""
+
+
+@pytest.mark.parametrize(
+    ("command", "kind"),
+    [
+        ('"C:\\Program Files\\Git\\cmd\\git.exe" push', "push"),
+        ("(( x = 1 << 2 ))\ngit push", "push"),
+        ("for ((i = 1; i < 1 << 3; i++)); do git push; done", "push"),
+        ('grep -q x <<< "$v"\ngit push', "push"),
+        ("git commit -m $'it\\'s done' && git push", "push"),
+        ('x=$(echo ")" ); git push', "push"),
+        ('x=$(echo "it\'s $(date) ("); git push', "push"),
+        (
+            "git commit -m \"$(cat <<'EOF'\nfix: sad path :(\nEOF\n)\" && git push",
+            "push",
+        ),
+        (
+            "git commit -m \"$(cat <<'EOF'\na) the 6\" case, don't\nEOF\n)\" && git push",
+            "push",
+        ),
+        ("cat <<A <<'B'\none\nA\ntwo\nB\ngit push", "push"),
+        ("x=$(date # don't\n); git push", "push"),
+        ("git push>log", "push"),
+        (">log git push", "push"),
+        ("2>/dev/null git push", "push"),
+        ('echo "a>"& git push', "push"),
+        ("bash -c '>log.txt git status; git push'", "push"),
+        ("((cat <<EOF\nit's\nEOF\n) ); git push", "push"),
+        ("cmd //c git push", "push"),
+        ("gh pr new --fill", "pr create"),
+        ("gh release new v1", "release create"),
+        ("git tag v1 > /dev/null", "tag"),
+    ],
+)
+def test_more_bash_shapes_are_asked(
+    tmp_path: Path, run_hook: RunHook, command: str, kind: str
+) -> None:
+    assert _asked(_guard(run_hook, _project(tmp_path), command)) == kind
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git tag 2>/dev/null",
+        "git tag 2>&1 | head",
+        "git tag > tags.txt",
+        "git log > push",
+        "echo git>push",
+        "git commit -m \"$(cat <<'EOF'\n:( git push\nit's; git push\nEOF\n)\"",
+        "echo $'it\\'s; git push'",
+        "cat <<< 'x; git push'",
+        "gh pr view --web # new",
+    ],
+)
+def test_more_bash_shapes_are_silent(
+    tmp_path: Path, run_hook: RunHook, command: str
+) -> None:
+    assert _guard(run_hook, _project(tmp_path), command) == ""
+
+
+@pytest.mark.parametrize(
+    ("branch", "command", "asked"),
+    [
+        ("feat/x", "git checkout trunk > /dev/null && git merge feat/x", True),
+        ("feat/x", "git checkout trunk 2>&1 > /dev/null && git merge feat/x", True),
+        ("feat/x", "git switch trunk 2> /dev/null; git merge feat/x", True),
+        ("feat/x", "git switch --detach trunk && git merge feat/x", False),
+        ("feat/x", "git checkout trunk && git switch -d trunk; git merge a", False),
+        ("trunk", "git checkout --detach && git merge feat/x", False),
+        ("trunk", "git checkout feat/x > /dev/null && git merge trunk", False),
+        ("trunk", "git checkout -qb new && git merge feat/x", False),
+        ("trunk", "git checkout -bnew && git merge feat/x", False),
+        ("trunk", "git checkout -t origin/only && git merge feat/x", False),
+        ("trunk", "git switch --track origin/only && git merge feat/x", False),
+    ],
+)
+def test_a_switch_with_redirects_or_options_is_followed(
+    tmp_path: Path, run_hook: RunHook, branch: str, command: str, asked: bool
+) -> None:
+    root = _repo(tmp_path, "feat/x")
+    if branch == "trunk":
+        _git(root, "switch", "-q", "trunk")
+    _git(root, "update-ref", "refs/remotes/origin/only", "HEAD")
+    out = _guard(run_hook, root, command)
+    assert (_asked(out) if out else "") == ("merge into trunk" if asked else "")
+
+
+def test_powershell_paths_lead_to_the_worktree(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    main, work = _worktree(tmp_path)
+    for command in (
+        "git -C ..\\repo merge feat/x",
+        "cd ..\\repo; git merge feat/x",
+        'cd "..\\repo\\"; git merge feat/x',
+        "Push-Location ..\\repo; git merge feat/x",
+        "Set-Location ..\\repo; git merge feat/x",
+        "chdir ..\\repo; git merge feat/x",
+        f'cd "{main}"; git merge feat/x',
+        f'git -C "{main}" merge feat/x',
+        "sl ..\\repo; git merge feat/x",
+    ):
+        out = _guard(run_hook, work, command, "PowerShell")
+        assert out and _asked(out) == "merge into trunk", command
+    back = f"Push-Location ..\\{work.name}; Pop-Location; git merge feat/x"
+    assert _asked(_guard(run_hook, main, back, "PowerShell")) == "merge into trunk"
+
+
+def test_a_switch_survives_a_visit_to_another_repo(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    for name in ("a", "b"):
+        (tmp_path / name).mkdir()
+        _repo(tmp_path / name, "feat/x")
+    command = "git checkout trunk && git -C ../b merge y; git merge feat/x"
+    out = _guard(run_hook, tmp_path / "a", command)
+    assert out and _asked(out) == "merge into trunk"
+
+
+def test_a_long_command_is_read_in_time(tmp_path: Path, run_hook: RunHook) -> None:
+    """hooks.json gives the hook 10 s; past that no answer can be counted on.
+    150 KB took over 20 s when every character copied the rest."""
+    root = _project(tmp_path)
+    body = "một dòng chữ khá dài, don't\n" * 4500
+    start = time.monotonic()
+    out = _guard(run_hook, root, f"cat > f <<'EOF'\n{body}EOF\ngit push")
+    assert _asked(out) == "push"
+    assert time.monotonic() - start < 8
+
+
+def test_powershell_join_inside_a_word(tmp_path: Path, run_hook: RunHook) -> None:
+    out = _guard(run_hook, _project(tmp_path), "git pu`\nsh", "PowerShell")
+    assert out and _asked(out) == "push"
+
+
+def test_absolute_and_home_folders_are_followed(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    main, work = _worktree(tmp_path)
+    home = tmp_path.as_posix()
+    for folder in (f'"{main.as_posix()}"', "~/repo"):
+        for command in (f"cd {folder} && git merge a", f"git -C {folder} merge a"):
+            out = run_hook("halt-guard", _event(work, command), HOME=home)
+            assert out and _asked(out) == "merge into trunk", command
+
+
+def test_either_folder_in_a_repo_is_enough_without_a_profile(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    repo, plain = tmp_path / "repo", tmp_path / "plain"
+    repo.mkdir()
+    plain.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    for project, cwd in ((plain, repo), (repo, plain)):
+        event = _event(cwd, "git push")
+        out = run_hook("halt-guard", event, CLAUDE_PROJECT_DIR=str(project))
+        assert out and _asked(out) == "push"

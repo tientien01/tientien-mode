@@ -32,7 +32,7 @@ may_halt() {
   words="$*"
   unset IFS
   set +f
-  case $words in *push* | *tag* | *merge* | *create*) return 0 ;; esac
+  case $words in *push* | *tag* | *merge* | *create* | *gh*new*) return 0 ;; esac
   return 1
 }
 if [ "${1:-}" = halt-guard ]; then may_halt || exit 0; fi
@@ -406,28 +406,101 @@ context_budget() {
 # silent; `sh -c '...'`, `bash -c`, `eval`, PowerShell `-Command`, `$(...)`
 # and backticks are read as commands. Shell keywords (`then`, `do`), wrapper
 # commands with their options (`timeout -k 5 60`) and comments are skipped, and
-# lines ending in a backslash (PowerShell: a backtick) are joined. When the
+# lines ending in a backslash (PowerShell: a backtick) are joined. PowerShell
+# text is read by its own rules: here-strings, `<# #>`, `$x = <command>`, a
+# backslash that is only a character. Redirects are dropped. When the
 # only guarded command is a merge, prints instead what decides its branch,
 # one per line, tab-separated, in order (lands_on_default reads it):
 #   switch <1 when it creates the branch, else 0> <branch or -> <folder>
 #   merge 0 - <folder>
 # Not seen: aliases, scripts, text piped or passed to a shell (`echo ... | sh`,
-# `iex`, `ssh`, `find -exec`) and connector (MCP) tools. A branch switch or
-# `cd` counts as done even where it would fail (`git checkout x || git merge y`).
+# `iex`, `ssh`, `find -exec`, `Start-Process`), a command or branch named by a
+# variable, and connector (MCP) tools. A branch switch or `cd` counts as done
+# even where it would fail (`git checkout x || git merge y`) or ends with its
+# pipe or background job (`cd x | true`).
 halt_kind() {
-  printf '%s' "$EVENT" | awk -v q="'" '
-    # End of the substitution starting at i ($( or a backtick); its text in SUBST.
-    function subst_end(cmd, i,   n, k, d, c) {
-      n = length(cmd)
-      if (substr(cmd, i, 1) == "`") {
-        k = index(substr(cmd, i + 1), "`")
-        if (!k) { SUBST = substr(cmd, i + 1); return n }
-        SUBST = substr(cmd, i + 1, k - 1)
-        return i + k
+  # The C locale: bytes, so substr() does not walk multibyte text.
+  printf '%s' "$EVENT" | LC_ALL=C awk -v q="'" '
+    # Which shell reads the text: its escape character differs.
+    function set_shell(ps) { powershell = ps; ESC = ps ? "`" : "\\" }
+
+    # Fills ch with the characters of s, returns how many. In chunks: a
+    # substr() far into a long text is slow in some awks, and hooks.json
+    # gives the hook 10 s.
+    function chars(s, ch,   n, p, j, part) {
+      n = length(s)
+      for (p = 0; p < n; p += 500) {
+        part = substr(s, p + 1, 500)
+        for (j = 1; j <= 500 && p + j <= n; j++) ch[p + j] = substr(part, j, 1)
       }
-      d = 0
+      return n
+    }
+
+    # Reads a heredoc delimiter that starts at i into DELIM (STRIP: `<<-`).
+    function heredoc(ch, n, i,   c) {
+      STRIP = 0; DELIM = ""
+      if (ch[i] == "-") { STRIP = 1; i++ }
+      while (ch[i] ~ /^[ \t]$/) i++
+      while (i <= n && ch[i] !~ /[ \t\n;&|<>()]/) {
+        c = ch[i++]
+        if (c != q && c != "\"" && c != "\\") DELIM = DELIM c
+      }
+      return i
+    }
+
+    # The index after the heredoc bodies that start at i. pend: one line per
+    # body, <STRIP><delimiter>.
+    function skip_bodies(ch, n, i, pend,   d, nd, x, line) {
+      nd = split(pend, d, "\n") - 1
+      for (x = 1; x <= nd; x++)
+        while (i <= n) {
+          if (substr(d[x], 1, 1) == "1") while (ch[i] == "\t") i++
+          line = ""
+          while (i <= n && ch[i] != "\n") line = line ch[i++]
+          i++
+          if (line == substr(d[x], 2)) break
+        }
+      return i
+    }
+
+    # End of the substitution starting at i ($( or a backtick); its text in
+    # SUBST. A parenthesis in quotes, a comment or a heredoc does not count.
+    function subst_end(cmd, ch, n, i,   k, d, c, inq, pend) {
+      if (ch[i] == "`") {
+        for (k = i + 1; k <= n && ch[k] != "`"; k++) if (ch[k] == "\\") k++
+        SUBST = substr(cmd, i + 1, k - i - 1)
+        return k
+      }
+      d = 0; inq = ""; pend = ""
       for (k = i + 1; k <= n; k++) {
-        c = substr(cmd, k, 1)
+        c = ch[k]
+        if (inq == q) { if (c == q) inq = ""; continue }
+        if (inq == "$") { if (c == "\\") k++; else if (c == q) inq = ""; continue }
+        if (c == ESC) { k++; continue }
+        if (powershell && inq == "" && c == "@" && (ch[k + 1] == q || ch[k + 1] == "\"") && ch[k + 2] == "\n") { # a here-string
+          c = ch[k + 1]
+          for (k += 2; k <= n; k++) if (ch[k] == "\n" && ch[k + 1] == c && ch[k + 2] == "@") break
+          k += 2
+          continue
+        }
+        if (inq == "\"") {
+          if (c == "\"") inq = ""
+          else if (c == "$" && ch[k + 1] == "(") k = subst_end(cmd, ch, n, k)
+          continue
+        }
+        if (c == "$" && ch[k + 1] == q && !powershell) { inq = "$"; k++; continue }
+        if (c == q || c == "\"") { inq = c; continue }
+        if (c == "#" && ch[k - 1] ~ /[ \t\n;(|&]/) {
+          while (k < n && ch[k + 1] != "\n") k++
+          continue
+        }
+        if (c == "<" && ch[k + 1] == "<" && !powershell) {
+          if (ch[k + 2] == "<") { k += 2; continue }
+          k = heredoc(ch, n, k + 2) - 1
+          if (DELIM != "") pend = pend STRIP DELIM "\n"
+          continue
+        }
+        if (c == "\n" && pend != "") { k = skip_bodies(ch, n, k + 1, pend) - 1; pend = ""; continue }
         if (c == "(") d++
         else if (c == ")" && --d == 0) break
       }
@@ -437,9 +510,10 @@ halt_kind() {
 
     # The program a word names: no folder, no .exe, lower case.
     function program(w) {
+      w = tolower(w)
       sub(/.*[\/\\]/, "", w)
       sub(/\.exe$/, "", w)
-      return tolower(w)
+      return w
     }
 
     # Words an option of a wrapper takes: 2 when its value is the next word.
@@ -453,26 +527,56 @@ halt_kind() {
 
     # Folder d as seen from base.
     function from(base, d) {
+      gsub(/\\/, "/", d)
       return (d ~ /^([\/~]|[A-Za-z]:)/ || base == ".") ? d : base "/" d
     }
 
     # The branch `git switch` or `git checkout` (at t[j]) moves to, logged.
-    function log_switch(t, nt, j, dir,   a, name, fresh, words) {
+    # A detached HEAD is on no branch: the name cannot be one.
+    function log_switch(t, nt, j, dir,   a, name, fresh, words, track) {
       for (a = j + 1; a <= nt; a++) {
         if (t[a] == "--") return # files follow
-        if (t[a] ~ /^(-b|-B|-c|-C|--create|--force-create|--orphan)$/) { fresh = 1; name = t[++a]; break }
-        if (t[a] ~ /^-./ || t[a] ~ /^[0-9]*[<>]/) continue
+        if (t[a] ~ /^(-d|--detach)$/) { fresh = 1; name = "(detached)"; break }
+        if (t[a] ~ /^(-[a-zA-Z]*[bBcC]|--create|--force-create|--orphan)$/) { fresh = 1; name = t[++a]; break }
+        if (t[a] ~ /^-[bBcC]./) { fresh = 1; name = substr(t[a], 3); break }
+        if (t[a] ~ /^(-t|--track)/) track = 1
+        if (t[a] ~ /^-./) continue
         name = t[a]; words++
       }
       if (name == "" || (!fresh && words != 1)) return # `checkout <branch> <file>`
+      if (track && !fresh) { fresh = 1; sub(/^[^\/]*\//, "", name) }
       LOG = LOG "switch\t" (fresh + 0) "\t" name "\t" dir "\n"
     }
 
+    # Words a to nt as one script, read by PowerShell (ps) or a POSIX shell.
+    function scan_rest(t, a, nt, depth, ps,   script, was, r) {
+      script = ""
+      for (; a <= nt; a++) script = script " " t[a]
+      was = powershell
+      set_shell(ps)
+      r = scan(script, depth + 1)
+      set_shell(was)
+      return r
+    }
+
     # One simple command, its words in t[1..nt].
-    function check(t, nt, depth,   j, w, a, sc, listing, stop, w1, w2, script, dir) {
-      j = 1
+    function check(t, nt, depth,   j, w, a, sc, listing, stop, w1, w2, dir) {
+      # Redirects (scan marks them \036) are not words of the command:
+      # `2>&1`, `>f`, `> f`.
+      j = 0
+      for (a = 1; a <= nt; a++) {
+        if (t[a] ~ /^\036[0-9*]*(>>?|<|[<>]+&)$/) a++
+        else if (t[a] !~ /^\036/) t[++j] = t[a]
+      }
+      nt = j; j = 1
       while (j <= nt) {
         if (t[j] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[j] ~ /^(!|if|then|elif|else|while|until|do)$/) { j++; continue }
+        if (powershell && t[j] ~ /^(\[[^]]*\])?\$[A-Za-z_][A-Za-z0-9_:.]*(\+?=|$)/) { # $x = <command>
+          if (t[j] !~ /=/ && (j == nt || t[++j] !~ /^\+?=/)) return ""
+          sub(/^[^=]*=/, "", t[j])
+          if (t[j] == "") j++
+          continue
+        }
         w = program(t[j])
         if (!(w in WRAP)) break
         j++
@@ -484,21 +588,22 @@ halt_kind() {
         if (w == "timeout") j++ # the duration
       }
       if (j > nt) return ""
-      if (w ~ /^(sh|bash|zsh|dash|ksh|pwsh|powershell)$/) {
+      if (w ~ /^(sh|bash|zsh|dash|ksh)$/) {
         for (a = j + 1; a < nt; a++)
-          if (t[a] ~ /^-[a-z]*c[a-z]*$/ || tolower(t[a]) == "-command") return scan(t[a + 1], depth + 1)
+          if (t[a] ~ /^-[a-z]*c[a-z]*$/) return scan_rest(t, a + 1, a + 1, depth, 0)
         return ""
       }
-      if (w == "eval") {
-        script = ""
-        for (a = j + 1; a <= nt; a++) script = script " " t[a]
-        return scan(script, depth + 1)
+      if (w ~ /^(pwsh|powershell|cmd)$/) { # the rest of the line is the script
+        for (a = j + 1; a < nt; a++)
+          if (tolower(t[a]) ~ /^(-(c|cwa|co|com|comm|comma|comman|command|commandwithargs)|\/\/?c)$/) return scan_rest(t, a + 1, nt, depth, 1)
+        return ""
       }
-      if (w ~ /^(cd|chdir|pushd|popd|set-location)$/) {
+      if (w == "eval") return scan_rest(t, j + 1, nt, depth, powershell)
+      if (w ~ /^(cd|chdir|pushd|popd|sl|set-location|push-location|pop-location)$/) {
         a = j + 1
         while (a <= nt && t[a] ~ /^-./) a++
         dir = (a <= nt) ? t[a] : "~"
-        dir = (w == "popd" || dir == "-") ? OLDCD : from(CD, dir)
+        dir = (w ~ /^pop/ || dir == "-") ? OLDCD : from(CD, dir)
         OLDCD = CD; CD = dir
         return ""
       }
@@ -509,6 +614,7 @@ halt_kind() {
           if (t[j] == "-C") dir = from(dir, t[j + 1])
           j += (t[j] ~ /^(-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--attr-source)$/) ? 2 : 1
         }
+        if (j > nt) return ""
         sc = t[j]
         if (sc == "push") return "push"
         if (sc == "tag" && j < nt) {
@@ -533,90 +639,105 @@ halt_kind() {
           if (w1 == "") w1 = t[a]
           else { w2 = t[a]; break }
         }
+        if (w2 == "new") w2 = "create" # the same command to gh
         if (w1 == "pr" && (w2 == "create" || w2 == "merge")) return "pr " w2
         if (w1 == "release" && w2 == "create") return "release create"
       }
       return ""
     }
 
-    # True when the character at i joins this line to the next.
-    function joins(cmd, i,   c) {
-      if (substr(cmd, i + 1, 1) != "\n") return 0
-      c = substr(cmd, i, 1)
-      return c == "\\" || (c == "`" && powershell)
-    }
-
     # Split cmd into simple commands (words joined by \034, commands by
     # \035), read substitutions and wrapped scripts as it goes, then check
     # each command. A `cd` inside ( ), a substitution or a wrapped script
-    # ends there; a branch switch does not.
-    function scan(cmd, depth,   n, i, c, tok, has, inq, out, delim, strip, rest, k, line, off, r, segs, ns, s, t, nt, cd0, old0, sp, cds) {
+    # ends there; a branch switch does not. inq: the open quote, `$` for
+    # $<quote>, `@` and a quote for a PowerShell here-string.
+    function scan(cmd, depth,   n, ch, i, c, nx, tok, has, inq, out, pend, arith, r, segs, ns, s, t, nt, cd0, old0, sp, cds, olds) {
       if (depth > 4) return ""
       cd0 = CD; old0 = OLDCD; sp = 0
-      n = length(cmd); i = 1; tok = ""; has = 0; inq = ""; out = ""; delim = ""
+      n = chars(cmd, ch); i = 1; tok = ""; has = 0; inq = ""; out = ""; pend = ""; arith = 0
       while (i <= n) {
-        c = substr(cmd, i, 1)
+        c = ch[i]; nx = (i < n) ? ch[i + 1] : ""
         if (inq == q) {
           if (c == q) inq = ""
           else tok = tok c
           i++
           continue
         }
-        if (inq == "\"") {
-          if (c == "\"") { inq = ""; i++; continue }
-          if (joins(cmd, i)) { i += 2; continue }
-          if (c == "\\") { tok = tok substr(cmd, i + 1, 1); i += 2; continue }
-          if ((c == "$" && substr(cmd, i + 1, 1) == "(") || c == "`") {
-            i = subst_end(cmd, i) + 1
-            r = scan(SUBST, depth + 1)
-            if (r != "") return r
-            tok = tok "x"
-            continue
+        if (inq == "$") {
+          if (c == "\\") { tok = tok nx; i += 2; continue }
+          if (c == q) inq = ""
+          else tok = tok c
+          i++
+          continue
+        }
+        if (inq != "") {
+          if (inq != "\"" && c == "\n" && nx == substr(inq, 2) && ch[i + 2] == "@") { inq = ""; i += 3; continue }
+          if (inq == "\"" && c == "\"") { inq = ""; i++; continue }
+          if (inq != "@" q) {
+            # In a POSIX shell a backslash stays before other characters.
+            if (c == ESC && (powershell || index("$`\"\\\n", nx))) {
+              if (nx != "\n") tok = tok nx
+              i += 2
+              continue
+            }
+            if ((c == "$" && nx == "(") || (c == "`" && !powershell)) {
+              i = subst_end(cmd, ch, n, i) + 1
+              r = scan(SUBST, depth + 1)
+              if (r != "") return r
+              tok = tok "x"
+              continue
+            }
           }
           tok = tok c; i++
           continue
         }
+        if (powershell && c == "@" && !has && (nx == q || nx == "\"") && ch[i + 2] == "\n") { inq = "@" nx; has = 1; i += 2; continue }
         if (c == q || c == "\"") { inq = c; has = 1; i++; continue }
-        if (joins(cmd, i)) { i += 2; continue }
-        if (c == "#" && !has) { # a comment, to the end of the line
-          while (i <= n && substr(cmd, i, 1) != "\n") i++
+        if (c == ESC) {
+          if (nx != "\n") { tok = tok nx; has = 1 } # else a line join
+          i += 2
           continue
         }
-        if (c == "$" && substr(cmd, i + 1, 1) == "{") { tok = tok "${"; has = 1; i += 2; continue }
-        if (c == "\\") { tok = tok substr(cmd, i + 1, 1); has = 1; i += 2; continue }
-        if ((c == "$" && substr(cmd, i + 1, 1) == "(") || c == "`") {
-          i = subst_end(cmd, i) + 1
+        if (powershell && c == "<" && nx == "#") { # a block comment
+          i += 2
+          while (i <= n && !(ch[i] == "#" && ch[i + 1] == ">")) i++
+          i += 2
+          continue
+        }
+        if (c == "#" && !has) { # a comment, to the end of the line
+          while (i <= n && ch[i] != "\n") i++
+          continue
+        }
+        if (c == "$" && nx == "{") { tok = tok "${"; has = 1; i += 2; continue }
+        if (c == "$" && nx == q && !powershell) { inq = "$"; has = 1; i += 2; continue }
+        if ((c == "$" && nx == "(") || c == "`") {
+          i = subst_end(cmd, ch, n, i) + 1
           r = scan(SUBST, depth + 1)
           if (r != "") return r
           tok = tok "x"; has = 1
           continue
         }
-        if (substr(cmd, i, 2) == "<<" && substr(cmd, i + 2, 1) != "<") {
-          if (has) { out = out tok "\034"; tok = ""; has = 0 }
-          i += 2; strip = 0
-          if (substr(cmd, i, 1) == "-") { strip = 1; i++ }
-          while (substr(cmd, i, 1) ~ /[ \t]/) i++
-          delim = ""
-          while (i <= n && substr(cmd, i, 1) !~ /[ \t\n;&|<>()]/) {
-            c = substr(cmd, i, 1)
-            if (c != q && c != "\"" && c != "\\") delim = delim c
-            i++
+        if (c == "<" || c == ">") { # a redirect is a word of its own
+          if (has && tok !~ /^\036?[0-9*]*[<>]*$/) { out = out tok "\034"; tok = ""; has = 0 }
+          if (c == "<" && nx == "<" && !powershell && !arith) {
+            if (ch[i + 2] == "<") { tok = "\036<"; has = 1; i += 3 } # <<< word
+            else {
+              i = heredoc(ch, n, i + 2)
+              if (DELIM != "") pend = pend STRIP DELIM "\n"
+              tok = ""; has = 0
+              continue
+            }
+            out = out tok "\034"; tok = ""; has = 0
+            continue
           }
+          tok = (tok ~ /^\036/ ? "" : "\036") tok c; has = 1; i++
           continue
         }
-        if (c == "\n" && delim != "") {
+        if (c == "&" && tok ~ /^\036[0-9*]*[<>]+$/) { tok = tok c; i++; continue } # 2>&1
+        if (c == "\n" && pend != "") {
           if (has) { out = out tok "\034"; tok = ""; has = 0 }
           out = out "\035"
-          rest = substr(cmd, i + 1); off = i + 1; i = n + 1
-          while (rest != "") {
-            k = index(rest, "\n")
-            line = k ? substr(rest, 1, k - 1) : rest
-            if (strip) sub(/^\t+/, "", line)
-            if (line == delim) { i = k ? off + k : n + 1; break }
-            if (!k) break
-            off += k; rest = substr(rest, k + 1)
-          }
-          delim = ""
+          i = skip_bodies(ch, n, i + 1, pend); pend = ""
           continue
         }
         if (c == " " || c == "\t") {
@@ -625,6 +746,11 @@ halt_kind() {
           continue
         }
         if (c ~ /[;&|(){}\n]/) {
+          if (c == "(" && nx == "(" && !has) { # (( x << 2 )) is no heredoc
+            for (r = i + 2; r <= n && ch[r] != "\n" && !(ch[r] == ")" && ch[r + 1] == ")"); r++) continue
+            arith = (ch[r] == ")")
+          }
+          if (c == ")" && nx == ")") arith = 0
           if (has) { out = out tok "\034"; tok = ""; has = 0 }
           out = out "\035" ((c == "(" || c == ")") ? c "\034\035" : ""); i++
           continue
@@ -636,8 +762,8 @@ halt_kind() {
       for (s = 1; s <= ns; s++) {
         nt = split(segs[s], t, "\034")
         if (nt && t[nt] == "") nt--
-        if (nt == 1 && t[1] == "(") { cds[++sp] = CD; continue }
-        if (nt == 1 && t[1] == ")") { if (sp) CD = cds[sp--]; continue }
+        if (nt == 1 && t[1] == "(") { cds[++sp] = CD; olds[sp] = OLDCD; continue }
+        if (nt == 1 && t[1] == ")") { if (sp) { CD = cds[sp]; OLDCD = olds[sp--] }; continue }
         r = check(t, nt, depth)
         if (r != "") return r
       }
@@ -657,26 +783,23 @@ halt_kind() {
     }
     { text = text $0 "\n" }
     END {
-      powershell = (text ~ /"tool_name"[ \t]*:[ \t]*"PowerShell"/)
+      set_shell(text ~ /"tool_name"[ \t]*:[ \t]*"PowerShell"/)
       if (!match(text, /"command"[ \t]*:[ \t]*"/)) exit
-      rest = substr(text, RSTART + RLENGTH)
-      cmd = ""
-      while (rest != "") {
-        c = substr(rest, 1, 1)
-        if (c == "\"") break
+      n = chars(substr(text, RSTART + RLENGTH), ch)
+      cmd = ""; part = ""
+      for (i = 1; i <= n && ch[i] != "\""; i++) {
+        c = ch[i]
         if (c == "\\") {
-          e = substr(rest, 2, 1)
-          if (e == "n") cmd = cmd "\n"
-          else if (e == "t") cmd = cmd "\t"
-          else if (e == "r") cmd = cmd ""
-          else if (e == "u") { cmd = cmd "?"; rest = substr(rest, 7); continue }
-          else cmd = cmd e
-          rest = substr(rest, 3)
-          continue
+          c = ch[++i]
+          if (c == "n") c = "\n"
+          else if (c == "t") c = "\t"
+          else if (c == "r") c = ""
+          else if (c == "u") { c = "?"; i += 4 }
         }
-        cmd = cmd c
-        rest = substr(rest, 2)
+        part = part c
+        if (length(part) > 500) { cmd = cmd part; part = "" }
       }
+      cmd = cmd part
       MERGE = 0; LOG = ""; CD = "."; OLDCD = "."
       kind = scan(cmd, 0)
       if (kind != "") print kind
@@ -736,7 +859,7 @@ is_branch() {
 # A switch to a name git does not know as a branch (a file) moves nothing, and
 # a folder that cannot be found counts as the event's.
 lands_on_default() {
-  top='' here='' before='' BASE=''
+  top='' here='' before='' BASE='' visited=''
   while IFS='	' read -r op fresh name dir; do
     case $dir in
       '~'*) dir=$HOME${dir#?} ;;
@@ -746,8 +869,16 @@ lands_on_default() {
     [ -d "$dir" ] || dir=$CWD
     repo=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || continue
     if [ "$repo" != "$top" ]; then
-      top=$repo before=''
-      here=$(git -C "$dir" symbolic-ref --short -q HEAD)
+      # Leaving a repo keeps its branches for a later command there.
+      visited="$top|$here|$before
+$visited"
+      top=$repo known=''
+      while IFS='|' read -r r h b; do
+        [ "$r" = "$repo" ] && known=1 here=$h before=$b && break
+      done <<SEEN
+$visited
+SEEN
+      [ -n "$known" ] || { before='' && here=$(git -C "$dir" symbolic-ref --short -q HEAD); }
       BASE=$(default_branch "$dir")
     fi
     if [ "$op" = merge ]; then
