@@ -90,7 +90,7 @@ Each task: a test that fails today, then the fix, then one commit.
 - [x] T008 AF8 (c2456d2): `tt_resolve.sh`, `tt_check.sh`; resolver tests (after T001).
 - [x] T009 AF9 (367d8f8): `scripts/tt_uninstall.sh`; round trip leaves only listed
   files.
-- [x] T010 AF10 (c6bcdcb): `SKILL.md`; read the host's current docs for the form,
+- [x] T010 AF10 (c6bcdcb, 971ce74): `SKILL.md`; read the host's current docs for the form,
   then one interactive run by the user.
 - [x] T011 (the commit that ticks this line) CHANGELOG; `bash scripts/check.sh`; second look at the guard
   diff (high risk).
@@ -110,7 +110,10 @@ Each task: a test that fails today, then the fix, then one commit.
   with `claude -p` 2.1.355 in scratch projects: a script with no
   `allowed-tools` rule "requires approval"; with the rules both scripts run,
   and another script, `&&` with another script and `$(...)` are still
-  stopped. The interactive run by the user is still open (T010).
+  stopped. The user's first interactive run (2026-12-28) still prompted:
+  the agent wrote the path with backslashes and the rule has forward ones.
+  My probes had missed it, since the model used there changed the slashes
+  itself. Fixed in 971ce74, checked with the user's model (k = 1).
 
 ## Decisions
 
@@ -129,7 +132,7 @@ Each task: a test that fails today, then the fix, then one commit.
 
 ## Needs your input
 
-- [ ] 2026-12-28 — AF10: start `claude --plugin-dir . --permission-mode
+- [ ] 2026-12-28 — AF10, second run: start `claude --plugin-dir . --permission-mode
   default` in this repo, type `/tientien-mode:tientien-mode what next?`, and
   say whether a prompt appeared for `tt_resolve.sh` or `tt_check.sh`.
 
@@ -142,7 +145,7 @@ Each task: a test that fails today, then the fix, then one commit.
   commands, old guard against new (JSON only), plus a dash and POSIX awk
   run. It found two holes the AF4 fix had opened, closed in a3191d1. No
   independent review (solo).
-- [ ] The user's interactive run (T010), then CI after a push (HALT).
+- [ ] The user's second interactive run (T010), then CI after a push (HALT).
 
 ## Validation
 
