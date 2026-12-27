@@ -223,6 +223,86 @@ before rules change, so their baseline is not mixed.
   subscription). `known-defects.md`: none open (D18 fixed 2026-12-22 on
   `fix/d18-next-phase`, proved by `evals/ev6`).
 
+## Waves from the 2026-12-27 audit
+
+17 read-only agents, 7 on the SPEC and 9 on the product, each group ending
+in a skeptic; the reports were temporary, so the numbers that matter are
+here. No agent session or eval was run: how agents behave is `inferred`.
+Bugs come first and have their own plan:
+[`audit-fixes.md`](audit-fixes.md). An item below passes Gate 1 in its own
+plan; SPEC wording is shown to the user then.
+
+What the audit found:
+
+- No eval shows that choosing or combining installed packs improves a
+  result. The 17 of 18 against 7 of 18 came from fixtures with
+  `bricks: []`.
+- On one machine with many plugins, about 44 fitting installed skills were
+  passed over (one agent's judgment), and the host showed a description
+  for 46 of 585 listed items.
+- Five deliberately broken fixtures (API, library, monorepo, docs,
+  notebook) all passed as done.
+- Setup writes 12 files into a repo with code; 3 would do. The template
+  has 25 active lines; the scripts need 2 to 3 of them.
+- The eval runner loads the account's connector tools, file deletion
+  included: no `--strict-mcp-config` in `evals/run.sh`. No eval runs until
+  AU39 is done.
+
+Wave 6 — simplify (after `audit-fixes.md`):
+
+- [ ] AU25 Profile: required keys `done` and `authority` only, a short
+  template, a warning with a suggestion for an unknown key or value, an
+  empty `done` legal and reported as `no project check`. Would replace
+  PV3, PV4, PV6 and the keys of DS4.
+- [ ] AU26 Setup writes three files: the profile, `.tientien/.gitignore`,
+  the `AGENTS.md` block. Plans, decisions and logs appear on first use, in
+  the project's own folders. `stacks/sh` goes: its check only looks for
+  `README.md`, so it is always green. Reopens DS3 (Q-N).
+- [ ] AU27 The block carries the daily rules, made from what was detected;
+  the check command is found in docs, a runner or CI, with its source
+  shown, not from one template per language.
+- [ ] AU28 Personal file `.tientien/profile.local.yaml`, ignored, written
+  on request: chat language, explain level, context budget. Only it may
+  switch off the push guard (user, 2026-12-27). PV2, smaller.
+- [ ] AU29 Friction log off by default and not committed (Q-M).
+
+Wave 7 — keep the promise:
+
+- [ ] AU30 Evidence is shown on the program started, installed or built
+  the way its user gets it; a unit test alone does not count (R46, P6).
+- [ ] AU31 Each `## Done check` split into Result and Record, and any
+  skill's output compared with Result. Today the checks mix quality with
+  this mode's own bookkeeping.
+- [ ] AU32 Before a fallback runs, look at the installed skills by name,
+  open at most three, use one and say why (Q-O; R10, R31).
+- [ ] AU33 One line in Progress for every pack-served phase: which skill,
+  which file. The branch picks the plan to resume (rest of AU12).
+- [ ] AU34 Find plugins on request: installed first, then the host's own
+  listing filtered on this machine, at most three, read at a commit
+  (Q-R; R32). "Nothing better than what you have" is an answer.
+- [ ] AU35 The guard learns other forges, `gh pr review` and package
+  publishing; SPEC P5 says the list is partial.
+- [ ] AU36 Shorter router and one approval for medium work (closes AU17).
+- [ ] AU37 README: the benefit first, when to skip it, how to remove it.
+- [ ] AU38 An auto decision with no plan goes in the commit message
+  (closes AU11); SPEC's host claims and the AU24 note corrected (the
+  Agent tool was available; the USD 1 cap is the likely cause).
+
+Wave 8 — measure:
+
+- [ ] AU39 Isolate the runner: `--strict-mcp-config`, a fixed model, and
+  the commit and version in each row. Old numbers do not compare after it.
+- [ ] AU40 First eval, about USD 14 (estimate; Q-S): bare agent, block
+  only, fallback. If the fallback leaves no room, work on combining stops.
+- [ ] AU41 Only if AU40 shows room: the best pack alone against a second
+  skill added for a named gap (Q-P).
+
+From the ten repositories of the "Software Factory" post: pstack is the
+first test of an unknown pack (AU32), not a catalog entry; Playwright,
+Bombadil, TLA+ and React Compiler only when a project needs them;
+verification-skill-example for its shape only (no licence); noodle,
+brainmaxxing, `poteto/how` and Lean are left out.
+
 ## Experiments (run inside AU2)
 
 - X1. One pack per phase (today) against one pack's whole W1 flow with
@@ -256,6 +336,42 @@ before rules change, so their baseline is not mixed.
 
 ## Needs your input
 
+- [ ] 2026-12-27 — Q-L: who is it for? Options: (a) every developer,
+  tuned for people with several packs, no extra cost for those with none;
+  (b) keep the 2026-12-23 choice (two or more packs or vendors). Recommend
+  (a): it is the user's stated purpose; there is no new number for it.
+  Blocks: `SPEC.md` section 2, AU37.
+- [ ] 2026-12-27 — Q-M: friction log private and off by default for
+  users? Recommend yes: a failing command wrote a home path and a fake
+  token into the tracked file in a test. Against: teams stop sharing
+  lessons. Reopens Q3 (b) of 2026-12-22. Blocks: AU29.
+- [ ] 2026-12-27 — Q-N: setup adds no `.env` ignore rule to a repo that
+  has files, and only reports a missing one? It also drops the folder
+  READMEs (DS3). Recommend yes: `.env.*` hides files Symfony says to
+  commit. Against: a safety default gets weaker. Blocks: AU26.
+- [ ] 2026-12-27 — Q-O: may the agent use an installed but unmapped skill
+  without asking first? Recommend yes, after reading it and saying so;
+  ask before storing it, or when it acts outside the repo. Against:
+  reading can miss an outward step, and R31 puts the yes first. Blocks:
+  AU32.
+- [ ] 2026-12-27 — Q-P: no second skill for a gap until AU40 and AU41; the
+  agent does the missing item itself? Recommend yes. Against: combining is
+  a stated purpose, and waiting for evals has stalled it. Blocks: AU41.
+- [ ] 2026-12-27 — Q-Q: drop the stored skill cards (CV3) and the scoring,
+  sampling, shadow and replay of CV5? Recommend yes: a scan missed 9 of 18
+  real outward actions in a hard sample, and 5 runs a side show a 90%
+  against 50% gap about 12% of the time. Against: the user chose them on
+  2026-12-19, and nothing else learns from real use. Blocks:
+  `catalog-v2.md` T005, T007.
+- [ ] 2026-12-27 — Q-R: suggest plugins nobody here has reviewed?
+  Recommend yes, on request and labelled "read, not run, not reviewed".
+  Against: the install line may fetch newer code than was read. Blocks:
+  AU34.
+- [ ] 2026-12-27 — Q-S: spend about USD 14 on AU40 once AU39 is done?
+  Recommend yes. Against: three runs an arm only screen. Blocks: AU40.
+- [ ] 2026-12-27 — Q-T: keep starting by command, with the daily rules in
+  the block (AU27)? Recommend yes, then measure. Against: without the
+  command, nothing in this product picks a skill. Blocks: AU27.
 - [x] 2026-12-19 — Q-A: target user. `SPEC.md` says everyone, beginners
   included (2026-12-10); the strategy audit says the product fits
   developers running two or more packs or vendors. Options: (a) keep
@@ -362,7 +478,10 @@ before rules change, so their baseline is not mixed.
   Q-A answered (b), Q-G (a): E6 removed; plan in `completed/`.
 - [x] AU24 done 2026-12-23 on `feat/au24-host-brick`: host brick, D20
   fixed, ev18 k = 3 (Result in `completed/au24-strategy.md`).
-- [ ] Next: an eval arm with the Agent tool and a higher per-run cap,
+- [x] Audit of 2026-12-27: waves 6–8 and Q-L to Q-T added;
+  `audit-fixes.md` opened.
+- [ ] Next: `audit-fixes.md`, then wave 6. No eval before AU39. Then:
+  an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8 revisit
   by 2027-01-23.

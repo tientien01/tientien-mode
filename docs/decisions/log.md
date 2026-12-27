@@ -295,3 +295,10 @@ a requirement also changes `SPEC.md` in the same commit.
   started 0 of 3 (the runner's USD 1 cap and no Agent tool); D20 fixed,
   `tt_resolve.sh` needs `--root`. Result in
   `docs/plans/completed/au24-strategy.md`.
+- 2026-12-27 (user): after the 2026-12-27 audit, two choices for
+  `docs/plans/active/audit-fixes.md`. The skill's resolver and profile
+  check may run without a permission prompt, no other script (P12: the
+  user's yes). A repo's committed profile may not switch off the push
+  guard, only a personal file may; built with that file (roadmap AU28),
+  where `SPEC.md` R26 changes. Answer: "đồng ý cả hai, tạo branch và ghi
+  plan đi".
