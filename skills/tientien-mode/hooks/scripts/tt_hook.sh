@@ -18,6 +18,25 @@
 
 EVENT=$(cat)
 
+# False when no word the halt guard looks for is in the event, so most shell
+# commands end here, before any other process starts. Quotes, backslashes
+# and backticks go first (`git pu""sh` is a push): the split removes them
+# without a process. A line join or a carriage return, which the guard also
+# reads through, always counts as a hit.
+may_halt() {
+  case $EVENT in *'\\\n'* | *'`\n'* | *'\r'*) return 0 ;; esac
+  set -f
+  IFS='\"'"'"'`'
+  set -- $EVENT
+  IFS=
+  words="$*"
+  unset IFS
+  set +f
+  case $words in *push* | *tag* | *merge* | *create*) return 0 ;; esac
+  return 1
+}
+if [ "${1:-}" = halt-guard ]; then may_halt || exit 0; fi
+
 # First string value of "key" in the event JSON. Default: `\\` becomes `/`
 # (paths). With a second argument `text`: `\n` is a new line, `\t` a space.
 event_field() {
@@ -51,6 +70,30 @@ event_field() {
 ROOT=${CLAUDE_PROJECT_DIR:-$(event_field cwd)}
 ROOT=$(printf '%s' "${ROOT:-.}" | tr '\\' '/')
 PROFILE="$ROOT/.tientien/profile.yaml"
+
+# Sets UP to the nearest folder at or above $1 that holds a profile; stops
+# at the top of a git repo, so another project's profile is never used.
+find_up() {
+  UP=$1
+  while :; do
+    [ -f "$UP/.tientien/profile.yaml" ] && return 0
+    [ -e "$UP/.git" ] && return 1
+    case $UP in */*) UP=${UP%/*} ;; *) return 1 ;; esac
+  done
+}
+
+# The halt guard looks at the folder the command runs in (a subfolder, a
+# worktree). The session's project decides which profile holds, also when it
+# is a repo with none (UP then stops at its .git): a cloned repo the agent
+# enters must not switch the guard off.
+if [ "${1:-}" = halt-guard ]; then
+  CWD=$(event_field cwd)
+  CWD=${CWD:-$ROOT}
+  if find_up "$ROOT" || { [ ! -e "$UP/.git" ] && find_up "$CWD"; }; then
+    ROOT=$UP
+    PROFILE="$ROOT/.tientien/profile.yaml"
+  fi
+fi
 # Errors go to a temporary file, kept in hook.log only when there were any.
 if [ -d "$ROOT/.tientien/state" ]; then
   ERRTMP="${TMPDIR:-/tmp}/tt_hook.$$"
@@ -58,36 +101,49 @@ if [ -d "$ROOT/.tientien/state" ]; then
   trap '[ -s "$ERRTMP" ] && cat "$ERRTMP" >>"$ROOT/.tientien/state/hook.log"; rm -f "$ERRTMP"' EXIT
 fi
 
-# Top-level `key: value` of the profile, without quotes or a trailing comment.
-profile_value() {
-  [ -f "$PROFILE" ] || return 0
-  awk -v key="$1" -v q="'" '
-    { sub(/\r$/, "") }
-    index($0, key ":") == 1 {
-      v = substr($0, length(key) + 2)
-      sub(/[ \t]+#.*$/, "", v)
-      gsub("^[ \t\"" q "]+|[ \t\"" q "]+$", "", v)
-      print v
-      exit
-    }' "$PROFILE"
-}
-
-# Value of an indented `<key>:` inside the profile's top-level `<block>:`.
+# profile_value KEY: a top-level `KEY: value` of the profile.
+# profile_nested BLOCK KEY: a value inside a block, indented or `{a: 1}`.
+# The same subset and rules as tt_check.sh's read_profile (quotes, comments).
+profile_value() { profile_nested "$1" ""; }
 profile_nested() {
   [ -f "$PROFILE" ] || return 0
-  awk -v block="$1" -v key="$2" -v q="'" '
-    { sub(/\r$/, "") }
-    index($0, block ":") == 1 { inside = 1; next }
-    inside && /^[^ \t#]/ { inside = 0 }
-    inside {
-      line = $0
-      sub(/[ \t]+#.*$/, "", line)
-      if (match(line, "^[ \t]+" key ":")) {
-        v = substr(line, RLENGTH + 1)
-        gsub("[ \t\"" q "]", "", v)
-        print v
-        exit
+  awk -v top="$1" -v want="$2" '
+    function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+    function unq(s, q) {
+      s = trim(s)
+      q = substr(s, 1, 1)
+      if ((q == "\"" || q == "\047") && length(s) >= 2 && substr(s, length(s), 1) == q)
+        s = substr(s, 2, length(s) - 2)
+      return s
+    }
+    function nocomment(s, i, c, q) {
+      q = ""
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q == "" && (c == "\"" || c == "\047")) q = c
+        else if (q != "" && c == q) q = ""
+        else if (q == "" && c == "#" && (i == 1 || substr(s, i - 1, 1) ~ /[ \t]/)) return substr(s, 1, i - 1)
       }
+      return s
+    }
+    { sub(/\r$/, "") }
+    /^[^ \t#]/ {
+      inside = 0
+      if (index($0, top ":") != 1) next
+      rest = trim(substr(nocomment($0), length(top) + 2))
+      if (want == "") { print unq(rest); exit }
+      if (rest == "") { inside = 1; next }
+      if (rest !~ /^\{.*\}$/) next
+      n = split(substr(rest, 2, length(rest) - 2), part, ",")
+      for (i = 1; i <= n; i++) {
+        k = index(part[i], ":")
+        if (k && unq(substr(part[i], 1, k - 1)) == want) { print unq(substr(part[i], k + 1)); exit }
+      }
+      next
+    }
+    inside {
+      line = trim($0)
+      if (index(line, want ":") == 1) { print unq(nocomment(substr(line, length(want) + 2))); exit }
     }' "$PROFILE"
 }
 
@@ -97,7 +153,8 @@ hook_on() {
   return 0
 }
 
-# A token count: digits, `_` or `,` allowed, optional k or m suffix.
+# A token count: digits, `_` or `,` allowed, optional k or m suffix. Prints
+# nothing for 0 or an unreadable count, which then counts as unset.
 count() {
   v=$(printf '%s' "$1" | tr -d '_,')
   mult=1
@@ -108,7 +165,7 @@ count() {
   case $v in '' | *[!0-9]*) return 0 ;; esac
   # A leading 0 would make the shell read the number as octal.
   while [ "${#v}" -gt 1 ] && [ "${v#0}" != "$v" ]; do v=${v#0}; done
-  printf '%s' $((v * mult))
+  [ "$v" = 0 ] || printf '%s' $((v * mult))
 }
 
 # Lines on stdin -> one JSON string body (escaped, joined with \n). Other
@@ -313,6 +370,7 @@ context_budget() {
     limit=$((window * 40 / 100))
     why="40 % of a $((window / 1000))k window"
   fi
+  [ "$limit" -gt 0 ] || limit=1 # 40 % of a window of 1 or 2 tokens
   # Warn once per crossing (AU18): band 1 past the limit, 2 past twice it,
   # remembered per session; under the limit (after /compact) resets it.
   band=$((tokens / limit))
@@ -346,8 +404,16 @@ context_budget() {
 # of the event the way a shell does: quoted text and heredoc bodies are
 # arguments, not commands, so a commit message that names a push stays
 # silent; `sh -c '...'`, `bash -c`, `eval`, PowerShell `-Command`, `$(...)`
-# and backticks are read as commands. `merge` comes last: the caller asks
-# for it only on the default branch.
+# and backticks are read as commands. Shell keywords (`then`, `do`), wrapper
+# commands with their options (`timeout -k 5 60`) and comments are skipped, and
+# lines ending in a backslash (PowerShell: a backtick) are joined. When the
+# only guarded command is a merge, prints instead what decides its branch,
+# one per line, tab-separated, in order (lands_on_default reads it):
+#   switch <1 when it creates the branch, else 0> <branch or -> <folder>
+#   merge 0 - <folder>
+# Not seen: aliases, scripts, text piped or passed to a shell (`echo ... | sh`,
+# `iex`, `ssh`, `find -exec`) and connector (MCP) tools. A branch switch or
+# `cd` counts as done even where it would fail (`git checkout x || git merge y`).
 halt_kind() {
   printf '%s' "$EVENT" | awk -v q="'" '
     # End of the substitution starting at i ($( or a backtick); its text in SUBST.
@@ -369,15 +435,55 @@ halt_kind() {
       return k
     }
 
-    # One simple command, its words in t[1..nt].
-    function check(t, nt, depth,   j, w, a, sc, listing, stop, w1, w2, script) {
-      j = 1
-      while (j <= nt && (t[j] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[j] ~ /^(sudo|command|exec|env|nohup|time|!)$/)) j++
-      if (j > nt) return ""
-      w = t[j]
+    # The program a word names: no folder, no .exe, lower case.
+    function program(w) {
       sub(/.*[\/\\]/, "", w)
       sub(/\.exe$/, "", w)
-      w = tolower(w)
+      return tolower(w)
+    }
+
+    # Words an option of a wrapper takes: 2 when its value is the next word.
+    # `letters`: the short options with a value (`-n 5`; `-n5` holds it).
+    function width(opt, letters,   k) {
+      if (opt ~ /^--/) return (opt ~ /^--(signal|kill-after|adjustment|unset|chdir|user|group|max-args|max-procs|max-lines|max-chars|arg-file|delimiter|input|output|error|format)$/) ? 2 : 1
+      for (k = 2; k <= length(opt); k++)
+        if (index(letters, substr(opt, k, 1))) return (k == length(opt)) ? 2 : 1
+      return 1
+    }
+
+    # Folder d as seen from base.
+    function from(base, d) {
+      return (d ~ /^([\/~]|[A-Za-z]:)/ || base == ".") ? d : base "/" d
+    }
+
+    # The branch `git switch` or `git checkout` (at t[j]) moves to, logged.
+    function log_switch(t, nt, j, dir,   a, name, fresh, words) {
+      for (a = j + 1; a <= nt; a++) {
+        if (t[a] == "--") return # files follow
+        if (t[a] ~ /^(-b|-B|-c|-C|--create|--force-create|--orphan)$/) { fresh = 1; name = t[++a]; break }
+        if (t[a] ~ /^-./ || t[a] ~ /^[0-9]*[<>]/) continue
+        name = t[a]; words++
+      }
+      if (name == "" || (!fresh && words != 1)) return # `checkout <branch> <file>`
+      LOG = LOG "switch\t" (fresh + 0) "\t" name "\t" dir "\n"
+    }
+
+    # One simple command, its words in t[1..nt].
+    function check(t, nt, depth,   j, w, a, sc, listing, stop, w1, w2, script, dir) {
+      j = 1
+      while (j <= nt) {
+        if (t[j] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[j] ~ /^(!|if|then|elif|else|while|until|do)$/) { j++; continue }
+        w = program(t[j])
+        if (!(w in WRAP)) break
+        j++
+        while (j <= nt && t[j] ~ /^-/) {
+          if (t[j] == "--") { j++; break }
+          if (w == "command" && t[j] ~ /^-p?[vV]/) return "" # only looks it up
+          j += width(t[j], WRAP[w])
+        }
+        if (w == "timeout") j++ # the duration
+      }
+      if (j > nt) return ""
       if (w ~ /^(sh|bash|zsh|dash|ksh|pwsh|powershell)$/) {
         for (a = j + 1; a < nt; a++)
           if (t[a] ~ /^-[a-z]*c[a-z]*$/ || tolower(t[a]) == "-command") return scan(t[a + 1], depth + 1)
@@ -388,9 +494,21 @@ halt_kind() {
         for (a = j + 1; a <= nt; a++) script = script " " t[a]
         return scan(script, depth + 1)
       }
+      if (w ~ /^(cd|chdir|pushd|popd|set-location)$/) {
+        a = j + 1
+        while (a <= nt && t[a] ~ /^-./) a++
+        dir = (a <= nt) ? t[a] : "~"
+        dir = (w == "popd" || dir == "-") ? OLDCD : from(CD, dir)
+        OLDCD = CD; CD = dir
+        return ""
+      }
       if (w == "git") {
         j++
-        while (j <= nt && t[j] ~ /^-/) j += (t[j] == "-C" || t[j] == "-c") ? 2 : 1
+        dir = CD
+        while (j <= nt && t[j] ~ /^-/) {
+          if (t[j] == "-C") dir = from(dir, t[j + 1])
+          j += (t[j] ~ /^(-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--attr-source)$/) ? 2 : 1
+        }
         sc = t[j]
         if (sc == "push") return "push"
         if (sc == "tag" && j < nt) {
@@ -402,8 +520,9 @@ halt_kind() {
         if (sc == "merge") {
           stop = 0
           for (a = j + 1; a <= nt; a++) if (t[a] ~ /^--(abort|continue|quit)$/) stop = 1
-          if (!stop) MERGE = 1
+          if (!stop) { MERGE = 1; LOG = LOG "merge\t0\t-\t" dir "\n" }
         }
+        if (sc == "switch" || sc == "checkout") log_switch(t, nt, j, dir)
         return ""
       }
       if (w == "gh") {
@@ -420,11 +539,20 @@ halt_kind() {
       return ""
     }
 
+    # True when the character at i joins this line to the next.
+    function joins(cmd, i,   c) {
+      if (substr(cmd, i + 1, 1) != "\n") return 0
+      c = substr(cmd, i, 1)
+      return c == "\\" || (c == "`" && powershell)
+    }
+
     # Split cmd into simple commands (words joined by \034, commands by
     # \035), read substitutions and wrapped scripts as it goes, then check
-    # each command.
-    function scan(cmd, depth,   n, i, c, tok, has, inq, out, delim, strip, rest, k, line, off, r, segs, ns, s, t, nt) {
+    # each command. A `cd` inside ( ), a substitution or a wrapped script
+    # ends there; a branch switch does not.
+    function scan(cmd, depth,   n, i, c, tok, has, inq, out, delim, strip, rest, k, line, off, r, segs, ns, s, t, nt, cd0, old0, sp, cds) {
       if (depth > 4) return ""
+      cd0 = CD; old0 = OLDCD; sp = 0
       n = length(cmd); i = 1; tok = ""; has = 0; inq = ""; out = ""; delim = ""
       while (i <= n) {
         c = substr(cmd, i, 1)
@@ -436,6 +564,7 @@ halt_kind() {
         }
         if (inq == "\"") {
           if (c == "\"") { inq = ""; i++; continue }
+          if (joins(cmd, i)) { i += 2; continue }
           if (c == "\\") { tok = tok substr(cmd, i + 1, 1); i += 2; continue }
           if ((c == "$" && substr(cmd, i + 1, 1) == "(") || c == "`") {
             i = subst_end(cmd, i) + 1
@@ -448,6 +577,12 @@ halt_kind() {
           continue
         }
         if (c == q || c == "\"") { inq = c; has = 1; i++; continue }
+        if (joins(cmd, i)) { i += 2; continue }
+        if (c == "#" && !has) { # a comment, to the end of the line
+          while (i <= n && substr(cmd, i, 1) != "\n") i++
+          continue
+        }
+        if (c == "$" && substr(cmd, i + 1, 1) == "{") { tok = tok "${"; has = 1; i += 2; continue }
         if (c == "\\") { tok = tok substr(cmd, i + 1, 1); has = 1; i += 2; continue }
         if ((c == "$" && substr(cmd, i + 1, 1) == "(") || c == "`") {
           i = subst_end(cmd, i) + 1
@@ -491,7 +626,7 @@ halt_kind() {
         }
         if (c ~ /[;&|(){}\n]/) {
           if (has) { out = out tok "\034"; tok = ""; has = 0 }
-          out = out "\035"; i++
+          out = out "\035" ((c == "(" || c == ")") ? c "\034\035" : ""); i++
           continue
         }
         tok = tok c; has = 1; i++
@@ -501,14 +636,28 @@ halt_kind() {
       for (s = 1; s <= ns; s++) {
         nt = split(segs[s], t, "\034")
         if (nt && t[nt] == "") nt--
+        if (nt == 1 && t[1] == "(") { cds[++sp] = CD; continue }
+        if (nt == 1 && t[1] == ")") { if (sp) CD = cds[sp--]; continue }
         r = check(t, nt, depth)
         if (r != "") return r
       }
+      if (depth) { CD = cd0; OLDCD = old0 }
       return ""
     }
 
+    BEGIN {
+      # Commands that run the command after them, with their options that
+      # take a value.
+      WRAP["sudo"] = "ugpChUrtDRT"; WRAP["env"] = "uC"; WRAP["timeout"] = "ks"
+      WRAP["nice"] = "n"; WRAP["ionice"] = "cnpPu"; WRAP["stdbuf"] = "ioe"
+      WRAP["time"] = "fo"; WRAP["exec"] = "a"; WRAP["xargs"] = "ILnPsdaEJRS"
+      WRAP["caffeinate"] = "tw"; WRAP["doas"] = "uC"; WRAP["nohup"] = ""
+      WRAP["setsid"] = ""; WRAP["command"] = ""; WRAP["builtin"] = ""
+      WRAP["winpty"] = ""
+    }
     { text = text $0 "\n" }
     END {
+      powershell = (text ~ /"tool_name"[ \t]*:[ \t]*"PowerShell"/)
       if (!match(text, /"command"[ \t]*:[ \t]*"/)) exit
       rest = substr(text, RSTART + RLENGTH)
       cmd = ""
@@ -528,10 +677,10 @@ halt_kind() {
         cmd = cmd c
         rest = substr(rest, 2)
       }
-      MERGE = 0
+      MERGE = 0; LOG = ""; CD = "."; OLDCD = "."
       kind = scan(cmd, 0)
       if (kind != "") print kind
-      else if (MERGE) print "merge"
+      else if (MERGE) printf "%s", LOG
     }'
 }
 
@@ -563,6 +712,61 @@ halt_reason() {
   printf '%s [HALT: %s]' "$m" "$1"
 }
 
+# The default branch of the repo at $1: git's, else the profile's
+# `default_branch` (init writes it when git has no origin/HEAD). Nothing when
+# neither knows, or for a name that could not go into JSON as it is.
+default_branch() {
+  db=$(git -C "$1" symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null)
+  db=${db#origin/}
+  [ -n "$db" ] || db=$(profile_value default_branch)
+  case $db in *[!A-Za-z0-9._/-]*) ;; *) printf '%s' "$db" ;; esac
+}
+
+# True when git would switch to $2 in $1: a local branch, or one a remote has.
+is_branch() {
+  git -C "$1" show-ref --verify -q "refs/heads/$2" && return 0
+  for ref in $(git -C "$1" for-each-ref --format='%(refname)' "refs/remotes/*/$2" 2>/dev/null); do
+    case $ref in */"$2") return 0 ;; esac
+  done
+  return 1
+}
+
+# Replays the switches and merges halt_kind printed ($1) from the branches
+# checked out now. True when a merge lands on a default branch, named in BASE.
+# A switch to a name git does not know as a branch (a file) moves nothing, and
+# a folder that cannot be found counts as the event's.
+lands_on_default() {
+  top='' here='' before='' BASE=''
+  while IFS='	' read -r op fresh name dir; do
+    case $dir in
+      '~'*) dir=$HOME${dir#?} ;;
+      /* | ?:*) ;;
+      *) dir=$CWD/$dir ;;
+    esac
+    [ -d "$dir" ] || dir=$CWD
+    repo=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || continue
+    if [ "$repo" != "$top" ]; then
+      top=$repo before=''
+      here=$(git -C "$dir" symbolic-ref --short -q HEAD)
+      BASE=$(default_branch "$dir")
+    fi
+    if [ "$op" = merge ]; then
+      [ -n "$BASE" ] && [ "$here" = "$BASE" ] && return 0
+      continue
+    fi
+    if [ "$name" = - ]; then
+      name=${before:-$(git -C "$dir" rev-parse --verify -q --abbrev-ref '@{-1}' 2>/dev/null)}
+      [ -n "$name" ] || continue
+    elif [ "$fresh" = 0 ] && [ "$name" != "$BASE" ]; then
+      is_branch "$dir" "$name" || continue
+    fi
+    before=$here here=$name
+  done <<EOF
+$1
+EOF
+  return 1
+}
+
 # PreToolUse on the shell tools: ask the user before a HALT command
 # (core/autonomy.md). Answers `ask`, never `deny`: the user may approve.
 halt_guard() {
@@ -571,23 +775,24 @@ halt_guard() {
   if [ -f "$PROFILE" ]; then
     hook_on halt_guard || exit 0
   else
-    git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 || exit 0
+    git -C "$CWD" rev-parse --git-dir >/dev/null 2>&1 ||
+      git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 || exit 0
   fi
   kind=$(halt_kind)
   [ -n "$kind" ] || exit 0
-  if [ "$kind" = merge ]; then
-    here=$(git -C "$ROOT" symbolic-ref --short -q HEAD 2>/dev/null) || exit 0
-    base=$(git -C "$ROOT" symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null) || exit 0
-    base=${base#origin/}
-    case $base in '' | *[!A-Za-z0-9._/-]*) exit 0 ;; esac
-    [ "$here" = "$base" ] || exit 0
-    kind="merge into $base"
-  fi
+  here=
+  case $kind in
+    "merge	"* | "switch	"*)
+      lands_on_default "$kind" || exit 0
+      kind="merge into $BASE"
+      ;;
+  esac
   # One line per ask (time, kind, branch; never the command, which may
   # hold a token), so how often the user is asked can be counted.
   # Without a profile nothing is written: a `.tientien/` folder would
   # switch the other hooks on.
-  branch=$(git -C "$ROOT" symbolic-ref --short -q HEAD 2>/dev/null | tr -d '|') || branch=
+  branch=${here:-$(git -C "$CWD" symbolic-ref --short -q HEAD 2>/dev/null)}
+  branch=$(printf '%s' "$branch" | tr -d '|')
   [ -f "$PROFILE" ] && mkdir -p "$ROOT/.tientien/state" &&
     printf '%s | %s | %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$kind" "${branch:--}" \
       >>"$ROOT/.tientien/state/halt-asks.log" || :

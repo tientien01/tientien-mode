@@ -7,6 +7,13 @@ Host specifics the portable files leave out. Read with
   `/tientien-mode:tientien-mode`; copied into a project it is
   `/tientien-mode`. Hooks come from the plugin's `hooks/hooks.json`.
 - Resolver key: `sh scripts/tt_resolve.sh --host claude-code --root <repo root>`.
+- Permission prompts: the router's `allowed-tools` lets `tt_resolve.sh`
+  and `tt_check.sh`, by full path, run without one; no other script. The
+  host matches the command text: copy the script path as the router shows
+  it, with forward slashes, quoted or plain. The "Base directory" line the
+  host prints has backslashes on Windows, which no rule matches. The grant ends with the
+  user's next message, so a later check may prompt again
+  (code.claude.com/docs/en/skills, read 2026-12-28; measured on 2.1.355).
 - Subagents: the Agent tool. A parallel writer gets
   `isolation: "worktree"`. When that is refused (on Windows git can resolve
   the worktree to another drive-letter case, `d:` vs `D:`), create the

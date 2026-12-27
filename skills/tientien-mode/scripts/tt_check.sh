@@ -3,12 +3,14 @@
 # POSIX sh with awk, sed, grep and git only: no Python, Node or uv.
 #
 #   sh tt_check.sh [--root DIR] [--skill DIR]   check; exit 1 and list problems
+#                                               (a `note:` line is no problem)
 #   sh tt_check.sh profile [--root DIR]         print the profile, normalized
 #
 # The profile is read as a YAML subset (anything else is a one-line error,
 # exit 2): top-level `key: value`; a block of `  sub: value` or `  - item`
-# under a key (one level); flow lists `[a, b]` and flow maps `{a: 1}` on one
-# line; quotes and trailing `# comments`. Normalized output, one per line:
+# under a key (one level, a list also at column 0); flow lists `[a, b]` and
+# flow maps `{a: 1}` on one line; quotes and trailing `# comments`.
+# Normalized output, one per line:
 #   @key=scalar|list|map|empty   the type of each top-level key
 #   key=value  key[]=item  key.sub=value  key.sub[]=item  key=[]  key={}
 
@@ -67,7 +69,9 @@ read_profile() {
         if (kind == "list") { print key "[]=" unq(item); continue }
         if (!match(item, /^[^:]+:/)) bad("flow map item `" item "` has no key")
         k = unq(substr(item, 1, RLENGTH - 1))
-        print key "." k "=" unq(substr(item, RLENGTH + 1))
+        item = trim(substr(item, RLENGTH + 1))
+        if (item ~ /^[\[{]/) bad("`" k "` holds a list or map; a flow map takes single values only")
+        print key "." k "=" unq(item)
       }
     }
     function value(key, rest) {
@@ -84,7 +88,7 @@ read_profile() {
       line = nocomment($0)
       if (trim(line) == "") next
     }
-    line ~ /^[^ \t]/ {
+    line ~ /^[^ \t]/ && !(parent != "" && line ~ /^-([ \t]|$)/) {
       close_parent()
       if (!match(line, /^[A-Za-z_][A-Za-z0-9_-]*:/)) bad("expected `key: value`")
       key = substr(line, 1, RLENGTH - 1)
@@ -123,9 +127,9 @@ read_profile() {
 load_profile() {
   [ -f "$PROFILE" ] || return 1
   P=$(read_profile) || die "cannot read $PROFILE"
-  case $P in
-    '!'*) die ".tientien/profile.yaml line $(printf '%s' "$P" | sed -n '1s/^!//p')" ;;
-  esac
+  # The error is the last line, after whatever was read before the slip.
+  slip=$(printf '%s\n' "$P" | sed -n 's/^!//p')
+  [ -z "$slip" ] || die ".tientien/profile.yaml line $slip"
   return 0
 }
 
@@ -192,13 +196,20 @@ esac
 {
   items authority
   for k in $(subkeys templates); do get "templates.$k"; done
-  for k in plans decisions workflow; do get "$k"; done
+  get workflow
 } | while IFS= read -r path; do
   [ -n "$path" ] || continue
   [ -e "$ROOT/$path" ] || printf 'profile: path not found `%s`\n' "$path"
 done >"${TMPDIR:-/tmp}/tt_check.$$"
 while IFS= read -r line; do problem "$line"; done <"${TMPDIR:-/tmp}/tt_check.$$"
 rm -f "${TMPDIR:-/tmp}/tt_check.$$"
+
+# Git keeps no empty folder, so a fresh clone may lack these two: a note.
+for key in plans decisions; do
+  path=$(get "$key")
+  [ -z "$path" ] || [ -e "$ROOT/$path" ] ||
+    printf '%s: note: no folder `%s` yet (`%s`); the first file in it creates it\n' "$ME" "$path" "$key"
+done
 
 for hook in $(subkeys hooks); do
   case $hook in
@@ -215,8 +226,8 @@ done
 for key in context_window context_budget; do
   v=$(get "$key")
   [ -n "$(type_of "$key")" ] || continue
-  if ! printf '%s' "$v" | grep -Eq '^[0-9][0-9_,]*[kKmM]?$'; then
-    problem "profile: \`$key\` must be a token count like 200000 or 1m, not \`$v\`"
+  if ! printf '%s' "$v" | grep -Eq '^[0-9][0-9_,]*[kKmM]?$' || ! printf '%s' "$v" | grep -q '[1-9]'; then
+    problem "profile: \`$key\` must be a token count above 0 like 200000 or 1m, not \`$v\`"
   fi
 done
 
@@ -249,6 +260,33 @@ if [ -f "$CATALOG" ]; then
     /^[^ \t#]/ { inside = ($0 ~ /^bricks:/) }
     inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
   ' "$CATALOG")
+  # The provider an `overrides` value sends diffs to, or nothing: it starts
+  # with a name of a `second_model` brick, or it is a runtime.
+  second_provider() {
+    awk -v use="$1" '
+      function flush(   rest, v) {
+        if (section == "bricks:" && second) {
+          rest = names
+          while (match(rest, /"[^"]*"/)) {
+            v = substr(rest, RSTART + 1, RLENGTH - 2)
+            if (v != "" && index(use, v) == 1) hit = prov
+            rest = substr(rest, RSTART + RLENGTH)
+          }
+        } else if (section == "runtimes:" && name != "") {
+          if (use == name || (index(use, name) == 1 && substr(use, length(name) + 1, 1) ~ /[-:@ ]/)) hit = prov
+        }
+        name = ""; names = ""; second = 0; prov = ""
+      }
+      { sub(/\r$/, "") }
+      /^[^ \t#]/ { flush(); section = $1 }
+      /^  [A-Za-z0-9_-]+:/ { flush(); name = $1; sub(/:$/, "", name); prov = name }
+      /^    names:/ { names = $0 }
+      /^    second_model: true/ { second = 1 }
+      /^    provider:/ { prov = $2 }
+      END { flush(); print hit }
+    ' "$CATALOG"
+  }
+  consent=$(items data_consent)
   # SPEC R9-R10: `overrides` names capabilities the catalog has.
   caps=$(awk '
     { sub(/\r$/, "") }
@@ -256,7 +294,17 @@ if [ -f "$CATALOG" ]; then
     inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
   ' "$CATALOG")
   for cap in $(subkeys overrides); do
-    printf '%s\n' "$caps" | grep -qxF "$cap" && continue
+    if printf '%s\n' "$caps" | grep -qxF "$cap"; then
+      use=$(get "overrides.$cap")
+      if [ -n "$(items "overrides.$cap")" ] || [ "$use" = "[]" ]; then
+        problem "profile: \`overrides.$cap\` must be one skill or agent, not a list"
+        continue
+      fi
+      provider=$(second_provider "$use")
+      [ -z "$provider" ] || printf '%s\n' "$consent" | grep -qxF "$provider" ||
+        problem "profile: \`overrides.$cap\` runs on a second model, but \`$provider\` is not in \`data_consent\` (SPEC R35)"
+      continue
+    fi
     case $cap in
       add-feature | fix-defect | change-feature | refine-code) new=implement ;;
       clarify-intent) new=clarify ;;
@@ -278,7 +326,6 @@ if [ -f "$CATALOG" ]; then
       *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml" ;;
     esac
   done
-  consent=$(items data_consent)
   for role in $(subkeys roles); do
     for entry in $(get "roles.$role") $(items "roles.$role"); do
       vendor=$(printf '%s' "$entry" | sed 's/[-:@].*$//')

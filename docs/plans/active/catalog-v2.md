@@ -298,6 +298,10 @@ Rejected:
   profile: 2,350 bytes against 13,946 for the catalog (measured).
 - [x] First half merged 2026-12-22: PR #16, CI on `main` green (run
   51011836832, measured with `gh run list`).
+- [x] Audit of 2026-12-27: proposes dropping CV3's cards and CV5's
+  scoring (Q-Q), and replacing CV4 with AU32 and CV7 with AU34 of
+  [`improvement-roadmap.md`](improvement-roadmap.md). Nothing is
+  dropped until the user answers.
 - [ ] Next: the second half (T005–T008) waits for eval numbers
   (roadmap priority step 5).
 

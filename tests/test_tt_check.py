@@ -231,6 +231,23 @@ def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
             lambda r: _profile(r, "bricks: []", "bricks: []\noverrides: {nope: x}"),
             "`overrides.nope` is not a capability",
         ),
+        (  # AF8, SPEC R35: an override sends diffs out like a role does
+            lambda r: _profile(
+                r,
+                "bricks: []",
+                "bricks: []\noverrides:\n  review: 'codex:codex-rescue'",
+            ),
+            (
+                "`overrides.review` runs on a second model, but `openai` is not in "
+                "`data_consent`"
+            ),
+        ),
+        (
+            lambda r: _profile(
+                r, "bricks: []", "bricks: []\noverrides:\n  review: [a, b]"
+            ),
+            "`overrides.review` must be one skill or agent, not a list",
+        ),
         (
             lambda r: _profile(r, "bricks: []", "bricks: []\nstack: python"),
             "`stack` must be a list",
@@ -320,6 +337,92 @@ def test_outside_the_yaml_subset_is_one_line(
     assert result.stderr.startswith("tt-check: .tientien/profile.yaml line ")
     assert message in result.stderr
     assert len(result.stderr.strip().splitlines()) == 1
+
+
+# AF1: a slip anywhere in the file stops the check and names its line. Before,
+# only a slip above the first valid key did; a later one dropped the rest.
+@pytest.mark.parametrize(
+    ("slip", "line", "message"),
+    [
+        ("overrides: {review: [a, b]}", 9, "`review` holds a list or map"),
+        ("overrides: {review: [a]}", 9, "`review` holds a list or map"),
+        ("a stray line", 9, "expected `key: value`"),
+        ("hooks: {session_state: off", 9, "must close on the same line"),
+        ("hooks:\n  session_state:\n    x: off", 10, "deeper than one level"),
+        ("hooks: {off}", 9, "has no key"),
+        ("tests:\n  - a\n  b: c", 11, "mixes list items and keys"),
+    ],
+)
+@pytest.mark.parametrize("command", [(), ("profile",)], ids=["check", "profile"])
+def test_a_slip_after_valid_keys_stops_with_its_line(
+    tmp_path: Path, command: tuple[str, ...], slip: str, line: int, message: str
+) -> None:
+    root = _fixture(tmp_path)
+    _profile(root, "bricks: []", f"bricks: []\n{slip}\nroles: {{reviewer: codex}}")
+    result = _run(root, *command)
+    assert result.returncode == 2, result.stdout
+    assert result.stdout == ""
+    start = f"tt-check: .tientien/profile.yaml line {line}: "
+    assert result.stderr.startswith(start), result.stderr
+    assert message in result.stderr
+    assert len(result.stderr.strip().splitlines()) == 1
+
+
+def test_block_list_at_column_0_is_read(tmp_path: Path) -> None:
+    """Valid YAML that editors and formatters write."""
+    root = _fixture(tmp_path)
+    _profile(root, "authority: [AGENTS.md]", "authority:\n- AGENTS.md\n- h.sh # x")
+    assert _run(root).returncode == 0
+    out = _run(root, "profile").stdout.splitlines()
+    assert "@authority=list" in out
+    assert [x for x in out if x.startswith("authority[]=")] == [
+        "authority[]=AGENTS.md",
+        "authority[]=h.sh",
+    ]
+
+
+def test_a_consented_second_model_override_passes(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    override = "bricks: []\noverrides: {review: '/codex:review --base=x'}"
+    _profile(root, "bricks: []", override + "\ndata_consent: [openai]")
+    result = _run(root)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_a_clone_of_a_correct_setup_passes(tmp_path: Path) -> None:
+    """AF6: git keeps no empty folder, so a clone lacks plans and decisions."""
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    _fixture(origin)
+    _profile(origin, "plans: plans", "plans: plans\ndecisions: docs/decisions")
+    (origin / "docs/decisions").mkdir(parents=True)
+    assert _run(origin).stdout == "tt-check: ok\n"
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(origin)]
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "setup"]):
+        subprocess.run([*git, *args], check=True, capture_output=True)
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(origin), str(clone)], check=True)
+    result = _run(clone)
+    assert result.returncode == 0, result.stdout + result.stderr
+    lines = result.stdout.splitlines()
+    assert lines[-1] == "tt-check: ok"
+    assert [x.split("`")[1] for x in lines[:-1]] == ["plans", "docs/decisions"]
+    assert all(x.startswith("tt-check: note: no folder ") for x in lines[:-1])
+
+
+def test_a_missing_workflow_file_still_fails(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    _profile(root, "workflow: AGENTS.md", "workflow: docs/WORKFLOW.md")
+    result = _run(root)
+    assert result.returncode == 1
+    assert "path not found `docs/WORKFLOW.md`" in result.stdout
+
+
+def test_init_writes_the_personal_mode_file() -> None:
+    """AF6: the router greets a person without it as a new teammate (S13)."""
+    init = (SKILL / "playbooks/init.md").read_text(encoding="utf-8")
+    write_step = init.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
+    assert "`mode` file" in write_step
 
 
 def test_no_profile(tmp_path: Path) -> None:

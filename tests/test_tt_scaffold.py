@@ -1,6 +1,8 @@
 """tt_scaffold.sh writes the base scaffold (SPEC R15, R16, acceptance A6)."""
 
 import hashlib
+import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -281,3 +283,102 @@ def test_state_folder_ignored_but_friction_kept(tmp_path: Path) -> None:
         check=False,
     ).stdout.split()
     assert ignored == [f".tientien/state/{n}" for n in names[:-1]]
+
+
+RULES = "# Team rules\n\nUse tabs.\n"
+
+
+def _link(source: Path, link: Path, kind: str) -> None:
+    if kind == "hard":
+        os.link(source, link)
+        return
+    try:
+        link.symlink_to(source.name)
+    except OSError:
+        pytest.skip("this Windows account may not create symlinks")
+
+
+# AF5: writing CLAUDE.md's block through a link replaced AGENTS.md's block.
+@pytest.mark.parametrize("kind", ["hard", "symbolic"])
+@pytest.mark.parametrize(
+    ("real", "link"), [("AGENTS.md", "CLAUDE.md"), ("CLAUDE.md", "AGENTS.md")]
+)
+def test_a_linked_claude_md_keeps_the_rules(
+    tmp_path: Path, kind: str, real: str, link: str
+) -> None:
+    root = _project(tmp_path)
+    (root / real).write_text(RULES, encoding="utf-8")
+    _link(root / real, root / link, kind)
+    first = _run(root, "--apply")
+    assert first.returncode == 0, first.stderr
+    assert "keep CLAUDE.md (the same file as AGENTS.md)" in first.stdout
+    text = (root / "AGENTS.md").read_text(encoding="utf-8")
+    assert text.startswith(RULES)
+    assert any("Done command" in line for line in _block(text))
+    assert "@AGENTS.md" not in text
+    assert os.path.samefile(root / "AGENTS.md", root / "CLAUDE.md")
+    after = _tree(root)
+    second = _run(root, "--apply")
+    assert second.stdout.rstrip().endswith("tt-scaffold: nothing to change")
+    assert _tree(root) == after
+
+
+def test_a_link_to_a_missing_agents_md_is_not_written_through(tmp_path: Path) -> None:
+    root = _project(tmp_path)
+    _link(root / "AGENTS.md", root / "CLAUDE.md", "symbolic")
+    result = _run(root, "--apply")
+    assert result.returncode == 0, result.stderr
+    assert "keep CLAUDE.md (a link)" in result.stdout
+    text = (root / "AGENTS.md").read_text(encoding="utf-8")
+    assert any("Done command" in line for line in _block(text))
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["@AGENTS.md\n", "# Mine\r\n\r\nSee @./AGENTS.md for the rules.\r\n"],
+)
+def test_an_importing_claude_md_is_left_alone(tmp_path: Path, text: str) -> None:
+    root = _project(tmp_path)
+    (root / "CLAUDE.md").write_bytes(text.encode())
+    for _ in range(2):
+        result = _run(root, "--apply")
+        assert "keep CLAUDE.md (it already imports AGENTS.md)" in result.stdout
+        assert (root / "CLAUDE.md").read_bytes() == text.encode()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Read AGENTS.md.\n",
+        "mail me@AGENTS.md\n",
+        "Write `@AGENTS.md` to import.\n",
+        "```\n@AGENTS.md\n```\n",
+        "@docs/AGENTS.md\n",
+    ],
+)
+def test_a_mention_is_not_an_import(tmp_path: Path, text: str) -> None:
+    root = _project(tmp_path)
+    (root / "CLAUDE.md").write_text(text, encoding="utf-8")
+    assert _run(root, "--apply").returncode == 0
+    after = (root / "CLAUDE.md").read_text(encoding="utf-8")
+    assert after.startswith(text)
+    assert "@AGENTS.md" in _block(after)
+
+
+@pytest.mark.parametrize("doc", [SCAFFOLD / "AGENTS.block.md", REPO / "AGENTS.md"])
+def test_agents_are_not_told_to_start_what_only_the_user_can(doc: Path) -> None:
+    """AF7: with `disable-model-invocation` the host hides the skill from the
+    agent, so an order to start it sends the agent looking for nothing."""
+    router = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    assert "\ndisable-model-invocation: true\n" in router, "flag gone: drop this test"
+    lines = [
+        line
+        for line in doc.read_text(encoding="utf-8").splitlines()
+        if line.startswith("- ") and "`/tientien-mode" in line
+    ]
+    assert len(lines) == 1 and "user" in lines[0]
+    order = re.compile(
+        r"^- (start|use|run|invoke|load|open)\b.*tientien-mode", re.IGNORECASE
+    )
+    text = doc.read_text(encoding="utf-8")
+    assert not [line for line in text.splitlines() if order.match(line)]

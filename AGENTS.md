@@ -6,7 +6,8 @@
 - Plans: `docs/plans/active`. Decisions: `docs/decisions`.
 - Commits only on a feature branch, one logical step each.
 - Never read `.env*` or credentials.
-- Start any task with the `tientien-mode` skill and a plain-language task.
+- The user starts the working mode by typing `/tientien-mode <task>`; agents
+  cannot start it: without it, follow the lines above.
 <!-- TIENTIEN:END -->
 
 ## This repo
@@ -22,9 +23,9 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   `skills/tientien-mode/references/work-types.md` for the W1–W8 and
   S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
-- Execution state: `docs/plans/active/` (now: the roadmap's next step;
+- Execution state: `docs/plans/active/` (now: `audit-fixes.md`, then the roadmap;
   catalog-v2 and core-text-fixes wait for eval numbers; known defects:
-  none open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
+  D19 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
   and the installed skill differ, this repo's files are the ones to edit.
