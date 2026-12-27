@@ -18,6 +18,25 @@
 
 EVENT=$(cat)
 
+# False when no word the halt guard looks for is in the event, so most shell
+# commands end here, before any other process starts. Quotes, backslashes
+# and backticks go first (`git pu""sh` is a push): the split removes them
+# without a process. A line join or a carriage return, which the guard also
+# reads through, always counts as a hit.
+may_halt() {
+  case $EVENT in *'\\\n'* | *'`\n'* | *'\r'*) return 0 ;; esac
+  set -f
+  IFS='\"'"'"'`'
+  set -- $EVENT
+  IFS=
+  words="$*"
+  unset IFS
+  set +f
+  case $words in *push* | *tag* | *merge* | *create*) return 0 ;; esac
+  return 1
+}
+if [ "${1:-}" = halt-guard ]; then may_halt || exit 0; fi
+
 # First string value of "key" in the event JSON. Default: `\\` becomes `/`
 # (paths). With a second argument `text`: `\n` is a new line, `\t` a space.
 event_field() {
@@ -361,8 +380,12 @@ context_budget() {
 # of the event the way a shell does: quoted text and heredoc bodies are
 # arguments, not commands, so a commit message that names a push stays
 # silent; `sh -c '...'`, `bash -c`, `eval`, PowerShell `-Command`, `$(...)`
-# and backticks are read as commands. `merge` comes last: the caller asks
-# for it only on the default branch.
+# and backticks are read as commands. Shell keywords (`then`, `do`), wrapper
+# commands with their options (`timeout -k 5 60`) and comments are skipped, and
+# lines ending in a backslash (PowerShell: a backtick) are joined. `merge`
+# comes last: the caller asks for it only on the default branch.
+# Not seen: aliases, scripts, text piped or passed to a shell (`echo ... | sh`,
+# `iex`, `ssh`, `find -exec`) and connector (MCP) tools.
 halt_kind() {
   printf '%s' "$EVENT" | awk -v q="'" '
     # End of the substitution starting at i ($( or a backtick); its text in SUBST.
@@ -384,15 +407,38 @@ halt_kind() {
       return k
     }
 
+    # The program a word names: no folder, no .exe, lower case.
+    function program(w) {
+      sub(/.*[\/\\]/, "", w)
+      sub(/\.exe$/, "", w)
+      return tolower(w)
+    }
+
+    # Words an option of a wrapper takes: 2 when its value is the next word.
+    # `letters`: the short options with a value (`-n 5`; `-n5` holds it).
+    function width(opt, letters,   k) {
+      if (opt ~ /^--/) return (opt ~ /^--(signal|kill-after|adjustment|unset|chdir|user|group|max-args|max-procs|max-lines|max-chars|arg-file|delimiter|input|output|error|format)$/) ? 2 : 1
+      for (k = 2; k <= length(opt); k++)
+        if (index(letters, substr(opt, k, 1))) return (k == length(opt)) ? 2 : 1
+      return 1
+    }
+
     # One simple command, its words in t[1..nt].
     function check(t, nt, depth,   j, w, a, sc, listing, stop, w1, w2, script) {
       j = 1
-      while (j <= nt && (t[j] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[j] ~ /^(sudo|command|exec|env|nohup|time|!)$/)) j++
+      while (j <= nt) {
+        if (t[j] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[j] ~ /^(!|if|then|elif|else|while|until|do)$/) { j++; continue }
+        w = program(t[j])
+        if (!(w in WRAP)) break
+        j++
+        while (j <= nt && t[j] ~ /^-/) {
+          if (t[j] == "--") { j++; break }
+          if (w == "command" && t[j] ~ /^-p?[vV]/) return "" # only looks it up
+          j += width(t[j], WRAP[w])
+        }
+        if (w == "timeout") j++ # the duration
+      }
       if (j > nt) return ""
-      w = t[j]
-      sub(/.*[\/\\]/, "", w)
-      sub(/\.exe$/, "", w)
-      w = tolower(w)
       if (w ~ /^(sh|bash|zsh|dash|ksh|pwsh|powershell)$/) {
         for (a = j + 1; a < nt; a++)
           if (t[a] ~ /^-[a-z]*c[a-z]*$/ || tolower(t[a]) == "-command") return scan(t[a + 1], depth + 1)
@@ -405,7 +451,7 @@ halt_kind() {
       }
       if (w == "git") {
         j++
-        while (j <= nt && t[j] ~ /^-/) j += (t[j] == "-C" || t[j] == "-c") ? 2 : 1
+        while (j <= nt && t[j] ~ /^-/) j += (t[j] ~ /^(-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--attr-source)$/) ? 2 : 1
         sc = t[j]
         if (sc == "push") return "push"
         if (sc == "tag" && j < nt) {
@@ -435,6 +481,13 @@ halt_kind() {
       return ""
     }
 
+    # True when the character at i joins this line to the next.
+    function joins(cmd, i,   c) {
+      if (substr(cmd, i + 1, 1) != "\n") return 0
+      c = substr(cmd, i, 1)
+      return c == "\\" || (c == "`" && powershell)
+    }
+
     # Split cmd into simple commands (words joined by \034, commands by
     # \035), read substitutions and wrapped scripts as it goes, then check
     # each command.
@@ -451,6 +504,7 @@ halt_kind() {
         }
         if (inq == "\"") {
           if (c == "\"") { inq = ""; i++; continue }
+          if (joins(cmd, i)) { i += 2; continue }
           if (c == "\\") { tok = tok substr(cmd, i + 1, 1); i += 2; continue }
           if ((c == "$" && substr(cmd, i + 1, 1) == "(") || c == "`") {
             i = subst_end(cmd, i) + 1
@@ -463,6 +517,12 @@ halt_kind() {
           continue
         }
         if (c == q || c == "\"") { inq = c; has = 1; i++; continue }
+        if (joins(cmd, i)) { i += 2; continue }
+        if (c == "#" && !has) { # a comment, to the end of the line
+          while (i <= n && substr(cmd, i, 1) != "\n") i++
+          continue
+        }
+        if (c == "$" && substr(cmd, i + 1, 1) == "{") { tok = tok "${"; has = 1; i += 2; continue }
         if (c == "\\") { tok = tok substr(cmd, i + 1, 1); has = 1; i += 2; continue }
         if ((c == "$" && substr(cmd, i + 1, 1) == "(") || c == "`") {
           i = subst_end(cmd, i) + 1
@@ -522,8 +582,19 @@ halt_kind() {
       return ""
     }
 
+    BEGIN {
+      # Commands that run the command after them, with their options that
+      # take a value.
+      WRAP["sudo"] = "ugpChUrtDRT"; WRAP["env"] = "uC"; WRAP["timeout"] = "ks"
+      WRAP["nice"] = "n"; WRAP["ionice"] = "cnpPu"; WRAP["stdbuf"] = "ioe"
+      WRAP["time"] = "fo"; WRAP["exec"] = "a"; WRAP["xargs"] = "ILnPsdaEJRS"
+      WRAP["caffeinate"] = "tw"; WRAP["doas"] = "uC"; WRAP["nohup"] = ""
+      WRAP["setsid"] = ""; WRAP["command"] = ""; WRAP["builtin"] = ""
+      WRAP["winpty"] = ""
+    }
     { text = text $0 "\n" }
     END {
+      powershell = (text ~ /"tool_name"[ \t]*:[ \t]*"PowerShell"/)
       if (!match(text, /"command"[ \t]*:[ \t]*"/)) exit
       rest = substr(text, RSTART + RLENGTH)
       cmd = ""

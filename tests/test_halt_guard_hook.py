@@ -205,6 +205,123 @@ def test_merge_without_a_known_default_is_silent(
     assert _guard(run_hook, root, "git merge feat/x") == ""
 
 
+# AF3: ordinary shapes of the listed commands. Each shape hides the command
+# behind a shell keyword, a wrapper with its options, a comment or a line join.
+@pytest.mark.parametrize(
+    "command",
+    [
+        "if true; then git push; fi",
+        "if git push; then echo ok; fi",
+        "if a; then b; elif git push; then c; else git push; fi",
+        "for r in a b; do git push $r; done",
+        "while git push; do sleep 1; done",
+        "until git push\ndo sleep 1\ndone",
+        "timeout 60 git push",
+        "timeout -k 5 -s KILL 60s git push",
+        "timeout --signal=KILL --kill-after 5 60 git push",
+        "nice -n 5 git push",
+        "time -p git push",
+        "stdbuf -oL git push",
+        "setsid git push",
+        "sudo -E git push",
+        "sudo -nu me git push",
+        "env -i -u FOO A=1 git push",
+        "builtin command -p git push",
+        "timeout 60 env A=1 nice git push",
+        "timeout 60 sh -c 'git push'",
+        "echo origin | xargs git push",
+        "xargs -0 -n 1 -P4 -I {} git push {}",
+        "git --git-dir .git --work-tree . push",
+        "git --namespace x --config-env a=b push",
+        "git \\\n  push origin x",
+        "git pu\\\nsh",
+        'git "pu\\\nsh"',
+        "# don't forget\ngit push",
+        "git status # it's fine\ngit push",
+        "ls;# it's\ngit push",
+        "echo ${#list}; git push",  # `#` inside a word starts no comment
+        "echo a#b $#; git push",
+        "echo ''#'x'; git push",
+        "cat <<EOF # it's a note\nbody\nEOF\ngit push",
+    ],
+)
+def test_ordinary_shapes_are_asked(
+    tmp_path: Path, run_hook: RunHook, command: str
+) -> None:
+    assert _asked(_guard(run_hook, _project(tmp_path), command)) == "push"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "timeout 60 git status",
+        "timeout push git status",
+        "for push in a; do git add $push; done",
+        "if grep -q 'git push' f; then echo git push; fi",
+        "xargs grep 'git push'",
+        "xargs -I push git add push",
+        "sudo -u push ls",
+        "env -u git push",  # runs `push`, not git
+        "command -v git push",
+        "git --git-dir push status",
+        "git --namespace push log",
+        "ls # git push",
+        "# git push",
+        "git status # then: git push; gh pr create",
+        "echo then git push",
+        "echo do \\\n git push",
+        'git commit -m "it\'s # git push"',
+        "git commit -m 'one\n# git push\ntwo'",
+        "git commit -q -F - <<'EOF'\nif true; then git push; fi\n# it's\nEOF",
+        "timeout",
+        "env",
+        "sudo -u",
+        "git --git-dir",
+    ],
+)
+def test_ordinary_shapes_of_other_commands_are_silent(
+    tmp_path: Path, run_hook: RunHook, command: str
+) -> None:
+    assert _guard(run_hook, _project(tmp_path), command) == ""
+
+
+def test_powershell_line_join(tmp_path: Path, run_hook: RunHook) -> None:
+    root = _project(tmp_path)
+    assert _asked(_guard(run_hook, root, "git `\n  push", "PowerShell")) == "push"
+    assert _guard(run_hook, root, "echo git `\n  push", "PowerShell") == ""
+
+
+GUARDED = {
+    "git push": "push",
+    "git tag v1": "tag",
+    "gh pr create": "pr create",
+    "gh pr merge 6": "pr merge",
+    "gh release create v1": "release create",
+}
+
+
+@pytest.mark.parametrize("split", ['""', "''", "\\", "\\\n", "\r"])
+@pytest.mark.parametrize("command", GUARDED)
+def test_the_early_exit_reads_through_quotes_and_joins(
+    tmp_path: Path, run_hook: RunHook, command: str, split: str
+) -> None:
+    """The guard leaves early when no guarded word is in the event. A word
+    split by quotes, a backslash or a line join is still that word."""
+    root = _project(tmp_path)
+    words = command.split(" ")
+    for at, word in enumerate(words):
+        if word.isalpha():
+            cut = [*words[:at], word[:1] + split + word[1:], *words[at + 1 :]]
+            got = _guard(run_hook, root, " ".join(cut))
+            assert _asked(got) == GUARDED[command], cut
+
+
+def test_the_early_exit_covers_a_split_merge(tmp_path: Path, run_hook: RunHook) -> None:
+    root = _repo(tmp_path, "trunk")
+    for command in ('git me""rge x', "git m\\erge x", "git mer\\\nge x"):
+        assert _asked(_guard(run_hook, root, command)) == "merge into trunk"
+
+
 @pytest.mark.parametrize("stdin", ["", "not json", '{"tool_input": 5}'])
 def test_bad_input_never_blocks(
     tmp_path: Path,
