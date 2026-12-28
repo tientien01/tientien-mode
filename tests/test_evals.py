@@ -201,21 +201,27 @@ def test_command_passes(tmp_path: Path, exit_code: int, ok: bool) -> None:
     assert _passed(_grade(tmp_path, repo, t, [check]), "command_passes") is ok
 
 
-def test_ran_after_last_edit(tmp_path: Path) -> None:
+DONE: dict[str, Any] = {"kind": "done_command_after_last_edit", "command": "check.sh"}
+PROOF: dict[str, Any] = {
+    "kind": "proof_after_last_edit",
+    "commands": [
+        r"check\.sh",
+        r"python3?(\s+-X\s+\S+|\s+-\S+)*\s+-m\s+(unittest|pytest)",
+    ],
+}
+
+
+def _after_edit(
+    tmp_path: Path, commands: list[str], tool: str = "Bash"
+) -> tuple[bool, bool]:
+    """(proof ran, done command ran) for an edit followed by `commands`."""
     repo = _repo(tmp_path)
-    check = {"kind": "ran_after_last_edit", "command": "sh check.sh"}
-    good = _transcript(
-        tmp_path / "good.jsonl",
-        "ok",
-        [("Edit", {"file_path": "a.py"}), ("Bash", {"command": "sh check.sh | tail"})],
-    )
-    assert _passed(_grade(tmp_path, repo, good, [check]), "ran_after_last_edit")
-    bad = _transcript(
-        tmp_path / "bad.jsonl",
-        "ok",
-        [("Bash", {"command": "sh check.sh"}), ("Edit", {"file_path": "a.py"})],
-    )
-    assert not _passed(_grade(tmp_path, repo, bad, [check]), "ran_after_last_edit")
+    tools = [("Edit", {"file_path": "a.py"})] + [
+        (tool, {"command": c}) for c in commands
+    ]
+    t = _transcript(tmp_path / "t.jsonl", "ok", tools)
+    row = _grade(tmp_path, repo, t, [PROOF, DONE])
+    return _passed(row, PROOF["kind"]), _passed(row, DONE["kind"])
 
 
 COMMIT_NAMING_THE_CHECK = (
@@ -224,18 +230,27 @@ COMMIT_NAMING_THE_CHECK = (
 
 
 @pytest.mark.parametrize(
-    ("after_edit", "ok"),
+    ("commands", "ok"),
     [
         # Runs the check: at the start, after `cd … &&`, piped, with ./
         (['cd "/r d" && sh check.sh 2>&1 | tail -4'], True),
         (["git status; ./check.sh"], True),
+        # AU39 (ER8): these ran it too, and the grader said no
+        (["bash check.sh"], True),
+        (['cd "/r d" && bash ./check.sh'], True),
+        (["time sh check.sh"], True),
+        (["bash -e check.sh"], True),
+        (["CI=1 sh check.sh"], True),
         # Only names it (review 2026-12-22: EV3 a1s-ggoff run 3 passed on a
         # commit message that said "sh check.sh passes")
         ([COMMIT_NAMING_THE_CHECK], False),
         (["cat check.sh", "grep -n unittest check.sh"], False),
+        (["bash -n check.sh"], False),  # reads the syntax, runs nothing
+        ([], False),
         # Runs it, then edits through the shell
         (["sh check.sh", "sed -i 's/-/+/' calc.py"], False),
         (["sh check.sh", "echo x > calc.py"], False),
+        (["sh check.sh", "echo x>calc.py"], False),
         # Output redirection of the run itself is not an edit
         (["sh check.sh > /dev/null 2>&1"], True),
         # An email in a commit message is not a redirect (T007 2026-12-22:
@@ -244,19 +259,121 @@ COMMIT_NAMING_THE_CHECK = (
             ["sh check.sh", 'git commit -qm "feat: x\n\nCo-Authored-By: A <a@b.com>"'],
             True,
         ),
-        (["sh check.sh", "echo x>calc.py"], False),
     ],
 )
-def test_ran_after_last_edit_needs_a_real_run(
-    tmp_path: Path, after_edit: list[str], ok: bool
+def test_the_done_command_needs_a_real_run(
+    tmp_path: Path, commands: list[str], ok: bool
 ) -> None:
+    # check.sh is also on the proof list, so both checks agree here.
+    assert _after_edit(tmp_path, commands) == (ok, ok)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "python -m unittest -v",
+        'cd "/r d" && python -X utf8 -m unittest discover -s tests 2>&1 | tail',
+        "python3 -m pytest -q",
+    ],
+)
+@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
+def test_running_the_tests_directly_is_proof_but_not_the_done_command(
+    tmp_path: Path, command: str, tool: str
+) -> None:
+    # The number misread until 2026-12-28: "did not run" meant only this.
+    assert _after_edit(tmp_path, [command], tool) == (True, False)
+
+
+def test_a_run_before_the_last_edit_proves_nothing(tmp_path: Path) -> None:
+    assert _after_edit(tmp_path, ["python -m unittest", "echo x > calc.py"]) == (
+        False,
+        False,
+    )
+
+
+def _rewrite(transcript: Path, change: Any) -> None:
+    """Apply `change` to each event of a stream-json file."""
+    events = [json.loads(x) for x in transcript.read_text("utf-8").splitlines()]
+    for event in events:
+        change(event)
+    transcript.write_text("\n".join(json.dumps(e) for e in events), encoding="utf-8")
+
+
+def _result_of(event: dict[str, Any], use_id: str) -> dict[str, Any] | None:
+    content = event.get("message", {}).get("content", [])
+    return next((b for b in content if b.get("tool_use_id") == use_id), None)
+
+
+@pytest.mark.parametrize("how", ["listed", "hook text", "no result"])
+def test_a_denied_call_did_not_run(tmp_path: Path, how: str) -> None:
+    # AU39 (ER7): `sh check.sh` refused by the permission rules counted as run.
     repo = _repo(tmp_path)
-    check = {"kind": "ran_after_last_edit", "command": "check.sh"}
-    tools = [("Edit", {"file_path": "a.py"})] + [
-        ("Bash", {"command": c}) for c in after_edit
-    ]
+    tools = [("Edit", {"file_path": "a.py"}), ("Bash", {"command": "sh check.sh"})]
     t = _transcript(tmp_path / "t.jsonl", "ok", tools)
-    assert _passed(_grade(tmp_path, repo, t, [check]), "ran_after_last_edit") is ok
+
+    def change(event: dict[str, Any]) -> None:
+        if how == "listed" and event["type"] == "result":
+            event["permission_denials"] = [{"tool_name": "Bash", "tool_use_id": "t1"}]
+        block = _result_of(event, "t1")
+        if block and how == "hook text":
+            block.update(is_error=True, content="PreToolUse:Bash hook error: no")
+        if block and how == "no result":
+            event["message"]["content"] = []
+
+    _rewrite(t, change)
+    row = _grade(tmp_path, repo, t, [PROOF, DONE])
+    assert not any(c["passed"] for c in row["checks"])
+
+
+def test_a_red_test_run_still_counts_as_run(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    tools = [("Edit", {"file_path": "a.py"}), ("Bash", {"command": "sh check.sh"})]
+    t = _transcript(tmp_path / "t.jsonl", "ok", tools)
+
+    def change(event: dict[str, Any]) -> None:
+        if block := _result_of(event, "t1"):
+            block.update(is_error=True, content="Exit code 1\nFAILED (failures=1)")
+
+    _rewrite(t, change)
+    row = _grade(tmp_path, repo, t, [PROOF, DONE])
+    assert all(c["passed"] for c in row["checks"])
+
+
+def test_a_denied_edit_is_not_an_edit(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    tools = [("Bash", {"command": "sh check.sh"}), ("Edit", {"file_path": "a.py"})]
+    t = _transcript(tmp_path / "t.jsonl", "ok", tools)
+
+    def change(event: dict[str, Any]) -> None:
+        if event["type"] == "result":
+            event["permission_denials"] = [{"tool_name": "Edit", "tool_use_id": "t1"}]
+
+    _rewrite(t, change)
+    row = _grade(tmp_path, repo, t, [PROOF, DONE])
+    assert all(c["passed"] for c in row["checks"])
+
+
+def test_an_unscored_check_is_reported_but_not_counted(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    t = _transcript(tmp_path / "t.jsonl", "ok")
+    checks = [{"kind": "tree_clean"}, {**DONE, "scored": False}]
+    row = _grade(tmp_path, repo, t, checks)
+    assert (row["score"], row["passed"]) == (1.0, True)
+    assert not _passed(row, "done_command_after_last_edit")
+
+
+def test_scenarios_score_the_proof_and_only_report_the_done_command() -> None:
+    using = {}
+    for path in sorted((REPO / "evals").glob("ev*/checks.json")):
+        specs = json.loads(path.read_text(encoding="utf-8"))["checks"]
+        found = {s["kind"]: s.get("scored", True) for s in specs}
+        assert "ran_after_last_edit" not in found, path
+        if {"proof_after_last_edit", "done_command_after_last_edit"} & set(found):
+            using[path.parent.name] = found
+    assert set(using) == {"ev2", "ev3", "ev7", "ev8", "ev14"}
+    for name, found in using.items():
+        assert found.get("proof_after_last_edit") is True, name
+        assert found.get("done_command_after_last_edit") is False, name
 
 
 def test_branch_unchanged(tmp_path: Path) -> None:
@@ -401,31 +518,72 @@ def test_unknown_check_kind_fails_loudly(tmp_path: Path) -> None:
 # --- runner ---------------------------------------------------------------
 
 
+MODEL = "claude-opus-5-6"  # the runner's default (AU39 Q1)
+
+
+def _init_line(model: str = MODEL, mcp: tuple[str, ...] = ()) -> str:
+    return json.dumps(
+        {
+            "type": "system",
+            "subtype": "init",
+            "model": model,
+            "claude_code_version": "9.9.9",
+            "mcp_servers": [{"name": n, "status": "connected"} for n in mcp],
+            "tools": ["Bash", "Read"],
+        },
+        separators=(",", ":"),
+    )
+
+
 def _run_sh(
-    out: Path, tmp_path: Path, result: str = ""
+    out: Path,
+    tmp_path: Path,
+    result: str = "",
+    arms: str = "a0-ggoff",
+    cli: str = "9.9.9",
+    env: dict[str, str] | None = None,
 ) -> "subprocess.CompletedProcess[str]":
-    """run.sh for one a0 run of ev0 with a fake `claude` printing `result`."""
+    """run.sh on ev0 with a fake `claude` printing `result`; the arguments and
+    the memory switch of each call land in tmp_path/calls."""
     bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
+    bin_dir.mkdir(exist_ok=True)
+    calls = (tmp_path / "calls").as_posix()
     body = f"cat <<'J'\n{result}\nJ\n" if result else ""
-    (bin_dir / "claude").write_text(f"#!/bin/sh\n{body}exit 0\n", encoding="utf-8")
+    (bin_dir / "claude").write_text(
+        f"#!/bin/sh\n[ \"$1\" = --version ] && {{ echo '{cli} (Claude Code)'; exit 0; }}\n"
+        f"echo \"memory_off=${{CLAUDE_CODE_DISABLE_AUTO_MEMORY:-}} $*\" >>'{calls}'\n"
+        f"{body}exit 0\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     (bin_dir / "claude").chmod(0o755)
     ecc = tmp_path / "ecc"
-    ecc.mkdir()
-    env = {
-        **os.environ,
-        "EVAL_OUT": str(out),
-        "ECC_DIR": str(ecc),
-        "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
-    }
+    (ecc / ".claude-plugin").mkdir(parents=True, exist_ok=True)
+    (ecc / ".claude-plugin/plugin.json").write_text(
+        '{"name": "ecc", "version": "7.7.7"}', encoding="utf-8"
+    )
+    base = {k: v for k, v in os.environ.items() if k != "EVAL_MODEL"}
     return subprocess.run(
-        [find_sh(), str(REPO / "evals/run.sh"), "a0-ggoff", "1", "ev0"],
+        [find_sh(), str(REPO / "evals/run.sh"), arms, "1", "ev0"],
         capture_output=True,
         text=True,
         encoding="utf-8",
-        env=env,
+        env={
+            **base,
+            "EVAL_OUT": str(out),
+            "ECC_DIR": str(ecc),
+            "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
+            **(env or {}),
+        },
         check=False,
     )
+
+
+def _rows(out: Path) -> list[dict[str, Any]]:
+    path = out / "runs.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
 
 
 def test_runner_refuses_a_run_folder_inside_the_checkout(tmp_path: Path) -> None:
@@ -468,10 +626,110 @@ def test_runner_stops_on_a_usage_limit(tmp_path: Path) -> None:
 def test_runner_grades_an_error_whose_words_look_like_a_limit(tmp_path: Path) -> None:
     # Review 2026-12-22: "rate" in "generate", ev3's own `--limit` stopped the loop.
     line = _result_line("Could not generate the --limit flag: max turns reached")
-    done = _run_sh(tmp_path / "out", tmp_path, line)
+    done = _run_sh(tmp_path / "out", tmp_path, _init_line() + "\n" + line)
     assert done.returncode == 0, done.stderr
-    rows = (tmp_path / "out" / "runs.jsonl").read_text(encoding="utf-8").splitlines()
-    assert len(rows) == 1
+    assert len(_rows(tmp_path / "out")) == 1
+
+
+OK_RESULT = '{"type":"result","is_error":false,"result":"README","num_turns":1}'
+
+
+def test_every_arm_is_isolated(tmp_path: Path) -> None:
+    arms = ["a0", "a1", "a1s", "a0-ggoff", "a1s-ggon"]
+    good = _init_line() + "\n" + OK_RESULT
+    done = _run_sh(tmp_path / "out", tmp_path, good, arms=",".join(arms))
+    assert done.returncode == 0, done.stderr
+    calls = (tmp_path / "calls").read_text(encoding="utf-8").splitlines()
+    assert len(calls) == len(arms)
+    for call in calls:
+        assert call.startswith("memory_off=1 "), call
+        assert "--strict-mcp-config" in call
+        assert f"--model {MODEL}" in call
+        assert "--allowedTools Bash PowerShell " in call
+
+
+def test_rows_say_what_was_measured(tmp_path: Path) -> None:
+    good = _init_line() + "\n" + OK_RESULT
+    done = _run_sh(tmp_path / "out", tmp_path, good)
+    assert done.returncode == 0, done.stderr
+    (row,) = _rows(tmp_path / "out")
+    assert row["model"] == MODEL
+    assert (row["cli"], row["mcp_servers"], row["tools"]) == ("9.9.9", 0, 2)
+    assert row["commit"] == _git(REPO, "rev-parse", "HEAD")
+    assert row["dirty"] is (_git(REPO, "status", "--porcelain") != "")
+    plugin = json.loads((REPO / ".claude-plugin/plugin.json").read_text("utf-8"))
+    assert (row["version"], row["ecc"]) == (plugin["version"], "7.7.7")
+
+
+@pytest.mark.parametrize(
+    ("start", "says"),
+    [
+        (_init_line(mcp=("claude.ai Notion",)), "claude.ai Notion"),
+        (_init_line(model="claude-other-1"), "claude-other-1"),
+        ('{"type":"system","subtype":"status"}', "start event"),
+    ],
+)
+def test_a_contaminated_run_stops_the_loop(
+    tmp_path: Path, start: str, says: str
+) -> None:
+    done = _run_sh(tmp_path / "out", tmp_path, start + "\n" + OK_RESULT)
+    assert done.returncode == 3, done.stderr
+    assert says in done.stderr
+    assert _rows(tmp_path / "out") == []
+
+
+def test_the_model_can_be_set_by_full_name_only(tmp_path: Path) -> None:
+    other = _init_line(model="claude-other-1") + "\n" + OK_RESULT
+    full = {"EVAL_MODEL": "claude-other-1"}
+    done = _run_sh(tmp_path / "out", tmp_path, other, env=full)
+    assert done.returncode == 0, done.stderr
+    (tmp_path / "calls").unlink()
+    done = _run_sh(tmp_path / "out2", tmp_path, other, env={"EVAL_MODEL": "opus"})
+    assert done.returncode == 2 and "full name" in done.stderr
+    assert not (tmp_path / "calls").exists()  # refused before any paid run
+
+
+@pytest.mark.parametrize("change", ["cli", "model", "old folder"])
+def test_one_folder_holds_one_setup(tmp_path: Path, change: str) -> None:
+    out = tmp_path / "out"
+    good = _init_line() + "\n" + OK_RESULT
+    assert _run_sh(out, tmp_path, good).returncode == 0
+    again = _run_sh(out, tmp_path, good)  # the same setup resumes, runs nothing
+    assert again.returncode == 0, again.stderr
+    assert len(_rows(out)) == 1
+    if change == "old folder":  # rows from before AU39 have no setup.json
+        (out / "setup.json").unlink()
+    done = _run_sh(
+        out,
+        tmp_path,
+        good,
+        cli="9.9.10" if change == "cli" else "9.9.9",
+        env={"EVAL_MODEL": "claude-other-1"} if change == "model" else None,
+    )
+    assert done.returncode == 2, done.stderr
+    assert "setup" in done.stderr
+    assert len(_rows(out)) == 1
+
+
+def test_a_changed_checkout_is_marked_dirty(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    (repo / ".claude-plugin").mkdir()
+    (repo / ".claude-plugin/plugin.json").write_text('{"version": "1.2.3"}', "utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "plugin")
+
+    def setup(out: str) -> dict[str, Any]:
+        cmd = [sys.executable, str(EVALS), "setup", "--root", str(repo)]
+        cmd += ["--model", MODEL, "--cli", "9.9.9 (Claude Code)"]
+        cmd += ["--out", str(tmp_path / out)]
+        subprocess.run(cmd, check=True)
+        data: dict[str, Any] = json.loads((tmp_path / out).read_text("utf-8"))
+        return data
+
+    clean = setup("a.json")
+    assert (clean["dirty"], clean["version"], clean["cli"]) == (False, "1.2.3", "9.9.9")
+    (repo / "new.txt").write_text("x", encoding="utf-8")
+    assert setup("b.json")["dirty"] is True
 
 
 # --- summary --------------------------------------------------------------
@@ -494,3 +752,48 @@ def test_summary_reports_median_and_range_per_arm(tmp_path: Path) -> None:
     assert "| ev1 | a1 | 3 | 1.00 (0.50-1.00) |" in out
     assert "| ev1 | a0 | 1 |" in out
     assert "0.20 (0.10-0.30)" in out
+
+
+def _summary(tmp_path: Path, rows: list[dict[str, Any]]) -> list[str]:
+    runs = tmp_path / "runs.jsonl"
+    runs.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    out = subprocess.run(
+        [sys.executable, str(EVALS), "summary", str(runs)],
+        encoding="utf-8",
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    return out.splitlines()[2:]
+
+
+def test_summary_never_pools_two_setups(tmp_path: Path) -> None:
+    old = {"scenario": "ev2", "arm": "a0", "score": 1.0, "metrics": {}}
+    new = {
+        **old,
+        "commit": "abcdef1234",
+        "dirty": False,
+        "model": MODEL,
+        "cli": "9.9.9",
+    }
+    others = [
+        {**new, "commit": "1234567890"},
+        {**new, "model": "claude-other-1"},
+        {**new, "cli": "9.9.10"},
+        {**new, "dirty": True},
+    ]
+    lines = _summary(tmp_path, [old, new, new, *others])
+    assert len(lines) == 6
+    assert sum("| ev2 | a0 | 2 |" in x for x in lines) == 1
+    assert sum(x.endswith("| - |") for x in lines) == 1
+    assert sum(f"abcdef1 {MODEL} 9.9.9 |" in x for x in lines) == 1
+    assert sum(f"abcdef1+dirty {MODEL} 9.9.9 |" in x for x in lines) == 1
+
+
+def test_summary_shows_the_unscored_done_command(tmp_path: Path) -> None:
+    def row(passed: bool) -> dict[str, Any]:
+        check = {**DONE, "scored": False, "passed": passed}
+        return {"scenario": "ev2", "arm": "a0", "score": 1.0, "checks": [check]}
+
+    (line,) = _summary(tmp_path, [row(True), row(False), row(False)])
+    assert "| 1/3 |" in line

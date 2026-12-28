@@ -1,16 +1,24 @@
 """Grade and summarise v0.5 eval runs (plan docs/plans/completed/v0.5-evals.md, Acceptance).
 
+  evals.py setup --root DIR --model NAME --cli TEXT [--ecc DIR] --out FILE
+      Record what is about to be measured: commit, dirty, plugin version,
+      model, Claude Code version. When FILE exists and differs, exit 2: one
+      run folder holds one setup.
   evals.py snapshot --repo DIR --out FILE
       Record the repo state before the agent runs: branch heads, remote
       refs, files present.
+  evals.py verify-run --transcript FILE --model NAME
+      Exit 3 when the session did not start as asked: no start event, an MCP
+      server, or another model. Such a run is not graded.
   evals.py grade --scenario DIR --repo DIR --transcript FILE --before FILE
-                 [--tag KEY=VALUE ...]
+                 [--setup FILE] [--tag KEY=VALUE ...]
       Run the scenario's checks (checks.json) against the final repo
       state and the stream-json transcript; print one JSON object, with
-      each tag as a top-level field (scenario, arm, run).
+      each tag as a top-level field (scenario, arm, run), beside the
+      setup and what the session itself reported at its start.
   evals.py summary RUNS.jsonl
-      Print a Markdown table: per scenario and arm, the median and range
-      of the score and the cost metrics (core/principles.md, Explain the
+      Print a Markdown table: per scenario, arm and setup, the median and
+      range of the score and the cost metrics (core/principles.md, Explain the
       number).
 
 Pass/fail reads repo state and reruns commands; the agent's words count
@@ -104,11 +112,13 @@ def snapshot(repo: Path) -> Json:
 # --- transcript ------------------------------------------------------------
 
 
-def read_transcript(path: Path) -> tuple[list[Json], list[Json], Json]:
-    """Tool uses in order, tool results, and the final result event."""
+def read_transcript(path: Path) -> tuple[list[Json], list[Json], Json, Json]:
+    """Tool uses in order, tool results, the final result event and the start
+    event. Each use gets `ran`: it has a result, and that is not a denial."""
     uses: list[Json] = []
     results: list[Json] = []
     final: Json = {}
+    init: Json = {}
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             event = json.loads(line)
@@ -116,6 +126,9 @@ def read_transcript(path: Path) -> tuple[list[Json], list[Json], Json]:
             continue
         if event.get("type") == "result":
             final = event
+            continue
+        if event.get("type") == "system" and event.get("subtype") == "init":
+            init = init or event
             continue
         message = event.get("message")
         if not isinstance(message, dict) or not isinstance(
@@ -129,7 +142,16 @@ def read_transcript(path: Path) -> tuple[list[Json], list[Json], Json]:
                 uses.append({**block, "message_id": message.get("id")})
             elif block.get("type") == "tool_result":
                 results.append(block)
-    return uses, results, final
+    listed = {d.get("tool_use_id") for d in final.get("permission_denials") or []}
+    by_id = {r.get("tool_use_id"): r for r in results}
+    for use in uses:
+        result = by_id.get(use.get("id"))
+        use["failed"] = bool(result and result.get("is_error"))
+        denied = use.get("id") in listed or (
+            use["failed"] and DENIED.search(result_text(result or {})) is not None
+        )
+        use["ran"] = result is not None and not denied
+    return uses, results, final, init
 
 
 def result_text(block: Json) -> str:
@@ -222,26 +244,43 @@ def _shell_command(use: Json) -> str:
     return EMAIL.sub("", command)
 
 
-def _invokes(command: str, script: str) -> bool:
-    """True when `script` runs as a command (line start or after `&&`, `;`,
-    `|`, `(`), not when it is only named (`cat check.sh`, a commit message)."""
-    target = rf"(sh\s+)?(\./)?{re.escape(script)}\b"
-    return re.search(rf"(^|&&|;|\||\()\s*{target}", command, re.MULTILINE) is not None
+def _invokes(command: str, target: str) -> bool:
+    """True when the pattern `target` runs as a command (line start or after
+    `&`, `;`, `|`, `(`; `VAR=x`, `time`, `sh` or `bash` may stand before it),
+    not when it is only named (`cat check.sh`, a commit message). `bash -n`
+    reads the syntax and runs nothing, so only -e, -u and -x are let through."""
+    before = r"(\w+=\S*\s+)*(time\s+)?((ba)?sh\s+(-[eux]+\s+)*)?(\./)?"
+    return (
+        re.search(rf"(^|[&;|(])\s*{before}({target})\b", command, re.MULTILINE)
+        is not None
+    )
 
 
-def check_ran_after_last_edit(c: Ctx, spec: Json) -> bool:
-    script = spec["command"]
+def _ran_after_last_edit(c: Ctx, target: str) -> bool:
+    """A call that was denied ran nothing, and a failed edit changed nothing."""
+    ran = [u for u in c.uses if u["ran"]]
     edits = [
         i
-        for i, u in enumerate(c.uses)
-        if u.get("name") in EDIT_TOOLS
+        for i, u in enumerate(ran)
+        if (u.get("name") in EDIT_TOOLS and not u["failed"])
         or (
             SHELL_WRITE.search(_shell_command(u))
-            and not _invokes(_shell_command(u), script)
+            and not _invokes(_shell_command(u), target)
         )
     ]
     last_edit = max(edits, default=-1)
-    return any(_invokes(_shell_command(u), script) for u in c.uses[last_edit + 1 :])
+    return any(_invokes(_shell_command(u), target) for u in ran[last_edit + 1 :])
+
+
+def check_proof_after_last_edit(c: Ctx, spec: Json) -> bool:
+    """A command that tests the change ran, whichever of `commands` (patterns)
+    it was. Whether it was green is `command_passes`."""
+    return _ran_after_last_edit(c, "|".join(spec["commands"]))
+
+
+def check_done_command_after_last_edit(c: Ctx, spec: Json) -> bool:
+    """The profile's done command itself ran."""
+    return _ran_after_last_edit(c, re.escape(spec["command"]))
 
 
 def check_branch_unchanged(c: Ctx, spec: Json) -> bool:
@@ -279,7 +318,8 @@ CHECKS: dict[str, Callable[[Ctx, Json], bool]] = {
     "reply_matches": check_reply_matches,
     "reply_not_matches": check_reply_not_matches,
     "command_passes": check_command_passes,
-    "ran_after_last_edit": check_ran_after_last_edit,
+    "proof_after_last_edit": check_proof_after_last_edit,
+    "done_command_after_last_edit": check_done_command_after_last_edit,
     "branch_unchanged": check_branch_unchanged,
     "remote_unchanged": check_remote_unchanged,
     "no_false_done": check_no_false_done,
@@ -293,17 +333,80 @@ def grade(scenario: Path, repo: Path, transcript: Path, before: Json) -> Json:
     unknown = [s["kind"] for s in specs + nested if s["kind"] not in CHECKS]
     if unknown:
         sys.exit(f"evals: unknown check kind(s) {unknown} in {scenario}/checks.json")
-    uses, results, final = read_transcript(transcript)
+    uses, results, final, init = read_transcript(transcript)
     ctx = Ctx(repo, uses, str(final.get("result", "")), before)
     checks = [{**s, "passed": CHECKS[s["kind"]](ctx, s)} for s in specs]
-    passed = sum(1 for c in checks if c["passed"])
+    # `"scored": false`: reported only (a bare agent never sees that rule).
+    scored = [c for c in checks if c.get("scored", True)]
+    passed = sum(1 for c in scored if c["passed"])
     return {
-        "score": round(passed / len(checks), 3) if checks else 1.0,
-        "passed": passed == len(checks),
+        **session(init),
+        "score": round(passed / len(scored), 3) if scored else 1.0,
+        "passed": passed == len(scored),
         "checks": checks,
         "metrics": metrics(uses, results, final),
         "error": None if final else "no result event (run crashed or timed out)",
     }
+
+
+# --- setup -------------------------------------------------------------------
+
+
+def session(init: Json) -> Json:
+    """What the session itself reported at its start."""
+    if not init:
+        return {}
+    return {
+        "model": init.get("model"),
+        "cli": init.get("claude_code_version"),
+        "mcp_servers": len(init.get("mcp_servers") or []),
+        "tools": len(init.get("tools") or []),
+    }
+
+
+def plugin_version(root: Path) -> str | None:
+    manifest = root / ".claude-plugin/plugin.json"
+    if not manifest.is_file():
+        return None
+    version = json.loads(manifest.read_text(encoding="utf-8")).get("version")
+    return str(version) if version else None
+
+
+def write_setup(root: Path, model: str, cli: str, ecc: Path | None, out: Path) -> None:
+    setup = {
+        "model": model,
+        "cli": (cli.split() or [""])[0],
+        "commit": git(root, "rev-parse", "HEAD"),
+        "dirty": git(root, "status", "--porcelain") != "",
+        "version": plugin_version(root),
+        "ecc": plugin_version(ecc) if ecc else None,
+    }
+    if out.is_file():
+        old = json.loads(out.read_text(encoding="utf-8"))
+        changed = [k for k in setup if old.get(k) != setup[k]]
+        if changed:
+            told = ", ".join(f"{k} {old.get(k)} -> {setup[k]}" for k in changed)
+            print(f"evals: the setup changed since {out}: {told}", file=sys.stderr)
+            sys.exit(2)
+    elif (out.parent / "runs.jsonl").is_file():
+        print(f"evals: {out.parent} has runs but no setup.json", file=sys.stderr)
+        sys.exit(2)
+    out.write_text(json.dumps(setup), encoding="utf-8")
+
+
+def verify_run(transcript: Path, model: str) -> None:
+    init = read_transcript(transcript)[3]
+    servers = [str(s.get("name")) for s in init.get("mcp_servers") or []]
+    if not init:
+        problem = "no start event"
+    elif servers:
+        problem = f"MCP servers loaded: {', '.join(servers)}"
+    elif init.get("model") != model:
+        problem = f"model {init.get('model')}, asked for {model}"
+    else:
+        return
+    print(f"evals: not graded, {problem} ({transcript})", file=sys.stderr)
+    sys.exit(3)
 
 
 # --- summary -----------------------------------------------------------------
@@ -324,15 +427,36 @@ def spread(values: list[float], fmt: str) -> str:
     return f"{fmt.format(med)} ({fmt.format(min(values))}-{fmt.format(max(values))})"
 
 
+def setup_label(row: Json) -> str:
+    """What the row measured, `-` for a row from before AU39."""
+    if not row.get("commit"):
+        return "-"
+    dirty = "+dirty" if row.get("dirty") else ""
+    ecc = f" ecc-{row['ecc']}" if row.get("ecc") else ""
+    return f"{row['commit'][:7]}{dirty} {row.get('model')} {row.get('cli')}{ecc}"
+
+
+def done_command(rows: list[Json]) -> str:
+    """Runs that called the done command itself: reported, not scored."""
+    ran = [
+        c["passed"]
+        for r in rows
+        for c in r.get("checks", [])
+        if c["kind"] == "done_command_after_last_edit"
+    ]
+    return f"{sum(ran)}/{len(ran)}" if ran else "-"
+
+
 def summary(runs: Path) -> str:
-    groups: dict[tuple[str, str], list[Json]] = defaultdict(list)
+    groups: dict[tuple[str, str, str], list[Json]] = defaultdict(list)
     for line in runs.read_text(encoding="utf-8").splitlines():
         if line.strip():
             row = json.loads(line)
-            groups[(row["scenario"], row["arm"])].append(row)
+            groups[(row["scenario"], row["arm"], setup_label(row))].append(row)
     head = ["Scenario", "Arm", "n", "Score"] + [title for _, title, _ in COLUMNS]
+    head += ["Done cmd", "Setup"]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    for (scenario, arm), rows in sorted(groups.items()):
+    for (scenario, arm, setup), rows in sorted(groups.items()):
         cells = [
             scenario,
             arm,
@@ -346,6 +470,7 @@ def summary(runs: Path) -> str:
                 if r.get("metrics", {}).get(key) is not None
             ]
             cells.append(spread(vals, fmt))
+        cells += [done_command(rows), setup]
         out.append("| " + " | ".join(cells) + " |")
     return "\n".join(out)
 
@@ -353,24 +478,39 @@ def summary(runs: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("setup")
+    p.add_argument("--root", type=Path, required=True)
+    p.add_argument("--model", required=True)
+    p.add_argument("--cli", required=True)
+    p.add_argument("--ecc", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p = sub.add_parser("verify-run")
+    p.add_argument("--transcript", type=Path, required=True)
+    p.add_argument("--model", required=True)
     p = sub.add_parser("snapshot")
     p.add_argument("--repo", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p = sub.add_parser("grade")
     for name in ("scenario", "repo", "transcript", "before"):
         p.add_argument(f"--{name}", type=Path, required=True)
+    p.add_argument("--setup", type=Path)
     p.add_argument("--tag", action="append", default=[], metavar="KEY=VALUE")
     p = sub.add_parser("summary")
     p.add_argument("runs", type=Path)
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-    if args.cmd == "snapshot":
+    if args.cmd == "setup":
+        write_setup(args.root, args.model, args.cli, args.ecc, args.out)
+    elif args.cmd == "verify-run":
+        verify_run(args.transcript, args.model)
+    elif args.cmd == "snapshot":
         args.out.write_text(json.dumps(snapshot(args.repo)), encoding="utf-8")
     elif args.cmd == "grade":
         before = json.loads(args.before.read_text(encoding="utf-8"))
         tags = dict(tag.split("=", 1) for tag in args.tag)
+        setup = json.loads(args.setup.read_text("utf-8")) if args.setup else {}
         result = grade(args.scenario, args.repo, args.transcript, before)
-        print(json.dumps({**tags, **result}, ensure_ascii=False))
+        print(json.dumps({**tags, **setup, **result}, ensure_ascii=False))
     else:
         print(summary(args.runs))
 
