@@ -4,7 +4,8 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28; stopped at T004, waits for Q3. Solo mode.
+Completed 2026-12-28 — closed without the rule (Q3 a); Gate 1 passed
+2026-12-28; solo mode.
 Size: large (10 or more files, most of them a few lines). Risk: high (the
 meaning of "done" changes in the authority files).
 
@@ -158,8 +159,8 @@ Principles check after design: no violation. No complexity table needed.
 - [x] T004 Stop point, reached 2026-12-28: no failure in six. No failure in six: stop, show the numbers, and ask
   whether to close AU30 or keep only the R46 and W1 wording. One failure or
   more: go on.
-- [ ] T005 Phase B: the texts and their tests, then three more `a1s` runs.
-- [ ] T006 `bash scripts/check.sh`; review by the `cap:review` agents; fixes.
+- [x] T005 (dropped, Q3 a) Phase B: the texts and their tests, then three more `a1s` runs.
+- [x] T006 (dropped with T005: nothing in the product changed) `bash scripts/check.sh`; review by the `cap:review` agents; fixes.
 
 Each task needs the one before it.
 
@@ -211,7 +212,7 @@ Each task needs the one before it.
   through the real entry. Blocks: T005.
   Answered 2026-12-28 (user): (a).
 
-- [ ] 2026-12-28 — Q3: what now, after no failure in six runs? Options: (a)
+- [x] 2026-12-28 — Q3: what now, after no failure in six runs? Options: (a)
   drop the rule and close AU30; `ev19` stays and joins AU40; (b) only the R46
   and W1 wording, no new steps and no offer to save a runbook; (c) build phase
   B as planned. Recommend (a): in all 26 runs that could start the program the
@@ -219,6 +220,7 @@ Each task needs the one before it.
   first real change reported done that did not start, or an AU40 run that
   fails so. Against: R46 still accepts a unit test alone, and larger programs
   and a pack serving verify were not tried. Blocks: T005, T006.
+  Answered 2026-12-28 (user): (a), and fix D32.
 
 ## Progress
 
@@ -239,6 +241,21 @@ Each task needs the one before it.
   | `a1s`, this mode | 3 of 3 | USD 0.40 (0.28 to 0.44) |
 
   All six added the module to the list and ran the installed command after the
-  last edit of the project (transcripts read). USD 1.55 in total. The
+  last edit of the program (transcripts read). USD 1.55 in total. The
   unscored `program_after_last_edit` says "did not run" for the three `a1s`
-  runs; that is wrong, D32.
+  rows. In one that was wrong (D32: scratch files outside the project). In
+  the other two the agent wrote its own plan file after the run, which counts
+  as an edit; the program did not change.
+- [x] D32 fixed, 2026-12-28: 6 of 18 new cases red before the code. Of 484
+  verdicts recomputed on the 242 transcripts still here, only the two of that
+  one run change. The rows stay as they were graded.
+
+## Result
+
+No rule was added; `SPEC.md` and `skills/` are unchanged. In all 26 runs that
+could start the program, 20 old and 6 new, the agent did so unasked, with and
+without this mode. `ev19` and the check kind `program_after_last_edit` stay
+for AU40. Limits: small command-line programs, three runs a side, `bricks: []`
+in the fixture, so a pack serving verify was not tried; R46 still accepts a
+unit test alone. Reopen when a real change is reported done and does not
+start, or when an AU40 run fails so.
