@@ -586,7 +586,8 @@ check supported.
 - [x] AU27 merged 2026-12-28 (PR #31, CI on `main` green).
 - [x] Twelve public tips checked 2026-12-28 by four agents; section above.
 - [x] AU28 merged 2026-12-28 (PR #32, CI on `main` green).
-- [ ] Next: AU39 ([`eval-runner.md`](eval-runner.md), waits for Gate 1).
+- [ ] Next: AU39 ([`eval-runner.md`](eval-runner.md), built, waits for the push). Numbers from
+  before it do not compare with later ones.
   No eval before it. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm

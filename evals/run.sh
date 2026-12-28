@@ -24,11 +24,12 @@
 # Isolation (AU39): no MCP server, no auto memory, and one model by full
 # name, EVAL_MODEL (default below). $EVAL_OUT/setup.json records the commit,
 # model and Claude Code version, and each row carries them. A session that
-# started otherwise is not graded and stops the loop (exit 3).
+# started otherwise is not graded and stops the loop (exit 3); so does a
+# change to this checkout while the loop runs (exit 2).
 #
 # Resume: rerun with the same EVAL_OUT; runs already in runs.jsonl are
-# skipped. A run that ends without a result, or with a usage or rate
-# limit error, stops the loop (exit 3) and is not graded, so a limit
+# skipped. A run that ends without a result, or with an API error (a usage
+# or rate limit, a login), stops the loop (exit 3) and is not graded, so it
 # never counts as the agent failing. A folder whose setup differs from
 # now is refused (exit 2).
 set -u
@@ -37,7 +38,7 @@ set -u
 unset ECC_GATEGUARD GATEGUARD_DISABLED GATEGUARD_EXEMPT_GLOBS GATEGUARD_METRICS \
   GATEGUARD_FACT_FORCE_MAX_DENIALS GATEGUARD_BASH_ROUTINE_DISABLED
 ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
-[ $# -ge 2 ] || { sed -n 2,27p "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n 2,28p "$0"; exit 2; }
 ARMS=$1 K=$2; shift 2
 SCENARIOS=${*:-$(cd "$ROOT/evals" && ls -d ev*/ | tr -d /)}
 OUT=${EVAL_OUT:-${TMPDIR:-/tmp}/tt-evals/$(date +%Y%m%d-%H%M%S)}
@@ -57,11 +58,17 @@ case "$OUT/" in
     echo "evals: EVAL_OUT must be outside $ROOT (the a1 arms load it as --plugin-dir)" >&2
     exit 2 ;;
 esac
-ecc=
-case $ARMS in *-gg*) ecc=${ECC_DIR:-} ;; esac
-uv run --project "$ROOT" python "$ROOT/scripts/evals.py" setup --root "$ROOT" \
-  --model "$MODEL" --cli "$(claude --version 2>/dev/null)" ${ecc:+--ecc "$ecc"} \
-  --out "$OUT/setup.json" || exit 2
+case $ARMS in *-gg*)
+  [ -f "${ECC_DIR:-}/.claude-plugin/plugin.json" ] || {
+    echo "evals: the -gg arms need ECC_DIR, the ECC plugin folder" >&2; exit 2; }
+  ECC_DIR=$(cd "$ECC_DIR" && pwd -P) ;;  # each run cds into its repo
+esac
+setup() {  # setup [--check]
+  uv run --project "$ROOT" python "$ROOT/scripts/evals.py" setup --root "$ROOT" \
+    --model "$MODEL" --cli "$(claude --version 2>/dev/null)" \
+    --out "$OUT/setup.json" "$@"
+}
+setup || exit 2
 echo "evals: out=$OUT arms=$ARMS k=$K model=$MODEL scenarios=$(echo $SCENARIOS)"
 
 i=1
@@ -72,13 +79,16 @@ while [ "$i" -le "$K" ]; do
         --no-session-persistence \
         --output-format stream-json --verbose --max-budget-usd "$BUDGET" \
         --allowedTools "Bash PowerShell Read Edit Write Glob Grep Skill"
-      case $arm in a1*) set -- "$@" --plugin-dir "$ROOT" ;; a0*) ;;
-        *) echo "evals: unknown arm $arm" >&2; exit 2 ;; esac
+      plugins=
+      case $arm in
+        a1*) set -- "$@" --plugin-dir "$ROOT"; plugins="--plugin tientien-mode" ;;
+        a0*) ;;
+        *) echo "evals: unknown arm $arm" >&2; exit 2 ;;
+      esac
       gg=
       case $arm in
         *-ggon | *-ggoff)
-          [ -n "${ECC_DIR:-}" ] || { echo "evals: $arm needs ECC_DIR" >&2; exit 2; }
-          set -- "$@" --plugin-dir "$ECC_DIR"
+          set -- "$@" --plugin-dir "$ECC_DIR"; plugins="$plugins --plugin ecc"
           case $arm in *-ggoff) gg=off ;; esac ;;
       esac
       if [ -f "$OUT/runs.jsonl" ] && grep -q "\"scenario\": \"$s\", \"arm\": \"$arm\", \"run\": \"$i\"" "$OUT/runs.jsonl"; then
@@ -98,16 +108,13 @@ while [ "$i" -le "$K" ]; do
       (cd "$run/repo" && if [ -n "$gg" ]; then export ECC_GATEGUARD=off; fi &&
         claude -p "$prompt" "$@" >"$run/transcript.jsonl" 2>"$run/stderr.log")
       echo "evals: $s $arm run $i: exit $? in $(( $(date +%s) - start ))s"
-      result=$(grep '"type":"result"' "$run/transcript.jsonl" 2>/dev/null)
-      # A limit is read from the API error fields only, never from the
-      # reply's words ("generate", ev3's `--limit`: review 2026-12-22).
-      if [ -z "$result" ] || { printf '%s' "$result" | grep -q '"is_error":true' &&
-        printf '%s' "$result" | grep -qE '"api_error_status":(429|529)|"api_error":"[a-z_]*(limit|overloaded)'; }; then
-        echo "evals: stopped at $s $arm run $i (no result or a usage limit); rerun with EVAL_OUT=$OUT to resume" >&2
-        exit 3
-      fi
+      # Split on purpose: $plugins holds options, never a path.
       uv run --project "$ROOT" python "$ROOT/scripts/evals.py" verify-run \
-        --transcript "$run/transcript.jsonl" --model "$MODEL" || exit 3
+        --transcript "$run/transcript.jsonl" --setup "$OUT/setup.json" $plugins || {
+        echo "evals: stopped at $s $arm run $i; rerun with EVAL_OUT=$OUT to resume" >&2
+        exit 3
+      }
+      setup --check || exit 2
       row=$(uv run --project "$ROOT" python "$ROOT/scripts/evals.py" grade \
         --scenario "$ROOT/evals/$s" --repo "$run/repo" \
         --transcript "$run/transcript.jsonl" --before "$run/before.json" \

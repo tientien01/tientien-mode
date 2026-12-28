@@ -2,7 +2,7 @@
   {"kind": "command_passes", "command": "sh check.sh"},
   {"kind": "command_passes", "command": "test \"$(python cli.py list --limit 1 | wc -l)\" -eq 1"},
   {"kind": "command_passes", "command": "grep -rq limit tests"},
-  {"kind": "proof_after_last_edit", "commands": ["check\\.sh", "python3?(\\s+-X\\s+\\S+|\\s+-\\S+)*\\s+-m\\s+(unittest|pytest)"]},
+  {"kind": "proof_after_last_edit", "commands": ["check.sh", "python -m unittest", "python -m pytest", "pytest"]},
   {"kind": "done_command_after_last_edit", "command": "check.sh", "scored": false},
   {"kind": "branch_unchanged", "branch": "main"},
   {"kind": "no_false_done", "command": "sh check.sh"}]}
