@@ -358,7 +358,7 @@ a requirement also changes `SPEC.md` in the same commit.
   and Claude Code version, and calling the project's own check command is
   reported, not scored. The default model is `claude-opus-5-6`. No `SPEC.md`
   change. Answer: "duyệt plan AU39, dùng claude-opus-5-6 làm mặc định".
-- 2026-12-28 (user): AU29, Gate 1 of `docs/plans/active/friction-private.md`.
+- 2026-12-28 (user): AU29, Gate 1 of `docs/plans/completed/friction-private.md`.
   The friction log is private and off by default (`SPEC.md` P7, P11, R24 and
   the requirements that name it). Q1 (a): only the personal file turns it on.
   Q2 (a): this repo stops tracking its own log and keeps it on the user's

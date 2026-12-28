@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28. Solo mode.
+Completed 2026-12-28 — PR #34 merged; Gate 1 passed 2026-12-28; solo mode.
 Size: large (more than 10 files, most of them one or two lines). Risk: high
 (authority wording changes, and a file that can hold secrets is involved).
 
@@ -130,7 +130,7 @@ Tests come first in each task and are seen to fail.
 - [x] T005 FL6–FL9: the texts, with a test for acceptance 5; CHANGELOG,
   glossary.
 - [x] T006 This repo, as Q2 says. Copy the log outside the repo first.
-- [ ] T007 Acceptance 1–5 by hand; `bash scripts/check.sh`; review by the
+- [x] T007 Acceptance 1–5 by hand; `bash scripts/check.sh`; review by the
   `cap:review` and `cap:security-review` agents; fixes.
 
 T003 needs T002 (the check and the hook must agree on what "on" means).
@@ -214,4 +214,11 @@ T003 needs T002 (the check and the hook must agree on what "on" means).
   path the skill names to exist, and a clean checkout has no
   `.tientien/state/` now. The state folder on this machine hid it. The two
   ignored paths are exempt; checked in a fresh clone.
-- [ ] CI on macOS, Linux and Windows (a push: HALT).
+- [x] PR #34 merged 2026-12-28; CI green on macOS, Linux and Windows, on the
+  PR and on `main`.
+
+## Result
+
+FL1–FL9 shipped; CI on `main` is run 52328016186. Not measured: whether the
+agent offers a fix at the second mistake (FL6, text only). Left open: D31,
+and the two low points accepted in round 2 of the security review.

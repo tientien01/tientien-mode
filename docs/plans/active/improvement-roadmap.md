@@ -269,12 +269,12 @@ Wave 6 — simplify:
   on request: chat language, explain level, context budget. Only it may
   switch off the push guard (user, 2026-12-27). PV2, smaller. Plan:
   [`personal-profile.md`](../completed/personal-profile.md).
-- [ ] AU29 Friction log off by default and not committed (Q-M). Its plan
+- [x] AU29 (merged 2026-12-28, PR #34) Friction log off by default and not committed (Q-M). Its plan
   says how a second mistake is still noticed without the log: in the same
   task by the row in `core/triggers.md`, across sessions from the
   transcripts when the user asks. The fix offered is a check, else one
   line in the project's own `AGENTS.md`, shown before it is written. Plan:
-  [`friction-private.md`](friction-private.md).
+  [`friction-private.md`](../completed/friction-private.md).
 
 Wave 7 — keep the promise:
 
@@ -285,7 +285,8 @@ Wave 7 — keep the promise:
   the first start that works with nothing written down, it offers once to
   save it from `templates/runbook.md`. Today only adopt and operate use
   that file. Check whether the host's own verify command can serve
-  `cap:verify`. No new profile key.
+  `cap:verify`. No new profile key. Plan:
+  [`start-the-program.md`](start-the-program.md).
 - [ ] AU31 Each `## Done check` split into Result and Record, and any
   skill's output compared with Result. Today the checks mix quality with
   this mode's own bookkeeping. A Record line stays only if resume, undo or a
@@ -590,8 +591,9 @@ check supported.
 - [x] AU28 merged 2026-12-28 (PR #32, CI on `main` green).
 - [x] AU39 merged 2026-12-28 (PR #33, CI on `main` green). Numbers from
   before it do not compare with later ones.
-- [ ] Next: AU29 ([`friction-private.md`](friction-private.md), waits for
-  Gate 1), then AU40 once Q-S is answered. Later:
+- [x] AU29 merged 2026-12-28 (PR #34, CI on `main` green).
+- [ ] Next: AU30 ([`start-the-program.md`](start-the-program.md), waits for
+  Gate 1), taken before AU40, whose cost (Q-S) is not answered. Later:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; HI8 revisit
