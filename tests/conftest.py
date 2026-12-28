@@ -2,10 +2,12 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
+from typing import TypeVar
 
 import pytest
 
@@ -15,6 +17,23 @@ HOOK = (
 )
 
 RunHook = Callable[..., str]
+T = TypeVar("T")
+
+
+def shard(tests: list[T], part: str) -> list[T]:
+    """Part `2/4` of the tests: every fourth one, from the second. In turn, not
+    in blocks, because the slow tests sit together in a few files."""
+    found = re.fullmatch(r"(\d+)/(\d+)", part)
+    index, count = (int(found[1]), int(found[2])) if found else (0, 0)
+    if not 1 <= index <= count:
+        raise pytest.UsageError(f"TT_SHARD must be like 2/4, not {part!r}")
+    return tests[index - 1 :: count]
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """CI runs the suite in parts on Windows; without TT_SHARD all tests run."""
+    if (part := os.environ.get("TT_SHARD")) is not None:
+        items[:] = shard(items, part)
 
 
 def find_sh() -> str:
