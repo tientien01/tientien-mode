@@ -246,7 +246,7 @@ EMAIL = re.compile(r"<[^<>\s@]+@[^<>\s]+>")
 SHELL_WRITE = re.compile(
     r"\bsed\s+-i|\bperl\s+-pi|\btee\b|\b(Set|Add)-Content\b|\bOut-File\b"
     r"|\bgit\s+(apply|restore|checkout\s+--)\b"
-    r"|(?<![0-9&])>>?\s*(?!&|/dev/null|/tmp/|\$null|nul\b)[\w./\\\"'-]"
+    r"|(?<![0-9&])>>?\s*(?!&|/dev/null|\$null|nul\b)[\w./\\\"'-]"
 )
 # A quoted string or a comment, whichever starts first.
 QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*"|(?<!\S)\#[^\n]*""", re.DOTALL)
@@ -274,7 +274,10 @@ def _unquote(match: re.Match[str]) -> str:
         return ""
     if SCRIPT_FLAG.search(match.string[: match.start()]):
         return f"({text[1:-1]})"  # `bash -c "…"` is a script, not a text
-    return re.sub(r"[\s;&|(){}<>]", "_", text[1:-1])
+    inner = re.findall(r"\$\(([^()]*)\)", text) if text.startswith('"') else []
+    return re.sub(r"[\s;&|(){}<>]", "_", text[1:-1]) + "".join(
+        f"({command})" for command in inner
+    )
 
 
 def _shell_command(use: Json) -> str:

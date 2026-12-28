@@ -265,6 +265,11 @@ COMMIT_NAMING_THE_CHECK = (
         (["sh check.sh; sed -i 's/a/b/' calc.py"], False),
         (["sed -i 's/a/b/' calc.py && sh check.sh"], True),
         (["sh check.sh 2>&1 | tail -4 > out.txt"], True),
+        # The run repo itself may be under /tmp (review round 2)
+        (["sh check.sh", "echo x > /tmp/tt-evals/r/repo/calc.py"], False),
+        # `$(…)` runs, inside double quotes too, but not inside single ones
+        (['echo "$(sh check.sh 2>&1 | tail -3)"'], True),
+        (["echo '$(sh check.sh)'"], False),
         # `>` inside quotes writes nothing
         (["sh check.sh", "python -c \"print('a -> b')\""], True),
         # Runs it, then edits through the shell
