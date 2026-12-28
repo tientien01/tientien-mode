@@ -4,7 +4,8 @@ Date: 2026-12-28
 
 ## Status
 
-Active — waits for Gate 1 (Q1, Q2 below). Nothing built. Solo mode.
+Active — Q1 (a) and Q2 (a) answered 2026-12-28; Gate 1 (the R33 sentence and
+the start of the work) is still open. Nothing built. Solo mode.
 Size: large (about 12 files, most of them one to three lines). Risk: high (one
 sentence of the authority changes, R33).
 
@@ -33,7 +34,7 @@ with this mode's own bookkeeping". That holds for 6 of 19:
 | measure | each try logged | resume (its "three tries" rule), undo | keep, as Record |
 | session | next step and decisions in the plan | resume, undo | keep, as Record |
 | plan | both principles checks written; each artifact's signal named | nobody | cut; the result is "no principle violated, or justified" |
-| verify | the report lists the scenarios; step 6 writes them into the plan's `## Validation` too | the report: the gate (R48). `## Validation`: nobody | keep the report, Q2 for the section |
+| verify | the report lists the scenarios; step 6 writes them into the plan's `## Validation` too | the report: the gate (R48). `## Validation`: nobody | keep the report, as Record; cut the section (Q2 a) |
 
 The other 13 name results only: analyze, audit, debug, decide, document,
 explain, explore, finish, operate, review, root-cause, specify, tasks. Two
@@ -72,7 +73,7 @@ no failure.
 | DC3 | A check with no bookkeeping has no `Record:` line and is not changed |
 | DC4 | `doctor.py` fails on a `Record:` line without one of these readers |
 | DC5 | The plan phase still checks the principles before and after design; only the demand to write both down goes |
-| DC6 | With Q2 (a): verify puts its evidence in the final report, and in the plan's `## Result` when there is a plan. The template no longer names `## Validation`; a plan that has one still works, and the hook still knows it |
+| DC6 | Verify puts its evidence in the final report, and in the plan's `## Result` when there is a plan. The template no longer names `## Validation`; a plan that has one still works, and the hook still knows it |
 
 Acceptance:
 
@@ -83,7 +84,8 @@ Acceptance:
    (test exists: `tests/test_session_state_hook.py`).
 4. Nothing under `skills/` tells the agent to write `## Validation`.
 
-Not here: the compare rule, unless Q1 says so; the router (AU36); playbook
+Not here: the compare rule, which moves to AU32 and is measured there (Q1 a);
+the router (AU36); playbook
 checks, which are plain text and mostly results; old plans.
 
 ## Plan
@@ -122,7 +124,7 @@ Proposed wording, for the Gate 1 yes:
 - plan: "No principle is violated, or the violation is justified; the files are
   named; Gate 1 passed when required."
 - verify: the results stay. "Record: the list in the final report's Done
-  evidence (gate)." Step 6 with Q2 (a): "List them in the final report's Done
+  evidence (gate)." Step 6: "List them in the final report's Done
   evidence, each `measured` or the gap stated; with a plan file, its Result
   holds the same lines."
 
@@ -143,8 +145,8 @@ T003 needs T002.
 
 ## Risks And Recovery
 
-- A cut line may have had a reader nobody thought of: a person. Q2 is there for
-  the one case where this is likely.
+- A cut line may have had a reader nobody thought of: a person. The likely case,
+  `## Validation`, was put to the user (Q2 a).
 - `Record:` lines could grow back into a checklist. DC4 stops a line without a
   reader, not a useless one with a reader.
 - One commit per task; `git revert` is enough. No data to migrate.
@@ -153,7 +155,7 @@ T003 needs T002.
 
 - Whether agents write less because of this: `guess`. No eval is planned, since
   few runs open these files.
-- Whether agents leave a pack's gaps open: Q1.
+- Whether agents leave a pack's gaps open: for AU32 (Q1 a).
 
 ## Decisions
 
@@ -162,7 +164,7 @@ T003 needs T002.
 
 ## Needs your input
 
-- [ ] 2026-12-28 — Q1: the rule "compare any skill's output with the check of
+- [x] 2026-12-28 — Q1: the rule "compare any skill's output with the check of
   its phase": now or later? Options: (a) later, with AU32, where skills nobody
   here has reviewed start to serve phases, and measured there; (b) now, without
   a number; (c) now, measured first: one new scenario with ECC loaded, six
@@ -171,12 +173,14 @@ T003 needs T002.
   pack serves, and AU30 showed that a gap in the text need not be a gap in the
   work. Against: until then, a mapped skill's gaps are caught only by the W1
   row and Gate 1. Blocks: T004.
-- [ ] 2026-12-28 — Q2: drop `## Validation` from new plans? Options: (a) yes,
+  Answered 2026-12-28 (user): (a).
+- [x] 2026-12-28 — Q2: drop `## Validation` from new plans? Options: (a) yes,
   the evidence goes in the report and in the plan's Result; (b) keep it.
   Recommend (a): the same lines are written twice today, and no script or
   playbook reads the section. Against: 21 of the 29 plans here have one;
   someone who reads old plans must look in Result for the newer ones. Blocks:
   T003 for verify and the template.
+  Answered 2026-12-28 (user): (a).
 
 ## Progress
 
