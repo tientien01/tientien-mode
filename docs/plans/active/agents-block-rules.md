@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — waits for Gate 1 (Q1, Q2 and the `SPEC.md` wording); nothing built.
+Active — Gate 1 passed 2026-12-28; building on `feat/agents-block-rules`.
 Size: large (10 or more files, most of them text). Risk: medium (new logic
 in a script that writes users' files): one independent review of the diff.
 
@@ -58,7 +58,7 @@ Prior art, read 2026-12-28:
 | AB3 | The profile's `tooling` items appear on one `Tools:` line; no `tooling`, no line |
 | AB4 | Init looks for the check command by reading, in this order: (1) one the project's docs name (`AGENTS.md`, `CLAUDE.md`, contributing guide, README); (2) a script or runner target that lints and tests; (3) the lint and test steps CI runs on a pull request, joined with `&&`. A name with no script or target behind it is skipped. Never taken: steps that install, deploy, publish or need a secret |
 | AB5 | The setup line shows the source, `done make check (from CONTRIBUTING.md)`, and the profile keeps it as a comment after the value. When CI checks more than the chosen command, the line says what is left out |
-| AB6 | After the yes, init runs the command once. It starts: kept, and a red result is reported as red. It cannot start here (a tool or dependency is missing): Q2 |
+| AB6 | After the yes, init runs the command once. It starts: kept, and a red result is reported as red. It cannot start here (a tool or dependency is missing): `done` stays empty, and the report names the command and what is missing |
 | AB7 | The tool rule comes from a lock file (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `uv.lock`, `poetry.lock`) or from the docs, is shown in the setup line, and is written to `tooling` |
 | AB8 | A comma inside quotes stays inside its item, in `tt_check.sh` and in every script or hook that reads the profile |
 | AB9 | A profile value holding a TIENTIEN marker is refused before anything is written (closes D27) |
@@ -129,7 +129,7 @@ for installed skills (AU32), measuring the effect (after AU39).
 
 Each code task: a failing test first, then the change.
 
-- [ ] T001 After Gate 1: `SPEC.md` text and a decision log entry in one commit.
+- [x] T001 After Gate 1: `SPEC.md` text and a decision log entry in one commit.
 - [ ] T002 AB8: list every reader of profile lists, then fix the comma.
   `tests/test_profile_minimal.py` or the parser's own test file.
 - [ ] T003 AB1–AB3, AB9: block and `tt_scaffold.sh` (after T002).
@@ -165,24 +165,26 @@ Each code task: a failing test first, then the change.
 
 ## Needs your input
 
-- [ ] 2026-12-28 — Q1: may the block tell every agent to ask before a push,
+- [x] 2026-12-28 — Q1: may the block tell every agent to ask before a push,
   pull request, merge, tag or deploy? Options: (a) yes; (b) no, only the push
   guard and the typed command ask. Recommend (a): without the plugin nothing
   asks today. Against: in a team whose agents open pull requests on their own
   they would stop, until the team writes its own rule outside the block.
-  Blocks: T003.
-- [ ] 2026-12-28 — Q2: a check command was found but cannot start on this
+  Blocks: T003. Answered 2026-12-28 (user): (a).
+- [x] 2026-12-28 — Q2: a check command was found but cannot start on this
   machine. Options: (a) leave `done` empty, say which command and what is
   missing; (b) write it anyway, marked "not run yet". Recommend (a): with (b)
   no commit is allowed until the tool is installed, for a command nobody saw
   work here. Against: a teammate whose machine has the tool gets no check
   until someone runs setup's step again. Blocks: T004.
+  Answered 2026-12-28 (user): (a).
 
 ## Progress
 
 - [x] Current behavior measured and the plan written, 2026-12-28 (plan
   served by `ecc:plan`).
-- [ ] Gate 1: the plan, the `SPEC.md` wording, Q1, Q2.
+- [x] Gate 1, 2026-12-28 (user): the plan, the `SPEC.md` wording, Q1 (a),
+  Q2 (a). Team mode for this plan.
 
 ## Validation
 
