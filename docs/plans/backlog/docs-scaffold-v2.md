@@ -91,7 +91,9 @@ R30), and gains what the surveyed projects show it lacks:
   - `playbooks/undo.md` (S14) sets the old record to `superseded by
     NNNN` instead of editing its text.
   - Learned from: MADR, adr-tools.
-- **DS3 — README index and naming.**
+- **DS3 — README index and naming.** Replaced 2026-12-28 by AU26
+  ([`setup-three-files.md`](../active/setup-three-files.md)): setup writes no
+  folder READMEs; the naming rule is in `templates/decision.md`.
   - `decisions/README.md`: naming `NNNN-short-title.md`, and a table
     `| NNNN | Title | Status | Date |`, one row per record, written by
     whoever adds a record.
@@ -102,7 +104,7 @@ R30), and gains what the surveyed projects show it lacks:
   - Learned from: OpenAI `index.md` files, Agent OS `index.yml`; R52.
 - **DS4 — fixed default paths, created on demand.** 2026-12-28 (user): no new
   profile keys; the paths below are conventions
-  ([`profile-minimal.md`](../active/profile-minimal.md) Q2).
+  ([`profile-minimal.md`](../completed/profile-minimal.md) Q2).
   - New keys: `runbooks` (default `docs/runbooks/`), `architecture`
     (default `ARCHITECTURE.md`), `debt` (default `docs/debt.md`).
   - `fallbacks/operate` writes runbooks there; S18 "draw the

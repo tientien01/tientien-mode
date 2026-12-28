@@ -31,12 +31,11 @@ committed (acceptance A2). Copy the steps into the todo list.
      show it helped.
 4. Three next moves, ranked by value over risk, one line of reason each.
 5. Proposal: init's setup line and dry run (`playbooks/init.md` step 2:
-   profile, folders, `AGENTS.md` block), plus a runbook from
+   profile, `.tientien/.gitignore`, `AGENTS.md` block), plus a runbook from
    `templates/runbook.md` if the user wants it. In team mode, the Skeptic
    audits the report and proposal in a fresh context first.
-6. Wait for the yes. Then write per `playbooks/init.md` steps 3–5; with a
-   scaffold wanted, `sh <skill folder>/scripts/tt_scaffold.sh --root .`
-   (dry run shown first). Nothing else changes.
+6. Wait for the yes. Then write per `playbooks/init.md` steps 3–5.
+   Nothing else changes.
 
 Done check: the report has every part above with labels, three ranked
 moves, the plugins table from `playbooks/plugins.md`, and no file changed

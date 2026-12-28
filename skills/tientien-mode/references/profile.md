@@ -8,7 +8,9 @@ The file is a small part of YAML: `key: value`, one level of nesting,
 `[a, b]` and `{a: 1}` on one line, `# comments`. After an edit run
 `sh <skill folder>/scripts/tt_check.sh --root .`: it warns about a key or
 value nothing reads and names the likely word. A key it does not know has
-no effect.
+no effect. After a change to `done`, `authority`, `plans` or `decisions` run
+`sh <skill folder>/scripts/tt_scaffold.sh --root . --apply`: the `AGENTS.md`
+block repeats them.
 
 | Key | Meaning | When absent |
 |---|---|---|

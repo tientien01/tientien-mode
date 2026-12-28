@@ -4,8 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28; built on `feat/profile-minimal`, all
-tasks done. Open: push, CI, PR (HALT).
+Completed 2026-12-28 — merged in PR #29.
 Size: large (10 or more files). Risk: medium (new logic in a check that
 other scripts call; no guard or consent rule gets weaker).
 
@@ -20,7 +19,7 @@ other scripts call; no guard or consent rule gets weaker).
 ## Context
 
 - Authority: `SPEC.md` P6, P14, R5, R8, R35, R37, R48, R54; decision log
-  2026-12-28. Roadmap row: [`improvement-roadmap.md`](improvement-roadmap.md)
+  2026-12-28. Roadmap row: [`improvement-roadmap.md`](../active/improvement-roadmap.md)
   wave 6, AU25.
 - Next items build on this one: AU26 (what setup writes), AU27 (the
   `AGENTS.md` block, finding the check command), AU28 (personal file).
@@ -193,4 +192,11 @@ Each task: a failing test, then the change, then one commit.
 - [x] T001–T008, 2026-12-28 (implement served by `ecc:tdd-workflow`). Red:
   35 of 43 new tests failed before the change. Green: 781 passed, doctor and
   profile check ok. Acceptance 1–5 rerun on the scratch profiles of Context.
-- [ ] CI on macOS and Linux (needs a push).
+- [x] CI on Windows, macOS and Linux: green on PR #29 and on `main`,
+  2026-12-28.
+
+## Result
+
+PM1–PM9 shipped: 781 tests passed, CI green on three systems. D24 closed.
+Not measured: whether an agent repeats a resolver warning to the user
+(waits for AU39).

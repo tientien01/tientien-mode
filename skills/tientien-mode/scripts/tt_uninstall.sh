@@ -5,7 +5,7 @@
 #   sh tt_uninstall.sh [--root DIR] [--skill DIR] [--apply]
 #
 # Without --apply it is a dry run: it lists what it would remove and writes
-# nothing. What it removes, from scaffold/manifest.txt:
+# nothing. What it removes, from scaffold/uninstall.txt (every version's rows):
 #   block  the TIENTIEN:BEGIN/END block, markers included; text outside it is
 #          the user's and stays; a file left empty is removed
 #   line   lines that name .tientien (the user's other lines, `.env*`
@@ -39,8 +39,8 @@ while [ $# -gt 0 ]; do
 done
 ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
 SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
-MANIFEST="$SKILL/scaffold/manifest.txt"
-[ -f "$MANIFEST" ] || die "no scaffold manifest in $SKILL/scaffold"
+MANIFEST="$SKILL/scaffold/uninstall.txt"
+[ -f "$MANIFEST" ] || die "no uninstall list in $SKILL/scaffold"
 
 # The folders the scaffold used; a profile that does not parse means the
 # default ones, never a stop.

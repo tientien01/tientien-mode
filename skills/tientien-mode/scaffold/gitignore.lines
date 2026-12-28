@@ -1,5 +1,3 @@
 .env
 .env.*
 !.env.example
-.tientien/state/*
-!.tientien/state/friction.md

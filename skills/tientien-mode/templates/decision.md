@@ -1,5 +1,8 @@
 # NNNN <Decision title>
 
+<!-- File name: NNNN-short-title.md, from 0001 in order, never reused.
+Follow the folder's own naming when it has one. Delete this comment. -->
+
 Date: YYYY-MM-DD
 
 ## Status

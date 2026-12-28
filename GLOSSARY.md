@@ -90,7 +90,7 @@ exist. Add the line in the same commit as the term.
 | **init** | Detect setup values, confirm them in one "ok?" line, write the profile. | `S/playbooks/init.md`, `SPEC.md` R5 |
 | **intent interview** (also: interview) | One question at a time over a coverage list until the user or the agent says enough. | `SPEC.md` R29 |
 | **intent check** | The first reply's line: the interview ran, or why it was skipped. | `SPEC.md` R3 |
-| **scaffold** (also: base scaffold) | The files onboarding writes, listed in one manifest, after a dry run and a yes. | `SPEC.md` R15, `S/scaffold/manifest.txt` |
+| **scaffold** (also: base scaffold) | The files onboarding writes, listed in manifests, after a dry run and a yes; more only for a new project on a known stack. | `SPEC.md` R15, `S/scaffold/manifest.txt` |
 | **marker** (also: marker block) | `<!-- TIENTIEN:BEGIN -->` … `END`: the only text the mode owns in a user's file. | `SPEC.md` R15 |
 | **dry run** | The list of files a write would create, keep or merge, shown before the yes. | `SPEC.md` R16 |
 | **plan file** (also: active plan) | A plan in the profile's `plans` folder; holds Decisions, Needs your input, Progress. | `SPEC.md` R41, `S/templates/plan.md` |

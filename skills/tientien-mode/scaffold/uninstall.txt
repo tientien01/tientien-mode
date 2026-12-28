@@ -1,0 +1,17 @@
+# Every row any version of the scaffold wrote (SPEC R37), read only by
+# scripts/tt_uninstall.sh, so a project set up by an older version is still
+# removed whole. Add rows, never drop one. Kinds: manifest.txt; the source
+# matters only for `line`. Files under .tientien/ go with that folder. The
+# files of the present stacks come from stacks/*/manifest.txt.
+# kind    source                       target ({{...}} from the profile)
+block     -                            AGENTS.md
+block     -                            CLAUDE.md
+line      gitignore.lines              .gitignore
+line      gitattributes.lines          .gitattributes
+create    -                            README.md
+# until 0.7.0
+block     -                            docs/README.md
+create    -                            {{decisions}}/README.md
+create    -                            {{plans}}/README.md
+create    -                            {{plans_parent}}/completed/README.md
+create    -                            tests/smoke.sh

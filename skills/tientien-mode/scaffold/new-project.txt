@@ -1,0 +1,5 @@
+# Rows for a new project (SPEC R12, R15), read by scripts/tt_scaffold.sh only
+# with --stack, before the rows of that stack. Kinds: manifest.txt.
+create    README.md                    README.md
+line      gitignore.lines              .gitignore
+line      gitattributes.lines          .gitattributes
