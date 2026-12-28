@@ -8,6 +8,8 @@
 #   sh tt_check.sh profile [--root DIR]         print the profile, normalized
 #   sh tt_check.sh warnings [--root DIR]        only the `warning:` lines:
 #                                               unknown keys and values
+# The person's own `.tientien/profile.local.yaml` (SPEC R37) is checked too;
+# `profile` prints the shared file only.
 #
 # The profile is read as a YAML subset (anything else is a one-line error,
 # exit 2): top-level `key: value`; a block of `  sub: value` or `  - item`
@@ -39,8 +41,9 @@ done
 ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
 SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
 PROFILE="$ROOT/.tientien/profile.yaml"
+PERSONAL="$ROOT/.tientien/profile.local.yaml"
 
-# Profile YAML subset -> normalized lines; "!<line>: <why>" on failure.
+# The file $1, YAML subset -> normalized lines; "!<line>: <why>" on failure.
 read_profile() {
   awk '
     function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
@@ -140,12 +143,12 @@ read_profile() {
       bad("outside the supported YAML subset")
     }
     END { if (!failed) close_parent() }
-  ' "$PROFILE"
+  ' "$1"
 }
 
 load_profile() {
   [ -f "$PROFILE" ] || return 1
-  P=$(read_profile) || die "cannot read $PROFILE"
+  P=$(read_profile "$PROFILE") || die "cannot read $PROFILE"
   # The error is the last line, after whatever was read before the slip.
   slip=$(printf '%s\n' "$P" | sed -n 's/^!//p')
   [ -z "$slip" ] || die ".tientien/profile.yaml line $slip"
@@ -247,6 +250,9 @@ warnings() {
       if (top == "roles") warn("role", subkey, roles)
     }
     top == "roles" && subkey != "" { v = value; sub(/[-:@].*$/, "", v); warn("runtime in `roles." subkey "`", v, w[1]) }
+    path == "hooks.halt_guard" && value ~ /^(off|false|no)$/ {
+      print "warning: profile: `halt_guard: off` has no effect here; only your own .tientien/profile.local.yaml switches the guard off (SPEC R26)"
+    }
     path == "mode" { warn("`mode`", value, "solo team") }
     path == "explain_level" { warn("`explain_level`", value, "fresher junior senior") }
     path == "data_consent" { warn("provider in `data_consent`", value, w[2]) }
@@ -255,9 +261,50 @@ warnings() {
   '
 }
 
+# The same for the personal file, which may hold five settings (SPEC R37).
+personal_warnings() {
+  [ -f "$PERSONAL" ] || return 0
+  own=$(read_profile "$PERSONAL")
+  slip=$(printf '%s\n' "$own" | sed -n 's/^!//p')
+  if [ -n "$slip" ]; then
+    printf 'warning: .tientien/profile.local.yaml line %s\n' "$slip"
+    return 0
+  fi
+  printf '%s\n' "$own" | awk -v keys="$KEYS" "$CLOSEST"'
+    function say(s) { print "warning: .tientien/profile.local.yaml: " s }
+    BEGIN { mine = "language explain_level context_window context_budget hooks" }
+    /^@/ {
+      split(substr($0, 2), t, "=")
+      if (index(" " mine " ", " " t[1] " ")) {
+        map = (t[1] == "language" || t[1] == "hooks")
+        if (map && t[2] != "map") say("`" t[1] "` must be a mapping")
+        if (!map && t[2] != "scalar") say("`" t[1] "` must be one value")
+      } else if (index(" " keys " ", " " t[1] " ")) say("`" t[1] "` has no effect here; it belongs in .tientien/profile.yaml")
+      else say("unknown key `" t[1] "`" hint(t[1], mine))
+      next
+    }
+    {
+      i = index($0, "="); path = substr($0, 1, i - 1); value = substr($0, i + 1)
+      sub(/\[\]$/, "", path)
+    }
+    path ~ /^(language|hooks)\./ && path != "language.chat" && path != "hooks.halt_guard" && !seen[path]++ {
+      say("`" path "` has no effect here; it may hold `language.chat` and `hooks.halt_guard`")
+    }
+    path == "hooks.halt_guard" && value !~ /^(on|off|true|false|yes|no)$/ { say("`halt_guard` must be on or off, not `" value "`") }
+    path == "explain_level" && value !~ /^(fresher|junior|senior)$/ { say("unknown `explain_level` `" value "`" hint(value, "fresher junior senior")) }
+    path ~ /^context_(window|budget)$/ && (value !~ /^[0-9][0-9_,]*[kKmM]?$/ || value !~ /[1-9]/) {
+      say("`" path "` must be a token count above 0 like 200000 or 1m, not `" value "`")
+    }
+  '
+  # Whether the guard's switch counts is the hook's own judgment (SPEC R26).
+  CLAUDE_PROJECT_DIR=$ROOT sh "$SKILL/hooks/scripts/tt_hook.sh" guard-why </dev/null |
+    sed 's/^/warning: .tientien\/profile.local.yaml: /'
+}
+
 if [ "$CMD" = warnings ]; then
   load_profile || die "no .tientien/profile.yaml in $ROOT"
   warnings
+  personal_warnings
   exit 0
 fi
 
@@ -272,7 +319,11 @@ if ! load_profile; then
   exit 1
 fi
 
-warnings | sed "s/^/$ME: /"
+{ warnings; personal_warnings; } | sed "s/^/$ME: /"
+if [ -f "$PERSONAL" ]; then
+  slip=$(read_profile "$PERSONAL" | sed -n 's/^!//p')
+  [ -z "$slip" ] || problem ".tientien/profile.local.yaml line $slip"
+fi
 
 # SPEC R37: the profile's format version; none means 1. Never edits the profile: it names
 # the upgrade for the user (or the agent, after the user's yes) to apply.

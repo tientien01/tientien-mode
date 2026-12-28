@@ -84,6 +84,7 @@ exist. Add the line in the same commit as the term.
 | Term | Meaning | Defined in |
 |---|---|---|
 | **profile** | `.tientien/profile.yaml`: the project's settings (done command and authority required; the rest have defaults). | `S/references/profile.md` |
+| **personal file** | `.tientien/profile.local.yaml`: one person's chat language, explain level, context limits and push guard switch; never committed. | `SPEC.md` R26, R37, `S/references/profile.md` |
 | **mode** (also: solo, team) | Who plays the roles; a personal file under `.tientien/state/`, never changed by the agent. | `SPEC.md` R18–R20, `S/SKILL.md` |
 | **role** (also: Builder, Test-author, Reviewer, Skeptic, Scout) | A contract for one part of the work, mapped to a vendor by the profile. | `SPEC.md` P8, `S/roles/builder.md` |
 | **Lead** | The session that assigns roles, merges workers' worktrees and commits. | `S/core/autonomy.md`, `SPEC.md` R19 |

@@ -29,16 +29,16 @@ Host specifics the portable files leave out. Read with
   `web-fetch` reads web pages (not a phase).
 - Hooks: installed as a plugin, the plugin's `hooks/hooks.json` runs this
   skill's hook script `hooks/scripts/tt_hook.sh` with `sh` through
-  `${CLAUDE_PLUGIN_ROOT}`; it stays silent in projects without `.tientien/`
+  `${CLAUDE_PLUGIN_ROOT}`; all but the HALT guard (below) stay silent in
+  projects without `.tientien/`
   and needs no Python (on Windows, Git Bash provides `sh`). The profile's
-  `hooks:` block turns one hook off; the host's `disableAllHooks` turns
+  `hooks:` block turns one of the others off; the host's `disableAllHooks` turns
   off every hook. A new hook starts in `.claude/settings.json` (SPEC R53). Copied into a project, the project's
   `.claude/settings.json` runs them through `$CLAUDE_PROJECT_DIR`, and
   `scripts/tt_check.sh` checks that those paths exist.
 - HALT guard: `tt_hook.sh halt-guard` as a `PreToolUse` hook with
   matcher `Bash|PowerShell` in the plugin's `hooks/hooks.json` (since
-  2026-12-22, the user's yes under R53), so it runs in every project
-  with a profile; this plugin's own repo also keeps the entry in its
+  2026-12-22, the user's yes under R53), so it runs in every folder; this plugin's own repo also keeps the entry in its
   `.claude/settings.json`, for a host running an older plugin. It
   answers `ask` before push, `gh pr create|merge`, `gh release create`,
   a tag, and a merge on the default branch, so the host prompts the
@@ -47,7 +47,11 @@ Host specifics the portable files leave out. Read with
   nearest fallback is `permissions.ask` rules such as
   `"Bash(git push *)"`, `"Bash(gh pr create *)"`, `"Bash(gh pr merge *)"`,
   `"Bash(git tag *)"`; they miss `git -C <dir> push` and the default-branch
-  merge rule.
+  merge rule. Only the person's own, untracked
+  `.tientien/profile.local.yaml` switches it off (SPEC R26). Two things it
+  cannot see: a personal file that came in an archive, not through git, and
+  a repo whose `.claude/settings.json` switches hooks off, which is the
+  host's trust question to the user.
 - Headless (`claude -p`): the plugin's files sit outside the project and
   no one can approve a read, so pass `--add-dir <skill folder>`; without
   it the router cannot read its own playbooks and stops (seen in the

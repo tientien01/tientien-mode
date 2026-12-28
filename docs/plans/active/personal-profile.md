@@ -87,7 +87,7 @@ R26, R36 and R37 change, so Gate 1.
   `git -c safe.bareRepository=explicit -C <root>/.tientien ls-files -- ':(icase)profile.local.yaml'`:
   exit 0 with empty output means personal. So the usual push costs no extra
   process. The option stops git from reading a repository hidden inside
-  that folder.
+  that folder. (Replaced after the review, see Decisions.)
 - `scripts/tt_check.sh`: read the personal file with the same parser, check
   its keys and values, print the PL2, PL4 and PL5 warnings. The output of
   `profile` stays the shared file only: five scripts parse it, and none
@@ -118,19 +118,19 @@ Principles check after design: no violation. No complexity table needed.
 
 Tests come first in each task and are seen to fail.
 
-- [ ] T001 After Gate 1: branch `feat/personal-profile`, baseline
+- [x] T001 After Gate 1: branch `feat/personal-profile`, baseline
   `bash scripts/check.sh`, `docs/spec/` wording, decision log entry.
-- [ ] T002 PL2, PL3 (and PL9 if Q1 is (a)): the guard.
+- [x] T002 PL2, PL3 (and PL9 if Q1 is (a)): the guard.
   `tests/test_halt_guard_hook.py`, `tests/test_profile_readers.py`. The
   existing tests expect a shared `off` to silence the guard; they change
   because the requirement does, and each is named in the commit.
-- [ ] T003 PL1, PL6: the other hook settings and the session line (after
+- [x] T003 PL1, PL6: the other hook settings and the session line (after
   T002, same file). `tests/test_context_budget_hook.py`,
   `tests/test_session_state_hook.py`.
-- [ ] T004 PL2, PL4, PL5: `tt_check.sh`, `tests/test_tt_check.py`.
-- [ ] T005 PL5, PL8: scaffold and uninstall, with their tests.
-- [ ] T006 PL7 and the texts, CHANGELOG, glossary; close D21 if Q1 is (a).
-- [ ] T007 Acceptance 1–6 by hand; `bash scripts/check.sh`; review by
+- [x] T004 PL2, PL4, PL5: `tt_check.sh`, `tests/test_tt_check.py`.
+- [x] T005 PL5, PL8: scaffold and uninstall, with their tests.
+- [x] T006 PL7 and the texts, CHANGELOG, glossary; close D21 if Q1 is (a).
+- [x] T007 Acceptance 1–6 by hand; `bash scripts/check.sh`; review by
   `ecc:security-reviewer` and the `cap:review` agents; fixes.
 
 ## Risks And Recovery
@@ -160,7 +160,18 @@ Tests come first in each task and are seen to fail.
   it follows the model each person runs, and one without the other gives a
   wrong warning.
 - 2026-12-28 (auto): a tracked personal file still sets language and limits
-  — harmless, and only the guard switch needs proof of who wrote it.
+  — harmless, and only the guard switch needs proof of who wrote it. The
+  session line takes one short word as the language, so a committed file
+  cannot put a sentence there.
+- 2026-12-28 (auto): "tracked" is judged by comparing files, not names — two
+  reviewers got past the name test with a clone that holds both `.TIENTIEN/a`
+  and `.tientien/profile.local.yaml`, or `TIENTI~1/…` (reproduced, Windows).
+  Git is asked from the folder that holds `.git`, so `safe.bareRepository`
+  (git 2.38 and later) is not needed.
+- 2026-12-28 (auto): one commit for the feature instead of one per task — the
+  guard, the check and the changed tests hold each other.
+- 2026-12-28 (auto): `tt_check.sh` asks the hook why an `off` has no effect
+  and prints the reason — two separate judgments had disagreed.
 
 ## Needs your input
 
@@ -177,3 +188,13 @@ Tests come first in each task and are seen to fail.
 - [x] Current behavior measured and the plan written, 2026-12-28 (plan
   served by `ecc:plan`).
 - [x] Gate 1, 2026-12-28 (user): plan, wording, Q1 (a).
+- [x] T001–T007, 2026-12-28, team mode. Tests by a separate Test-author who
+  did not read the scripts: 37 of 51 red before the code. Four reviewers
+  (`ecc:code-reviewer`, `ecc:security-reviewer`,
+  `ecc:silent-failure-hunter`, `ecc:pr-test-analyzer`; same model, fresh
+  context) found two ways past the guard and nine smaller points; fixed,
+  with regression tests by the Test-author. Round 2 of the security review:
+  no finding.
+- [x] Ubuntu 22.04 (git 2.34, `dash`): 411 passed, 1 skipped, in the five
+  test files of the hook and the personal file.
+- [ ] CI on macOS, Linux and Windows (a push: HALT).

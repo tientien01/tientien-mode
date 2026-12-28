@@ -124,7 +124,11 @@ while read -r action id dst; do
     unblock) printf 'remove block  %s (text outside the markers stays)\n' "$dst" ;;
     delete) printf 'remove file   %s (it held only the block)\n' "$dst" ;;
     unline) printf 'remove lines  %s: %s\n' "$dst" "$(tr -d '\r' <"$ROOT/$dst" | grep -F '.tientien' | tr '\n' ' ' | sed 's/ $//')" ;;
-    rmdir) printf 'remove folder %s (profile and state)\n' "$dst" ;;
+    rmdir)
+      printf 'remove folder %s (profile and state)\n' "$dst"
+      [ ! -f "$ROOT/.tientien/profile.local.yaml" ] ||
+        printf 'remove file   .tientien/profile.local.yaml (your personal settings; git has no copy)\n'
+      ;;
     role) printf 'remove file   %s (generated role file)\n' "$dst" ;;
     keep) printf 'keep          %s (may hold your text)\n' "$dst" ;;
     lines) printf 'keep          %s (your lines, and: %s)\n' "$dst" "$(printf '%s' "$id" | sed 's/,/, /g; s/~/ /g')" ;;

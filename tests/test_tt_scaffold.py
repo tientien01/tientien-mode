@@ -428,13 +428,14 @@ def test_git_notes_for_a_committed_env_and_exposed_state(tmp_path: Path) -> None
     exposed = "tt-scaffold: note: git does not ignore .tientien/state/"
 
     notes = _notes(_run(root, "--apply"))
-    assert len(notes) == 2, notes
+    assert len(notes) == 3, notes
     assert [n for n in notes if n.startswith(committed)], notes
     assert [n for n in notes if n.startswith(exposed)], notes
+    assert [n for n in notes if "`/profile.local.yaml`" in n], notes
     assert ours.read_text(encoding="utf-8") == "/mine\n"
 
     (root / ".gitignore").write_text(".env\n", encoding="utf-8")
-    ours.write_text("/state/*\n", encoding="utf-8")
+    ours.write_text("/state/*\n/profile.local.yaml\n", encoding="utf-8")
     (note,) = _notes(_run(root))
     assert note.startswith(committed)
 
