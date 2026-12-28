@@ -273,7 +273,8 @@ Wave 6 — simplify:
   says how a second mistake is still noticed without the log: in the same
   task by the row in `core/triggers.md`, across sessions from the
   transcripts when the user asks. The fix offered is a check, else one
-  line in the project's own `AGENTS.md`, shown before it is written.
+  line in the project's own `AGENTS.md`, shown before it is written. Plan:
+  [`friction-private.md`](friction-private.md).
 
 Wave 7 — keep the promise:
 
@@ -312,7 +313,8 @@ Wave 7 — keep the promise:
 
 Wave 8 — measure:
 
-- [ ] AU39 Isolate the runner: `--strict-mcp-config`, a fixed model, and
+- [x] AU39 (merged 2026-12-28, PR #33; plan:
+  [`eval-runner.md`](../completed/eval-runner.md)) Isolate the runner: `--strict-mcp-config`, a fixed model, and
   the commit and version in each row. Old numbers do not compare after it.
   Also: allow PowerShell (its denial left 4 of 12 runs unable to test),
   and split `ran_after_last_edit` into "ran a check that proves it" and
@@ -586,9 +588,10 @@ check supported.
 - [x] AU27 merged 2026-12-28 (PR #31, CI on `main` green).
 - [x] Twelve public tips checked 2026-12-28 by four agents; section above.
 - [x] AU28 merged 2026-12-28 (PR #32, CI on `main` green).
-- [ ] Next: AU39 ([`eval-runner.md`](eval-runner.md), built, waits for the push). Numbers from
+- [x] AU39 merged 2026-12-28 (PR #33, CI on `main` green). Numbers from
   before it do not compare with later ones.
-  No eval before it. Then:
+- [ ] Next: AU29 ([`friction-private.md`](friction-private.md), waits for
+  Gate 1), then AU40 once Q-S is answered. Later:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; HI8 revisit

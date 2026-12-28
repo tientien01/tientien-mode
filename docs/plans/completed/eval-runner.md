@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28; built and reviewed, not pushed; solo mode.
+Completed 2026-12-28 — PR #33 merged; Gate 1 passed 2026-12-28; solo mode.
 Size: medium (9 files besides plans). Risk: high (it changes how reported
 numbers are made). `SPEC.md` does not change.
 
@@ -18,7 +18,7 @@ numbers are made). `SPEC.md` does not change.
 
 ## Context
 
-- Roadmap: [`improvement-roadmap.md`](improvement-roadmap.md) wave 8, AU39;
+- Roadmap: [`improvement-roadmap.md`](../active/improvement-roadmap.md) wave 8, AU39;
   order and "no eval before it" answered by the user (Q-U, 2026-12-28).
 - Code: `evals/run.sh`, `scripts/evals.py`, `tests/test_evals.py`. Five
   scenarios use `ran_after_last_edit`: ev2, ev3, ev7, ev8, ev14.
@@ -191,4 +191,13 @@ T002 comes before T003 (same file). T004 needs T003.
   no high finding, two narrow ones fixed (a write under `/tmp`, a run inside
   `"$(…)"`). Not changed: two start
   events in one transcript (never seen).
-- [ ] CI on macOS, Linux and Windows (a push: HALT).
+- [x] PR #33 merged 2026-12-28; CI green on macOS, Linux and Windows, on the
+  PR and on `main`.
+
+## Result
+
+ER1–ER11 shipped; CI on `main` is run 52312412691. An eval run no longer
+loads the user's connectors or memory, and each row names its commit, model
+and versions. Numbers from before 3a1d2cd do not compare with later ones. Not
+measured: what the plugin is worth (AU40, waits for Q-S); evals on macOS or
+Linux.
