@@ -291,7 +291,7 @@ Wave 7 — keep the promise:
 - [ ] AU31 Each `## Done check` split into Result and Record, and any
   skill's output compared with Result. Today the checks mix quality with
   this mode's own bookkeeping. A Record line stays only if resume, undo or a
-  gate reads it.
+  gate reads it. Plan: [`done-checks.md`](done-checks.md).
 - [ ] AU32 Before a fallback runs, look at the installed skills by name,
   open at most three, use one and say why (Q-O; R10, R31).
 - [ ] AU33 One line in Progress for every pack-served phase: which skill,
@@ -595,7 +595,8 @@ check supported.
   before it do not compare with later ones.
 - [x] AU29 merged 2026-12-28 (PR #34, CI on `main` green).
 - [x] AU30 closed 2026-12-28 after six runs of `ev19`; D32 fixed.
-- [ ] Next: AU31; AU40 waits for its cost (Q-S). Later:
+- [ ] Next: AU31 ([`done-checks.md`](done-checks.md), waits for Gate 1);
+  AU40 waits for its cost (Q-S). Later:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; HI8 revisit
