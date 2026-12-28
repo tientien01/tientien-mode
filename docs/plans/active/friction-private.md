@@ -181,9 +181,10 @@ T003 needs T002 (the check and the hook must agree on what "on" means).
   Against: 24 of 25 lines are failed checks and one of them is false, so the
   log has shown little value; (b) is reasonable too. Blocks: T006.
   Answered 2026-12-28 (user): (a).
-- [ ] 2026-12-28 — Q3: the "Enforced by" cell of P11 in `SPEC.md` still names
+- [x] 2026-12-28 — Q3: the "Enforced by" cell of P11 in `SPEC.md` still names
   `friction.md`, now off by default. Options: (a) drop it, the playbook stays;
   (b) leave it. Recommend (a). Not in the approved wording. Blocks: nothing.
+  Answered 2026-12-28 (user): (a).
 
 ## Progress
 
@@ -203,5 +204,10 @@ T003 needs T002 (the check and the hook must agree on what "on" means).
   still be committed; the new git call in `tt_check.sh` could start a program
   named by a cloned repo; a cloned log was shown in the session; a link was
   followed; an `on` without effect was silent; the inbox wrote a line with
-  the log off; loose tests. Left open: D31 (older), the P11 cell below.
+  the log off; loose tests. Left open: D31 (older).
+- [x] Round 2 of the security review, fix commit only: the four reproductions
+  are gone, the push guard is not weaker in the cases tried. Two low points
+  accepted: a copy without `.git` (a zip) that holds a committed log and
+  personal file still shows that log at session start, as it shows the
+  plans; no warning for a tracked log that is missing on disk (inferred).
 - [ ] CI on macOS, Linux and Windows (a push: HALT).

@@ -363,4 +363,5 @@ a requirement also changes `SPEC.md` in the same commit.
   the requirements that name it). Q1 (a): only the personal file turns it on.
   Q2 (a): this repo stops tracking its own log and keeps it on the user's
   machine, turned on. Answer: "duyệt plan AU29, làm theo khuyến nghị cho cả
-  hai câu".
+  hai câu". Q3 (a), after the review: the "Enforced by" cell of P11 no longer
+  names `friction.md`. Answer: "đồng ý, sửa ô P11 rồi push và mở PR".
