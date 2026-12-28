@@ -260,7 +260,7 @@ Wave 6 — simplify:
   the project's own folders. `stacks/sh` goes: its check only looks for
   `README.md`, so it is always green. Reopens DS3 (Q-N). Plan:
   [`setup-three-files.md`](../completed/setup-three-files.md).
-- [ ] AU27 The block carries the daily rules, made from what was detected;
+- [x] AU27 (built 2026-12-28 on `feat/agents-block-rules`, not merged) The block carries the daily rules, made from what was detected;
   the check command is found in docs, a runner or CI, with its source
   shown, not from one template per language. Plan:
   [`agents-block-rules.md`](agents-block-rules.md).
@@ -491,7 +491,7 @@ brainmaxxing, `poteto/how` and Lean are left out.
 - [x] 0.7.0 merged 2026-12-28 (PR #28, CI on `main` green). Q-M, Q-N and
   Q-T answered: no open question blocks wave 6.
 - [x] AU26 merged 2026-12-28 (PR #30, CI on `main` green).
-- [ ] Next: wave 6, AU27: `agents-block-rules.md`, waits for Gate 1.
+- [ ] Next: wave 6, AU27: `agents-block-rules.md`, built, waits for push and PR.
   No eval before AU39. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm

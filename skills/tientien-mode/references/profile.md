@@ -8,13 +8,14 @@ The file is a small part of YAML: `key: value`, one level of nesting,
 `[a, b]` and `{a: 1}` on one line, `# comments`. After an edit run
 `sh <skill folder>/scripts/tt_check.sh --root .`: it warns about a key or
 value nothing reads and names the likely word. A key it does not know has
-no effect. After a change to `done`, `authority`, `plans` or `decisions` run
+no effect. After a change to `done`, `tooling`, `authority`, `plans` or
+`decisions` run
 `sh <skill folder>/scripts/tt_scaffold.sh --root . --apply`: the `AGENTS.md`
 block repeats them.
 
 | Key | Meaning | When absent |
 |---|---|---|
-| `done` | The one command that formats, lints and tests. Empty is legal and reported as `no project check` | a problem: the line is required |
+| `done` | The one command that formats, lints and tests; setup adds where it was found as a comment. Empty is legal and reported as `no project check` | a problem: the line is required |
 | `authority` | List of files that win over tientien-mode; a conflict is reported, never resolved | a problem: the line is required |
 | `language` | `{chat: en, files: en}`: replies to the user; code, docs and commit messages. One of the two is enough | chat: the language the user writes in; files: English |
 | `explain_level` | `fresher`, `junior` or `senior` | `junior` |
@@ -25,7 +26,7 @@ block repeats them.
 | `specs` | Folder of large features, one folder each (SPEC R41) | `docs/specs` |
 | `templates` | `{plan: <file>, decision: <file>}`: the project's own; `plan` is needed when the key is set | the skill's `templates/` |
 | `workflow` | File to follow when no route fits | `AGENTS.md` |
-| `tooling` | List of project tool rules, e.g. `["Use uv; never pip install"]` | none |
+| `tooling` | List of project tool rules, e.g. `["Use uv; never pip install"]`; the `AGENTS.md` block repeats them, so keep them few and short | none |
 | `tests` | List of globs a tests-only role may change (files, not a command) | `["tests/*"]` |
 | `stack` | List such as `[python]`, matched by the catalog's `when: {stack: ...}` | none: candidates that need a stack are dropped |
 | `bricks` | List of installed packs the router may use, first one preferred (`catalog/bricks.yaml`) | none: every phase runs its fallback |

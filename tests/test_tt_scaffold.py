@@ -1,6 +1,7 @@
 """tt_scaffold.sh writes the base scaffold (SPEC R15, R16, acceptance A6).
 
-SF1-SF8 and "acceptance N" name docs/plans/completed/setup-three-files.md (AU26)."""
+SF1-SF8 and "acceptance N" name docs/plans/completed/setup-three-files.md (AU26);
+AB1-AB9 name docs/plans/active/agents-block-rules.md (AU27)."""
 
 import hashlib
 import os
@@ -31,7 +32,14 @@ bricks: []
 """
 
 
-NO_DONE = "- Done command: none yet; say `no project check` in reports."
+NO_DONE = (
+    "- Done command: none yet; run what proves the change and say"
+    " `no project check` in reports."
+)
+DONE = [
+    "- Done command: `make check`. Run it before every commit; show its result lines.",
+    "- It fails or did not run: say `not done` and why.",
+]
 ENV_NOTE = "tt-scaffold: note: git does not ignore .env"
 NOTHING = "tt-scaffold: nothing to change"
 
@@ -157,7 +165,6 @@ def test_a_repo_with_code_gets_three_files(tmp_path: Path) -> None:
     assert profile.read_bytes() == as_it_was  # `done` stays empty
     block = _block((tmp_path / "AGENTS.md").read_text(encoding="utf-8"))
     assert NO_DONE in block
-    assert len(block) <= 15  # SPEC R15
     assert any("`SPEC.md`, `AGENTS.md`" in line for line in block)
     for result in (dry, first, second):
         assert _notes(result) == [ENV_NOTE]  # and none about .tientien/state/
@@ -226,6 +233,133 @@ def test_stale_block_is_replaced_in_place(tmp_path: Path) -> None:
     assert "old" not in _block(text)
 
 
+OLD_BLOCK = """\
+<!-- TIENTIEN:BEGIN -->
+## Working with coding agents (tientien-mode)
+
+- Done command: `make check`. It passes before every commit.
+- Authority: `SPEC.md`, `AGENTS.md`. These win; report a conflict, never resolve it.
+- Plans: `docs/plans/active`. Decisions: `docs/decisions`.
+- Commits only on a feature branch, one logical step each.
+- Never read `.env*` or credentials.
+- The user starts the working mode by typing `/tientien-mode <task>`; agents
+  cannot start it: without it, follow the lines above.
+<!-- TIENTIEN:END -->"""  # as 0.7.0 wrote it
+
+
+def _expected_block(*rules: str) -> str:
+    """The draft in agents-block-rules.md, `rules` in place of its done and tool
+    lines."""
+    return "\n".join(
+        [
+            "<!-- TIENTIEN:BEGIN -->",
+            "## Working with coding agents (tientien-mode)",
+            "",
+            "- Rules outside this block win over it.",
+            *rules,
+            (
+                "- Authority: `SPEC.md`, `AGENTS.md`. These win; report a conflict,"
+                " never resolve it."
+            ),
+            "- Plans: `docs/plans/active`. Decisions: `docs/decisions`.",
+            "- Commit only on a feature branch, one logical step each.",
+            "- Ask the user before a push, pull request, merge, tag or deploy.",
+            "- Never read `.env*` or credentials.",
+            (
+                "- The user starts the working mode by typing `/tientien-mode <task>`;"
+                " agents"
+            ),
+            "  cannot start it: without it, follow the lines above.",
+            "<!-- TIENTIEN:END -->",
+        ]
+    )
+
+
+def _set_profile(root: Path, old: str, new: str) -> None:
+    assert old in PROFILE, old
+    text = PROFILE.replace(old, new)
+    (root / ".tientien/profile.yaml").write_text(text, encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("settings", "rules"),
+    [
+        (
+            'done: make check\ntooling: ["Use pnpm; never npm", "Format with biome."]',
+            [*DONE, "- Tools: Use pnpm; never npm. Format with biome."],
+        ),
+        (
+            "done: make check\ntooling:\n  - Format with biome.\n  - Lint & test",
+            [*DONE, "- Tools: Format with biome. Lint & test."],
+        ),
+        (
+            'done:\ntooling: ["Use pnpm, never npm"]',  # AB8 reaches the block
+            [NO_DONE, "- Tools: Use pnpm, never npm."],
+        ),
+        ("done: <one command>\ntooling: []", [NO_DONE]),
+        ("done: make check", DONE),
+    ],
+    ids=["full", "block-list", "comma", "placeholder", "no-tooling"],
+)
+def test_the_block_carries_the_daily_rules(
+    tmp_path: Path, settings: str, rules: list[str]
+) -> None:
+    """AB1, AB2, AB3; SPEC R15."""
+    root = _project(tmp_path)
+    _set_profile(root, "done:", settings)
+    result = _run(root, "--apply")
+    assert result.returncode == 0, result.stderr
+    text = (root / "AGENTS.md").read_text(encoding="utf-8").strip()
+    assert text == _expected_block(*rules)
+    assert len(text.splitlines()) <= 15
+
+
+def test_an_old_block_is_refreshed_and_the_rest_is_untouched(tmp_path: Path) -> None:
+    """Acceptance 6 of agents-block-rules.md."""
+    root = _project(tmp_path)
+    _set_profile(root, "done:", "done: make check")
+    agents = root / "AGENTS.md"
+    before = "# Team rules\n\nCommit straight to trunk.  \n\n"
+    after = "\n\n\tMore of mine.\n\n"
+    agents.write_bytes((before + OLD_BLOCK + after).encode())
+    assert _run(root, "--apply").returncode == 0
+    refreshed = agents.read_bytes()
+    text = refreshed.decode()
+    assert text.startswith(before)
+    assert text.endswith(after)
+    block = text.removeprefix(before).removesuffix(after)
+    assert block == _expected_block(*DONE)
+    second = _run(root, "--apply")
+    assert second.stdout.rstrip().endswith(NOTHING)
+    assert agents.read_bytes() == refreshed
+
+
+@pytest.mark.parametrize("marker", ["BEGIN", "END"])
+@pytest.mark.parametrize(
+    ("key", "old", "new"),
+    [
+        ("done", "done:", "done: make check {}"),
+        ("tooling", "done:", 'done:\ntooling: [Use uv, "x {}"]'),
+        ("authority", "[SPEC.md, AGENTS.md]", '[SPEC.md, "{}"]'),
+        ("plans", "docs/plans/active", "docs/{}"),
+        ("decisions", "docs/decisions", "docs/{}"),
+    ],
+)
+def test_a_marker_in_a_profile_value_stops_before_any_write(
+    tmp_path: Path, key: str, old: str, new: str, marker: str
+) -> None:
+    """AB9 (defect D27)."""
+    root = _project(tmp_path)
+    _set_profile(root, old, new.format(f"<!-- TIENTIEN:{marker} -->"))
+    before = _tree(root)
+    for args in ((), ("--apply",)):
+        result = _run(root, *args)
+        assert result.returncode == 2, result.stdout
+        assert len(result.stderr.strip().splitlines()) == 1
+        assert re.search(rf"\b{key}\b", result.stderr), result.stderr
+        assert _tree(root) == before
+
+
 def test_existing_files_are_kept(tmp_path: Path) -> None:
     root = _project(tmp_path)
     (root / "README.md").write_text("# Mine\n", encoding="utf-8")
@@ -262,7 +396,7 @@ def test_profile_done_is_kept(tmp_path: Path) -> None:
     assert "set profile done" not in result.stdout
     assert "done: make check\n" in profile.read_text(encoding="utf-8")
     block = _block((root / "AGENTS.md").read_text(encoding="utf-8"))
-    assert "- Done command: `make check`. It passes before every commit." in block
+    assert DONE[0] in block
     assert (root / ".tientien/.gitignore").read_text(encoding="utf-8") == "/mine\n"
     assert "keep .tientien/.gitignore (exists)" in result.stdout
     assert _notes(result) == []  # not a git repo
@@ -279,7 +413,7 @@ def test_a_stack_keeps_the_projects_done(tmp_path: Path) -> None:
     assert "set profile done" not in result.stdout
     assert profile.read_bytes() == as_it_was
     block = _block((root / "AGENTS.md").read_text(encoding="utf-8"))
-    assert "- Done command: `make check`. It passes before every commit." in block
+    assert DONE[0] in block
 
 
 def test_git_notes_for_a_committed_env_and_exposed_state(tmp_path: Path) -> None:
@@ -338,7 +472,7 @@ def test_stack_adapters(
     assert "done: bash scripts/check.sh\n" in profile
     assert "tt-scaffold: set profile done: bash scripts/check.sh" in result.stdout
     agents = (root / "AGENTS.md").read_text(encoding="utf-8")
-    assert "- Done command: `bash scripts/check.sh`. It passes" in agents
+    assert "- Done command: `bash scripts/check.sh`. Run it" in agents
     assert "demo-app" in (root / package).read_text("utf-8")  # slug of `Demo App`
     assert (root / "README.md").read_text(encoding="utf-8").startswith("# Demo App\n")
     attributes = (root / ".gitattributes").read_text(encoding="utf-8")
@@ -659,3 +793,29 @@ def test_agents_are_not_told_to_start_what_only_the_user_can(doc: Path) -> None:
     )
     text = doc.read_text(encoding="utf-8")
     assert not [line for line in text.splitlines() if order.match(line)]
+
+
+@pytest.mark.parametrize("eol", ["\n", "\r\n"])
+@pytest.mark.parametrize("tail", ["", "- Mine, no last newline"])
+def test_a_refresh_keeps_every_byte_outside_the_block(
+    tmp_path: Path, eol: str, tail: str
+) -> None:
+    """R15: text outside the markers is never changed, line endings included."""
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien/profile.yaml").write_text(PROFILE, encoding="utf-8")
+    old = ["<!-- TIENTIEN:BEGIN -->", "old", "<!-- TIENTIEN:END -->"]
+    before = eol.join(["# Mine", "", ""]).encode()
+    after = eol.join(["", "Kept.", tail]).encode()
+    target = tmp_path / "AGENTS.md"
+    target.write_bytes(before + eol.join([*old, ""]).encode() + after)
+
+    assert _run(tmp_path, "--apply").returncode == 0
+    data = target.read_bytes()
+    assert data.startswith(before + b"<!-- TIENTIEN:BEGIN -->" + eol.encode())
+    assert data.endswith(b"<!-- TIENTIEN:END -->" + eol.encode() + after)
+    assert b"old" not in data
+    if eol == "\r\n":
+        assert data.count(b"\n") == data.count(b"\r\n")
+
+    assert "nothing to change" in _run(tmp_path, "--apply").stdout
+    assert target.read_bytes() == data

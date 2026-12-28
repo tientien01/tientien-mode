@@ -17,8 +17,9 @@
 #   done    the stack's done command; written to the profile when it is empty
 #           (no stack: `done` stays as it is, and the block says so)
 # Values ({{project}}, {{done}}, {{authority}}, ...) come from the profile.
-# Every target is checked before anything is written: a broken marker pair
-# stops the run with one line (exit 2) and changes nothing. Running --apply
+# Every target is checked before anything is written: a broken marker pair, or
+# a marker inside a profile value, stops the run with one line (exit 2) and
+# changes nothing. Running --apply
 # twice changes nothing the second time.
 
 ME=tt-scaffold
@@ -54,6 +55,10 @@ P=$(sh "$here/tt_check.sh" profile --root "$ROOT") || exit 2
 get() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }'; }
 items() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "[]=") == 1 { print substr($0, length(k) + 4) }'; }
 
+# A marker inside a value would end the block early (D27).
+marked=$(printf '%s\n' "$P" | awk '/<!-- TIENTIEN:(BEGIN|END) -->/ { sub(/(\[\])?=.*$/, ""); print; exit }')
+[ -z "$marked" ] || die ".tientien/profile.yaml: \`$marked\` holds a TIENTIEN marker; take it out, nothing was written"
+
 stack_done=""
 [ -z "$STACK" ] || stack_done=$(awk '$1 == "done" { sub(/^done[ \t]+/, ""); print; exit }' "$STACK_DIR/manifest.txt")
 profile_done=$(get done)
@@ -68,20 +73,24 @@ TT_PROJECT=$project
 TT_SLUG=$(printf '%s' "$project" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')
 TT_DONE=${profile_done:-$stack_done}
 if [ -n "$TT_DONE" ]; then
-  TT_DONE_RULE="\`$TT_DONE\`. It passes before every commit."
+  TT_RULES="- Done command: \`$TT_DONE\`. Run it before every commit; show its result lines.
+- It fails or did not run: say \`not done\` and why."
 else
-  TT_DONE_RULE='none yet; say `no project check` in reports.'
+  TT_RULES='- Done command: none yet; run what proves the change and say `no project check` in reports.'
 fi
+tools=$(items tooling | awk '{ sub(/[.]$/, ""); printf "%s%s", (NR > 1 ? ". " : ""), $0 }')
+[ -z "$tools" ] || TT_RULES="$TT_RULES
+- Tools: $tools."
 TT_PLANS=${plans:-docs/plans/active}
 TT_DECISIONS=${decisions:-docs/decisions}
 TT_AUTHORITY=${authority:-$default_authority}
-export TT_PROJECT TT_SLUG TT_DONE TT_DONE_RULE TT_PLANS TT_DECISIONS TT_AUTHORITY
+export TT_PROJECT TT_SLUG TT_DONE TT_RULES TT_PLANS TT_DECISIONS TT_AUTHORITY
 
 # stdin with every {{name}} replaced by ENVIRON["TT_NAME"].
 render() {
   awk '
     BEGIN {
-      n = split("project slug done done_rule plans decisions authority", names, " ")
+      n = split("project slug done rules plans decisions authority", names, " ")
       for (i = 1; i <= n; i++) { k = toupper("TT_" names[i]); vals[names[i]] = ENVIRON[k] }
     }
     { sub(/\r$/, "") }
@@ -212,10 +221,17 @@ while read -r i action dst; do
         if [ "$(markers "$target")" = none ]; then
           { [ -s "$target" ] && printf '\n'; cat "$TMP/$i"; } >>"$target" || die "cannot write $dst"
         else
-          awk -v block="$TMP/$i" '
-            /<!-- TIENTIEN:BEGIN -->/ { while ((getline l < block) > 0) print l; skip = 1; next }
-            /<!-- TIENTIEN:END -->/ { skip = 0; next }
-            !skip { print }' "$target" >"$TMP/new" && cp "$TMP/new" "$target" || die "cannot write $dst"
+          # head and tail keep every byte of the lines outside; awk would turn
+          # CRLF into LF on Windows and add a missing last newline
+          b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { print NR; exit }' "$target")
+          e=$(awk '/<!-- TIENTIEN:END -->/ { print NR; exit }' "$target")
+          eol='\n'
+          [ "$(head -n "$b" "$target" | tail -n 1 | tr -cd '\r' | wc -c)" -eq 0 ] || eol='\r\n'
+          {
+            [ "$b" -eq 1 ] || head -n $((b - 1)) "$target"
+            awk -v eol="$eol" '{ printf "%s%s", $0, eol }' "$TMP/$i"
+            tail -n +$((e + 1)) "$target"
+          } >"$TMP/new" && cp "$TMP/new" "$target" || die "cannot write $dst"
         fi
       fi
       ;;

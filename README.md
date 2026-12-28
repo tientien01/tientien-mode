@@ -49,15 +49,21 @@ Claude Code and Codex only in v0.
 In a project without `.tientien/profile.yaml`, the skill runs
 `playbooks/init.md`:
 
-1. detects the repo (empty, has a `SPEC.md`, has code), the stack, a
-   done-command candidate, and other agent CLIs on your PATH;
+1. detects the repo (empty, has a `SPEC.md`, has code), the stack, the
+   check command it already uses (from its docs, a runner or CI, with the
+   source shown), its tool rules, and other agent CLIs on your PATH;
 2. shows the detected setup and a dry run in one "ok?" line, and asks only
    for a value it could not detect, one question at a time with a
    recommended answer;
 3. writes three files, `.tientien/profile.yaml` (`done`, `authority`, and
    only what differs from a default), `.tientien/.gitignore` and a marked
-   block in `AGENTS.md`, and runs `scripts/tt_check.sh`, which names a
-   misspelt key or value.
+   block in `AGENTS.md`; then it runs `scripts/tt_check.sh`, which names a
+   misspelt key or value, and the check command once.
+
+The block, at most 15 lines, gives every agent the daily rules even when
+nobody types the command: the check command, the project's tool rules, and
+to ask before a push, pull request, merge, tag or deploy. Your own rules
+outside the block win over it.
 
 You do not need to choose an engine. When a fallback is used often, add a
 skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.

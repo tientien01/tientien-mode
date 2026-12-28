@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Daily rules (AU27): the `AGENTS.md` block now carries the profile's
+  `tooling`, tells every agent to ask before a push, pull request, merge,
+  tag or deploy, and says that rules outside it win. Setup looks for the
+  check command the project already uses, in its docs, a runner or CI, in
+  any language, shows where it came from and runs it once; one that cannot
+  start on this machine is reported, not written. Run `tt_scaffold.sh
+  --root . --apply` in an older project to refresh its block.
+- Profile: a comma inside quotes stays in its item; `["Use pnpm, never npm"]`
+  was read as two broken items. A value that holds a TIENTIEN marker stops
+  `tt_scaffold.sh` before it writes; it used to break `AGENTS.md` (D27). A
+  quote left open in a `[…]` or `{…}`, or a `tooling` that is no list, is
+  an error.
+- `tt_scaffold.sh` keeps CRLF and a missing last newline outside its block
+  when it refreshes one; it rewrote them before.
 - Setup (AU26): a repo that has files gets three, `.tientien/profile.yaml`,
   `.tientien/.gitignore` and the `AGENTS.md` block; it was 12. No folder
   READMEs, no edit of the root `.gitignore`; a line says when git does not

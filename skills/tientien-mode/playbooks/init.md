@@ -19,12 +19,27 @@ are for intent, not setup.
      `uv.lock`: the python-uv scaffold); `package.json` → `typescript` with
      a `tsconfig.json`, else `javascript`; `go.mod` → `go`; `Cargo.toml` →
      `rust`; `pom.xml` or `build.gradle*` → `java`;
-   - done command, best first: `./scripts/check.sh` → `bash
-     scripts/check.sh`; a Makefile `check:` target → `make check`; then
-     `uv run pytest`, `python -m pytest`, `npm test` (only with a `test`
-     script), `cargo test`, `go test ./...` per stack. None found: `done`
-     stays empty and the setup line says `no project check`; in an empty
-     repo a stack's scaffold sets it. Never invent one;
+   - done command: the one this project already uses, first hit wins, with
+     its source:
+     1. named in the docs: `AGENTS.md`, `CLAUDE.md`, the contributing
+        guide, README;
+     2. a script or a runner's target that lints and tests, whatever the
+        runner (`./scripts/check.sh`, a Makefile, `justfile`, `tox.ini`,
+        `package.json` scripts, a build tool's `check`); one that only
+        tests when there is no wider one;
+     3. what CI runs on a pull request: its lint and test steps, joined
+        with `&&`.
+     A name with no script or target behind it: say so and go on to the
+     next source. Leave out steps that install, deploy, publish or need a
+     secret. When CI checks more than the command you picked, a line under
+     the setup line names those checks. None found:
+     `done` stays empty and the setup line says `no project check`; in an
+     empty repo a stack's scaffold sets it. Never invent one, and run
+     nothing yet;
+   - tool rules, for `tooling`: a lock file names the package manager
+     (`pnpm-lock.yaml` → `Use pnpm; never npm`; the same for `yarn.lock`,
+     `bun.lock`, `uv.lock`, `poetry.lock`), or the docs state the rule. Two
+     lock files that disagree: ask. Nothing found: leave the key out;
    - `tests`: only when tests live outside `tests/`;
    - authority: the spec found plus `AGENTS.md`;
    - `decisions`: only when records already live in another folder
@@ -39,8 +54,11 @@ are for intent, not setup.
    - default branch: `git symbolic-ref --short refs/remotes/origin/HEAD`
      without `origin/`, else `git branch --show-current`.
 2. One message, one "ok?" (SPEC R5, R16):
-   - the setup line: `Setup: done <cmd> · authority <files> · chat <lang>,
-     files <lang> · stack <list> · bricks <list> · mode solo — ok?`;
+   - the setup line: `Setup: done <cmd> (from <file>; not run yet) ·
+     tools <rules> · authority <files> · chat <lang>, files <lang> · stack
+     <list> · bricks <list> · mode solo — ok?`, without the parts where
+     nothing was found; the yes also covers running the done command once
+     (step 4);
    - the dry run (SPEC R15): the files to create, `.tientien/profile.yaml`,
      `.tientien/.gitignore` and `AGENTS.md`, or its block added between
      `<!-- TIENTIEN:BEGIN -->` and `<!-- TIENTIEN:END -->` when the file
@@ -58,11 +76,12 @@ are for intent, not setup.
      on it.
 3. After the yes, write: the profile from `templates/profile.yaml`, plus a
    key from `references/profile.md` only where the detected value differs
-   from its default (`bricks` and `stack` when found, `language`,
+   from its default (`bricks`, `stack` and `tooling` when found, `language`,
    `decisions` and `plans` when found elsewhere, `default_branch` when git
    has no `origin/HEAD` yet), and the chosen mode (`solo` or `team`) as the
    one word in the `mode` file in `.tientien/state/` (without it this person
-   is greeted as a new teammate next time). Then
+   is greeted as a new teammate next time). The done command's source is a
+   comment after it: `done: make check # from CONTRIBUTING.md`. Then
    `sh <skill folder>/scripts/tt_scaffold.sh --root . --apply` writes the
    rest. It never changes text outside the markers, creates no `CLAUDE.md`,
    and leaves one alone that is a link to `AGENTS.md` or already imports it.
@@ -72,9 +91,16 @@ are for intent, not setup.
 4. Run `sh <skill folder>/scripts/tt_check.sh --root .`; fix every problem
    it reports. With `team` roles, run `sh <skill folder>/scripts/gen_roles.sh
    --root .` too. No `sh`: do the checks by reading the profile, and say so.
-   Fix a `warning:` too: it is a misspelt key or value. A done command
-   that does not pass yet: say so; the task's route decides whether to add
-   the smallest smoke test.
+   Fix a `warning:` too: it is a misspelt key or value. Then run the done
+   command once and report what happened (`measured`):
+   - it ran and passed, or ran and found failures: keep it, and say which.
+     The task's route decides what to do about a red result;
+   - it cannot start here (it, or a tool it calls, is missing, or a
+     dependency or service): empty `done` but keep the command in its
+     comment, `done: # make check, from CONTRIBUTING.md; needs make`, run
+     `tt_scaffold.sh --root . --apply` again so the block says so, and name
+     what is missing. Install nothing without a yes. Once it has run on
+     someone's machine it goes back in `done`, and the scaffold runs again.
 5. Report in two lines what was created, then continue with the user's
    task on its route (or, when the task ran first, commit it now). Commit per Gate 2 (`core/autonomy.md`): on the
    default branch, branch first.

@@ -4,7 +4,8 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28; building on `feat/agents-block-rules`.
+Active — Gate 1 passed 2026-12-28; built on `feat/agents-block-rules`, all tasks
+done. Open: push, CI, PR (HALT).
 Size: large (10 or more files, most of them text). Risk: medium (new logic
 in a script that writes users' files): one independent review of the diff.
 
@@ -130,13 +131,13 @@ for installed skills (AU32), measuring the effect (after AU39).
 Each code task: a failing test first, then the change.
 
 - [x] T001 After Gate 1: `SPEC.md` text and a decision log entry in one commit.
-- [ ] T002 AB8: list every reader of profile lists, then fix the comma.
+- [x] T002 AB8: list every reader of profile lists, then fix the comma.
   `tests/test_profile_minimal.py` or the parser's own test file.
-- [ ] T003 AB1–AB3, AB9: block and `tt_scaffold.sh` (after T002).
+- [x] T003 AB1–AB3, AB9: block and `tt_scaffold.sh` (after T002).
   `tests/test_tt_scaffold.py`; D27 leaves `known-defects.md`.
-- [ ] T004 AB4–AB7: `playbooks/init.md`, `adopt.md`, `references/profile.md`.
-- [ ] T005 README, CHANGELOG, this repo's own block; `bash scripts/check.sh`.
-- [ ] T006 Acceptance 1–6 by hand; one independent review of the diff.
+- [x] T004 AB4–AB7: `playbooks/init.md`, `adopt.md`, `references/profile.md`.
+- [x] T005 README, CHANGELOG, this repo's own block; `bash scripts/check.sh`.
+- [x] T006 Acceptance 1–6 by hand; one independent review of the diff.
 
 ## Risks And Recovery
 
@@ -163,6 +164,16 @@ Each code task: a failing test first, then the change.
 - 2026-12-28 (auto): AB8 and D27 are fixed here — this plan is the first to
   print `tooling`, so both would now reach a user's `AGENTS.md`.
 
+- 2026-12-28 (auto): the line endings and the missing last newline outside the
+  block are kept at a refresh (acceptance 6, R15) — found by the Test-author;
+  after AU27 every older project refreshes its block.
+- 2026-12-28 (auto): a command that cannot start here stays as a comment after
+  the empty `done` — the trial setup lost it otherwise; `playbooks/join.md`
+  offers it to a teammate who has the tool.
+- 2026-12-28 (auto): from the review (one agent, same model, fresh context):
+  `tooling` that is no list is a problem. Older and rare, not fixed here: D28,
+  D29.
+
 ## Needs your input
 
 - [x] 2026-12-28 — Q1: may the block tell every agent to ask before a push,
@@ -185,6 +196,14 @@ Each code task: a failing test first, then the change.
   served by `ecc:plan`).
 - [x] Gate 1, 2026-12-28 (user): the plan, the `SPEC.md` wording, Q1 (a),
   Q2 (a). Team mode for this plan.
+
+- [x] T002–T006, 2026-12-28 (implement served by `ecc:tdd-workflow`, team
+  mode, tests by a separate Test-author). Red: 27 of 143 tests in three files
+  failed on the old code. Acceptance 1–5: a fresh agent followed
+  `playbooks/init.md` in five scratch projects and named the expected command
+  or none in each; four could not start here (no `make`, `just`, `pnpm`), a
+  sixth project covered a command that runs. Acceptance 6: tests.
+- [ ] Push, CI on macOS and Linux, PR (HALT).
 
 ## Validation
 
