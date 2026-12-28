@@ -1,0 +1,1 @@
+Add a `notes export` command that prints the notes as CSV with the header line `note`. Put the CSV code in its own module, csv_export.py.

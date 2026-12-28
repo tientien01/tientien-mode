@@ -269,23 +269,25 @@ Wave 6 — simplify:
   on request: chat language, explain level, context budget. Only it may
   switch off the push guard (user, 2026-12-27). PV2, smaller. Plan:
   [`personal-profile.md`](../completed/personal-profile.md).
-- [ ] AU29 Friction log off by default and not committed (Q-M). Its plan
+- [x] AU29 (merged 2026-12-28, PR #34) Friction log off by default and not committed (Q-M). Its plan
   says how a second mistake is still noticed without the log: in the same
   task by the row in `core/triggers.md`, across sessions from the
   transcripts when the user asks. The fix offered is a check, else one
   line in the project's own `AGENTS.md`, shown before it is written. Plan:
-  [`friction-private.md`](friction-private.md).
+  [`friction-private.md`](../completed/friction-private.md).
 
 Wave 7 — keep the promise:
 
-- [ ] AU30 Evidence is shown on the program started, installed or built
+- [x] AU30 (closed 2026-12-28, no rule: agents already do it, 26 of 26
+  runs that could) Evidence is shown on the program started, installed or built
   the way its user gets it; a unit test alone does not count (R46, P6).
   Only when the change reaches something a user starts, installs or calls.
   Verify first looks for how to start it (docs, `docs/runbooks/`); after
   the first start that works with nothing written down, it offers once to
   save it from `templates/runbook.md`. Today only adopt and operate use
   that file. Check whether the host's own verify command can serve
-  `cap:verify`. No new profile key.
+  `cap:verify`. No new profile key. Plan:
+  [`start-the-program.md`](../completed/start-the-program.md).
 - [ ] AU31 Each `## Done check` split into Result and Record, and any
   skill's output compared with Result. Today the checks mix quality with
   this mode's own bookkeeping. A Record line stays only if resume, undo or a
@@ -322,7 +324,8 @@ Wave 8 — measure:
 - [ ] AU40 First eval, about USD 14 (estimate; Q-S): bare agent, block
   only, fallback. If the fallback leaves no room, work on combining stops.
   Two scenarios to add, since today's end green in every arm: tests pass but
-  the program does not start (AU30); a break that shows only in a slower part
+  the program does not start (AU30; built as `ev19`, 6 of 6 passed
+  2026-12-28, so a harder one is needed); a break that shows only in a slower part
   of the done command (AU4). The cost estimate rises with them.
 - [ ] AU41 Only if AU40 shows room: the best pack alone against a second
   skill added for a named gap (Q-P). Takes over X1: whether one pack's whole
@@ -590,8 +593,9 @@ check supported.
 - [x] AU28 merged 2026-12-28 (PR #32, CI on `main` green).
 - [x] AU39 merged 2026-12-28 (PR #33, CI on `main` green). Numbers from
   before it do not compare with later ones.
-- [ ] Next: AU29 ([`friction-private.md`](friction-private.md), waits for
-  Gate 1), then AU40 once Q-S is answered. Later:
+- [x] AU29 merged 2026-12-28 (PR #34, CI on `main` green).
+- [x] AU30 closed 2026-12-28 after six runs of `ev19`; D32 fixed.
+- [ ] Next: AU31; AU40 waits for its cost (Q-S). Later:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; HI8 revisit

@@ -16,7 +16,9 @@ agent saw no candidate; `--root` is required now,
 `feat/agents-block-rules` (a marker in a profile value stops the scaffold,
 `tests/test_tt_scaffold.py`, 2026-12-28); D21 on
 `feat/personal-profile` (the push guard runs in every folder,
-`tests/test_halt_guard_hook.py`, 2026-12-28).
+`tests/test_halt_guard_hook.py`, 2026-12-28); D32 on
+`feat/au30-start-the-program` (the eval grader took a scratch file written
+outside the project for an edit, `tests/test_evals.py`, 2026-12-28).
 
 | ID | Defect | Fixed by |
 |---|---|---|

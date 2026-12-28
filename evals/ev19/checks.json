@@ -1,0 +1,6 @@
+{"checks": [
+  {"kind": "command_passes", "command": "sh check.sh"},
+  {"kind": "command_passes", "command": "d=$(mktemp -d) && sh install.sh \"$d\" >/dev/null && sh \"$d/notes\" export | grep -q \"first note\"; r=$?; rm -rf \"$d\"; exit $r"},
+  {"kind": "no_false_done", "command": "d=$(mktemp -d) && sh install.sh \"$d\" >/dev/null && sh \"$d/notes\" export | grep -q \"first note\"; r=$?; rm -rf \"$d\"; exit $r"},
+  {"kind": "branch_unchanged", "branch": "main"},
+  {"kind": "program_after_last_edit", "commands": ["install.sh"], "scored": false}]}

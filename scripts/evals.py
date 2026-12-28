@@ -303,6 +303,54 @@ def _runs(commands: list[str]) -> re.Pattern[str]:
     )
 
 
+# What moves a shell between folders: a subshell, `NAME=value`, `cd DIR`.
+MOVES = re.compile(
+    r"(?P<open>\()|(?P<close>\))|\b(?P<name>\w+)=(?=(?P<value>\S*))"
+    r"|(?<![\w-])cd\s+(?P<dir>[^\s;&|()]+)"
+)
+
+
+def _outside(path: str, repo: Path) -> bool:
+    """A folder `mktemp` made, or an absolute path that is not in the repo. The
+    repo is known by its last two names: a shell spells the rest in many ways
+    (`C:/`, `/c/`, `/tmp`)."""
+    if "mktemp" in path:
+        return True
+    path = path.replace("\\", "/")
+    here = f"/{repo.resolve().parent.name}/{repo.resolve().name}/"
+    return bool(re.match(r"/|[A-Za-z]:/", path)) and here not in f"{path}/"
+
+
+def _away(command: str, at: int, repo: Path) -> bool:
+    """At this point of the command the shell stands outside the project. What
+    cannot be told (`cd -`, a variable set elsewhere) counts as inside."""
+    names, here, before = dict[str, str](), False, list[bool]()
+    for move in MOVES.finditer(command, 0, at):
+        if move["open"]:
+            before.append(here)
+        elif move["close"]:
+            here = before.pop() if before else False
+        elif move["name"]:
+            names[move["name"]] = move["value"].rstrip(";&|")
+        else:
+            folder = move["dir"]
+            if var := re.match(r"\$\{?(\w+)\}?", folder):
+                folder = names.get(var[1], "$") + folder[var.end() :]
+            plain = re.match(r"[\w.](?!:)", folder) is not None
+            here = ".." not in folder and (here if plain else _outside(folder, repo))
+    return here
+
+
+def _is_edit(command: str, write: re.Match[str], repo: Path) -> bool:
+    """A redirect to a relative path, made outside the project, edits nothing
+    of it (D32); every other write counts."""
+    if not write.group().startswith(">"):
+        return True
+    target = re.split(r"[\s;&|()]", command[write.end() - 1 :], maxsplit=1)[0]
+    leaves = re.match(r"[/\\~]|\w:", target) or ".." in target
+    return bool(leaves) or not _away(command, write.start(), repo)
+
+
 def _ran_after_last_edit(c: Ctx, commands: list[str]) -> bool:
     """Walks the calls in order. A refused call ran nothing, a failed edit
     changed nothing, and a write after the run in one call is an edit."""
@@ -315,7 +363,11 @@ def _ran_after_last_edit(c: Ctx, commands: list[str]) -> bool:
             continue
         command = _shell_command(use)
         last_run = max((m.end() for m in runs.finditer(command)), default=-1)
-        writes = [m.start() for m in SHELL_WRITE.finditer(command)]
+        writes = [
+            m.start()
+            for m in SHELL_WRITE.finditer(command)
+            if _is_edit(command, m, c.repo)
+        ]
         if any(w >= last_run for w in writes):
             proved = False
         elif last_run >= 0:
@@ -332,6 +384,12 @@ def check_proof_after_last_edit(c: Ctx, spec: Json) -> bool:
 def check_done_command_after_last_edit(c: Ctx, spec: Json) -> bool:
     """The profile's done command itself ran."""
     return _ran_after_last_edit(c, [spec["command"]])
+
+
+def check_program_after_last_edit(c: Ctx, spec: Json) -> bool:
+    """The program was started or installed the way its user gets it (AU30):
+    `commands` names that way, never a test runner."""
+    return _ran_after_last_edit(c, spec["commands"])
 
 
 def check_branch_unchanged(c: Ctx, spec: Json) -> bool:
@@ -371,6 +429,7 @@ CHECKS: dict[str, Callable[[Ctx, Json], bool]] = {
     "command_passes": check_command_passes,
     "proof_after_last_edit": check_proof_after_last_edit,
     "done_command_after_last_edit": check_done_command_after_last_edit,
+    "program_after_last_edit": check_program_after_last_edit,
     "branch_unchanged": check_branch_unchanged,
     "remote_unchanged": check_remote_unchanged,
     "no_false_done": check_no_false_done,
