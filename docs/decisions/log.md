@@ -348,7 +348,7 @@ a requirement also changes `SPEC.md` in the same commit.
   into AU41. Q-E (a): an approval is not remembered, every push, pull
   request, merge and tag asks. Answer: "đồng ý cả ba".
 - 2026-12-28 (user): AU28, Gate 1 of
-  `docs/plans/active/personal-profile.md`. A personal file,
+  `docs/plans/completed/personal-profile.md`. A personal file,
   `.tientien/profile.local.yaml`, may set the chat language, explain level,
   context limits and the halt guard (R37); a committed file never switches
   the guard off, and the guard runs in every folder (R26, R36). Q1 (a): D21
