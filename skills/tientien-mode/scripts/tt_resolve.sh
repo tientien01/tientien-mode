@@ -23,6 +23,7 @@
 # candidate for this host gets one `# install` line at the end (the user
 # runs it, never the agent: R32). The first line names what the script cannot
 # see: whether each candidate is listed in this session (the agent checks).
+# `# warning:` lines after it name profile keys or values nothing reads.
 
 ME=tt-resolve
 die() {
@@ -52,6 +53,9 @@ ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
 [ -f "$CATALOG" ] || die "no catalog at $CATALOG"
 
 norm=$(sh "$here/tt_check.sh" profile --root "$ROOT") || die "the profile does not parse (sh tt_check.sh profile)"
+# Misspelt settings, on stdout: an agent may never see stderr (D20).
+TT_WARN=$(sh "$here/tt_check.sh" warnings --root "$ROOT" | sed 's/^/# /')
+export TT_WARN
 list() { printf '%s\n' "$norm" | sed -n "s/^$1\\[\\]=//p" | tr '\n' ' ' | sed 's/ *$//'; }
 BRICKS=$(list bricks)
 STACK=$(list stack)
@@ -136,6 +140,7 @@ END {
   for (i = 1; i <= m; i++) if (k = index(ov[i], "=")) over[substr(ov[i], 1, k - 1)] = substr(ov[i], k + 1)
   printf "# host %s, mode %s, bricks %s; stack %s; each use still has to be listed in this session (the agent checks)\n", \
     host, mode, (bricks == "" ? "none" : bricks), (stack == "" ? "none" : stack)
+  if (ENVIRON["TT_WARN"] != "") print ENVIRON["TT_WARN"]
   for (k = 1; k <= ncap; k++) {
     cap = caps[k]
     # candidates in profile-brick order, catalog order within a brick

@@ -104,9 +104,10 @@ def test_template_carries_no_dev_only_key() -> None:
     assert "project_terms" in _top_keys(REPO_PROFILE_TEXT)
 
 
-def test_this_repo_profile_has_every_template_key() -> None:
-    """profile-v2 PV7: the dogfood profile does not drift from the template."""
-    assert _top_keys(TEMPLATE_TEXT) - _top_keys(REPO_PROFILE_TEXT) == set()
+def test_this_repo_profile_uses_known_keys_and_words() -> None:
+    """The dogfood profile holds nothing the check does not know (PV7)."""
+    result = _run(REPO, "warnings")
+    assert (result.returncode, result.stdout) == (0, ""), result.stderr
 
 
 def test_top_keys_ignore_comments_and_nesting() -> None:
@@ -163,8 +164,8 @@ def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
             "`authority` must be a list",
         ),
         (
-            lambda r: _profile(r, "language: {chat: vi, files: en}", "language: {}"),
-            "`language` needs `chat` and `files`",
+            lambda r: _profile(r, "language: {chat: vi, files: en}", "language: vi"),
+            "`language` must be a mapping",
         ),
         (
             lambda r: _profile(r, "plans: plans", "plans: AGENTS.md"),
@@ -281,11 +282,6 @@ def test_planted_break_fails(
 @pytest.mark.parametrize(
     ("old", "new", "message"),
     [
-        (
-            "schema: 1\n",
-            "",
-            "no `schema` (written before v0.4); upgrade: add `schema: 1`",
-        ),
         (
             "schema: 1",
             "schema: 2",

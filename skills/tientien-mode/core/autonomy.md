@@ -21,7 +21,9 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   message; then report the hash and message. Never commit on the default
   branch: read it from git (`git symbolic-ref --short refs/remotes/origin/HEAD`),
   else the profile's `default_branch`; never assume a name. On the default
-  branch, create a feature branch first. Subagents do not commit unless
+  branch, create a feature branch first. No project check (an empty
+  `done`): run what proves the task, commit, and say `no project check`
+  in the report (SPEC R8). Subagents do not commit unless
   their kickoff says so; the Lead commits.
 - **Ask gate** (before any question, in order): already answered by authority,
   a decision record, the active plan's Decisions, or memory? → follow it. Can a

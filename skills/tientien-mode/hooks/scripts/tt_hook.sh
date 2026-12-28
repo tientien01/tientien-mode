@@ -281,6 +281,12 @@ session_state() {
   case $plans in /* | ?:*) dir=$plans ;; *) dir="$ROOT/$plans" ;; esac
   text="tientien-mode state at session start:
 - mode: $(current_mode)"
+  if [ -f "$PROFILE" ]; then
+    case $(profile_value done) in
+      '' | '<'*) text="$text
+- no project check: the profile's \`done\` is empty; run what proves the task and say \`no project check\` in the report" ;;
+    esac
+  fi
   for plan in "$dir"/*.md; do
     [ -f "$plan" ] || continue
     name=${plan##*/}

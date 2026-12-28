@@ -54,8 +54,9 @@ In a project without `.tientien/profile.yaml`, the skill runs
 2. shows the detected setup and a dry run in one "ok?" line, and asks only
    for a value it could not detect, one question at a time with a
    recommended answer;
-3. writes `.tientien/profile.yaml` (engines `[]`, mode `solo`) and runs
-   `scripts/tt_check.sh`.
+3. writes `.tientien/profile.yaml` (`done`, `authority`, and only what
+   differs from a default) and runs `scripts/tt_check.sh`, which names a
+   misspelt key or value.
 
 You do not need to choose an engine. When a fallback is used often, add a
 skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
@@ -64,6 +65,7 @@ skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
 
 | You want to change | Edit |
 |---|---|
+| Any setting, its meaning and default | `.tientien/profile.yaml`; every key is in `skills/tientien-mode/references/profile.md` |
 | Who plays each role (e.g. Test-author on Codex) | `.tientien/profile.yaml` → `roles` |
 | Turn an engine on or off | `.tientien/profile.yaml` → `bricks` |
 | Allow a second model to receive your diffs | `.tientien/profile.yaml` → `data_consent` (empty by default) |

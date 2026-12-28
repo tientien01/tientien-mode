@@ -52,7 +52,7 @@ NOT_TERMS = {
     "inside spec.md's milestones section",
     "one adapter per host",
     "data consent lives in the profile",
-    "uninstall and upgrade",
+    "profile, uninstall and upgrade",
     "evidence in the report",
     "split this repo's spec",
     "split and read rules for project specs",

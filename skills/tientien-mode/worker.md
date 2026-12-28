@@ -10,7 +10,8 @@ one in so many words.
 - Follow the profile's `tooling` rules.
 - Never read `.env*` or credentials.
 - The bar in your kickoff is the whole bar. Add no extra gate or review round.
-  With no bar stated, the change must pass the profile's `done` command.
+  With no bar stated, the change must pass the profile's `done` command;
+  when it is empty, run what proves the change and report `no project check`.
 - Never ask the human a question. Make any reversible choice, then say what you
   chose and why. Stop before push, force-push, a pull request, a merge, a
   tag, deleting data, or contacting anyone.

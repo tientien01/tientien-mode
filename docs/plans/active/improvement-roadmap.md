@@ -250,10 +250,11 @@ What the audit found:
 
 Wave 6 — simplify:
 
-- [ ] AU25 Profile: required keys `done` and `authority` only, a short
+- [x] AU25 (built 2026-12-28 on `feat/profile-minimal`, not merged) Profile: required keys `done` and `authority` only, a short
   template, a warning with a suggestion for an unknown key or value, an
   empty `done` legal and reported as `no project check`. Would replace
-  PV3, PV4, PV6 and the keys of DS4.
+  PV3, PV4, PV6 and the keys of DS4. Plan:
+  [`profile-minimal.md`](profile-minimal.md).
 - [ ] AU26 Setup writes three files: the profile, `.tientien/.gitignore`,
   the `AGENTS.md` block. Plans, decisions and logs appear on first use, in
   the project's own folders. `stacks/sh` goes: its check only looks for
@@ -341,14 +342,16 @@ brainmaxxing, `poteto/how` and Lean are left out.
   (b) keep the 2026-12-23 choice (two or more packs or vendors). Recommend
   (a): it is the user's stated purpose; there is no new number for it.
   Blocks: `SPEC.md` section 2, AU37.
-- [ ] 2026-12-27 — Q-M: friction log private and off by default for
+- [x] 2026-12-27 — Q-M: friction log private and off by default for
   users? Recommend yes: a failing command wrote a home path and a fake
   token into the tracked file in a test. Against: teams stop sharing
   lessons. Reopens Q3 (b) of 2026-12-22. Blocks: AU29.
-- [ ] 2026-12-27 — Q-N: setup adds no `.env` ignore rule to a repo that
+  Answered 2026-12-28 (user): yes. Replaces Q3 (b) once AU29 ships.
+- [x] 2026-12-27 — Q-N: setup adds no `.env` ignore rule to a repo that
   has files, and only reports a missing one? It also drops the folder
   READMEs (DS3). Recommend yes: `.env.*` hides files Symfony says to
   commit. Against: a safety default gets weaker. Blocks: AU26.
+  Answered 2026-12-28 (user): yes.
 - [ ] 2026-12-27 — Q-O: may the agent use an installed but unmapped skill
   without asking first? Recommend yes, after reading it and saying so;
   ask before storing it, or when it acts outside the repo. Against:
@@ -369,9 +372,10 @@ brainmaxxing, `poteto/how` and Lean are left out.
   AU34.
 - [ ] 2026-12-27 — Q-S: spend about USD 14 on AU40 once AU39 is done?
   Recommend yes. Against: three runs an arm only screen. Blocks: AU40.
-- [ ] 2026-12-27 — Q-T: keep starting by command, with the daily rules in
+- [x] 2026-12-27 — Q-T: keep starting by command, with the daily rules in
   the block (AU27)? Recommend yes, then measure. Against: without the
   command, nothing in this product picks a skill. Blocks: AU27.
+  Answered 2026-12-28 (user): yes; measure after AU39.
 - [x] 2026-12-19 — Q-A: target user. `SPEC.md` says everyone, beginners
   included (2026-12-10); the strategy audit says the product fits
   developers running two or more packs or vendors. Options: (a) keep
@@ -482,7 +486,9 @@ brainmaxxing, `poteto/how` and Lean are left out.
   `audit-fixes.md` opened.
 - [x] `audit-fixes.md` completed 2026-12-28: PR #27, then the guard review
   and its fixes for 0.7.0; D21–D25 opened.
-- [ ] Next: wave 6. No eval before AU39. Then:
+- [x] 0.7.0 merged 2026-12-28 (PR #28, CI on `main` green). Q-M, Q-N and
+  Q-T answered: no open question blocks wave 6.
+- [ ] Next: wave 6, AU26 after AU25 merges (its own plan, Gate 1). No eval before AU39. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8 revisit

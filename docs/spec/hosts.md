@@ -19,8 +19,11 @@ they were before the split (R51 step 4).
   providers the user allows to receive diffs; default empty. A second
   model runs only for a provider listed there. No portable file states a
   consent.
-- R37. **Uninstall and upgrade**: the profile carries a schema version;
-  `tt_check.sh` reports an old schema and proposes the migration; an
+- R37. **Profile, uninstall and upgrade**: only `done` and `authority` are
+  required, and `done` may be empty; every other key has a documented
+  default. An unknown key or value is a warning with the closest known
+  word, never applied. The profile may carry a schema version (none means
+  1); `tt_check.sh` reports an old schema and proposes the migration; an
   uninstall path removes the marker blocks and `.tientien/` after a dry
   run and the user's yes.
 - R38. **Teammate joins (S13)**: a profile exists but no personal mode

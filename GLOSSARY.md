@@ -25,6 +25,7 @@ exist. Add the line in the same commit as the term.
 | **label** (also: measured, inferred, guess) | The tag on every claim: seen in tool output, reasoned, or guessed. | `SPEC.md` P14, `S/core/principles.md` |
 | **evidence level** | Local command, hook, CI file, passing CI run, branch protection; one never proves another. | `SPEC.md` P15 |
 | **done command** | The profile's `done` command; done means it passes. | `SPEC.md` P6, `S/templates/profile.yaml` |
+| **no project check** | What check, session start and reports say when the profile's `done` is empty. | `SPEC.md` R8, `S/references/profile.md` |
 | **Done evidence** | The closing section of a final report: each item the work type requires, labelled; a missing one makes it `not done: <gap>`. | `SPEC.md` R48 |
 
 ## Routing and engines
@@ -82,7 +83,7 @@ exist. Add the line in the same commit as the term.
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| **profile** | `.tientien/profile.yaml`: the project's settings (done command, bricks, mode, roles, authority). | `S/templates/profile.yaml` |
+| **profile** | `.tientien/profile.yaml`: the project's settings (done command and authority required; the rest have defaults). | `S/references/profile.md` |
 | **mode** (also: solo, team) | Who plays the roles; a personal file under `.tientien/state/`, never changed by the agent. | `SPEC.md` R18–R20, `S/SKILL.md` |
 | **role** (also: Builder, Test-author, Reviewer, Skeptic, Scout) | A contract for one part of the work, mapped to a vendor by the profile. | `SPEC.md` P8, `S/roles/builder.md` |
 | **Lead** | The session that assigns roles, merges workers' worktrees and commits. | `S/core/autonomy.md`, `SPEC.md` R19 |

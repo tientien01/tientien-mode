@@ -221,7 +221,8 @@ if [ -n "$set_done" ]; then
   changed=1
   printf '%s: set profile done: %s\n' "$ME" "$set_done"
   if [ -n "$APPLY" ]; then
-    awk -v d="$set_done" '{ sub(/\r$/, "") } /^done:/ { print "done: " d; next } { print }' \
+    awk -v d="$set_done" '{ sub(/\r$/, "") } /^done:/ { print "done: " d; seen = 1; next } { print }
+      END { if (!seen) print "done: " d }' \
       "$ROOT/.tientien/profile.yaml" >"$TMP/profile" && cp "$TMP/profile" "$ROOT/.tientien/profile.yaml"
   fi
 fi

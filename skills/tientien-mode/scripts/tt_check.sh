@@ -3,8 +3,11 @@
 # POSIX sh with awk, sed, grep and git only: no Python, Node or uv.
 #
 #   sh tt_check.sh [--root DIR] [--skill DIR]   check; exit 1 and list problems
-#                                               (a `note:` line is no problem)
+#                                               (`note:` and `warning:` lines
+#                                               are no problem)
 #   sh tt_check.sh profile [--root DIR]         print the profile, normalized
+#   sh tt_check.sh warnings [--root DIR]        only the `warning:` lines:
+#                                               unknown keys and values
 #
 # The profile is read as a YAML subset (anything else is a one-line error,
 # exit 2): top-level `key: value`; a block of `  sub: value` or `  - item`
@@ -26,10 +29,10 @@ SKILL="$here/.."
 CMD=check
 while [ $# -gt 0 ]; do
   case $1 in
-    profile) CMD=profile ;;
+    profile | warnings) CMD=$1 ;;
     --root) ROOT=${2:?--root needs a folder} && shift ;;
     --skill) SKILL=${2:?--skill needs a folder} && shift ;;
-    *) die "unknown argument \`$1\` (usage: tt_check.sh [profile] [--root DIR] [--skill DIR])" ;;
+    *) die "unknown argument \`$1\` (usage: tt_check.sh [profile|warnings] [--root DIR] [--skill DIR])" ;;
   esac
   shift
 done
@@ -145,6 +148,103 @@ if [ "$CMD" = profile ]; then
   exit 0
 fi
 
+# Every key a profile may hold; references/profile.md has a row for each.
+KEYS="done authority language explain_level mode project plans decisions specs templates workflow tooling tests stack bricks overrides data_consent roles routes size_tiers default_branch context_window context_budget hooks schema"
+CATALOG="$SKILL/catalog/bricks.yaml"
+
+# awk: closest(word, list, max) is the word of `list` nearest to `word` by
+# edit distance (a swap of two neighbours counts 1), or "" past `max`. With
+# max 0 the limit is 1 up to five letters, else 2: short words would match
+# anything. A guess for the reader, never applied.
+CLOSEST='
+  function dist(a, b,    i, j, la, lb, c, m) {
+    la = length(a); lb = length(b)
+    for (i = 0; i <= la; i++) D[i, 0] = i
+    for (j = 0; j <= lb; j++) D[0, j] = j
+    for (i = 1; i <= la; i++) for (j = 1; j <= lb; j++) {
+      c = (substr(a, i, 1) != substr(b, j, 1))
+      m = D[i-1, j-1] + c
+      if (D[i-1, j] + 1 < m) m = D[i-1, j] + 1
+      if (D[i, j-1] + 1 < m) m = D[i, j-1] + 1
+      if (i > 1 && j > 1 && substr(a, i, 1) == substr(b, j-1, 1) && substr(a, i-1, 1) == substr(b, j, 1) && D[i-2, j-2] + 1 < m)
+        m = D[i-2, j-2] + 1
+      D[i, j] = m
+    }
+    return D[la, lb]
+  }
+  function closest(word, list, max,    n, i, w, d, best, hit) {
+    if (!max) max = length(word) > 5 ? 2 : 1
+    best = max + 1; hit = ""
+    n = split(list, w, " ")
+    for (i = 1; i <= n; i++) {
+      d = dist(tolower(word), w[i])
+      if (d < best) { best = d; hit = w[i] }
+    }
+    return hit
+  }
+  function hint(word, list, max,    c) {
+    c = closest(word, list, max)
+    return c == "" ? "" : "; did you mean `" c "`?"
+  }'
+# hint WORD LIST: "; did you mean `x`?" or nothing.
+hint() { awk -v w="$1" -v list="$(printf '%s' "$2" | tr '\n' ' ')" "$CLOSEST"' BEGIN { print hint(w, list) }'; }
+
+# One line per key or value the profile holds and nothing reads. Subkeys of
+# hooks, size_tiers and overrides, and brick names, are problems below.
+warnings() {
+  role_names=lead
+  for f in "$SKILL"/roles/*.md; do
+    f=${f##*/}
+    role_names="$role_names ${f%.md}"
+  done
+  # "runtimes|providers|stacks" of the catalog; `claude` is the host's own.
+  words=$(awk '
+    { sub(/\r$/, "") }
+    /^[^ \t#]/ { section = $1 }
+    section == "runtimes:" && /^  [A-Za-z0-9_-]+:/ { r = $1; sub(/:$/, "", r); run = run " " r }
+    /^    provider:/ && !($2 in seen) { seen[$2] = 1; prov = prov " " $2 }
+    !/^#/ && match($0, /stack: [a-z]+/) { stacks = stacks " " substr($0, RSTART + 7, RLENGTH - 7) }
+    END { print "claude" run "|" prov "|" stacks }
+  ' "$CATALOG" 2>/dev/null)
+  printf '%s\n' "$P" | awk -v keys="$KEYS" -v roles="$role_names" -v words="$words" "$CLOSEST"'
+    BEGIN { split(words, w, "|") }
+    function has(list, x) { return index(" " list " ", " " x " ") > 0 }
+    function warn(what, x, list) {
+      if (list != "" && x != "" && x != "[]" && !has(list, x))
+        print "warning: profile: unknown " what " `" x "`" hint(x, list)
+    }
+    /^@/ {
+      key = substr($0, 2); sub(/=.*$/, "", key)
+      if (key != "project_terms") warn("key", key, keys) # that one: tientien-mode itself
+      next
+    }
+    {
+      i = index($0, "="); path = substr($0, 1, i - 1); value = substr($0, i + 1)
+      sub(/\[\]$/, "", path)
+      dot = index(path, "."); top = dot ? substr(path, 1, dot - 1) : path
+      subkey = dot ? substr(path, dot + 1) : ""
+    }
+    subkey != "" && !((top, subkey) in seen) {
+      seen[top, subkey] = 1
+      if (top == "language") warn("key in `language`", subkey, "chat files")
+      if (top == "templates") warn("key in `templates`", subkey, "plan decision")
+      if (top == "roles") warn("role", subkey, roles)
+    }
+    top == "roles" && subkey != "" { v = value; sub(/[-:@].*$/, "", v); warn("runtime in `roles." subkey "`", v, w[1]) }
+    path == "mode" { warn("`mode`", value, "solo team") }
+    path == "explain_level" { warn("`explain_level`", value, "fresher junior senior") }
+    path == "data_consent" { warn("provider in `data_consent`", value, w[2]) }
+    # any stack is legal: only a near miss of one the catalog matches
+    path == "stack" && !has(w[3] " javascript", value) && closest(value, w[3], 1) != "" { warn("`stack`", value, w[3]) }
+  '
+}
+
+if [ "$CMD" = warnings ]; then
+  load_profile || die "no .tientien/profile.yaml in $ROOT"
+  warnings
+  exit 0
+fi
+
 problems=""
 problem() {
   problems="$problems
@@ -156,21 +256,22 @@ if ! load_profile; then
   exit 1
 fi
 
-# SPEC R37: the profile's format version. Never edits the profile: it names
+warnings | sed "s/^/$ME: /"
+
+# SPEC R37: the profile's format version; none means 1. Never edits the profile: it names
 # the upgrade for the user (or the agent, after the user's yes) to apply.
 SCHEMA=1
 schema=$(get schema)
 case $schema in
-  '') problem "profile: no \`schema\` (written before v0.4); upgrade: add \`schema: $SCHEMA\` as the first line (SPEC R37)" ;;
-  "$SCHEMA") ;;
+  '' | "$SCHEMA") ;;
   *[!0-9]*) problem "profile: \`schema\` must be a whole number, not \`$schema\`" ;;
   *) [ "$schema" -gt "$SCHEMA" ] && problem "profile: \`schema: $schema\` is newer than this tientien-mode knows ($SCHEMA); update the plugin" ;;
 esac
 
-for key in done authority plans language bricks; do
+for key in done authority; do
   [ -n "$(type_of "$key")" ] || problem "profile: missing \`$key\`"
 done
-for pair in authority:list templates:map data_consent:list hooks:map roles:map tests:list bricks:list size_tiers:map stack:list overrides:map; do
+for pair in authority:list language:map templates:map data_consent:list hooks:map roles:map tests:list bricks:list size_tiers:map stack:list overrides:map; do
   key=${pair%%:*}
   want=${pair#*:}
   t=$(type_of "$key")
@@ -180,8 +281,11 @@ for pair in authority:list templates:map data_consent:list hooks:map roles:map t
   fi
 done
 
-if [ -n "$(type_of language)" ] && { [ -z "$(get language.chat)" ] || [ -z "$(get language.files)" ]; }; then
-  problem "profile: \`language\` needs \`chat\` and \`files\`"
+# No check command, or the template's `<...>` never filled in: legal, but said.
+if [ -n "$(type_of done)" ]; then
+  case $(get done) in
+    '' | '<'*) printf '%s: note: no project check (`done` is empty); reports say so until there is a command\n' "$ME" ;;
+  esac
 fi
 if [ "$(type_of templates)" = map ] && [ -z "$(get templates.plan)" ]; then
   problem "profile: missing \`templates.plan\`"
@@ -219,7 +323,7 @@ for hook in $(subkeys hooks); do
         *) problem "profile: hook \`$hook\` must be on or off, not \`$(get "hooks.$hook")\`" ;;
       esac
       ;;
-    *) problem "profile: unknown hook \`$hook\` (known: session_state, context_budget, halt_guard, friction)" ;;
+    *) problem "profile: unknown hook \`$hook\` (known: session_state, context_budget, halt_guard, friction)$(hint "$hook" "session_state context_budget halt_guard friction")" ;;
   esac
 done
 
@@ -236,7 +340,7 @@ if [ "$(type_of size_tiers)" = map ]; then
   small=$(get size_tiers.small)
   large=$(get size_tiers.large)
   for k in $(subkeys size_tiers); do
-    case $k in small | large) ;; *) problem "profile: unknown size tier \`$k\` (known: small, large)" ;; esac
+    case $k in small | large) ;; *) problem "profile: unknown size tier \`$k\` (known: small, large)$(hint "$k" "small large")" ;; esac
   done
   case "$small$large" in
     *[!0-9]* | '') problem "profile: \`size_tiers\` needs whole numbers \`small\` and \`large\`" ;;
@@ -246,7 +350,6 @@ fi
 
 # SPEC R35: a role on another runtime (catalog `runtimes`) sends diffs to
 # its provider. SPEC R34: bricks the profile lists are catalog bricks.
-CATALOG="$SKILL/catalog/bricks.yaml"
 if [ -f "$CATALOG" ]; then
   second=$(awk '
     { sub(/\r$/, "") }
@@ -316,14 +419,14 @@ if [ -f "$CATALOG" ]; then
     if [ -n "$new" ]; then
       problem "profile: \`overrides.$cap\` is now \`overrides.$new\` (SPEC R9)"
     else
-      problem "profile: \`overrides.$cap\` is not a capability in catalog/bricks.yaml"
+      problem "profile: \`overrides.$cap\` is not a capability in catalog/bricks.yaml$(hint "$cap" "$caps")"
     fi
   done
   for brick in $(items bricks); do
     printf '%s\n' "$known" | grep -qxF "$brick" && continue
     case $brick in
       codex) problem "profile: brick \`codex\` is now \`codex-plugin\` (SPEC R34); rename it in \`bricks\`" ;;
-      *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml" ;;
+      *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml$(hint "$brick" "$known")" ;;
     esac
   done
   for role in $(subkeys roles); do
