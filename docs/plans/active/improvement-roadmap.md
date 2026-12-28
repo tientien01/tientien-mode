@@ -253,7 +253,8 @@ Wave 6 — simplify:
 - [ ] AU25 Profile: required keys `done` and `authority` only, a short
   template, a warning with a suggestion for an unknown key or value, an
   empty `done` legal and reported as `no project check`. Would replace
-  PV3, PV4, PV6 and the keys of DS4.
+  PV3, PV4, PV6 and the keys of DS4. Plan:
+  [`profile-minimal.md`](profile-minimal.md), waiting for Gate 1.
 - [ ] AU26 Setup writes three files: the profile, `.tientien/.gitignore`,
   the `AGENTS.md` block. Plans, decisions and logs appear on first use, in
   the project's own folders. `stacks/sh` goes: its check only looks for
