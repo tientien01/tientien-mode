@@ -1,6 +1,6 @@
 """tt_uninstall.sh removes only what tientien-mode wrote (SPEC R37, C5): a dry
 run first, `--apply` after the yes, user text outside the markers kept, a
-second run changes nothing. SF8 names docs/plans/active/setup-three-files.md:
+second run changes nothing. SF8 names docs/plans/completed/setup-three-files.md:
 a project set up by 0.7.0 still uninstalls the way 0.7.0 did it."""
 
 import hashlib

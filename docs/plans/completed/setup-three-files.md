@@ -4,8 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28; built on `feat/setup-three-files`, all
-tasks done. Open: push, CI, PR (HALT).
+Completed 2026-12-28 — merged in PR #30.
 Size: large (10 or more files). Risk: high (`SPEC.md` changes; a script that
 removes files from a user's repo), raised from medium on 2026-12-28: tests
 come from a separate Test-author, then an independent review.
@@ -22,7 +21,7 @@ come from a separate Test-author, then an independent review.
 ## Context
 
 - Authority: `SPEC.md` P5, P6, P7, P9; R5, R12, R13, R15, R16, R37, R54.
-  Roadmap: [`improvement-roadmap.md`](improvement-roadmap.md) wave 6, AU26.
+  Roadmap: [`improvement-roadmap.md`](../active/improvement-roadmap.md) wave 6, AU26.
   User decision Q-N, 2026-12-28: no `.env` rule added to a repo that has
   files, a missing one is reported; no folder READMEs.
 - Builds on AU25 (an empty `done` is legal). AU27 writes the block's daily
@@ -195,10 +194,17 @@ Each task: a failing test first, then the change.
   mode). Red: 14 of 39 tests of the Test-author failed on the old code, then
   17 of 43 after the review. Green: all pass. Acceptance 1–5 rerun by hand;
   both stacks' real check command passes.
-- [ ] Push, CI on macOS and Linux, PR (HALT).
+- [x] PR #30 merged 2026-12-28; CI green on the PR and on `main`.
 
 ## Validation
 
 - Focused: `uv run pytest tests/test_tt_scaffold.py tests/test_tt_uninstall.py`.
 - End to end: acceptance 1–5. Done command: `bash scripts/check.sh`.
 - macOS and Linux: CI after a push (HALT).
+
+## Result
+
+SF1–SF8 shipped: setup in a repo that has files adds three files, was 12.
+CI green on the PR and on `main` (runs 52234945603, 52235549874). Older
+defects the review found stay open: D26, D27. Not measured: whether an agent
+creates the plans folder unasked when it needs one (waits for AU39).

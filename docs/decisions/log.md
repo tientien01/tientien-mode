@@ -324,7 +324,7 @@ a requirement also changes `SPEC.md` in the same commit.
   `architecture`, `debt` and the rename of `tests` are dropped. Answer:
   "duyệt plan AU25, chọn theo khuyến nghị cho cả hai câu".
 - 2026-12-28 (user): AU26, Gate 1 of
-  `docs/plans/active/setup-three-files.md`. Setup in a repo that has files
+  `docs/plans/completed/setup-three-files.md`. Setup in a repo that has files
   adds three: the profile, `.tientien/.gitignore` and the `AGENTS.md` block
   (`SPEC.md` R15); the `sh` stack and its always-green check go, and a stack
   with no adapter gets its check in the first milestone (R12). Q1 (a): no

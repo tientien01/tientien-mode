@@ -1,6 +1,6 @@
 """tt_scaffold.sh writes the base scaffold (SPEC R15, R16, acceptance A6).
 
-SF1-SF8 and "acceptance N" name docs/plans/active/setup-three-files.md (AU26)."""
+SF1-SF8 and "acceptance N" name docs/plans/completed/setup-three-files.md (AU26)."""
 
 import hashlib
 import os
