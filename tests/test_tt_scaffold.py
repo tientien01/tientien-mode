@@ -35,24 +35,32 @@ NO_DONE = "- Done command: none yet; say `no project check` in reports."
 ENV_NOTE = "tt-scaffold: note: git does not ignore .env"
 NOTHING = "tt-scaffold: nothing to change"
 
-# The developer's own git settings (a global ignore of `.env`) must not decide.
+# The developer's own git settings (a global ignore of `.env`) must not decide,
+# nor the repo of a git hook that runs these tests.
+HOOK_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")
 GIT_ENV = {
-    **os.environ,
+    **{k: v for k, v in os.environ.items() if k not in HOOK_VARS},
     "GIT_CONFIG_GLOBAL": os.devnull,
     "GIT_CONFIG_NOSYSTEM": "1",
     "XDG_CONFIG_HOME": str(REPO / "no-such-folder"),
 }
 
 
-def _run(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _run(root: Path, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [find_sh(), str(SCRIPT), "--root", str(root), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
-        env=GIT_ENV,
+        env={**GIT_ENV, **env},
         check=False,
     )
+
+
+def _notes(result: subprocess.CompletedProcess[str]) -> list[str]:
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.splitlines()
+    return [line for line in lines if line.startswith("tt-scaffold: note: ")]
 
 
 def _git(root: Path, *args: str) -> str:
@@ -64,6 +72,12 @@ def _git(root: Path, *args: str) -> str:
         env=GIT_ENV,
         check=False,
     ).stdout
+
+
+def _call(root: Path, command: list[str], env: dict[str, str]) -> int:
+    return subprocess.run(
+        command, cwd=root, env=env, capture_output=True, check=False
+    ).returncode
 
 
 def _commit_all(root: Path) -> None:
@@ -146,7 +160,7 @@ def test_a_repo_with_code_gets_three_files(tmp_path: Path) -> None:
     assert len(block) <= 15  # SPEC R15
     assert any("`SPEC.md`, `AGENTS.md`" in line for line in block)
     for result in (dry, first, second):
-        assert result.stdout.splitlines().count(ENV_NOTE) == 1
+        assert _notes(result) == [ENV_NOTE]  # and none about .tientien/state/
         assert "CLAUDE.md" not in result.stdout
     assert second.stdout.rstrip().endswith(NOTHING)
     assert _tree(tmp_path) == after_first
@@ -251,27 +265,72 @@ def test_profile_done_is_kept(tmp_path: Path) -> None:
     assert "- Done command: `make check`. It passes before every commit." in block
     assert (root / ".tientien/.gitignore").read_text(encoding="utf-8") == "/mine\n"
     assert "keep .tientien/.gitignore (exists)" in result.stdout
+    assert _notes(result) == []  # not a git repo
+
+
+def test_a_stack_keeps_the_projects_done(tmp_path: Path) -> None:
+    """R15: a stack fills `done` only when it is empty."""
+    root = _project(tmp_path)
+    profile = root / ".tientien/profile.yaml"
+    profile.write_text(PROFILE.replace("done:\n", "done: make check\n"), "utf-8")
+    as_it_was = profile.read_bytes()
+    result = _run(root, "--stack", "node", "--apply")
+    assert result.returncode == 0, result.stderr
+    assert "set profile done" not in result.stdout
+    assert profile.read_bytes() == as_it_was
+    block = _block((root / "AGENTS.md").read_text(encoding="utf-8"))
+    assert "- Done command: `make check`. It passes before every commit." in block
+
+
+def test_git_notes_for_a_committed_env_and_exposed_state(tmp_path: Path) -> None:
+    """An ignore rule does not hide a file git already tracks, and a kept
+    .tientien/.gitignore may leave the personal state in view."""
+    root = _project(tmp_path)
+    (root / ".env").write_text("X=1\n", encoding="utf-8")
+    ours = root / ".tientien/.gitignore"
+    ours.write_text("/mine\n", encoding="utf-8")
+    _commit_all(root)
+    committed = "tt-scaffold: note: .env is committed to git"
+    exposed = "tt-scaffold: note: git does not ignore .tientien/state/"
+
+    notes = _notes(_run(root, "--apply"))
+    assert len(notes) == 2, notes
+    assert [n for n in notes if n.startswith(committed)], notes
+    assert [n for n in notes if n.startswith(exposed)], notes
+    assert ours.read_text(encoding="utf-8") == "/mine\n"
+
+    (root / ".gitignore").write_text(".env\n", encoding="utf-8")
+    ours.write_text("/state/*\n", encoding="utf-8")
+    (note,) = _notes(_run(root))
+    assert note.startswith(committed)
 
 
 @pytest.mark.parametrize(
-    ("stack", "package", "smoke", "ignores"),
+    ("stack", "tool", "package", "smoke", "ignores"),
     [
         (
             "python-uv",
+            "uv run pytest",
             "pyproject.toml",
             "tests/test_smoke.py",
             [".venv/", "__pycache__/"],
         ),
-        ("node", "package.json", "tests/smoke.test.js", ["node_modules/"]),
+        ("node", "npm test", "package.json", "tests/smoke.test.js", ["node_modules/"]),
     ],
 )
 def test_stack_adapters(
-    tmp_path: Path, stack: str, package: str, smoke: str, ignores: list[str]
+    tmp_path: Path,
+    stack: str,
+    tool: str,
+    package: str,
+    smoke: str,
+    ignores: list[str],
 ) -> None:
     """SF6, acceptance 4: a new project works, and gets no docs/ folder and no
     CLAUDE.md. A second run changes nothing (A6)."""
-    root = _project(tmp_path)
-    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (tmp_path / "app").mkdir()
+    root = _project(tmp_path / "app")
+    _git(root, "init", "-q")
     result = _run(root, "--stack", stack, "--apply")
     assert result.returncode == 0, result.stderr
     after_first = _tree(root)
@@ -294,15 +353,25 @@ def test_stack_adapters(
     assert second.stdout.rstrip().endswith(NOTHING)
     assert _tree(root) == after_first
 
-    # python-uv's own command would download pytest: run its test with ours.
-    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", smoke]
-    if stack == "node":
-        command = [find_sh(), "scripts/check.sh"]
-    if stack != "node" or shutil.which("npm"):
-        done = subprocess.run(
-            command, cwd=root, capture_output=True, text=True, check=False
-        )
-        assert done.returncode == 0, done.stdout + done.stderr
+    # The done command runs the stack's tool and passes its status on. A stub
+    # stands in: the real `uv run pytest` would download pytest.
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    stub = bin_dir / tool.split()[0]
+    stub.write_bytes(b'#!/bin/sh\necho "$*" >>"$STUB_LOG"\nexit "$STUB_EXIT"\n')
+    stub.chmod(0o755)
+    log = tmp_path / "calls"
+    for status in (0, 7):
+        env = {
+            **GIT_ENV,
+            "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+            "STUB_LOG": log.as_posix(),
+            "STUB_EXIT": str(status),
+        }
+        assert _call(root, [find_sh(), "scripts/check.sh"], env) == status
+    calls = log.read_text(encoding="utf-8").splitlines()
+    assert len(calls) == 2
+    assert all(f"{stub.name} {call}".startswith(tool) for call in calls), calls
 
     ignore = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert sorted(ignore) == sorted([".env", ".env.*", "!.env.example", *ignores])
@@ -318,6 +387,14 @@ def test_stack_adapters(
         package,
         smoke,
     } | {p for p in after_first if p.startswith(".git/")}
+
+    # The smoke test itself, for real; last, so a skip hides nothing above.
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", smoke]
+    if stack == "node":
+        if not shutil.which("npm"):
+            pytest.skip("no npm: the real smoke test did not run")
+        command = [find_sh(), "scripts/check.sh"]
+    assert _call(root, command, GIT_ENV) == 0
 
 
 def test_unknown_stack_is_one_line(tmp_path: Path) -> None:
@@ -380,7 +457,7 @@ def test_state_folder_ignored_but_friction_kept(tmp_path: Path) -> None:
     `.tientien/state/` would hide friction.md too: git cannot re-include a
     file under an ignored folder."""
     root = _project(tmp_path)
-    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    _git(root, "init", "-q")
     assert _run(root, "--apply").returncode == 0
     state = root / ".tientien" / "state"
     state.mkdir(parents=True, exist_ok=True)
@@ -442,6 +519,17 @@ def test_a_link_to_a_missing_agents_md_is_not_written_through(tmp_path: Path) ->
     assert any("Done command" in line for line in _block(text))
 
 
+def test_a_dangling_gitignore_link_is_not_written_through(tmp_path: Path) -> None:
+    root = _project(tmp_path)
+    link = root / ".tientien/.gitignore"
+    _link(root / ".tientien/elsewhere", link, "symbolic")
+    result = _run(root, "--apply")
+    assert result.returncode == 0, result.stderr
+    assert link.is_symlink()
+    assert not (root / ".tientien/elsewhere").exists()
+    assert "tt-scaffold: keep .tientien/.gitignore (" in result.stdout
+
+
 @pytest.mark.parametrize(
     "text",
     ["@AGENTS.md\n", "# Mine\r\n\r\nSee @./AGENTS.md for the rules.\r\n"],
@@ -468,7 +556,8 @@ def test_an_importing_claude_md_is_left_alone(tmp_path: Path, text: str) -> None
 def test_a_mention_is_not_an_import(tmp_path: Path, text: str) -> None:
     root = _project(tmp_path)
     (root / "CLAUDE.md").write_text(text, encoding="utf-8")
-    assert _run(root, "--apply").returncode == 0
+    (root / "CLAUDE.local.md").write_text("Mine.\n", encoding="utf-8")
+    assert _notes(_run(root, "--apply")) == []  # the import goes in CLAUDE.md
     after = (root / "CLAUDE.md").read_text(encoding="utf-8")
     assert after.startswith(text)
     assert "@AGENTS.md" in _block(after)
@@ -476,30 +565,66 @@ def test_a_mention_is_not_an_import(tmp_path: Path, text: str) -> None:
 
 def test_other_claude_files_get_a_note_not_an_edit(tmp_path: Path) -> None:
     """SF2, acceptance 3: with one of these files Claude Code reads AGENTS.md
-    only when it is imported, and an import resolves from the file's folder."""
+    only when it is imported, and an import resolves from the file's folder.
+    An import in the personal CLAUDE.local.md does not cover the team."""
     root = _project(tmp_path)
     nested, local = root / ".claude/CLAUDE.md", root / "CLAUDE.local.md"
     nested.parent.mkdir()
 
-    def notes(path: Path, text: str, *args: str) -> list[str]:
-        path.write_bytes(text.encode())
-        result = _run(root, *args)
-        assert result.returncode == 0, result.stderr
-        assert path.read_bytes() == text.encode()
+    def notes(files: dict[Path, str], *args: str) -> list[str]:
+        for path in (nested, local):
+            path.unlink(missing_ok=True)
+        for path, text in files.items():
+            path.write_bytes(text.encode())
+        found = _notes(_run(root, *args))
+        for path, text in files.items():
+            assert path.read_bytes() == text.encode()
         assert not (root / "CLAUDE.md").exists()
-        lines = result.stdout.splitlines()
-        return [line for line in lines if line.startswith("tt-scaffold: note: ")]
+        return found
 
     # `@AGENTS.md` here means .claude/AGENTS.md: not an import of ours
-    (note,) = notes(nested, "Use tabs.\n@AGENTS.md\n", "--apply")
+    (note,) = notes({nested: "Use tabs.\n@AGENTS.md\n"}, "--apply")
     assert ".claude/CLAUDE.md" in note and "@../AGENTS.md" in note
     assert (root / "AGENTS.md").is_file()
-    assert notes(nested, "Use tabs.\n@../AGENTS.md\n") == []
-    nested.unlink()
-    (note,) = notes(local, "Mine.\n")
+    (note,) = notes({local: "Mine.\n"})
     assert "CLAUDE.local.md" in note and "@AGENTS.md" in note
-    nested.write_text("Use tabs.\n", encoding="utf-8")
-    assert notes(local, "@AGENTS.md\n") == []  # one import is enough
+    assert notes({local: "@AGENTS.md\n"}) == []
+    (note,) = notes({nested: "Use tabs.\n", local: "@AGENTS.md\n"})
+    assert ".claude/CLAUDE.md" in note
+    assert notes({nested: "@../AGENTS.md\n", local: "Mine.\n"}) == []
+
+
+def test_a_claude_file_in_a_folder_above_gets_a_note(tmp_path: Path) -> None:
+    """SF2: Claude Code also loads these files from the folders above, and
+    then skips AGENTS.md. The user's own ~/.claude/CLAUDE.md does not count."""
+    home = tmp_path / "home"
+    above = home / "workspace"
+    (above / "app").mkdir(parents=True)
+    root = _project(above / "app")
+
+    def notes(rel: str, *args: str) -> list[str]:
+        path = home / rel
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("Use tabs.\n", encoding="utf-8")
+        found = _notes(_run(root, *args, HOME=str(home)))
+        assert path.read_text(encoding="utf-8") == "Use tabs.\n"
+        return found
+
+    assert notes(".claude/CLAUDE.md", "--apply") == []
+    for rel in (
+        "workspace/CLAUDE.md",
+        "workspace/.claude/CLAUDE.md",
+        "CLAUDE.local.md",
+    ):
+        (note,) = notes(rel, "--apply")
+        path = rel if "/" in rel else f"home/{rel}"
+        assert path in note and "@AGENTS.md" in note, note
+        assert not (root / "CLAUDE.md").exists()
+        (home / rel).unlink()
+    # a CLAUDE.md here is the fix, whatever else exists
+    (root / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
+    (root / "CLAUDE.local.md").write_text("Mine.\n", encoding="utf-8")
+    assert notes("workspace/CLAUDE.md") == []
 
 
 @pytest.mark.parametrize("doc", [SCAFFOLD / "AGENTS.block.md", REPO / "AGENTS.md"])
