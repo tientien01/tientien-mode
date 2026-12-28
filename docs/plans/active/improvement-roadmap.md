@@ -254,7 +254,7 @@ Wave 6 — simplify:
   template, a warning with a suggestion for an unknown key or value, an
   empty `done` legal and reported as `no project check`. Would replace
   PV3, PV4, PV6 and the keys of DS4. Plan:
-  [`profile-minimal.md`](profile-minimal.md).
+  [`profile-minimal.md`](../completed/profile-minimal.md).
 - [ ] AU26 Setup writes three files: the profile, `.tientien/.gitignore`,
   the `AGENTS.md` block. Plans, decisions and logs appear on first use, in
   the project's own folders. `stacks/sh` goes: its check only looks for
@@ -489,7 +489,8 @@ brainmaxxing, `poteto/how` and Lean are left out.
   and its fixes for 0.7.0; D21–D25 opened.
 - [x] 0.7.0 merged 2026-12-28 (PR #28, CI on `main` green). Q-M, Q-N and
   Q-T answered: no open question blocks wave 6.
-- [ ] Next: wave 6, AU26: `setup-three-files.md` waits for Gate 1. No eval before AU39. Then:
+- [ ] Next: wave 6, AU26: `setup-three-files.md`, Gate 1 passed
+  2026-12-28. No eval before AU39. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8 revisit

@@ -4,9 +4,10 @@ Date: 2026-12-28
 
 ## Status
 
-Active — waiting for Gate 1; nothing built.
-Size: large (10 or more files). Risk: medium (scripts that write into and
-remove from a user's repo; `SPEC.md` changes).
+Active — Gate 1 passed 2026-12-28; being built on `feat/setup-three-files`.
+Size: large (10 or more files). Risk: high (`SPEC.md` changes; a script that
+removes files from a user's repo), raised from medium on 2026-12-28: tests
+come from a separate Test-author, then an independent review.
 
 ## Outcome
 
@@ -122,7 +123,7 @@ layout (their files work and stay).
 
 Each task: a failing test first, then the change.
 
-- [ ] T001 After Gate 1: baseline `bash scripts/check.sh`; `SPEC.md` text and
+- [x] T001 After Gate 1: baseline `bash scripts/check.sh`; `SPEC.md` text and
   a decision log entry; `profile-minimal.md` to `completed/` with its Result.
 - [ ] T002 SF8 first, before any row goes: `legacy.txt`, `tt_uninstall.sh`,
   a test on a fixture tree as 0.7.0 wrote it. `tests/test_tt_uninstall.py`.
@@ -165,17 +166,18 @@ Each task: a failing test first, then the change.
 
 ## Needs your input
 
-- [ ] 2026-12-28 — Q1: no `CLAUDE.md` in the project; should setup create one
+- [x] 2026-12-28 — Q1: no `CLAUDE.md` in the project; should setup create one
   that only imports `AGENTS.md`? Options: (a) no, three files; (b) yes, a
   fourth file that also works on Claude Code before 2.1.277. Recommend (a):
   current versions read `AGENTS.md` directly. Against: on an older version
   the rules are missing and nothing says so. Blocks: T004.
+  Answered 2026-12-28 (user): (a).
 
 ## Progress
 
 - [x] Current behavior measured and the plan written, 2026-12-28 (plan
   served by `ecc:plan`).
-- [ ] Gate 1 (user): the plan, the `SPEC.md` wording, Q1.
+- [x] Gate 1, 2026-12-28 (user): the plan, the `SPEC.md` wording, Q1 (a).
 
 ## Validation
 

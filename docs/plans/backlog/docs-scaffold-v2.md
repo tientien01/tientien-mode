@@ -102,7 +102,7 @@ R30), and gains what the surveyed projects show it lacks:
   - Learned from: OpenAI `index.md` files, Agent OS `index.yml`; R52.
 - **DS4 — fixed default paths, created on demand.** 2026-12-28 (user): no new
   profile keys; the paths below are conventions
-  ([`profile-minimal.md`](../active/profile-minimal.md) Q2).
+  ([`profile-minimal.md`](../completed/profile-minimal.md) Q2).
   - New keys: `runbooks` (default `docs/runbooks/`), `architecture`
     (default `ARCHITECTURE.md`), `debt` (default `docs/debt.md`).
   - `fallbacks/operate` writes runbooks there; S18 "draw the

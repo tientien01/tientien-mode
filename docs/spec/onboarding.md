@@ -11,7 +11,8 @@ they were before the split (R51 step 4).
   setup line (R5), the project `SPEC.md` draft (R41) built from the
   answers, the scaffold dry run and the milestone list (R50), with one
   "ok?" → on the yes: the spec is written (it becomes the authority),
-  scaffold, done command passes on a smoke test, profile + `AGENTS.md`,
+  scaffold, done command passes on a smoke test (on a stack with no
+  adapter: the first milestone adds both), profile + `AGENTS.md`,
   milestones → the first milestone (user story P1, the MVP) becomes the
   first feature plan. A small idea with "skip the questions" (or the
   like) skips the interview: the agent builds it with a smoke test,
@@ -48,15 +49,16 @@ they were before the split (R51 step 4).
     text outside the markers belongs to the user and is never changed.
     `tt_check.sh` (R54) fails on a missing, duplicated or out-of-order
     marker pair.
-  - `CLAUDE.md` holds only `@AGENTS.md` (inside the same markers), so every
-    vendor reads one instruction source.
-  - `docs/README.md`: a map of which document is authoritative for what,
-    generated from the profile's `authority`.
-  - `docs/decisions/README.md`, `docs/plans/{active,completed}/README.md`:
-    placeholders that say what belongs there; no fake content.
-  - `SPEC.md` skeleton (start-from-idea only), `README.md` if missing,
-    `scripts/check.sh` (or stack equivalent), one passing test,
-    `.tientien/profile.yaml`, `.gitignore` with `.env*`.
+  - In a repo that has files, setup adds only `.tientien/profile.yaml`,
+    `.tientien/.gitignore` and the `AGENTS.md` block; a `CLAUDE.md` that
+    does not import `AGENTS.md` gets `@AGENTS.md` inside the same markers.
+    A missing `.env` ignore rule is reported, not added.
+  - Plans, decisions and logs are created on first use, in the project's
+    own folders when it has them.
+  - A new project on a known stack also gets a README, ignore rules, a
+    package file, a check script and one passing test; on any other stack
+    `done` stays empty until there is a real check. Start-from-idea also
+    writes the `SPEC.md` skeleton.
   - Templates gain `## Unknowns` (plan, runbook) and
     `## Alternatives Considered` (decision); a runbook template for
     adopt-repo.

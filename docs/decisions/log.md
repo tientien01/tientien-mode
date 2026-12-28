@@ -316,10 +316,18 @@ a requirement also changes `SPEC.md` in the same commit.
   `SPEC.md` changes in each item's own plan, at its Gate 1; until then the
   product behaves as before. Answer: "có cả 3, cập nhật lại đi".
 - 2026-12-28 (user): AU25, Gate 1 of
-  `docs/plans/active/profile-minimal.md`. Only `done` and `authority` are
+  `docs/plans/completed/profile-minimal.md`. Only `done` and `authority` are
   required; an unknown key or value is a warning with the likely word
   (`SPEC.md` R37). Q1 (a): with an empty `done` the agent may commit on a
   feature branch after running what proves the task, and says `no project
   check` (R8). Q2: the planned keys `quick`, `private`, `runbooks`,
   `architecture`, `debt` and the rename of `tests` are dropped. Answer:
   "duyệt plan AU25, chọn theo khuyến nghị cho cả hai câu".
+- 2026-12-28 (user): AU26, Gate 1 of
+  `docs/plans/active/setup-three-files.md`. Setup in a repo that has files
+  adds three: the profile, `.tientien/.gitignore` and the `AGENTS.md` block
+  (`SPEC.md` R15); the `sh` stack and its always-green check go, and a stack
+  with no adapter gets its check in the first milestone (R12). Q1 (a): no
+  `CLAUDE.md` is created, because Claude Code reads `AGENTS.md` itself from
+  2.1.277; an existing one that does not import it still gets the import.
+  Answer: "duyệt, làm theo đề xuất của bạn đi (Q1 a)".
