@@ -1,9 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — 2026-12-28
 
+- Push guard, after an independent review: PowerShell commands are read by
+  PowerShell's rules, so a here-string with an apostrophe, a backtick
+  escape, a path ending in a backslash, git by its full path or
+  `$x = git push` no longer hides a push. In Bash the same for `$'…'`,
+  `<<<`, `((x << 2))`, `git push>log` and a heredoc inside `$(…)` that
+  holds a lone quote or parenthesis. `gh pr new`, `gh release new` and
+  `cmd /c` are asked too. A merge is checked right after a switch with a
+  redirect, `--detach` or `--track`, along Windows paths, and after a visit
+  to another repo. On macOS a quoted script of several lines
+  (`bash -c "…"`, `sh -c`, `eval`) no longer hides a push after its first
+  line. `git tag > file` no longer asks. A 150 KB command takes
+  0.8 s, was 24 s (one run each, Windows, measured); the hook's limit is
+  10 s.
 - Ten bugs from the 2026-12-27 audit (AF1–AF10,
-  `docs/plans/active/audit-fixes.md`):
+  `docs/plans/completed/audit-fixes.md`):
   - Profile: `tt_check.sh` stops at a syntax slip wherever it is and names
     the line; before, a slip after the first valid key dropped every later
     setting and printed `ok`, so some profiles that passed now fail. A list

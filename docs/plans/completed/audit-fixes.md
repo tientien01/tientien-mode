@@ -4,10 +4,10 @@ Date: 2026-12-27
 
 ## Status
 
-Active — AF1–AF10 fixed 2026-12-28 on `fix/audit-fixes`, AF10 confirmed
-by the user; next is the push and CI (HALT). Bugs only: the
-rest of the audit is waves 6–8 of
-[`improvement-roadmap.md`](improvement-roadmap.md). Size: large by file
+Completed 2026-12-28: AF1–AF10 merged in PR #27 (fa34a33), CI green;
+the guard review that was due before the merge ran after it, on
+`chore/release-0.7.0`. Bugs only: the rest of the audit is waves 6–8 of
+[`improvement-roadmap.md`](../active/improvement-roadmap.md). Size: large by file
 count. Risk: high (AF3 and AF4 change the push guard).
 
 ## Outcome
@@ -27,7 +27,7 @@ count. Risk: high (AF3 and AF4 change the push guard).
   "Reported" means an audit agent measured it and the Lead did not rerun
   it: reproduce it first, and drop the item if it does not reproduce.
 - Authority: `SPEC.md` P5, P12, R10, R15, R18, R26, R35, R37, R54.
-- Pre-existing and separate: D19 in [`known-defects.md`](known-defects.md).
+- Pre-existing and separate: D19 in [`known-defects.md`](../active/known-defects.md).
 
 ## Spec
 
@@ -65,7 +65,8 @@ feature, removing the `disable-model-invocation` flag.
   scripts, git aliases and connector (MCP) tools; text piped or passed to a
   shell (`echo … | sh`, `ssh`, `find -exec`, a heredoc into `bash`); a
   redirect written before the command (`>log git push`); a branch switch
-  that fails (`git checkout x || git merge y`). `sudo -u <user>` was on this
+  that fails (`git checkout x || git merge y`). The redirect left this list
+  with the review after the merge. `sudo -u <user>` was on this
   list and is covered: the option table AF3 needed handles it.
 - The user decided that a committed profile may not switch the guard off.
   That needs the personal file, so it is AU28 in the roadmap. Until then a
@@ -148,8 +149,37 @@ Each task: a test that fails today, then the fix, then one commit.
   run. It found two holes the AF4 fix had opened, closed in a3191d1. No
   independent review (solo).
 - [x] The user's interactive run (T010): no prompt, 2026-12-28.
-- [ ] Push, PR and CI on macOS and Linux (HALT); an independent review of
-  the guard diff before the merge.
+- [x] Push, PR #27, merge and CI on macOS, Linux and Windows, 2026-12-28.
+- [x] Independent review of the guard, after the merge instead of before
+  it: four read-only reviewers (same model, fresh context), 2026-12-28.
+  Findings and fixes in Result.
+
+## Result
+
+- AF1–AF10 are fixed and on `main` (PR #27, CI green).
+- The late review found no command the merge had made silent. It found
+  older holes and gaps in the new branch tracking; those with a
+  reproduction got a failing test first, then the fix:
+  - PowerShell text was read by Bash rules: a here-string or block comment
+    with an apostrophe, a backtick escape, a path ending in a backslash,
+    git by its full path and `$x = git push` hid the push.
+  - Bash: `$'…'`, `<<<`, `((x << 2))` and an unbalanced parenthesis or
+    quote in a heredoc inside `$(…)` hid what followed.
+  - `git checkout main > /dev/null && git merge x`, a PowerShell path to a
+    worktree and a visit to another repo lost the branch.
+  - A 150 KB command took 24 s against the host's 10 s limit; now 0.8 s
+    (one run each, Windows).
+- Old hook against new on 1,490 random commands: the same answer in all;
+  400 of them the same under `gawk --posix`.
+- A second round read only the fix and found five rare shapes the fix
+  itself had made silent; each has a test and is fixed. That last change was
+  not reviewed again (two rounds at most); tests and the comparison cover it.
+- 9 of 12 deliberate breaks of the hook had passed the tests unseen; each
+  now has a case.
+- Left open: D21–D25 in [`known-defects.md`](../active/known-defects.md),
+  and the limits in the comment above `halt_kind()`.
+- `git subtree push` was never listed and is still not asked.
+- No second-vendor review.
 
 ## Validation
 

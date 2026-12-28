@@ -229,7 +229,7 @@ before rules change, so their baseline is not mixed.
 in a skeptic; the reports were temporary, so the numbers that matter are
 here. No agent session or eval was run: how agents behave is `inferred`.
 Bugs come first and have their own plan:
-[`audit-fixes.md`](audit-fixes.md). An item below passes Gate 1 in its own
+[`audit-fixes.md`](../completed/audit-fixes.md). An item below passes Gate 1 in its own
 plan; SPEC wording is shown to the user then.
 
 What the audit found:
@@ -248,7 +248,7 @@ What the audit found:
   included: no `--strict-mcp-config` in `evals/run.sh`. No eval runs until
   AU39 is done.
 
-Wave 6 — simplify (after `audit-fixes.md`):
+Wave 6 — simplify:
 
 - [ ] AU25 Profile: required keys `done` and `authority` only, a short
   template, a warning with a suggestion for an unknown key or value, an
@@ -480,7 +480,9 @@ brainmaxxing, `poteto/how` and Lean are left out.
   fixed, ev18 k = 3 (Result in `completed/au24-strategy.md`).
 - [x] Audit of 2026-12-27: waves 6–8 and Q-L to Q-T added;
   `audit-fixes.md` opened.
-- [ ] Next: `audit-fixes.md`, then wave 6. No eval before AU39. Then:
+- [x] `audit-fixes.md` completed 2026-12-28: PR #27, then the guard review
+  and its fixes for 0.7.0; D21–D25 opened.
+- [ ] Next: wave 6. No eval before AU39. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8 revisit
