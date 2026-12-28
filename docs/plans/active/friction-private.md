@@ -210,4 +210,8 @@ T003 needs T002 (the check and the hook must agree on what "on" means).
   accepted: a copy without `.git` (a zip) that holds a committed log and
   personal file still shows that log at session start, as it shows the
   plans; no warning for a tracked log that is missing on disk (inferred).
+- [x] First CI run of PR #34 red on macOS and Linux: `doctor.py` wants every
+  path the skill names to exist, and a clean checkout has no
+  `.tientien/state/` now. The state folder on this machine hid it. The two
+  ignored paths are exempt; checked in a fresh clone.
 - [ ] CI on macOS, Linux and Windows (a push: HALT).

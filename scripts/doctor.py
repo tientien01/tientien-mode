@@ -456,8 +456,12 @@ def work_type_problems(skill: Path) -> list[str]:
     ]
 
 
-# Optional and gitignored (SPEC R37), so a clean checkout never has it.
-PERSONAL_FILE = ".tientien/profile.local.yaml"
+# Gitignored (SPEC R24, R37), so a clean checkout never has them.
+PRIVATE_PATHS = {
+    ".tientien/profile.local.yaml",
+    ".tientien/state/",
+    ".tientien/state/friction.md",
+}
 
 
 def check(root: Path, skill: Path) -> list[str]:
@@ -484,7 +488,7 @@ def check(root: Path, skill: Path) -> list[str]:
             if not (skill / ref).exists():
                 problems.append(f"{name}: names missing `{ref}`")
         for ref in ROOT_REF.findall(text) if has_profile else []:
-            if ref != PERSONAL_FILE and not (root / ref).exists():
+            if ref not in PRIVATE_PATHS and not (root / ref).exists():
                 problems.append(f"{name}: names missing `{ref}`")
 
     catalog = read_catalog(skill)
