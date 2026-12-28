@@ -178,14 +178,8 @@ hook_on() {
 # `.tientien/profile.local.yaml`, which wins over the profile's (SPEC R37).
 personal() { (PROFILE="$ROOT/.tientien/profile.local.yaml" && profile_nested "$1" "$2"); }
 
-# True when the person turned the friction log on, in their own file only: it
-# quotes their commands and messages (SPEC R24).
-friction_on() {
-  case $(personal hooks friction) in on | true | yes) return 0 ;; esac
-  return 1
-}
-
-# True when git shows that the personal file is not part of the repo; else WHY
+# True when git shows that a file of `.tientien/` ($1; the personal file or
+# the friction log) is not part of the repo; else WHY
 # says what is in the way (SPEC R26). A clone can bring a committed file of
 # that name, so any doubt keeps the guard on. The names git lists are not
 # enough: on Windows and macOS a file committed under another spelling
@@ -194,22 +188,28 @@ friction_on() {
 # and git is asked from the folder that holds `.git`, which no commit can
 # contain; a bare repo hidden in the project then never answers.
 is_untracked() {
-  mine=$ROOT/.tientien/profile.local.yaml
-  WHY='it, or `.tientien`, is a link or a repo of its own'
-  [ ! -L "$mine" ] && [ ! -L "$ROOT/.tientien" ] && [ ! -e "$ROOT/.tientien/.git" ] || return 1
+  mine=$ROOT/.tientien/$1
+  WHY='it, or a folder it is in, is a link or a repo of its own'
+  [ ! -L "$mine" ] && [ ! -L "${mine%/*}" ] && [ ! -L "$ROOT/.tientien" ] &&
+    [ ! -e "$ROOT/.tientien/.git" ] && [ ! -e "${mine%/*}/.git" ] || return 1
   WHY='there is no git repo to show that the file is yours'
   base=$(cd -P "$ROOT" 2>/dev/null && pwd -P) || return 1
   top=$base
   while [ ! -e "$top/.git" ]; do
     case $top in */*) top=${top%/*} ;; *) return 1 ;; esac
   done
+  WHY=''
+  [ -e "$mine" ] || return 0 # nothing there to have come with a clone
   WHY='git did not answer'
   [ "$mine" -ef "$mine" ] || return 1 # this sh cannot compare files
   names=$({ git -c core.fsmonitor=false -c core.quotePath=false -C "$top" ls-files 2>/dev/null || echo '"'; } |
-    LC_ALL=C awk -F/ -v rel="${base#"$top"}" '
-      BEGIN { depth = split(rel, part, "/") + (rel == "") + 1 }
+    LC_ALL=C awk -F/ -v rel="${base#"$top"}" -v file="$1" '
+      BEGIN {
+        depth = split(rel, part, "/") + (rel == "") + split(file, part, "/")
+        file = part[split(file, part, "/")]
+      }
       $0 == "\"" { print; exit }
-      NF == depth && (tolower($NF) == "profile.local.yaml" || /~/ || /[^ -~]/ || /^"/) {
+      NF == depth && (tolower($NF) == file || /~/ || /[^ -~]/ || /^"/) {
         if (++n > 500) { print "\""; exit }
         print
       }')
@@ -224,13 +224,9 @@ EOF
   WHY=''
 }
 
-# True when the person switched the halt guard off: their own file says so and
-# holds no syntax slip. Else WHY says why an `off` there has no effect.
-guard_off() {
-  WHY=''
-  case $(personal hooks halt_guard) in off | false | no) ;; *) return 1 ;; esac
-  WHY='the file has a syntax slip'
-  # the slips tt_check.sh's read_profile stops at
+# True when the personal file holds none of the slips tt_check.sh's
+# read_profile stops at.
+personal_reads() {
   awk "$READ"'
     function slip() { bad = 1; exit }
     function flow(v, n, i, part) {
@@ -261,8 +257,43 @@ guard_off() {
       if (v == "") slip()
       flow(v)
     }
-    END { exit bad }' "$ROOT/.tientien/profile.local.yaml" || return 1
-  is_untracked
+    END { exit bad }' "$ROOT/.tientien/profile.local.yaml"
+}
+
+# True when the person switched the halt guard off: their own file says so and
+# holds no syntax slip. Else WHY says why an `off` there has no effect.
+guard_off() {
+  WHY=''
+  case $(personal hooks halt_guard) in off | false | no) ;; *) return 1 ;; esac
+  WHY='the personal file has a syntax slip'
+  personal_reads && is_untracked profile.local.yaml
+}
+
+# The friction log quotes commands and messages, so only the person turns it
+# on, in their own file (SPEC R24). friction_wanted reads that switch and starts
+# no git; friction_on is also true to "private": git does not have the log and
+# would not take it. Else WHY says why an `on` has no effect.
+friction_wanted() {
+  case $(personal hooks friction) in on | true | yes) return 0 ;; esac
+  return 1
+}
+friction_on() {
+  WHY=''
+  friction_wanted || return 1
+  WHY='the personal file has a syntax slip'
+  personal_reads && log_private
+}
+log_private() {
+  if ! is_untracked state/friction.md; then
+    # Outside a git repo there is nothing to commit it to.
+    case $WHY in 'there is no git'*) WHY='' && return 0 ;; esac
+    return 1
+  fi
+  WHY='git does not ignore it; put `/state/*` in .tientien/.gitignore and remove a line with `!` that names friction.md'
+  # From the folder that holds `.git`, like is_untracked (which set top, base).
+  log=${base#"$top"}/.tientien/state/friction.md
+  git -c core.fsmonitor=false -C "$top" check-ignore -q -- "${log#/}" 2>/dev/null || return 1
+  WHY=''
 }
 
 # A token count: digits, `_` or `,` allowed, optional k or m suffix. Prints
@@ -404,6 +435,15 @@ personal_line() {
   ! guard_off || own="$own, hooks.halt_guard=off"
   ! friction_on || own="$own, hooks.friction=on"
   [ -z "$own" ] || printf -- '- personal settings (.tientien/profile.local.yaml): %s\n' "${own#, }"
+  if ! personal_reads; then
+    printf -- '- .tientien/profile.local.yaml has a syntax slip, so a switch in it may not count; tt_check.sh names the line\n'
+    return 0
+  fi
+  case $(personal hooks friction) in
+    '' | off | false | no) ;;
+    on | true | yes) friction_on || printf -- '- friction log: `friction: on` has no effect: %s\n' "$WHY" ;;
+    *) printf -- '- friction log: off, because `hooks.friction` is neither `on` nor `off`\n' ;;
+  esac
 }
 
 # Why an `off` in the personal file has no effect, or that git tracks the
@@ -411,9 +451,24 @@ personal_line() {
 guard_why() {
   if ! guard_off && [ -n "$WHY" ]; then
     printf '`halt_guard: off` has no effect: %s\n' "$WHY"
-  elif ! is_untracked; then
+  elif ! is_untracked profile.local.yaml; then
     case $WHY in 'git tracks'*) printf '%s\n' "$WHY" ;; esac
   fi
+}
+
+# Why the friction log is not private or an `on` has no effect; nothing when
+# all is well or there is no log. For tt_check.sh, like guard_why.
+friction_why() {
+  if friction_wanted; then
+    friction_on && return 0
+    set -- '`friction: on` has no effect: '
+  else
+    [ -e "$ROOT/.tientien/state/friction.md" ] || return 0
+    log_private && return 0
+    set -- 'it quotes commands and messages, but '
+  fi
+  case $WHY in 'git tracks'*) WHY="$WHY; the next pull then deletes a teammate's copy" ;; esac
+  printf '%s%s\n' "$1" "$WHY"
 }
 
 session_state() {
@@ -1112,7 +1167,7 @@ $1"*) return 0 ;;
 
 friction() {
   [ -f "$PROFILE" ] || exit 0
-  friction_on || exit 0
+  friction_wanted || exit 0
   file="$ROOT/.tientien/state/friction.md"
   today=$(date +%Y-%m-%d)
   case $(event_field hook_event_name) in
@@ -1127,6 +1182,7 @@ friction() {
         NF { last = $0 }
         /FAIL|[Ee]rror|failed/ && !/PASSED/ && picked < 3 { out = out (picked++ ? " / " : "") $0 }
         END { print (out != "" ? out : last) }' | one_line 200)
+      friction_on || exit 0
       log_check_failed "$done_cmd" "${code:-?}" "$evidence"
       ;;
     PostToolUse)
@@ -1150,7 +1206,7 @@ friction() {
         }
         hit && picked < 3 { out = out (picked++ ? " / " : "") $0 }
         END { if (out != "") print (code != "" ? code : "?") " " out }')
-      [ -n "$found" ] || exit 0
+      [ -n "$found" ] && friction_on || exit 0
       log_check_failed "$done_cmd" "${found%% *}" "$(printf '%s\n' "${found#* }" | one_line 200)"
       ;;
     UserPromptSubmit)
@@ -1166,7 +1222,7 @@ friction() {
           n = split(list, p, "|")
           for (i = 1; i <= n; i++) if (index(text, p[i])) { print p[i]; exit }
         }')
-      [ -n "$hit" ] || exit 0
+      [ -n "$hit" ] && friction_on || exit 0
       quote=$(printf '%s' "$prompt" | one_line 100)
       msg="Friction check: this message may correct you (it says \"$hit\"). If it does, append this line to .tientien/state/friction.md in this turn, naming the rule or file that failed: - $today | user corrected the agent | \"$quote\" | <SPEC ID or file path>. If it does not, ignore this."
       printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' \
@@ -1180,6 +1236,7 @@ case ${1:-} in
   context-budget) context_budget ;;
   halt-guard) halt_guard ;;
   guard-why) guard_why ;; # for tt_check.sh
+  friction-why) friction_why ;; # for tt_check.sh
   friction) friction ;;
 esac
 exit 0

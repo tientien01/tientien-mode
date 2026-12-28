@@ -48,7 +48,8 @@ Rules that hold for every task, whatever the route. "Profile" means
   in context. When the context-budget hook warns, finish the step, update the
   plan, and suggest `/clear` or a new session at that milestone.
 - Friction: the log is private and off by default; it is on only when the
-  personal file says `hooks: {friction: on}`. While the log is on, append one
+  personal file says `hooks: {friction: on}` and git ignores the log (session
+  start shows `hooks.friction=on`, or why not). While the log is on, append one
   line to `.tientien/state/friction.md` (first time: copy
   `templates/friction.md` there) when a signal that template lists happens;
   never act on it mid-task. On or off, a mistake made twice in one task is

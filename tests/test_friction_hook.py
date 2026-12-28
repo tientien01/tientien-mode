@@ -322,7 +322,16 @@ def test_silent_without_tientien(
     assert not (tmp_path / ".tientien").exists()
 
 
-@pytest.mark.parametrize("personal", [None, "", "hooks: {friction: off}\n", "hooks:\n"])
+@pytest.mark.parametrize(
+    "personal",
+    [
+        None,
+        "",
+        "hooks:\n",
+        *(f"hooks: {{friction: {v}}}\n" for v in ("off", "false", "no", "nope", "On")),
+        ON + "a stray line\n",  # a file with a slip turns nothing on
+    ],
+)
 @pytest.mark.parametrize("shared", ["", ON])
 def test_off_unless_the_person_turns_it_on(
     tmp_path: Path,
@@ -373,6 +382,19 @@ def test_no_text_tells_the_agent_to_write_the_log_when_it_is_off() -> None:
     ]
     assert named, "no text names the log: this test checks nothing"
     assert [x for x in named if "log is on" not in x[1]] == []
+    # and each order to write there carries the condition itself
+    orders = [
+        sentence
+        for path in files
+        for sentence in re.split(
+            r"(?<=[.;:])\s", " ".join(path.read_text("utf-8").split())
+        )
+        if re.search(r"\b(append|add|write)\b", sentence, re.IGNORECASE)
+        and re.search(r"friction|`reviewed`", sentence)
+    ]
+    assert orders
+    condition = re.compile(r"\b(when|while) the (friction )?log is on", re.IGNORECASE)
+    assert [x for x in orders if not condition.search(x)] == []
 
 
 def test_write_error_goes_to_the_hook_log(tmp_path: Path, run_hook: RunHook) -> None:

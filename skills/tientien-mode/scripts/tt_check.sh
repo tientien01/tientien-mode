@@ -262,9 +262,9 @@ warnings() {
     # any stack is legal: only a near miss of one the catalog matches
     path == "stack" && !has(w[3] " javascript", value) && closest(value, w[3], 1) != "" { warn("`stack`", value, w[3]) }
   '
-  if git -C "$ROOT" ls-files --error-unmatch .tientien/state/friction.md >/dev/null 2>&1; then
-    printf 'warning: git tracks .tientien/state/friction.md, which quotes commands and messages (SPEC R24); `git rm --cached` it and ignore it. The next pull then deletes a teammate'"'"'s copy\n'
-  fi
+  # Whether the log is private is the hook's own judgment (SPEC R24).
+  CLAUDE_PROJECT_DIR=$ROOT sh "$SKILL/hooks/scripts/tt_hook.sh" friction-why </dev/null |
+    sed 's/^/warning: .tientien\/state\/friction.md: /'
 }
 
 # The same for the personal file, which may hold six settings (SPEC R37).
@@ -291,6 +291,7 @@ personal_warnings() {
     }
     {
       i = index($0, "="); path = substr($0, 1, i - 1); value = substr($0, i + 1)
+      if (path !~ /\[\]$/ && times[path]++ == 1) say("`" path "` is there twice; the first one counts")
       sub(/\[\]$/, "", path)
     }
     path ~ /^(language|hooks)\./ && path != "language.chat" && path !~ /^hooks\.(halt_guard|friction)$/ && !seen[path]++ {

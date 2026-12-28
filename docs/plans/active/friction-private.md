@@ -160,6 +160,9 @@ T003 needs T002 (the check and the hook must agree on what "on" means).
 
 - 2026-12-28 (auto): a committed personal file may turn the log on, unlike
   the push guard's switch — it only writes a file on the person's own disk.
+- 2026-12-28 (auto): changed after the review: `friction: on` counts only
+  while git does not have the log and ignores it. A switch alone let an older
+  project commit it, and a clone could bring its own log and switch.
 - 2026-12-28 (auto): scripts warn about a tracked log and never untrack it —
   that would delete teammates' copies.
 
@@ -178,6 +181,9 @@ T003 needs T002 (the check and the hook must agree on what "on" means).
   Against: 24 of 25 lines are failed checks and one of them is false, so the
   log has shown little value; (b) is reasonable too. Blocks: T006.
   Answered 2026-12-28 (user): (a).
+- [ ] 2026-12-28 — Q3: the "Enforced by" cell of P11 in `SPEC.md` still names
+  `friction.md`, now off by default. Options: (a) drop it, the playbook stays;
+  (b) leave it. Recommend (a). Not in the approved wording. Blocks: nothing.
 
 ## Progress
 
@@ -189,4 +195,13 @@ T003 needs T002 (the check and the hook must agree on what "on" means).
   This repo's log is untracked, kept on this machine with a copy beside it
   (`friction.backup.md`), and turned on in the personal file.
 - [x] Acceptance 1–4 by hand in a scratch repository; 5 is a test.
-- [ ] T007: review by the agents, fixes; then CI (a push: HALT).
+- [x] T007, review by four agents (`ecc:code-reviewer`,
+  `ecc:security-reviewer`, `ecc:silent-failure-hunter`,
+  `ecc:pr-test-analyzer`; same model, fresh context;
+  `ecc:python-reviewer` not started, the Python here is tests only and the
+  last one read it). Fixed, 10 tests red first: an older project's log could
+  still be committed; the new git call in `tt_check.sh` could start a program
+  named by a cloned repo; a cloned log was shown in the session; a link was
+  followed; an `on` without effect was silent; the inbox wrote a line with
+  the log off; loose tests. Left open: D31 (older), the P11 cell below.
+- [ ] CI on macOS, Linux and Windows (a push: HALT).

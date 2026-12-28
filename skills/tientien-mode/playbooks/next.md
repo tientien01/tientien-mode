@@ -33,10 +33,10 @@ R14); no file of its own. List them, count first. Then walk them one at a time, 
 the item, its options and recommendation; the user answers or skips.
 Record an answer on its line (`Answered YYYY-MM-DD: …`, the box ticked)
 and act on it only through the route it needs. Friction lines are only
-read here; when the walk ends, append the `reviewed` line
-(`templates/friction.md`) and offer `playbooks/harness-improvement.md`
-if a signal repeats.
+read here. While the log is on, append the `reviewed` line
+(`templates/friction.md`) when the walk ends, and offer
+`playbooks/harness-improvement.md` if a signal repeats.
 
 Done check: three moves, each tied to a source read in step 1; an inbox
-review answered or skipped every item and wrote only answers and the
-`reviewed` line.
+review answered or skipped every item and wrote only answers, plus the
+`reviewed` line when the friction log is on.
