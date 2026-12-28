@@ -16,6 +16,8 @@ and stays as it is. Read-only until the yes in step 3.
      `README.md` or `AGENTS.md` (say "not found" rather than guess).
 2. Offer to run the done command once to show the repo is green; run it
    only on the yes, and report the result.
+   `done` empty with a command in its comment (`playbooks/init.md` step 4):
+   offer that one; if it runs here, propose putting it back in `done`.
 3. Ask which mode this person works in (`solo` or `team`, default the
    profile's `mode`). On the answer, write only the `mode` file in
    `.tientien/state/` (personal, never committed).

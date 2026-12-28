@@ -206,6 +206,10 @@ def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
             lambda r: _profile(r, "bricks: []", "bricks: []\nsize_tiers: {small: x}"),
             "whole numbers",
         ),
+        (  # AB3: any other shape would leave the rules out of AGENTS.md unsaid
+            lambda r: _profile(r, "bricks: []", "bricks: []\ntooling: Use uv"),
+            "`tooling` must be a list",
+        ),
         (
             lambda r: _profile(r, "bricks: []", "bricks: []\ndata_consent: openai"),
             "`data_consent` must be a list",
@@ -364,6 +368,33 @@ def test_a_slip_after_valid_keys_stops_with_its_line(
     assert len(result.stderr.strip().splitlines()) == 1
 
 
+# AB8 of agents-block-rules.md: a comma inside quotes stays inside its item.
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        (
+            """x: ["Use pnpm, never npm", 'a, b' , c]""",
+            ["x[]=Use pnpm, never npm", "x[]=a, b", "x[]=c"],
+        ),
+        ("""x: {a: "x, y", 'b': 'p, q', c: z}""", ["x.a=x, y", "x.b=p, q", "x.c=z"]),
+        # a quote opens only at the start of an item or a map value
+        ("x: [Don't use npm, use pnpm]", ["x[]=Don't use npm", "x[]=use pnpm"]),
+        ("x: {a: don't, b: z}", ["x.a=don't", "x.b=z"]),
+        ("x: [a, b] # it's, fine", ["x[]=a", "x[]=b"]),
+        ("x: [] # none, yet", ["x=[]"]),
+    ],
+)
+def test_a_comma_splits_only_outside_quotes(
+    tmp_path: Path, line: str, expected: list[str]
+) -> None:
+    root = _fixture(tmp_path)
+    _profile(root, "bricks: []", line)
+    result = _run(root, "profile")
+    assert result.returncode == 0, result.stderr
+    out = result.stdout.splitlines()
+    assert [found for found in out if found.startswith("x")] == expected
+
+
 def test_block_list_at_column_0_is_read(tmp_path: Path) -> None:
     """Valid YAML that editors and formatters write."""
     root = _fixture(tmp_path)
@@ -425,3 +456,14 @@ def test_no_profile(tmp_path: Path) -> None:
     result = _run(tmp_path)
     assert result.returncode == 1
     assert "missing .tientien/profile.yaml (run init)" in result.stdout
+
+
+def test_an_open_quote_in_a_flow_list_is_an_error(tmp_path: Path) -> None:
+    """Read on, it would join two items into one without a word."""
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien/profile.yaml").write_text(
+        'done: x\nauthority: ["A.md, B.md]\n', encoding="utf-8"
+    )
+    result = _run(tmp_path, "profile")
+    assert result.returncode == 2
+    assert "line 2: a quote is not closed" in result.stderr

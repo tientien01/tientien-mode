@@ -42,3 +42,4 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-23 | check failed | `bash scripts/check.sh` exit 1: exit=1 / 1 failed, 438 passed in 89.70s (0:01:29) | -
 - 2026-12-23 | check failed | `bash scripts/check.sh` exit 1: exit=1 / 1 failed, 438 passed in 89.62s (0:01:29) | -
 - 2026-12-23 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error in 1 file (checked 30 source files) | -
+- 2026-12-28 | check failed | false line by the friction hook: the check passed (788 passed), but the same command printed a test file holding `Exit code 1`, read as a failure | hooks/scripts/tt_hook.sh friction

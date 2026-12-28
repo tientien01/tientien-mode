@@ -324,7 +324,7 @@ a requirement also changes `SPEC.md` in the same commit.
   `architecture`, `debt` and the rename of `tests` are dropped. Answer:
   "duyệt plan AU25, chọn theo khuyến nghị cho cả hai câu".
 - 2026-12-28 (user): AU26, Gate 1 of
-  `docs/plans/active/setup-three-files.md`. Setup in a repo that has files
+  `docs/plans/completed/setup-three-files.md`. Setup in a repo that has files
   adds three: the profile, `.tientien/.gitignore` and the `AGENTS.md` block
   (`SPEC.md` R15); the `sh` stack and its always-green check go, and a stack
   with no adapter gets its check in the first milestone (R12). Q1 (a): no
@@ -334,3 +334,11 @@ a requirement also changes `SPEC.md` in the same commit.
 - 2026-12-28 (user): `SPEC.md` R15 says the file list is in the manifests in
   `scaffold/`, not in one manifest: rows for a new project have their own
   file since AU26. Answer: "push, mở PR và sửa câu SPEC R15 luôn đi".
+- 2026-12-28 (user): AU27, Gate 1 of
+  `docs/plans/active/agents-block-rules.md`. The `AGENTS.md` block carries
+  the daily rules, and the check command is the one the project already uses,
+  shown with its source (`SPEC.md` R15). Q1 (a): the block tells every agent
+  to ask before a push, pull request, merge, tag or deploy; a project's own
+  rule outside the block wins. Q2 (a): a command that cannot start on this
+  machine is reported, not written to `done`. Answer: "duyệt plan AU27, làm
+  theo khuyến nghị cho cả hai câu".

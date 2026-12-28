@@ -13,10 +13,10 @@ committed (acceptance A2). Copy the steps into the todo list.
    Then the rest of `playbooks/init.md` step 1 (bricks: the installed
    plugins per `playbooks/plugins.md` steps 1–3, agent CLIs, `sh`,
    default branch); step 5's setup line and dry run need them.
-2. Run what is already runnable: the detected done command or test
-   command, only when its dependencies are already installed. Otherwise
-   it is not run, and the install command it needs goes under missing
-   capabilities.
+2. Run what is already runnable: the done command found as
+   `playbooks/init.md` step 1 says (docs, a runner, CI) or a test command,
+   only when its dependencies are already installed. Otherwise it is not
+   run, and the install command it needs goes under missing capabilities.
 3. Health report, every claim labelled `measured`, `inferred` or `guess`:
    - stack, authority sources, how to run, test status, risks;
    - one traced path, install → start → ready → use → evidence → clean

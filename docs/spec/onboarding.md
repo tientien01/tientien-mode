@@ -49,7 +49,15 @@ they were before the split (R51 step 4).
     `<!-- TIENTIEN:BEGIN -->` and `<!-- TIENTIEN:END -->` (≤ 15 lines);
     text outside the markers belongs to the user and is never changed.
     `tt_check.sh` (R54) fails on a missing, duplicated or out-of-order
-    marker pair.
+    marker pair. It carries the daily rules for an agent that has not
+    started the mode: the check command and the project's tool rules as
+    detected, when to ask the user, what not to read. Rules outside the
+    block win over it.
+  - The check command is the one the project already uses, found in its
+    docs, a runner or CI, and shown with its source. It is `inferred` until
+    it has run here, then `measured`. None found: `done` stays empty. One
+    that cannot start on this machine is reported with what is missing, not
+    written.
   - In a repo that has files, setup adds only `.tientien/profile.yaml`,
     `.tientien/.gitignore` and the `AGENTS.md` block; a `CLAUDE.md` that
     does not import `AGENTS.md` gets `@AGENTS.md` inside the same markers.

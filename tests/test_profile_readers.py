@@ -50,6 +50,9 @@ BLOCK_OFF = "hooks:\n  halt_guard: off\n"
         "hooks: {halt_guard: off}\n",
         "hooks: { friction: on, 'halt_guard' : \"off\" } # quiet\n",
         "hooks: # quiet\n  friction: on\n  # note\n  halt_guard: 'off' # x\n",
+        # AB8 of agents-block-rules.md: quotes, and one that opens nothing
+        'hooks: {friction: "a, b", halt_guard: off}\n',
+        "hooks: {friction: don't, halt_guard: off}\n",
     ],
 )
 def test_a_hook_switched_off_is_off_in_every_form(
@@ -67,12 +70,17 @@ def test_a_hook_switched_off_is_off_in_every_form(
         "hooks: {friction: off}\n",
         "hooks: {friction: off}\nroles:\n  halt_guard: off\n",  # another block's key
         "hooks:\n  friction: off\nroles: {halt_guard: off}\n",
+        'hooks: {friction: "x, halt_guard: off"}\n',  # AB8: one quoted value
+        "hooks: {friction: 'x, halt_guard: off'}\n",
     ],
 )
 def test_other_values_leave_the_hook_on(
     tmp_path: Path, run_hook: RunHook, hooks: str
 ) -> None:
-    assert _push(run_hook, _project(tmp_path, "done: x\n" + hooks)) != ""
+    root = _project(tmp_path, "done: x\n" + hooks)
+    assert _push(run_hook, root) != ""
+    profile = _sh(CHECK, "profile", "--root", str(root)).stdout
+    assert "hooks.halt_guard=off" not in profile
 
 
 def test_chat_language_in_a_flow_map(tmp_path: Path, run_hook: RunHook) -> None:

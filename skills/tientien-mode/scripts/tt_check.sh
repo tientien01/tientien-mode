@@ -63,10 +63,26 @@ read_profile() {
       return out
     }
     function bad(why) { print "!" FNR ": " why; failed = 1; exit }
+    function cut(s, parts, i, c, q, n, fresh) {
+      # split at the commas outside quotes; a quote opens only where an item
+      # or a map value starts, so the one in `Don\047t` is a letter
+      split("", parts); n = 1; q = ""; fresh = 1
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q != "") { if (c == q) q = "" }
+        else if (c == ",") { n++; fresh = 1; continue }
+        else if (fresh && (c == "\"" || c == "\047")) { q = c; fresh = 0 }
+        else if (c == ":") fresh = 1
+        else if (c !~ /[ \t]/) fresh = 0
+        parts[n] = parts[n] c
+      }
+      if (q != "") bad("a quote is not closed")
+      return n
+    }
     function flow(key, body, kind, n, parts, i, item, k) {
       body = trim(substr(body, 2, length(body) - 2))
       if (body == "") { print key "=" (kind == "list" ? "[]" : "{}"); return }
-      n = split(body, parts, ",")
+      n = cut(body, parts)
       for (i = 1; i <= n; i++) {
         item = trim(parts[i])
         if (kind == "list") { print key "[]=" unq(item); continue }
@@ -271,7 +287,7 @@ esac
 for key in done authority; do
   [ -n "$(type_of "$key")" ] || problem "profile: missing \`$key\`"
 done
-for pair in authority:list language:map templates:map data_consent:list hooks:map roles:map tests:list bricks:list size_tiers:map stack:list overrides:map; do
+for pair in authority:list language:map templates:map data_consent:list hooks:map roles:map tests:list tooling:list bricks:list size_tiers:map stack:list overrides:map; do
   key=${pair%%:*}
   want=${pair#*:}
   t=$(type_of "$key")

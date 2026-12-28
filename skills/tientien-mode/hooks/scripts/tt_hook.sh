@@ -126,6 +126,21 @@ profile_nested() {
       }
       return s
     }
+    function cut(s, parts, i, c, q, n, fresh) {
+      # split at the commas outside quotes; a quote opens only where an item
+      # or a map value starts, so the one in `Don\047t` is a letter
+      split("", parts); n = 1; q = ""; fresh = 1
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q != "") { if (c == q) q = "" }
+        else if (c == ",") { n++; fresh = 1; continue }
+        else if (fresh && (c == "\"" || c == "\047")) { q = c; fresh = 0 }
+        else if (c == ":") fresh = 1
+        else if (c !~ /[ \t]/) fresh = 0
+        parts[n] = parts[n] c
+      }
+      return n
+    }
     { sub(/\r$/, "") }
     /^[^ \t#]/ {
       inside = 0
@@ -134,7 +149,7 @@ profile_nested() {
       if (want == "") { print unq(rest); exit }
       if (rest == "") { inside = 1; next }
       if (rest !~ /^\{.*\}$/) next
-      n = split(substr(rest, 2, length(rest) - 2), part, ",")
+      n = cut(substr(rest, 2, length(rest) - 2), part)
       for (i = 1; i <= n; i++) {
         k = index(part[i], ":")
         if (k && unq(substr(part[i], 1, k - 1)) == want) { print unq(substr(part[i], k + 1)); exit }

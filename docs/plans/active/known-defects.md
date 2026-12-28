@@ -12,7 +12,9 @@ the skill folder found no profile and printed only to stderr, so the
 agent saw no candidate; `--root` is required now,
 `tests/test_tt_resolve.py::test_root_is_required`, 2026-12-23); D24 on
 `feat/profile-minimal` (the scaffold adds a missing `done` line,
-`tests/test_profile_minimal.py`, 2026-12-28).
+`tests/test_profile_minimal.py`, 2026-12-28); D27 on
+`feat/agents-block-rules` (a marker in a profile value stops the scaffold,
+`tests/test_tt_scaffold.py`, 2026-12-28).
 
 | ID | Defect | Fixed by |
 |---|---|---|
@@ -22,4 +24,5 @@ agent saw no candidate; `--root` is required now,
 | D23 | `tt_check.sh` prints `ok`, exit 0, for a missing authority file when `TMPDIR` names a folder that does not exist. Measured 2026-12-28 | Open |
 | D25 | `overrides` for a catalog helper (`branch-review`) passes `tt_check.sh`, but `tt_resolve.sh` never prints it. Measured 2026-12-28 | Open |
 | D26 | `tt_scaffold.sh` appends its block through a `CLAUDE.md` that links to a file outside the project, so that file changes. Measured 2026-12-28 (review of AU26); older than AU26 | Open |
-| D27 | A `done` value holding `<!-- TIENTIEN:END -->` gives an `AGENTS.md` with broken markers; the next run stops with exit 2. Measured 2026-12-28 (review of AU26); older than AU26 | Open |
+| D28 | A quote inside a quoted profile value is not read as YAML reads it: `['Don''t use npm, use pnpm']` still splits at the comma, and `[Don't use npm] # rule` stops with a message about the closing bracket. Measured 2026-12-28 (review of AU27); older than AU27 | Open |
+| D29 | `tt_scaffold.sh` replaces whole marker lines, so text after a marker on its line, or a byte order mark before one, is lost at a refresh. Measured 2026-12-28 (review of AU27); older than AU27 | Open |

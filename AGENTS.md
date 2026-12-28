@@ -1,10 +1,14 @@
 <!-- TIENTIEN:BEGIN -->
 ## Working with coding agents (tientien-mode)
 
-- Done command: `bash scripts/check.sh`. It passes before every commit.
-- Authority: `SPEC.md`. These win; report a conflict, never resolve it.
+- Rules outside this block win over it.
+- Done command: `bash scripts/check.sh`. Run it before every commit; show its result lines.
+- It fails or did not run: say `not done` and why.
+- Tools: Use uv; never pip install.
+- Authority: `SPEC.md`, `docs/spec/`, `skills/tientien-mode/references/work-types.md`. These win; report a conflict, never resolve it.
 - Plans: `docs/plans/active`. Decisions: `docs/decisions`.
-- Commits only on a feature branch, one logical step each.
+- Commit only on a feature branch, one logical step each.
+- Ask the user before a push, pull request, merge, tag or deploy.
 - Never read `.env*` or credentials.
 - The user starts the working mode by typing `/tientien-mode <task>`; agents
   cannot start it: without it, follow the lines above.
@@ -25,7 +29,8 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   defined term in `GLOSSARY.md`.
 - Execution state: `docs/plans/active/` (now: the roadmap, wave 6;
   catalog-v2 and core-text-fixes wait for eval numbers; known defects:
-  D19, D21–D23, D25–D27 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
+  D19, D21–D23, D25, D26, D28, D29
+  open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
   and the installed skill differ, this repo's files are the ones to edit.
