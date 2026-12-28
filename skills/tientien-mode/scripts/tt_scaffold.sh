@@ -245,7 +245,8 @@ note() { printf '%s: note: %s\n' "$ME" "$1"; }
 # these files, here or in a folder above, unless it is imported. They may be
 # personal or another project's: say it, edit nothing.
 hidden_rules() {
-  if [ -f "$ROOT/.claude/CLAUDE.md" ]; then # the team's: a personal import does not cover it
+  # ~/.claude/CLAUDE.md is the user's own: read beside AGENTS.md, never instead
+  if [ -f "$ROOT/.claude/CLAUDE.md" ] && ! [ "$ROOT/.claude" -ef "${HOME:-/}/.claude" ]; then # the team's: a personal import does not cover it
     imports_agents "$ROOT/.claude/CLAUDE.md" '[.][.]/' ||
       note ".claude/CLAUDE.md is read instead of AGENTS.md; add the line \`@../AGENTS.md\` to it"
     return
@@ -259,7 +260,6 @@ hidden_rules() {
   while up=${up%/*} && [ -n "$up" ]; do # not the filesystem root: the host skips it
     for f in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do
       [ -f "$up/$f" ] || continue
-      # the user's own file: read beside AGENTS.md
       [ "$f" = .claude/CLAUDE.md ] && [ "$up/.claude" -ef "${HOME:-/}/.claude" ] && continue
       note "$up/$f is read instead of AGENTS.md; a CLAUDE.md here with the line \`@AGENTS.md\` fixes it"
       return
@@ -280,7 +280,7 @@ elif [ -z "$STACK" ] && not_ignored .env; then
   note "git does not ignore .env"
 fi
 # A file we wrote covers this; one that was there before may not.
-if [ -e "$ROOT/.tientien/.gitignore" ] && not_ignored .tientien/state/mode; then
+if { [ -e "$ROOT/.tientien/.gitignore" ] || [ -L "$ROOT/.tientien/.gitignore" ]; } && not_ignored .tientien/state/mode; then
   note "git does not ignore .tientien/state/ (personal files); add \`/state/*\` and \`!/state/friction.md\` to .tientien/.gitignore"
 fi
 

@@ -67,7 +67,7 @@ are for intent, not setup.
    rest. It never changes text outside the markers, creates no `CLAUDE.md`,
    and leaves one alone that is a link to `AGENTS.md` or already imports it.
    Pass on each `note:` it prints (`.env` not ignored or committed; state
-   files not ignored; an instruction file that hides `AGENTS.md`) and change neither without a yes. No `sh`: write
+   files not ignored; an instruction file that hides `AGENTS.md`) and change none of them without a yes. No `sh`: write
    the same rows of `scaffold/manifest.txt` by hand.
 4. Run `sh <skill folder>/scripts/tt_check.sh --root .`; fix every problem
    it reports. With `team` roles, run `sh <skill folder>/scripts/gen_roles.sh

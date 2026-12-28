@@ -38,7 +38,7 @@ steps into the todo list. Each "yes" is the user's; never assume one.
    names the new authority.
 5. Done command: run it; it must pass on the scaffold's smoke test. Paste
    the result lines. A failure is fixed in the bounded loop, never
-   skipped. No adapter: say `no project check`; the first milestone ends
+   skipped. No adapter and `done` empty: say `no project check`; the first milestone ends
    with a command that passes, written to `done`, and one more
    `tt_scaffold.sh --root . --apply`, so the block names it.
 6. Check: `sh <skill folder>/scripts/tt_check.sh --root .` passes.

@@ -530,6 +530,21 @@ def test_a_dangling_gitignore_link_is_not_written_through(tmp_path: Path) -> Non
     assert "tt-scaffold: keep .tientien/.gitignore (" in result.stdout
 
 
+def test_notes_at_home_and_behind_a_dangling_link(tmp_path: Path) -> None:
+    """Second review of AU26: a project that is the home folder has the user's
+    own ~/.claude/CLAUDE.md, which hides nothing; a dangling link at
+    .tientien/.gitignore ignores nothing."""
+    root = _project(tmp_path)
+    _git(root, "init", "-q")
+    (root / ".claude").mkdir()
+    (root / ".claude/CLAUDE.md").write_text("Mine.\n", encoding="utf-8")
+    assert _notes(_run(root, HOME=str(root))) == [ENV_NOTE]
+    _link(root / ".tientien/elsewhere", root / ".tientien/.gitignore", "symbolic")
+    notes = _notes(_run(root))
+    assert any(".claude/CLAUDE.md is read instead" in note for note in notes)
+    assert any("does not ignore .tientien/state/" in note for note in notes)
+
+
 @pytest.mark.parametrize(
     "text",
     ["@AGENTS.md\n", "# Mine\r\n\r\nSee @./AGENTS.md for the rules.\r\n"],
