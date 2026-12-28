@@ -586,7 +586,7 @@ check supported.
 - [x] AU26 merged 2026-12-28 (PR #30, CI on `main` green).
 - [x] AU27 merged 2026-12-28 (PR #31, CI on `main` green).
 - [x] Twelve public tips checked 2026-12-28 by four agents; section above.
-- [ ] Next: wave 6, AU28 (no plan yet; `SPEC.md` R26 changes, Gate 1).
+- [ ] Next: wave 6, AU28 ([`personal-profile.md`](personal-profile.md), in work).
   No eval before AU39. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
