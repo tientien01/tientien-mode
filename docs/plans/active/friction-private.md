@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — waits for Gate 1 (`SPEC.md` and `docs/spec/` change). Solo mode.
+Active — Gate 1 passed 2026-12-28. Solo mode.
 Size: large (more than 10 files, most of them one or two lines). Risk: high
 (authority wording changes, and a file that can hold secrets is involved).
 
@@ -118,18 +118,18 @@ Principles check after design: no violation. No complexity table needed.
 
 Tests come first in each task and are seen to fail.
 
-- [ ] T001 After Gate 1: SPEC wording, decision log entry.
-- [ ] T002 FL1, FL2: the hook. `tests/test_friction_hook.py`,
+- [x] T001 After Gate 1: SPEC wording, decision log entry.
+- [x] T002 FL1, FL2: the hook. `tests/test_friction_hook.py`,
   `tests/test_session_state_hook.py`. Their fixtures turn the log on; new
   tests cover the default.
-- [ ] T003 FL3, FL5: `tt_check.sh`, `tests/test_tt_check.py`,
+- [x] T003 FL3, FL5: `tt_check.sh`, `tests/test_tt_check.py`,
   `tests/test_personal_profile.py`.
-- [ ] T004 FL4: scaffold and ignore file, `tests/test_tt_scaffold.py`
+- [x] T004 FL4: scaffold and ignore file, `tests/test_tt_scaffold.py`
   (`test_state_folder_ignored_but_friction_kept` flips, because the
   requirement does).
-- [ ] T005 FL6–FL9: the texts, with a test for acceptance 5; CHANGELOG,
+- [x] T005 FL6–FL9: the texts, with a test for acceptance 5; CHANGELOG,
   glossary.
-- [ ] T006 This repo, as Q2 says. Copy the log outside the repo first.
+- [x] T006 This repo, as Q2 says. Copy the log outside the repo first.
 - [ ] T007 Acceptance 1–5 by hand; `bash scripts/check.sh`; review by the
   `cap:review` and `cap:security-review` agents; fixes.
 
@@ -165,20 +165,28 @@ T003 needs T002 (the check and the hook must agree on what "on" means).
 
 ## Needs your input
 
-- [ ] 2026-12-28 — Q1: where is the log turned on? Options: (a) only in the
+- [x] 2026-12-28 — Q1: where is the log turned on? Options: (a) only in the
   personal file; (b) in the shared profile, for the whole team; (c) in
   either, the personal one wins. Recommend (a): the log is private, so its
   switch is too, and a cloned repo cannot start recording what someone types.
   Against: in a team, each person turns it on. Blocks: T002, T003.
-- [ ] 2026-12-28 — Q2: this repo's own log, public on GitHub? Options: (a)
+  Answered 2026-12-28 (user): (a).
+- [x] 2026-12-28 — Q2: this repo's own log, public on GitHub? Options: (a)
   untrack it, keep the file on this machine and turn it on in the personal
   file; (b) untrack it and leave it off; (c) leave it public. Recommend (a):
   the repo keeps testing its own feature, and quotes stop being published.
   Against: 24 of 25 lines are failed checks and one of them is false, so the
   log has shown little value; (b) is reasonable too. Blocks: T006.
+  Answered 2026-12-28 (user): (a).
 
 ## Progress
 
 - [x] Current behavior measured and the plan written, 2026-12-28 (plan
   served by `ecc:plan`; specify and tasks by the fallbacks).
-- [ ] Gate 1: the plan, the wording, Q1, Q2.
+- [x] Gate 1, 2026-12-28 (user): the plan, the wording, Q1 (a), Q2 (a).
+- [x] T001–T006, 2026-12-28 (implement served by `ecc:tdd-workflow`): 21 of
+  252 tests red before the code; `bash scripts/check.sh` exit 0, 990 passed.
+  This repo's log is untracked, kept on this machine with a copy beside it
+  (`friction.backup.md`), and turned on in the personal file.
+- [x] Acceptance 1–4 by hand in a scratch repository; 5 is a test.
+- [ ] T007: review by the agents, fixes; then CI (a push: HALT).

@@ -20,9 +20,20 @@ RunHookRaw = Callable[[str, str, Path], subprocess.CompletedProcess[str]]
 HEADER = "# Friction log\n\nFormat: `- YYYY-MM-DD | signal | evidence | rule`\n"
 
 
-def _project(root: Path, profile: str = "done: bash scripts/check.sh\n") -> Path:
+ON = "hooks: {friction: on}\n"
+
+
+def _project(
+    root: Path,
+    profile: str = "done: bash scripts/check.sh\n",
+    personal: str | None = ON,
+) -> Path:
+    """A project whose person turned the log on, unless `personal` differs."""
     (root / ".tientien" / "state").mkdir(parents=True)
     (root / ".tientien" / "profile.yaml").write_text(profile, encoding="utf-8")
+    if personal is not None:
+        local = root / ".tientien" / "profile.local.yaml"
+        local.write_text(personal, encoding="utf-8")
     friction = root / ".tientien" / "state" / "friction.md"
     friction.write_text(HEADER, encoding="utf-8")
     return friction
@@ -311,15 +322,57 @@ def test_silent_without_tientien(
     assert not (tmp_path / ".tientien").exists()
 
 
-def test_switched_off_in_the_profile(
-    tmp_path: Path, run_hook: RunHook, run_hook_raw: RunHookRaw
+@pytest.mark.parametrize("personal", [None, "", "hooks: {friction: off}\n", "hooks:\n"])
+@pytest.mark.parametrize("shared", ["", ON])
+def test_off_unless_the_person_turns_it_on(
+    tmp_path: Path,
+    run_hook: RunHook,
+    run_hook_raw: RunHookRaw,
+    shared: str,
+    personal: str | None,
 ) -> None:
-    friction = _project(
-        tmp_path, profile="done: bash scripts/check.sh\nhooks:\n  friction: off\n"
-    )
-    run_hook("friction", _failure(tmp_path, "bash scripts/check.sh", FAILED))
+    """R24 (AU29): nothing is written or said, whatever the shared profile
+    says: a cloned repo cannot start recording what someone types."""
+    done = "done: bash scripts/check.sh\n"
+    friction = _project(tmp_path, done + shared, personal)
+    friction.unlink()
+    failure = _failure(tmp_path, "bash scripts/check.sh", FAILED)
+    assert run_hook("friction", failure) == ""
+    masked = _success(tmp_path, "bash scripts/check.sh | tail", "1 failed")
+    assert run_hook("friction", masked) == ""
     assert _prompt(run_hook_raw, tmp_path, "sai rồi") == ""
-    assert _lines(friction) == []
+    assert not friction.exists()
+
+
+@pytest.mark.parametrize("value", ["on", "yes", "true", "'on' # mine"])
+def test_the_personal_file_turns_it_on(
+    tmp_path: Path, run_hook: RunHook, value: str
+) -> None:
+    """The positive twin; the shared profile does not overrule it."""
+    done = "done: bash scripts/check.sh\n"
+    off = done + "hooks: {friction: off}\n"
+    friction = _project(tmp_path, off, f"hooks:\n  friction: {value}\n")
+    run_hook("friction", _failure(tmp_path, "bash scripts/check.sh", FAILED))
+    assert len(_lines(friction)) == 1
+
+
+def test_no_text_tells_the_agent_to_write_the_log_when_it_is_off() -> None:
+    """R24 (AU29): in what the agent follows, each paragraph or list item that
+    names the file says that it counts only when the log is on."""
+    skill = Path(__file__).resolve().parents[1] / "skills/tientien-mode"
+    files = [skill / "SKILL.md", skill / "worker.md"]
+    for folder in ("core", "playbooks", "fallbacks", "roles", "references"):
+        files += (skill / folder).rglob("*.md")
+    named = [
+        (path.name, " ".join(block.split()))
+        for path in files
+        for block in re.split(
+            r"\n\s*\n|\n(?=\s*(?:- |\d+\. |\|))", path.read_text("utf-8")
+        )
+        if "friction.md" in block
+    ]
+    assert named, "no text names the log: this test checks nothing"
+    assert [x for x in named if "log is on" not in x[1]] == []
 
 
 def test_write_error_goes_to_the_hook_log(tmp_path: Path, run_hook: RunHook) -> None:

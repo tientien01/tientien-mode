@@ -5,7 +5,6 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 .tientien/state/*
-!.tientien/state/friction.md
 .env
 .env.*
 !.env.example

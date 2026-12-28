@@ -14,7 +14,8 @@
 # The host's hook event JSON arrives on stdin. Silent outside projects with
 # `.tientien/` (the halt guard runs in every folder, SPEC R26), and when the
 # profile has `hooks:` with `<name>: off` (the halt guard: only the person's
-# own `.tientien/profile.local.yaml`). Errors
+# own `.tientien/profile.local.yaml`). The friction log is off until that
+# personal file says `hooks: {friction: on}`. Errors
 # go to `.tientien/state/hook.log`, never to the host.
 
 EVENT=$(cat)
@@ -176,6 +177,13 @@ hook_on() {
 # personal BLOCK KEY (KEY empty: a top-level key): the person's own value in
 # `.tientien/profile.local.yaml`, which wins over the profile's (SPEC R37).
 personal() { (PROFILE="$ROOT/.tientien/profile.local.yaml" && profile_nested "$1" "$2"); }
+
+# True when the person turned the friction log on, in their own file only: it
+# quotes their commands and messages (SPEC R24).
+friction_on() {
+  case $(personal hooks friction) in on | true | yes) return 0 ;; esac
+  return 1
+}
 
 # True when git shows that the personal file is not part of the repo; else WHY
 # says what is in the way (SPEC R26). A clone can bring a committed file of
@@ -394,6 +402,7 @@ personal_line() {
     [ -z "$(count "$v")" ] || own="$own, $key=$v"
   done
   ! guard_off || own="$own, hooks.halt_guard=off"
+  ! friction_on || own="$own, hooks.friction=on"
   [ -z "$own" ] || printf -- '- personal settings (.tientien/profile.local.yaml): %s\n' "${own#, }"
 }
 
@@ -467,7 +476,7 @@ $own"
 $line"
   done
   friction="$ROOT/.tientien/state/friction.md"
-  if [ -f "$friction" ]; then
+  if [ -f "$friction" ] && friction_on; then
     text="$text
 $(friction_summary "$friction")"
   fi
@@ -1103,7 +1112,7 @@ $1"*) return 0 ;;
 
 friction() {
   [ -f "$PROFILE" ] || exit 0
-  hook_on friction || exit 0
+  friction_on || exit 0
   file="$ROOT/.tientien/state/friction.md"
   today=$(date +%Y-%m-%d)
   case $(event_field hook_event_name) in

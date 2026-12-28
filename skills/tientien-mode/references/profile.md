@@ -17,19 +17,22 @@ block repeats them.
 
 `.tientien/profile.local.yaml`, beside the profile and in the same format,
 is one person's own and never committed (SPEC R37). It wins over the profile
-for five settings and holds nothing else:
+for six settings and holds nothing else:
 
     language: {chat: vi}
     explain_level: senior
     context_window: 1m
     context_budget: 300k
-    hooks: {halt_guard: off}
+    hooks: {halt_guard: off, friction: on}
 
 - Write it only when the user asks. First see that
   `.tientien/.gitignore` has the line `/profile.local.yaml`.
 - `halt_guard: off` works only here, and only while git does not track the
   file. The agent never writes that line: it prints it for the user to paste
   (`core/autonomy.md`).
+- `friction: on` works only here. It turns on the friction log, a private
+  file that quotes failed commands and corrections. Before the log is on,
+  see that `git check-ignore .tientien/state/friction.md` names it.
 - `tt_check.sh` warns about any other key, and when git tracks the file. A
   new worktree does not have the file.
 
@@ -60,5 +63,5 @@ for five settings and holds nothing else:
 | `default_branch` | Its name, only when git has no `origin/HEAD` | read from git |
 | `context_window` | Tokens in your model's window, e.g. `1m` | the host's setting, else 200000 |
 | `context_budget` | Warn at this many tokens | 40 % of the window |
-| `hooks` | `{<hook>: off}` for `session_state`, `context_budget` or `friction`; `halt_guard: off` works only in the personal file | all on |
+| `hooks` | `{<hook>: off}` for `session_state` or `context_budget`; `halt_guard: off` and `friction: on` work only in the personal file | all on but `friction` |
 | `schema` | Version of this format; `tt_check.sh` names the upgrade when it changes | 1 |

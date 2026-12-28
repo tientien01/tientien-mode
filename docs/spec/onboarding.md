@@ -37,7 +37,7 @@ they were before the split (R51 step 4).
   the user sees it.
 - R14. **What next (S11)**: read active plan, inbox (every open "Needs
   your input" line in the plans folder plus friction lines not yet
-  reviewed; no file of its own), `git status`, last CI,
+  reviewed when the log is on; no file of its own), `git status`, last CI,
   and the Milestones section of `SPEC.md` → 3 ranked moves with one-line
   reasons. With no active plan, move 1 is the next milestone per R50.
 - R15. **Base scaffold (installed payload)**:

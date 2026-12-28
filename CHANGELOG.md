@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Friction log (AU29): private and off by default. It quoted failed commands
+  and your messages in a file that git committed. **To keep using it, add
+  `hooks: {friction: on}` to `.tientien/profile.local.yaml`**; the same line
+  in the shared profile has no effect. In a project set up earlier, remove
+  `!/state/friction.md` from `.tientien/.gitignore`, and if git tracks the
+  log, run `git rm --cached .tientien/state/friction.md`: a teammate's copy is
+  then deleted at their next pull. `tt_check.sh` and `tt_scaffold.sh` say so
+  and change nothing. A mistake made twice in one task now gets an offered
+  fix without any log; "improve the harness" reads the transcripts.
 - Personal settings (AU28): `.tientien/profile.local.yaml`, gitignored, holds
   your own chat language, explain level, context limits and push guard
   switch, and wins over the shared profile. **`halt_guard: off` in the shared

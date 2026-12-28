@@ -393,12 +393,13 @@ def test_any_other_key_has_no_effect_and_a_warning(
 
 
 ALL_KEYS = (
-    "hooks: {halt_guard: off}\ncontext_budget: 400000\ncontext_window: 1000000\n"
+    "hooks: {halt_guard: off, friction: on}\n"
+    "context_budget: 400000\ncontext_window: 1000000\n"
     "explain_level: senior\nlanguage: {chat: vi}\n"
 )
 
 
-def test_the_five_personal_keys_give_no_warning(tmp_path: Path) -> None:
+def test_the_personal_keys_give_no_warning(tmp_path: Path) -> None:
     """PL1, the positive twin; `profile` prints the shared file only."""
     root = _repo(tmp_path)
     before = _sh(CHECK, root, "profile").stdout
@@ -474,6 +475,54 @@ def test_the_check_warns_when_git_tracks_the_file(tmp_path: Path) -> None:
         assert len(found) == 1, args
 
 
+# --- the friction log is private and off by default (AU29, R24)
+
+LOG = ".tientien/state/friction.md"
+
+
+def test_the_check_says_where_the_log_is_turned_on(tmp_path: Path) -> None:
+    """FL3: `on` in the shared profile has no effect; `off` is only the default."""
+    root = _project(tmp_path, "hooks: {friction: on}\n")
+    for args in ((), ("warnings",)):
+        found = _warnings(_sh(CHECK, root, *args), "friction", "profile.local.yaml")
+        assert len(found) == 1, args
+    _project(tmp_path, "hooks: {friction: off}\n")
+    assert _warnings(_sh(CHECK, root)) == []
+
+
+def test_the_check_warns_when_git_tracks_the_log(tmp_path: Path) -> None:
+    """FL5: on or off, with the way out and what it does to a teammate."""
+    root = _repo(tmp_path)
+    _write(root / LOG, "# Friction log\n")
+    assert _warnings(_sh(CHECK, root)) == []
+    _git(root, "add", "-f", LOG)
+    for args in ((), ("warnings",)):
+        found = _warnings(_sh(CHECK, root, *args), LOG, "git rm --cached", "pull")
+        assert len(found) == 1, args
+    assert (root / LOG).exists()  # a warning, never an edit
+    assert LOG in _git(root, "ls-files")
+
+
+@pytest.mark.parametrize("folder", [".tientien/", ""])
+def test_an_older_setup_is_told_to_ignore_the_log(tmp_path: Path, folder: str) -> None:
+    """FL4: the exception that kept the log in git, in either ignore file."""
+    root = _repo(tmp_path)
+    ignore = root / folder / ".gitignore"
+    state = "/state" if folder else ".tientien/state"
+    old = f"/profile.local.yaml\n{state}/*\n!{state}/friction.md\n"
+    _write(root / ".tientien/.gitignore", "/profile.local.yaml\n")
+    _write(ignore, old)
+    for args in ((), ("--apply",)):
+        result = _sh(SCAFFOLD, root, *args)
+        assert result.returncode == 0, result.stderr
+        notes = [x for x in result.stdout.splitlines() if "friction.md" in x]
+        assert len(notes) == 1, (args, result.stdout)
+        assert "!/state/friction.md" in notes[0]
+        assert ignore.read_text("utf-8") == old
+    _write(ignore, old.replace(f"!{state}/friction.md\n", ""))
+    assert "friction" not in _sh(SCAFFOLD, root, "--apply").stdout
+
+
 # --- PL6: one line at session start
 
 
@@ -483,7 +532,7 @@ def test_session_start_lists_the_settings_in_a_fixed_order(
     """PL6."""
     assert _personal_lines(run_hook, _repo(tmp_path, VI, ALL_KEYS)) == _line(
         "language.chat=vi, explain_level=senior, context_window=1000000,"
-        " context_budget=400000, hooks.halt_guard=off"
+        " context_budget=400000, hooks.halt_guard=off, hooks.friction=on"
     )
 
 
@@ -681,6 +730,7 @@ def test_a_value_nothing_reads_gives_a_warning(tmp_path: Path) -> None:
     root = _project(tmp_path)
     for text, key in (
         ("hooks: {halt_guard: nope}\n", "halt_guard"),
+        ("hooks: {friction: nope}\n", "friction"),
         ("explain_level: x\n", "explain_level"),
         ("context_budget: abc\n", "context_budget"),
         ("hooks: off\n", "hooks"),

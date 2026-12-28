@@ -28,7 +28,8 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   <branch>`) and ends with `scripts/tt_guard.sh` like on every host.
 - Hooks: the Codex install adds none on this host; read the
   session state the hooks would inject (mode, active plans and the
-  first missing Spec, Plan or Tasks section of each, friction count)
+  first missing Spec, Plan or Tasks section of each; the friction count
+  when that log is on)
   from the profile's `plans` folder and `.tientien/state/` at start.
 - Disable without deleting: `[[skills.config]]` with `enabled = false` in
   the user's `.codex/config.toml` (the user's file; never edited by the

@@ -104,8 +104,8 @@ exist. Add the line in the same commit as the term.
 | **Clarifications** | `Q → A` lines with dates, written as the interview goes. | `SPEC.md` R29 |
 | **Assumptions** | Answers the user left to the agent ("you decide"), stated in the spec. | `SPEC.md` R29 |
 | **Needs your input** | The plan section of parked questions, each with options and a recommendation. | `S/core/autonomy.md` |
-| **inbox** (also: inbox review) | Every open "Needs your input" line in the plans folder plus friction after the last `reviewed` line; no file of its own; reviewed one item at a time. | `SPEC.md` R14, `S/playbooks/next.md` |
-| **friction** | One line per mistake signal in `.tientien/state/friction.md`. | `SPEC.md` R24, `S/templates/friction.md` |
+| **inbox** (also: inbox review) | Every open "Needs your input" line in the plans folder plus, when the friction log is on, its lines after the last `reviewed` line; no file of its own; reviewed one item at a time. | `SPEC.md` R14, `S/playbooks/next.md` |
+| **friction** (also: friction log) | One line per mistake signal in `.tientien/state/friction.md`: private, and off until the personal file turns it on. | `SPEC.md` R24, `S/templates/friction.md` |
 | **friction kind** | The signal field of a friction line, one of a fixed list (`check failed`, `hook denied` …); anything else is `other`. | `SPEC.md` R24, `S/templates/friction.md` |
 | **trigger** (also: grow-as-you-go trigger) | A signal that suggests new structure, at most 3 per reply. | `SPEC.md` R17, P9, `S/core/triggers.md` |
 | **decline** (also: declined suggestion) | The user's no to a suggestion, one line in `declined.md` in `.tientien/state/`; never suggested again. | `S/core/triggers.md` |

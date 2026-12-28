@@ -297,7 +297,9 @@ elif [ -z "$STACK" ] && not_ignored .env; then
 fi
 # A file we wrote covers this; one that was there before may not.
 if { [ -e "$ROOT/.tientien/.gitignore" ] || [ -L "$ROOT/.tientien/.gitignore" ]; } && not_ignored .tientien/state/mode; then
-  note "git does not ignore .tientien/state/ (personal files); add \`/state/*\` and \`!/state/friction.md\` to .tientien/.gitignore"
+  note "git does not ignore .tientien/state/ (personal files); add \`/state/*\` to .tientien/.gitignore"
+elif [ -e "$ROOT/.tientien/.gitignore" ] && not_ignored .tientien/state/friction.md; then
+  note "git does not ignore the friction log, which is private (SPEC R24); remove \`!/state/friction.md\` from .tientien/.gitignore, or \`!.tientien/state/friction.md\` from .gitignore"
 fi
 if [ -e "$ROOT/.tientien/.gitignore" ] && not_ignored .tientien/profile.local.yaml; then
   note "git does not ignore .tientien/profile.local.yaml (personal settings); add \`/profile.local.yaml\` to .tientien/.gitignore"

@@ -6,7 +6,8 @@ has a profile. SPEC R14. Read-only: it proposes, the user picks.
 1. Read, and label what each source said:
    - the active plans in the profile's `plans` folder: open Progress
      steps, and open items under `## Needs your input`;
-   - `.tientien/state/friction.md`: entries since the last harness review;
+   - when the friction log is on (`core/principles.md`),
+     `.tientien/state/friction.md`: entries since the last harness review;
    - `git status` and the current branch: uncommitted work, unpushed
      commits;
    - the last CI run when the host can read it (for example `gh run list
@@ -26,9 +27,9 @@ has a profile. SPEC R14. Read-only: it proposes, the user picks.
 ## Inbox review
 
 On "inbox", "what needs my input?" or `tt-inbox`: the inbox is every open
-item under `## Needs your input` in the profile's `plans` folder, plus the
-friction lines after the last `reviewed` line (SPEC R14); no file of its
-own. List them, count first. Then walk them one at a time, oldest first:
+item under `## Needs your input` in the profile's `plans` folder, plus,
+when the friction log is on, its lines after the last `reviewed` line (SPEC
+R14); no file of its own. List them, count first. Then walk them one at a time, oldest first:
 the item, its options and recommendation; the user answers or skips.
 Record an answer on its line (`Answered YYYY-MM-DD: …`, the box ticked)
 and act on it only through the route it needs. Friction lines are only

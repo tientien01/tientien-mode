@@ -1,4 +1,3 @@
-# Personal settings and state stay out of git; the friction log is shared.
+# Personal settings and state stay out of git.
 /profile.local.yaml
 /state/*
-!/state/friction.md

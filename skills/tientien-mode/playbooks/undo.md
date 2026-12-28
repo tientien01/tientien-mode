@@ -23,12 +23,13 @@ user's yes in step 3.
    Run the done command, then commit the revert (Gate 2: only after it
    passes).
 5. Mark the decision line: append ` — overridden <YYYY-MM-DD> by the
-   user: <Y>`; never delete it. Append to `.tientien/state/friction.md`
+   user: <Y>`; never delete it. Only when the friction log is on
+   (`core/principles.md`), append to `.tientien/state/friction.md`
    (`templates/friction.md` format): `- <YYYY-MM-DD> | auto decision
    overridden | <decision line, revert commits> | <the rule that let it be
    taken alone>`.
 6. If `<Y>` needs work, run it as W1 from `cap:clarify` by size.
 
 Done check: the revert commits exist on a feature branch, the done
-command passes, the decision line says `overridden`, and one friction
-line names it.
+command passes, the decision line says `overridden`, and, when the log is
+on, one friction line names it.

@@ -12,7 +12,7 @@ create nothing until the user says yes.
 | A choice that will hold for months (stack, data model, API shape) | A decision record in the profile's `decisions` folder |
 | Work that will not finish in this session | A plan file in the profile's `plans` folder |
 | The project `SPEC.md` past one screen of detail | Moving detail into a spec folder (SPEC R52) |
-| The same mistake a second time | `playbooks/harness-improvement.md` on the friction lines |
+| The same mistake a second time in this task (yours, or one the user corrected twice) | A fix for its cause: a check that catches it, else one line for the project's own `AGENTS.md`. Show the check or the line in the reply; write it only after the yes. No log is needed |
 | The same multi-step procedure a second time | A script, or a project route in the profile's `routes` |
 | A number the user cares about (speed, accuracy, cost) | A measured baseline (`cap:improve-metric`) |
 | A second person committing to the repo | `playbooks/join.md` for them; no mode change |
