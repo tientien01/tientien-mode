@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — waits for Gate 1 (Q1, Q2 below). Nothing built. Solo mode.
+Active — Gate 1 passed 2026-12-28. Solo mode.
 Size: large (10 or more files, most of them a few lines). Risk: high (the
 meaning of "done" changes in the authority files).
 
@@ -150,8 +150,8 @@ Principles check after design: no violation. No complexity table needed.
 
 ## Tasks
 
-- [ ] T001 After Gate 1: decision log entry.
-- [ ] T002 Phase A: `ev19` and the check kind, tests first. Proved without an
+- [x] T001 After Gate 1: decision log entry.
+- [x] T002 Phase A: `ev19` and the check kind, tests first. Proved without an
   agent: a solution that forgets the list fails, a right one passes.
 - [ ] T003 Phase A: six runs, `a0` (no plugin) and `a1s` (this mode, typed
   command), three each. Record cost and score.
@@ -195,23 +195,25 @@ Each task needs the one before it.
 
 ## Needs your input
 
-- [ ] 2026-12-28 — Q1: measure before writing the rule? Options: (a) yes,
+- [x] 2026-12-28 — Q1: measure before writing the rule? Options: (a) yes,
   phase A first, then T004 decides; nine runs at most, about USD 2 to 5 if
   they cost what earlier runs did (0.18 to 0.51 each), USD 9 at the runner's
   cap; (b) write the rule now, no runs, and say that its effect is a guess;
   (c) wait for AU40. Recommend (a): 20 of 20 runs that could start the program
   did, so the need is not shown. Against: it costs money, and a small sample
   can miss a real gap. Blocks: everything after T001.
-- [ ] 2026-12-28 — Q2: what does the report say when the program cannot be
+  Answered 2026-12-28 (user): (a).
+- [x] 2026-12-28 — Q2: what does the report say when the program cannot be
   started here? Options: (a) `not done: not started here, <why>`, as R48
   already treats missing evidence; (b) done, with a line `not started here`.
   Recommend (a): "done" keeps one meaning. Against: a project that can never
   start on this machine gets "not done" on such changes until a test goes
   through the real entry. Blocks: T005.
+  Answered 2026-12-28 (user): (a).
 
 ## Progress
 
 - [x] Old transcripts recounted, the installer case tried by hand, host docs
   read, and the plan written, 2026-12-28 (plan served by `ecc:plan`; specify
   and tasks by the fallbacks).
-- [ ] Gate 1.
+- [x] Gate 1, 2026-12-28 (user): the plan, the wording, Q1 (a), Q2 (a).

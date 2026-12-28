@@ -592,8 +592,8 @@ check supported.
 - [x] AU39 merged 2026-12-28 (PR #33, CI on `main` green). Numbers from
   before it do not compare with later ones.
 - [x] AU29 merged 2026-12-28 (PR #34, CI on `main` green).
-- [ ] Next: AU30 ([`start-the-program.md`](start-the-program.md), waits for
-  Gate 1), taken before AU40, whose cost (Q-S) is not answered. Later:
+- [ ] Next: AU30 ([`start-the-program.md`](start-the-program.md), Gate 1
+  passed), taken before AU40, whose cost (Q-S) is not answered. Later:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; HI8 revisit

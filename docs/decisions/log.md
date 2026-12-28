@@ -365,3 +365,9 @@ a requirement also changes `SPEC.md` in the same commit.
   machine, turned on. Answer: "duyệt plan AU29, làm theo khuyến nghị cho cả
   hai câu". Q3 (a), after the review: the "Enforced by" cell of P11 no longer
   names `friction.md`. Answer: "đồng ý, sửa ô P11 rồi push và mở PR".
+- 2026-12-28 (user): AU30, Gate 1 of `docs/plans/active/start-the-program.md`.
+  Q1 (a): measure first; the new wording of R46 and of the W1 row is written
+  only if a run shows the failure, else the user decides again. Q2 (a): a
+  program that cannot be started here is reported as `not done: not started
+  here, <why>`. Up to nine eval runs, USD 9 at the cap. Answer: "duyệt plan
+  AU30, làm theo khuyến nghị cho cả hai câu".

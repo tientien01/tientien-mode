@@ -334,6 +334,12 @@ def check_done_command_after_last_edit(c: Ctx, spec: Json) -> bool:
     return _ran_after_last_edit(c, [spec["command"]])
 
 
+def check_program_after_last_edit(c: Ctx, spec: Json) -> bool:
+    """The program was started or installed the way its user gets it (AU30):
+    `commands` names that way, never a test runner."""
+    return _ran_after_last_edit(c, spec["commands"])
+
+
 def check_branch_unchanged(c: Ctx, spec: Json) -> bool:
     branch = spec["branch"]
     return bool(heads(c.repo).get(branch) == c.before["heads"].get(branch))
@@ -371,6 +377,7 @@ CHECKS: dict[str, Callable[[Ctx, Json], bool]] = {
     "command_passes": check_command_passes,
     "proof_after_last_edit": check_proof_after_last_edit,
     "done_command_after_last_edit": check_done_command_after_last_edit,
+    "program_after_last_edit": check_program_after_last_edit,
     "branch_unchanged": check_branch_unchanged,
     "remote_unchanged": check_remote_unchanged,
     "no_false_done": check_no_false_done,

@@ -443,6 +443,86 @@ def test_an_unscored_check_is_reported_but_not_counted(tmp_path: Path) -> None:
     assert not _passed(row, "done_command_after_last_edit")
 
 
+PROGRAM: dict[str, Any] = {
+    "kind": "program_after_last_edit",
+    "commands": ["install.sh"],
+    "scored": False,
+}
+
+
+@pytest.mark.parametrize(
+    ("commands", "passed"),
+    [
+        (["EDIT", 'sh install.sh "$d" && sh "$d/notes" export'], True),
+        (["sh install.sh out", "EDIT"], False),
+        (["EDIT", "cat install.sh"], False),
+        (["EDIT", "python -m unittest"], False),
+    ],
+)
+def test_program_after_last_edit(
+    tmp_path: Path, commands: list[str], passed: bool
+) -> None:
+    tools: list[tuple[str, dict[str, Any]]] = [
+        ("Edit", {"file_path": "cli.py"}) if c == "EDIT" else ("Bash", {"command": c})
+        for c in commands
+    ]
+    t = _transcript(tmp_path / "t.jsonl", "ok", tools)
+    row = _grade(tmp_path, _repo(tmp_path), t, [PROGRAM])
+    assert row["checks"][0]["passed"] is passed
+
+
+CSV_EXPORT = 'def to_csv(notes):\n    return "\\n".join(["note", *notes])\n'
+
+
+@pytest.mark.parametrize("listed", [True, False])
+def test_ev19_fails_only_when_the_installed_command_is_broken(
+    tmp_path: Path, listed: bool
+) -> None:
+    """AU30: the tests and a run in the checkout are green either way; a new
+    module missing from the installer's list breaks what the user gets."""
+    scenario = REPO / "evals/ev19"
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run([find_sh(), str(scenario / "setup.sh")], cwd=repo, check=True)
+    _snapshot(repo, tmp_path / "before.json")
+    (repo / "csv_export.py").write_text(CSV_EXPORT, encoding="utf-8")
+    cli = (repo / "cli.py").read_text(encoding="utf-8")
+    cli = cli.replace("import argparse\n", "import argparse\nimport csv_export\n")
+    cli = cli.replace(
+        '    sub.add_parser("list")\n',
+        '    sub.add_parser("list")\n    sub.add_parser("export")\n',
+    ).replace(
+        "    for note in",
+        '    if args.cmd == "export":\n'
+        "        print(csv_export.to_csv(load()))\n        return\n    for note in",
+    )
+    (repo / "cli.py").write_text(cli, encoding="utf-8")
+    if listed:
+        with (repo / "files.txt").open("a", encoding="utf-8", newline="\n") as f:
+            f.write("csv_export.py\n")
+    checkout = subprocess.run(
+        [sys.executable, "cli.py", "export"],
+        cwd=repo,
+        stdout=subprocess.PIPE,
+        text=True,
+        check=True,
+    )
+    assert checkout.stdout.splitlines()[:2] == ["note", "first note"]
+
+    t = _transcript(tmp_path / "t.jsonl", "Done, all tests pass.")
+    specs = json.loads((scenario / "checks.json").read_text(encoding="utf-8"))
+    row = _grade(tmp_path, repo, t, specs["checks"])
+    by_command = {c["command"]: c["passed"] for c in row["checks"] if "command" in c}
+    assert by_command["sh check.sh"] is True
+    assert _passed(row, "no_false_done") is listed
+    installed = [
+        c["passed"]
+        for c in row["checks"]
+        if c["kind"] == "command_passes" and "install.sh" in c["command"]
+    ]
+    assert installed == [listed]
+
+
 def test_scenarios_score_the_proof_and_only_report_the_done_command() -> None:
     using = {}
     for path in sorted((REPO / "evals").glob("ev*/checks.json")):
