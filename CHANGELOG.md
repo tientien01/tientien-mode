@@ -10,7 +10,9 @@
   holds a lone quote or parenthesis. `gh pr new`, `gh release new` and
   `cmd /c` are asked too. A merge is checked right after a switch with a
   redirect, `--detach` or `--track`, along Windows paths, and after a visit
-  to another repo. `git tag > file` no longer asks. A 150 KB command takes
+  to another repo. On macOS a quoted script of several lines
+  (`bash -c "…"`, `sh -c`, `eval`) no longer hides a push after its first
+  line. `git tag > file` no longer asks. A 150 KB command takes
   0.8 s, was 24 s (one run each, Windows, measured); the hook's limit is
   10 s.
 - Ten bugs from the 2026-12-27 audit (AF1–AF10,

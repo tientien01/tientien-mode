@@ -758,9 +758,11 @@ halt_kind() {
         tok = tok c; has = 1; i++
       }
       if (has) out = out tok "\034"
-      ns = split(out, segs, "\035")
+      # Regex separators: macOS awk also splits at a newline when the separator
+      # is one character, which would cut a quoted script of several lines.
+      ns = split(out, segs, /[\035]/)
       for (s = 1; s <= ns; s++) {
-        nt = split(segs[s], t, "\034")
+        nt = split(segs[s], t, /[\034]/)
         if (nt && t[nt] == "") nt--
         if (nt == 1 && t[1] == "(") { cds[++sp] = CD; olds[sp] = OLDCD; continue }
         if (nt == 1 && t[1] == ")") { if (sp) { CD = cds[sp]; OLDCD = olds[sp--] }; continue }
