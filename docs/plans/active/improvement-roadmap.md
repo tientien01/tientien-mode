@@ -124,7 +124,9 @@ Wave 5 — after the wave 1 evals:
 
 - [ ] AU4 Done evidence, first reply and Decisions format have no
   check: a Stop hook that blocks once without "Done evidence" while a
-  plan is active; `tt_check` for the Decisions format.
+  plan is active; `tt_check` for the Decisions format. Checked again
+  2026-12-28 with a hook that runs the tests instead: still deferred, see
+  "Check of twelve public tips" for the numbers and what reopens it.
 - [x] AU24 (done 2026-12-23, `completed/au24-strategy.md`) Strategy:
   target user (Q-A (b)); lite mode closed (hook ships, `AGENTS.md`
   trigger 0 of 3); host built-ins as a `claude-code` host brick, kept
@@ -260,22 +262,35 @@ Wave 6 — simplify:
   the project's own folders. `stacks/sh` goes: its check only looks for
   `README.md`, so it is always green. Reopens DS3 (Q-N). Plan:
   [`setup-three-files.md`](../completed/setup-three-files.md).
-- [x] AU27 (built 2026-12-28 on `feat/agents-block-rules`, not merged) The block carries the daily rules, made from what was detected;
+- [x] AU27 (merged 2026-12-28, PR #31) The block carries the daily rules, made from what was detected;
   the check command is found in docs, a runner or CI, with its source
   shown, not from one template per language. Plan:
-  [`agents-block-rules.md`](agents-block-rules.md).
+  [`agents-block-rules.md`](../completed/agents-block-rules.md).
 - [ ] AU28 Personal file `.tientien/profile.local.yaml`, ignored, written
   on request: chat language, explain level, context budget. Only it may
-  switch off the push guard (user, 2026-12-27). PV2, smaller.
-- [ ] AU29 Friction log off by default and not committed (Q-M).
+  switch off the push guard (user, 2026-12-27). PV2, smaller. First in
+  the order: until it ships, a repo's committed profile can still switch
+  the guard off (`tt_hook.sh`, `halt_guard`).
+- [ ] AU29 Friction log off by default and not committed (Q-M). Its plan
+  says how a second mistake is still noticed without the log: in the same
+  task by the row in `core/triggers.md`, across sessions from the
+  transcripts when the user asks. The fix offered is a check, else one
+  line in the project's own `AGENTS.md`, shown before it is written.
 
 Wave 7 — keep the promise:
 
 - [ ] AU30 Evidence is shown on the program started, installed or built
   the way its user gets it; a unit test alone does not count (R46, P6).
+  Only when the change reaches something a user starts, installs or calls.
+  Verify first looks for how to start it (docs, `docs/runbooks/`); after
+  the first start that works with nothing written down, it offers once to
+  save it from `templates/runbook.md`. Today only adopt and operate use
+  that file. Check whether the host's own verify command can serve
+  `cap:verify`. No new profile key.
 - [ ] AU31 Each `## Done check` split into Result and Record, and any
   skill's output compared with Result. Today the checks mix quality with
-  this mode's own bookkeeping.
+  this mode's own bookkeeping. A Record line stays only if resume, undo or a
+  gate reads it.
 - [ ] AU32 Before a fallback runs, look at the installed skills by name,
   open at most three, use one and say why (Q-O; R10, R31).
 - [ ] AU33 One line in Progress for every pack-served phase: which skill,
@@ -284,19 +299,31 @@ Wave 7 — keep the promise:
   listing filtered on this machine, at most three, read at a commit
   (Q-R; R32). "Nothing better than what you have" is an answer.
 - [ ] AU35 The guard learns other forges, `gh pr review` and package
-  publishing; SPEC P5 says the list is partial.
+  publishing; SPEC P5 says the list is partial. The host adapter says that
+  the guard's question still reaches the user in auto mode (host docs, read
+  2026-12-28), and that a session without the plugin, such as a cloud one,
+  has no guard, only the block's text.
 - [ ] AU36 Shorter router and one approval for medium work (closes AU17).
+  After AU31: it cuts only what AU31 marked Record and nothing reads.
 - [ ] AU37 README: the benefit first, when to skip it, how to remove it.
 - [ ] AU38 An auto decision with no plan goes in the commit message
   (closes AU11); SPEC's host claims and the AU24 note corrected (the
-  Agent tool was available; the USD 1 cap is the likely cause).
+  Agent tool was available; the USD 1 cap is the likely cause). For medium
+  work the final report also names the change that is hardest to undo and
+  how to undo it; large work has this in the explain brief.
 
 Wave 8 — measure:
 
 - [ ] AU39 Isolate the runner: `--strict-mcp-config`, a fixed model, and
   the commit and version in each row. Old numbers do not compare after it.
+  Also: allow PowerShell (its denial left 4 of 12 runs unable to test),
+  and split `ran_after_last_edit` into "ran a check that proves it" and
+  "ran the profile's command".
 - [ ] AU40 First eval, about USD 14 (estimate; Q-S): bare agent, block
   only, fallback. If the fallback leaves no room, work on combining stops.
+  Two scenarios to add, since today's end green in every arm: tests pass but
+  the program does not start (AU30); a break that shows only in a slower part
+  of the done command (AU4). The cost estimate rises with them.
 - [ ] AU41 Only if AU40 shows room: the best pack alone against a second
   skill added for a named gap (Q-P).
 
@@ -305,6 +332,53 @@ first test of an unknown pack (AU32), not a catalog entry; Playwright,
 Bombadil, TLA+ and React Compiler only when a project needs them;
 verification-skill-example for its shape only (no licence); noodle,
 brainmaxxing, `poteto/how` and Lean are left out.
+
+## Check of twelve public tips (2026-12-28)
+
+Source: [Addy Osmani, 12 tips](https://x.com/addyosmani/status/2136723307953262903)
+(works on the host; single demos, no controls: ideas, not effect sizes).
+Four read-only agents checked the Lead's first proposal: one chose without
+seeing it, one recounted the eval data, one built a prototype, one compared
+it with `SPEC.md` and this file. Same model, fresh contexts.
+
+| Tip | Verdict |
+|---|---|
+| 1 Teach the agent to run the app | Learn: AU30 |
+| 3 Outcome, not steps | Already planned: AU31, then AU36 |
+| 6 Stop hook runs the tests | Not now: AU4 stays deferred, below |
+| 7 Two corrections make a rule | There already; AU29 must not lose it |
+| 8 Limits for auto mode | One note in AU35; the settings are the user's |
+| 12 Review by risk | One report line: AU38 |
+| 4 Interview, 5 second agent | There already (`clarify`; `skeptic`, `cap:review`; solo has less) |
+| 2 Bigger tasks | The user's habit, not a rule |
+| 9 Cloud, 10 schedules, 11 `/ship` | The host's. `/ship` can commit everything uncommitted, against R8; a user may still type it |
+
+Why no Stop hook now:
+
+- The number that spoke for it was misread. "The done command did not run
+  after the last edit" in 9 of 12 runs without the typed command meant that
+  `check.sh` itself was not called. Transcripts reread by the Lead: in all 12
+  the agent went to the tests after the last edit; 8 ran them, 4 were denied
+  PowerShell by the runner (measured).
+- No final suite was red and no "done" was false, so the hook would have
+  changed no result (measured; small tasks, one host).
+- Those fixtures had no `AGENTS.md` block; AU27 now names the command there.
+- The runner cannot see a check that a hook runs, so EV2 and EV3 cannot
+  measure it.
+
+What reopens it: two logged cases of real work that stopped on red code
+without saying so, or an AU40 scenario where at least 30 % of runs do. What
+its spec must hold then, from the prototype (19 of 19 cases, Windows only):
+compare file content, not `git status`; its own counter, two blocks for each
+prompt; no block for a suite that was red before the task; let an honest
+`not done` through; a read-only quick command (about 4 s here: ruff, mypy,
+doctor and the doc tests, which leaves out the shell script tests), never
+`check.sh`. It starts in this repo only (R53).
+
+Order from here (Q-U): AU28, AU39, AU29, AU40 (once Q-S is answered), AU30,
+AU31, AU36, AU35; the others as they stand. AU39 moves up because no wave 7
+change can be proved before it. AU30 leads wave 7: the one tip that every
+check supported.
 
 ## Experiments (run inside AU2)
 
@@ -334,11 +408,24 @@ brainmaxxing, `poteto/how` and Lean are left out.
   merging capabilities (no: keep them as plug points, make the medium
   fallback lean, X2), a whole-W1 pack flow (experiment X1, not a
   decision), merging size and risk tiers (Q-B).
+- 2026-12-28 (auto): from the check of twelve tips, notes added to AU4, AU28,
+  AU29, AU30, AU31, AU35, AU36, AU38, AU39 and AU40; no new item. Each still
+  passes Gate 1 in its own plan where `SPEC.md` changes.
 - 2026-12-22 (user): model and effort per role recorded as experiment
   X3, parked until the eval numbers; prior art in `prior-art.md` 4.7.
 
 ## Needs your input
 
+- [ ] 2026-12-28 — Q-U: take the new order AU28, AU39, AU29, AU40, AU30, AU31,
+  AU36, AU35? Options: (a) yes; (b) keep the wave order, AU39 after wave 7.
+  Recommend (a): AU39 costs no money and gives wave 7 a "before" number.
+  Against: AU29, already answered, waits one small item longer. Blocks: what
+  comes after AU28.
+- [ ] 2026-12-28 — Q-V: close three stale rows? "Next eval slice" (slice 2 ran
+  its arms), X1 (merge into AU41, nearly the same question), and K2 of
+  `core-text-fixes.md` (agents already limit their output, 6 of 6 runs).
+  Recommend yes. Against: X1 compares one pack's whole flow, which AU41 does
+  only in part. Blocks: nothing.
 - [ ] 2026-12-27 — Q-L: who is it for? Options: (a) every developer,
   tuned for people with several packs, no extra cost for those with none;
   (b) keep the 2026-12-23 choice (two or more packs or vendors). Recommend
@@ -405,6 +492,9 @@ brainmaxxing, `poteto/how` and Lean are left out.
   Answered 2026-12-22 (user): (c) count real HALT asks for a week, then
   decide; stays open, revisit 2026-12-29. Count source:
   `.tientien/state/halt-asks.log` (one line per ask, from 2026-12-22).
+  Count on 2026-12-28 (measured): 57 lines, 40 different asks; 17 are written
+  twice (D30). Only 1 was a repeat push of the same branch within 30 minutes
+  (measured). That speaks for (a).
 - [x] 2026-12-21 — Q-F (harness improvement, R27; Gate 1): narrow
   ECC's gateguard in this repo instead of turning it off.
   - Baseline (measured 2026-12-21, 19 transcripts of this repo): 264 of
@@ -491,7 +581,9 @@ brainmaxxing, `poteto/how` and Lean are left out.
 - [x] 0.7.0 merged 2026-12-28 (PR #28, CI on `main` green). Q-M, Q-N and
   Q-T answered: no open question blocks wave 6.
 - [x] AU26 merged 2026-12-28 (PR #30, CI on `main` green).
-- [ ] Next: wave 6, AU27: `agents-block-rules.md`, built, waits for push and PR.
+- [x] AU27 merged 2026-12-28 (PR #31, CI on `main` green).
+- [x] Twelve public tips checked 2026-12-28 by four agents; section above.
+- [ ] Next: wave 6, AU28 (no plan yet; `SPEC.md` R26 changes, Gate 1).
   No eval before AU39. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
