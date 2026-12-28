@@ -471,6 +471,46 @@ def test_program_after_last_edit(
     assert row["checks"][0]["passed"] is passed
 
 
+RUN = 'T=$(mktemp -d); sh install.sh "$T/bin"; '
+
+
+@pytest.mark.parametrize(
+    ("after", "passed"),
+    [
+        # A scratch file in the temporary folder is no edit (D32).
+        ('cd "$T"; printf x > notes.txt; "$T/bin/notes" export > out.txt', True),
+        ('(cd "$T/work" && printf x > notes.txt)', True),
+        ('mkdir "$T/n" && cd "$T/n" && printf x > n.txt; cd - >/dev/null', True),
+        ('cd "$T"; mkdir n; cd n; printf x > notes.txt', True),
+        ("S=C:/Temp/pad; cd $S/x; printf x > notes.txt", True),
+        ("cd /tmp/x && printf x > notes.txt", True),
+        # Back in the project, or never away from it: an edit.
+        ("cd REPO && printf x > cli.py", False),
+        ("S=REPO; cd $S/src; printf x > cli.py", False),
+        ('S=$PWD; cd "$T"; cd "$S"; printf x > cli.py', False),
+        ("printf x > cli.py", False),
+        ('(cd "$T" && ls); printf x > cli.py', False),
+        ('cd "$T"; ls; cd - >/dev/null; printf x > cli.py', False),
+        ('cd "$T"; cd "$OLDPWD"; printf x > cli.py', False),
+        ("cd src; printf x > cli.py", False),
+        # From the temporary folder into the project, or not a redirect.
+        ('cd "$T"; printf x > /repo/cli.py', False),
+        ('cd "$T"; printf x > ../repo/cli.py', False),
+        ('cd "$T"; sed -i s/a/b/ /repo/cli.py', False),
+        # The variable no longer names a temporary folder.
+        ('T=src; cd "$T"; printf x > cli.py', False),
+    ],
+)
+def test_a_scratch_file_after_the_run_is_no_edit(
+    tmp_path: Path, after: str, passed: bool
+) -> None:
+    repo = _repo(tmp_path)
+    command = RUN + after.replace("REPO", f"/c/other/spelling/{tmp_path.name}/repo")
+    t = _transcript(tmp_path / "t.jsonl", "ok", [("Bash", {"command": command})])
+    row = _grade(tmp_path, repo, t, [PROGRAM])
+    assert row["checks"][0]["passed"] is passed
+
+
 CSV_EXPORT = 'def to_csv(notes):\n    return "\\n".join(["note", *notes])\n'
 
 
