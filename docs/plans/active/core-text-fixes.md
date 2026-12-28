@@ -4,7 +4,7 @@ Date: 2026-12-18
 
 ## Status
 
-Active — fixes K3, K4, K5 done 2026-12-22; K1, K2, K6 wait for the
+Active — fixes K3, K4, K5 done 2026-12-22; K2 dropped 2026-12-28; K1, K6 wait for the
 evals. Touches `SPEC.md` and `core/`, so Gate 1 when it opens. Size: medium by file count, large by
 the authority signal (R30). Can ship with v0.4.2 or on its own branch.
 
@@ -15,7 +15,7 @@ closed, each with the check or text that holds it:
 
 - K1. P21 "Look before building" in `SPEC.md` section 3, enforced (text
   only) in `fallbacks/plan/SKILL.md` and `fallbacks/decide/SKILL.md`.
-- K2. "Compute, don't read" and an output limit in
+- K2 (dropped 2026-12-28, roadmap Q-V). "Compute, don't read" and an output limit in
   `core/principles.md` (Token budget).
 - K3. One line saying that `SPEC R…`, `P…`, `S…`, `W…` IDs in the skill
   name tientien-mode's own SPEC, not the project's `SPEC.md`.
@@ -75,11 +75,11 @@ closed, each with the check or text that holds it:
   `session_problems` with a positive and a negative test (R28).
 - [ ] T003 K1: `SPEC.md` P21 row, `docs/decisions/log.md` entry, the two
   fallbacks; `GLOSSARY.md` line if a bold term is added.
-- [ ] T004 K2, K3, K6: `core/principles.md` lines (router stays ≤ 100
+- [ ] T004 K6 (K3 done, K2 dropped): `core/principles.md` lines (router stays ≤ 100
   lines); K6's host commands in `adapters/hosts/<host>.md`.
 - [x] T005 K4: `fallbacks/clarify/SKILL.md` step 6.
 - [x] K3 alone of T004 (2026-12-22): one line in `core/principles.md`.
-  K2 and K6 stay in T004, K1 in T003: they add rules, so after the
+  K6 stays in T004, K1 in T003: they add rules, so after the
   evals (roadmap priority step 6).
 - [x] T006 `bash scripts/check.sh`; CHANGELOG line (2026-12-22, local:
   383 passed, `tt-doctor: ok`).
@@ -107,7 +107,7 @@ closed, each with the check or text that holds it:
 
 - [x] Gate 1 (user, 2026-12-22): "ok làm dọn dẹp rồi core-text-fixes
   luôn đi", on the proposed scope K3, K4, K5 (AU19) only.
-- [ ] Next: K1, K2, K6 after the eval numbers (T003, T004); this plan
+- [ ] Next: K1, K6 after the eval numbers (T003, T004); this plan
   stays active until then.
 
 ## Result

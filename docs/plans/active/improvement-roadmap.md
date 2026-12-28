@@ -133,9 +133,8 @@ Wave 5 — after the wave 1 evals:
   on ev18 (equal score, built-in started 0 of 3); `dependencies` not
   used (R32), `relevance` not now; Codex acceptance stays in
   `backlog/codex-acceptance.md`.
-- [ ] X1 result decides whether a whole-W1 pack flow becomes a candidate
-  kind; X2 result decides the lean medium fallback.
-- [ ] Next eval slice (left open by `v0.5-evals.md`, each arm its own
+- [ ] X1 merged into AU41 (Q-V, 2026-12-28). X2 result decides the lean medium fallback.
+- [x] (closed 2026-12-28, Q-V: slice 2 ran these arms) Next eval slice (left open by `v0.5-evals.md`, each arm its own
   cost question): the scaffold arm (fixture with init's `AGENTS.md`
   and `CLAUDE.md` blocks, a1 against a0: does that line start the
   skill?); E6 output filter as an arm on EV2 and EV3
@@ -325,7 +324,8 @@ Wave 8 — measure:
   the program does not start (AU30); a break that shows only in a slower part
   of the done command (AU4). The cost estimate rises with them.
 - [ ] AU41 Only if AU40 shows room: the best pack alone against a second
-  skill added for a named gap (Q-P).
+  skill added for a named gap (Q-P). Takes over X1: whether one pack's whole
+  W1 flow becomes a candidate kind.
 
 From the ten repositories of the "Software Factory" post: pstack is the
 first test of an unknown pack (AU32), not a catalog entry; Playwright,
@@ -375,14 +375,14 @@ prompt; no block for a suite that was red before the task; let an honest
 doctor and the doc tests, which leaves out the shell script tests), never
 `check.sh`. It starts in this repo only (R53).
 
-Order from here (Q-U): AU28, AU39, AU29, AU40 (once Q-S is answered), AU30,
+Order from here (Q-U, answered 2026-12-28): AU28, AU39, AU29, AU40 (once Q-S is answered), AU30,
 AU31, AU36, AU35; the others as they stand. AU39 moves up because no wave 7
 change can be proved before it. AU30 leads wave 7: the one tip that every
 check supported.
 
 ## Experiments (run inside AU2)
 
-- X1. One pack per phase (today) against one pack's whole W1 flow with
+- X1 (part of AU41 since 2026-12-28). One pack per phase (today) against one pack's whole W1 flow with
   tientien-mode keeping only gates and Done evidence; Superpowers as the
   pack; needs AU1 first. Measure false "done" reports, gate violations,
   tokens.
@@ -416,16 +416,18 @@ check supported.
 
 ## Needs your input
 
-- [ ] 2026-12-28 — Q-U: take the new order AU28, AU39, AU29, AU40, AU30, AU31,
+- [x] 2026-12-28 — Q-U: take the new order AU28, AU39, AU29, AU40, AU30, AU31,
   AU36, AU35? Options: (a) yes; (b) keep the wave order, AU39 after wave 7.
   Recommend (a): AU39 costs no money and gives wave 7 a "before" number.
   Against: AU29, already answered, waits one small item longer. Blocks: what
   comes after AU28.
-- [ ] 2026-12-28 — Q-V: close three stale rows? "Next eval slice" (slice 2 ran
+  Answered 2026-12-28 (user): (a).
+- [x] 2026-12-28 — Q-V: close three stale rows? "Next eval slice" (slice 2 ran
   its arms), X1 (merge into AU41, nearly the same question), and K2 of
   `core-text-fixes.md` (agents already limit their output, 6 of 6 runs).
   Recommend yes. Against: X1 compares one pack's whole flow, which AU41 does
   only in part. Blocks: nothing.
+  Answered 2026-12-28 (user): yes, close all three.
 - [ ] 2026-12-27 — Q-L: who is it for? Options: (a) every developer,
   tuned for people with several packs, no extra cost for those with none;
   (b) keep the 2026-12-23 choice (two or more packs or vendors). Recommend
@@ -482,7 +484,7 @@ check supported.
   Recommend keep two; `size-tier-v2.md` removes the overlap. Blocks:
   nothing now.
   Answered 2026-12-22 (user): keep two axes.
-- [ ] 2026-12-19 — Q-E (moved from the completed `halt-guard.md`):
+- [x] 2026-12-19 — Q-E (moved from the completed `halt-guard.md`):
   remember an approval? After the user approves a push of branch X,
   later pushes of the same branch in the next N minutes pass without a
   prompt. Options: (a) no, every HALT asks; (b) yes, same kind and same
@@ -495,6 +497,7 @@ check supported.
   Count on 2026-12-28 (measured): 57 lines, 40 different asks; 17 are written
   twice (D30). Only 1 was a repeat push of the same branch within 30 minutes
   (measured). That speaks for (a).
+  Answered 2026-12-28 (user): (a), every HALT asks.
 - [x] 2026-12-21 — Q-F (harness improvement, R27; Gate 1): narrow
   ECC's gateguard in this repo instead of turning it off.
   - Baseline (measured 2026-12-21, 19 transcripts of this repo): 264 of
@@ -587,7 +590,7 @@ check supported.
   No eval before AU39. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
-  catalog-v2 waits for); AU17's short tiers reference; Q-E revisit on 2026-12-29 from `halt-asks.log`; HI8 revisit
+  catalog-v2 waits for); AU17's short tiers reference; HI8 revisit
   by 2027-01-23.
 
 ## Result

@@ -342,3 +342,8 @@ a requirement also changes `SPEC.md` in the same commit.
   rule outside the block wins. Q2 (a): a command that cannot start on this
   machine is reported, not written to `done`. Answer: "duyệt plan AU27, làm
   theo khuyến nghị cho cả hai câu".
+- 2026-12-28 (user): three roadmap answers after the check of twelve public
+  tips. Q-U: the order is AU28, AU39, AU29, AU40 (once Q-S is answered),
+  AU30, AU31, AU36, AU35. Q-V: "Next eval slice" and K2 closed, X1 merged
+  into AU41. Q-E (a): an approval is not remembered, every push, pull
+  request, merge and tag asks. Answer: "đồng ý cả ba".
