@@ -307,3 +307,11 @@ a requirement also changes `SPEC.md` in the same commit.
   `tt_check.sh` now fail (AF1). The guard holes the late review of PR #27
   found are fixed in it, within the approved plan's aim (AF3, AF4); the
   older defects elsewhere are D21–D25.
+- 2026-12-28 (user): three roadmap questions for wave 6, each as
+  recommended. Q-M: the friction log is private and off by default for
+  users (AU29; replaces Q3 (b) of 2026-12-22). Q-N: setup adds no `.env`
+  ignore rule to a repo that has files, it reports a missing one, and
+  writes no folder READMEs (AU26). Q-T: work still starts by the typed
+  command, and the daily rules go in the `AGENTS.md` block (AU27).
+  `SPEC.md` changes in each item's own plan, at its Gate 1; until then the
+  product behaves as before. Answer: "có cả 3, cập nhật lại đi".
