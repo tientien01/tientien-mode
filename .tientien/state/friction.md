@@ -39,3 +39,6 @@ Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error. | -
 - 2026-12-22 | check failed | commit 472a076 landed with `bash scripts/check.sh` exit 1 (ruff RUF002, a prime in a docstring): the check and `git commit` were chained with `;` instead of `&&`, so Gate 2 ran after a failure; fixed in the next commit | core/autonomy.md Gate 2
 - 2026-12-22 | check failed | `bash scripts/check.sh` exit ?: Found 1 error. | -
+- 2026-12-23 | check failed | `bash scripts/check.sh` exit 1: exit=1 / 1 failed, 438 passed in 89.70s (0:01:29) | -
+- 2026-12-23 | check failed | `bash scripts/check.sh` exit 1: exit=1 / 1 failed, 438 passed in 89.62s (0:01:29) | -
+- 2026-12-23 | check failed | `bash scripts/check.sh` exit 1: exit=1 / Found 1 error in 1 file (checked 30 source files) | -
