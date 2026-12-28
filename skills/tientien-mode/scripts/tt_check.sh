@@ -253,15 +253,21 @@ warnings() {
     path == "hooks.halt_guard" && value ~ /^(off|false|no)$/ {
       print "warning: profile: `halt_guard: off` has no effect here; only your own .tientien/profile.local.yaml switches the guard off (SPEC R26)"
     }
+    path == "hooks.friction" && value ~ /^(on|true|yes)$/ {
+      print "warning: profile: `friction: on` has no effect here; the friction log is private, so only your own .tientien/profile.local.yaml turns it on (SPEC R24)"
+    }
     path == "mode" { warn("`mode`", value, "solo team") }
     path == "explain_level" { warn("`explain_level`", value, "fresher junior senior") }
     path == "data_consent" { warn("provider in `data_consent`", value, w[2]) }
     # any stack is legal: only a near miss of one the catalog matches
     path == "stack" && !has(w[3] " javascript", value) && closest(value, w[3], 1) != "" { warn("`stack`", value, w[3]) }
   '
+  # Whether the log is private is the hook's own judgment (SPEC R24).
+  CLAUDE_PROJECT_DIR=$ROOT sh "$SKILL/hooks/scripts/tt_hook.sh" friction-why </dev/null |
+    sed 's/^/warning: .tientien\/state\/friction.md: /'
 }
 
-# The same for the personal file, which may hold five settings (SPEC R37).
+# The same for the personal file, which may hold six settings (SPEC R37).
 personal_warnings() {
   [ -f "$PERSONAL" ] || return 0
   own=$(read_profile "$PERSONAL")
@@ -285,12 +291,13 @@ personal_warnings() {
     }
     {
       i = index($0, "="); path = substr($0, 1, i - 1); value = substr($0, i + 1)
+      if (path !~ /\[\]$/ && times[path]++ == 1) say("`" path "` is there twice; the first one counts")
       sub(/\[\]$/, "", path)
     }
-    path ~ /^(language|hooks)\./ && path != "language.chat" && path != "hooks.halt_guard" && !seen[path]++ {
-      say("`" path "` has no effect here; it may hold `language.chat` and `hooks.halt_guard`")
+    path ~ /^(language|hooks)\./ && path != "language.chat" && path !~ /^hooks\.(halt_guard|friction)$/ && !seen[path]++ {
+      say("`" path "` has no effect here; it may hold `language.chat`, `hooks.halt_guard` and `hooks.friction`")
     }
-    path == "hooks.halt_guard" && value !~ /^(on|off|true|false|yes|no)$/ { say("`halt_guard` must be on or off, not `" value "`") }
+    path ~ /^hooks\.(halt_guard|friction)$/ && value !~ /^(on|off|true|false|yes|no)$/ { say("`" substr(path, 7) "` must be on or off, not `" value "`") }
     path == "explain_level" && value !~ /^(fresher|junior|senior)$/ { say("unknown `explain_level` `" value "`" hint(value, "fresher junior senior")) }
     path ~ /^context_(window|budget)$/ && (value !~ /^[0-9][0-9_,]*[kKmM]?$/ || value !~ /[1-9]/) {
       say("`" path "` must be a token count above 0 like 200000 or 1m, not `" value "`")

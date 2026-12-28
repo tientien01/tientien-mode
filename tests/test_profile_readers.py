@@ -108,6 +108,8 @@ def test_a_quoted_hash_or_quote_is_part_of_the_value(
         "tool_input": {"command": value},
         "error": "Exit code 1\nboom",
     }
+    local = root / ".tientien/profile.local.yaml"
+    local.write_text("hooks: {friction: on}\n", encoding="utf-8")
     run_hook("friction", event)
     log = (root / ".tientien/state/friction.md").read_text(encoding="utf-8")
     assert f"| `{value}` exit 1: boom |" in log

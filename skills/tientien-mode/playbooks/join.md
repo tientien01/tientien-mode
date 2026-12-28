@@ -21,7 +21,8 @@ and stays as it is. Read-only until the yes in step 3.
 3. Ask which mode this person works in (`solo` or `team`, default the
    profile's `mode`). On the answer, write only the `mode` file in
    `.tientien/state/` (personal, never committed). Say in one line that
-   their own chat language, explain level and context limits can go in
+   their own chat language, explain level, context limits and the switch of
+   the private friction log can go in
    `.tientien/profile.local.yaml` (`references/profile.md`); write it only
    when they ask.
 4. End with what next would propose (`playbooks/next.md`), as one line.

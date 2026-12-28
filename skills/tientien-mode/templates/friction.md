@@ -12,7 +12,8 @@ Anything else counts as `other`. (A declined suggestion goes to
 `declined.md` beside this file: `core/triggers.md`.) An inbox review appends
 `- YYYY-MM-DD | reviewed | lines above | inbox`; lines after the last one are
 unreviewed. A failing done command is appended by the project's friction
-hook when it is on.
+hook. This file is private: git ignores it, and it is written only while
+`.tientien/profile.local.yaml` says `hooks: {friction: on}`.
 
 Format: `- YYYY-MM-DD | signal | evidence (file, commit, quote) | suspected rule`
 — the rule as a SPEC ID (`R8`, `P14`) or a file path (`core/autonomy.md`),

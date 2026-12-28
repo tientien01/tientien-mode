@@ -64,8 +64,8 @@ are for intent, not setup.
      `<!-- TIENTIEN:BEGIN -->` and `<!-- TIENTIEN:END -->` when the file
      exists (at most 15 lines, shown in full); the `@AGENTS.md` import for
      a `CLAUDE.md` that lacks it; your personal `mode` file in
-     `.tientien/state/`, which git ignores. Nothing else: plans, decisions
-     and the friction log are created when first used;
+     `.tientien/state/`, which git ignores. Nothing else: plans and
+     decisions are created when first used;
    - only a value detection could not settle becomes a question, one at a
      time, with a recommended answer. Mode is `solo`; `team` is offered in
      one line only when a second agent CLI is on PATH, and a role on a

@@ -6,7 +6,11 @@ they were before the split (R51 step 4).
 
 ## 6.8 Self-improvement
 
-- R24. Friction signals are appended to `.tientien/state/friction.md`
+- R24. The friction log, `.tientien/state/friction.md`, is private: git
+  ignores it, and it is off until the person sets `hooks: {friction: on}` in
+  the personal file (R37). Without it, a mistake made twice in one task gets
+  an offered fix, and the transcripts are read when the user asks to improve
+  the harness. When on: friction signals are appended to it
   (one line: date, signal, evidence, suspected rule as a SPEC ID or a
   file path, `-` when unknown). The signal is one kind from the list in
   `templates/friction.md`; session start counts the unreviewed lines per
@@ -45,7 +49,7 @@ they were before the split (R51 step 4).
   the hook does not run and nothing else breaks; init and doctor say how
   to get Git Bash. Each tientien-mode hook can be turned off on its own in
   the profile (`hooks:` with `<name>: off`; the halt guard: only in the
-  personal file, R26), because the host turns off
+  personal file, R26; the friction log is off by default, R24), because the host turns off
   only all hooks (`disableAllHooks`) or the whole plugin. The
   context-budget limit is a share of the model's context window, 40 % by
   default; the window is the profile's `context_window`, else
@@ -58,7 +62,7 @@ they were before the split (R51 step 4).
   touches only that project, survives plugin updates and is removed by
   deleting one entry; host and project hooks run together. It is proposed
   for the plugin's `hooks/hooks.json` only after it has caught the mistake
-  it targets in real use and the same friction is logged in two or more
+  it targets in real use and the same mistake is seen in two or more
   projects, or the user asks; then R25 and R28 apply. Same rule as for
   principles (section 4).
 

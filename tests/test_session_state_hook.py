@@ -41,6 +41,7 @@ def test_summarizes_plans_and_friction(tmp_path: Path, run_hook: RunHook) -> Non
     (tmp_path / ".tientien" / "profile.yaml").write_text(
         "plans: work/plans # comment\n", encoding="utf-8"
     )
+    (tmp_path / ".tientien" / "profile.local.yaml").write_text(FRICTION_ON, "utf-8")
     (tmp_path / ".tientien" / "state" / "friction.md").write_text(
         "# Friction log\n\nFormat: `- YYYY-MM-DD | ...`\n\n"
         "- 2026-12-01 | a | b | c\n- 2026-12-02 | a | b | c\n",
@@ -153,6 +154,7 @@ def test_unknown_mode_falls_back_to_profile(tmp_path: Path, run_hook: RunHook) -
     assert "- mode: team" in _context(run_hook, tmp_path)
 
 
+FRICTION_ON = "hooks: {friction: on}\n"
 FRICTION = """# Friction log
 
 Format: `- YYYY-MM-DD | signal | evidence | suspected rule`
@@ -167,8 +169,9 @@ Format: `- YYYY-MM-DD | signal | evidence | suspected rule`
 """
 
 
-def _friction_project(root: Path, text: str) -> None:
+def _friction_project(root: Path, text: str, personal: str = FRICTION_ON) -> None:
     (root / ".tientien" / "state").mkdir(parents=True)
+    (root / ".tientien" / "profile.local.yaml").write_text(personal, "utf-8")
     (root / ".tientien" / "profile.yaml").write_text("plans: p\n", "utf-8")
     (root / ".tientien" / "state" / "friction.md").write_text(text, "utf-8")
 
@@ -191,6 +194,17 @@ def test_unreviewed_friction_and_repeated_rules(
     assert "SKILL.md (" not in context  # seen once
     assert "repeated suspected rule: - " not in context  # unknown rule
     assert "playbooks/harness-improvement.md" in context
+
+
+def test_a_log_that_is_off_is_not_shown(tmp_path: Path, run_hook: RunHook) -> None:
+    """R24 (AU29): a file from before, or from a clone, stays out."""
+    _friction_project(tmp_path, FRICTION, "hooks: {friction: off}\n")
+    assert "friction" not in _context(run_hook, tmp_path)
+    (tmp_path / ".tientien/profile.local.yaml").unlink()
+    (tmp_path / ".tientien/profile.yaml").write_text(
+        "plans: p\n" + FRICTION_ON, "utf-8"
+    )
+    assert "friction" not in _context(run_hook, tmp_path)
 
 
 def test_no_repeat_no_suggestion(tmp_path: Path, run_hook: RunHook) -> None:

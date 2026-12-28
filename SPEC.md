@@ -62,11 +62,11 @@ no enforcement is a wish, not a rule.
 | P4 | **Clear precedence.** Project `AGENTS.md` and authority files > tientien-mode core > engine defaults (including an engine's own approval gates). | `SKILL.md`, `core/autonomy.md` (text only) |
 | P5 | **Autonomy with gates.** Reversible work proceeds and is logged (PROCEED); scope, authority, cost and data questions are parked (PARK); push, PR, merge and outward actions stop (HALT). | `core/autonomy.md`; `tt_hook.sh` halt-guard asks the user before push, PR create or merge, release, tag and a merge on the default branch (plugin hook in `hooks/hooks.json`, by the user's yes under R53); messages outside the session are text only |
 | P6 | **Evidence-based done.** Done = the profile's done command passes, plus acceptance tests the builder did not write (team mode). Review findings count only with evidence. | `core/principles.md`, `references/agents.md` (text only) |
-| P7 | **State in files, not vendor memory.** Plans, decisions, inbox, friction live in the repo, so any agent from any vendor can resume. | `.tientien/`, `docs/plans/` (text only) |
+| P7 | **State in files, not vendor memory.** Plans, decisions and the inbox live in the repo, so any agent from any vendor can resume. | `.tientien/`, `docs/plans/` (text only) |
 | P8 | **Roles, not vendors.** Builder, Test-author, Reviewer, Skeptic, Scout are contracts; the profile maps each to a vendor/model. | `roles/`, `gen_roles.sh` |
 | P9 | **Grow as you go.** Start with a minimal skeleton; suggest new structure only when a trigger fires; never more than 3 suggestions per reply. | Triggers table (section 6.5) (text only) |
 | P10 | **The human still understands.** Large or authority-touching changes come with a short explanation before shipping. | `fallbacks/explain/` (text only) |
-| P11 | **Improve from evidence.** Friction is logged; a lesson becomes a test, script or hook first, prose last; the user approves every change to the harness. | `friction.md`, `playbooks/harness-improvement.md` (text only) |
+| P11 | **Improve from evidence.** A lesson needs a mistake that really happened twice; it becomes a test, script or hook first, prose last; the user approves every change to the harness. | `playbooks/harness-improvement.md` (text only) |
 | P12 | **Never self-grant autonomy.** A change that lets the agent do more unasked is printed for the user to apply. | `core/autonomy.md` (text only) |
 | P13 | **Defaults are not authority; inspection is not permission.** A default value in code or config does not settle a product choice, and a request to read or explain does not authorize edits. | `core/autonomy.md` (first rule and ask gate; text only) |
 | P14 | **Label every claim.** One label set, used the same in SPEC and `core/`: `measured` (a command or tool output seen), `inferred` (reasoned from what was read), `guess`. Never promote a label silently. | `core/principles.md` (Reply); `tests/test_spec_enforced.py` keeps this set and `core/` the same |
@@ -85,7 +85,7 @@ candidates C1–C6 (4.2) and the Spec Kit flow mapping (4.3) are in
 [`docs/research/prior-art.md`](docs/research/prior-art.md).
 
 Rule: a principle moves from "candidate" to the core only when it fixes a
-problem seen in real use (logged in `friction.md`) or the user asks for it.
+problem seen in real use (quoted, with its date) or the user asks for it.
 
 ## 5. Scope
 
@@ -184,7 +184,7 @@ commit.
   finishes reviewing other repos.
 - Rule for promoting a fallback to a standalone registered skill (e.g.
   `/tientien-explain`): proposed trigger is direct use requested more than
-  once or logged in `friction.md`; not decided.
+  once; not decided.
 - OpenSpec, BMAD principles in section 4 are from memory; read their
   sources before adopting more from them. (Spec Kit was read 2026-12-10;
   its `clarify` and `converge` steps were read only in part.)

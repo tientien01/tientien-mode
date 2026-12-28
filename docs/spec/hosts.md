@@ -23,8 +23,8 @@ they were before the split (R51 step 4).
   required, and `done` may be empty; every other key has a documented
   default. An unknown key or value is a warning with the closest known
   word, never applied. A personal file, `.tientien/profile.local.yaml`,
-  never committed, may set the chat language, explain level, context limits
-  and the halt guard; it wins over the profile for these and for nothing
+  never committed, may set the chat language, explain level, context limits,
+  the halt guard and the friction log; it wins over the profile for these and for nothing
   else. The profile may carry a schema version (none means
   1); `tt_check.sh` reports an old schema and proposes the migration; an
   uninstall path removes the marker blocks and `.tientien/` after a dry
@@ -35,4 +35,4 @@ they were before the split (R51 step 4).
 - R39. **Undo an auto decision (S14)**: the agent finds the decision line
   and its commits (R7), shows what reverting would change, and reverts on
   the feature branch after the user's yes; the decision is marked
-  overridden and logged as friction.
+  overridden, and logged as friction when the log is on (R24).

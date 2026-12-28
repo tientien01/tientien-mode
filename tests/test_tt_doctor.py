@@ -85,6 +85,18 @@ def test_this_repo_is_healthy() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_private_paths_need_not_exist(tmp_path: Path) -> None:
+    """R24, R37: git ignores them, so a clean checkout has none; any other
+    name in the state folder is still a slip (`test_planted_break_fails`)."""
+    root, skill = _fixture(tmp_path)
+    names = "`.tientien/state/`, `.tientien/state/friction.md`"
+    _write(skill / "core/principles.md", f"{names}, `.tientien/profile.local.yaml`\n")
+    (root / ".tientien/state/f.md").unlink()
+    (root / ".tientien/state").rmdir()
+    result = _run(root, skill)
+    assert result.returncode == 0, result.stdout
+
+
 def test_clean_fixture_passes(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
     _write(

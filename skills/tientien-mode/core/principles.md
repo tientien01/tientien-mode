@@ -47,11 +47,13 @@ Rules that hold for every task, whatever the route. "Profile" means
   Send independent edits and reads in one turn; never re-read a range already
   in context. When the context-budget hook warns, finish the step, update the
   plan, and suggest `/clear` or a new session at that milestone.
-- Friction: when a signal listed in `templates/friction.md` happens (user
-  correction, overridden decision, failed gate, ...), append one line to
-  `.tientien/state/friction.md` (first time: copy that template there);
-  in read-only work, report it in the reply instead. Never act on it
-  mid-task; it feeds `playbooks/harness-improvement.md`.
+- Friction: the log is private and off by default; it is on only when the
+  personal file says `hooks: {friction: on}` and git ignores the log (session
+  start shows `hooks.friction=on`, or why not). While the log is on, append one
+  line to `.tientien/state/friction.md` (first time: copy
+  `templates/friction.md` there) when a signal that template lists happens;
+  never act on it mid-task. On or off, a mistake made twice in one task is
+  a trigger (`core/triggers.md`).
 - Grow as you go: at the end of a reply that did work, suggest what a
   fired trigger calls for, at most 3, never one the user declined
   (`core/triggers.md`).

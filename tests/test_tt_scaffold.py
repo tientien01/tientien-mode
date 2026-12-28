@@ -586,11 +586,9 @@ def test_uninstall_knows_every_target() -> None:
         assert {t for t in targets if not t.startswith(".tientien/")} <= known, name
 
 
-def test_state_folder_ignored_but_friction_kept(tmp_path: Path) -> None:
-    """Q3 (b) of onboarding-v2: every personal state file stays out of git,
-    a future one included, and the shared friction log stays in. A plain
-    `.tientien/state/` would hide friction.md too: git cannot re-include a
-    file under an ignored folder."""
+def test_the_state_folder_is_ignored(tmp_path: Path) -> None:
+    """Every personal state file stays out of git, a future one and the
+    friction log (R24, AU29) included."""
     root = _project(tmp_path)
     _git(root, "init", "-q")
     assert _run(root, "--apply").returncode == 0
@@ -603,7 +601,7 @@ def test_state_folder_ignored_but_friction_kept(tmp_path: Path) -> None:
     ignored = _git(
         root, "check-ignore", "--no-index", *paths, ".tientien/profile.yaml"
     ).split()
-    assert ignored == paths[:-1]
+    assert ignored == paths
 
 
 RULES = "# Team rules\n\nUse tabs.\n"
