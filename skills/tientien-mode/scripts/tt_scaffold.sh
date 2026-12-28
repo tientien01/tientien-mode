@@ -299,6 +299,9 @@ fi
 if { [ -e "$ROOT/.tientien/.gitignore" ] || [ -L "$ROOT/.tientien/.gitignore" ]; } && not_ignored .tientien/state/mode; then
   note "git does not ignore .tientien/state/ (personal files); add \`/state/*\` and \`!/state/friction.md\` to .tientien/.gitignore"
 fi
+if [ -e "$ROOT/.tientien/.gitignore" ] && not_ignored .tientien/profile.local.yaml; then
+  note "git does not ignore .tientien/profile.local.yaml (personal settings); add \`/profile.local.yaml\` to .tientien/.gitignore"
+fi
 
 if [ "$changed" = 0 ]; then
   printf '%s: nothing to change\n' "$ME"

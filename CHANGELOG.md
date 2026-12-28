@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Personal settings (AU28): `.tientien/profile.local.yaml`, gitignored, holds
+  your own chat language, explain level, context limits and push guard
+  switch, and wins over the shared profile. **`halt_guard: off` in the shared
+  profile no longer works**: a cloned repo could switch off the question
+  before a push. Move the line to your personal file; it counts only while
+  git does not track that file. `tt_check.sh` says so. In a project set up
+  earlier, add `/profile.local.yaml` to `.tientien/.gitignore`.
+- The push guard also asks when the session's folder is not a git repo
+  (`cd repo && git push`, `gh pr create -R`); it was silent there (D21).
 - Daily rules (AU27): the `AGENTS.md` block now carries the profile's
   `tooling`, tells every agent to ask before a push, pull request, merge,
   tag or deploy, and says that rules outside it win. Setup looks for the

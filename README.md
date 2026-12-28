@@ -76,7 +76,8 @@ skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
 | Who plays each role (e.g. Test-author on Codex) | `.tientien/profile.yaml` → `roles` |
 | Turn an engine on or off | `.tientien/profile.yaml` → `bricks` |
 | Allow a second model to receive your diffs | `.tientien/profile.yaml` → `data_consent` (empty by default) |
-| Turn one tientien-mode hook off | `.tientien/profile.yaml` → `hooks` |
+| Turn one tientien-mode hook off | `.tientien/profile.yaml` → `hooks`; the push guard only in your personal file |
+| Your own chat language, explain level, context limits | `.tientien/profile.local.yaml` (yours, gitignored; see `references/profile.md` in the skill) |
 | Which skill serves a capability | `skills/tientien-mode/catalog/bricks.yaml` |
 | Host specifics (Claude Code, Codex) | `skills/tientien-mode/adapters/` (`hosts/`, `second-model/`) |
 | Review, evidence and risk rules (all projects) | `skills/tientien-mode/references/agents.md` |
@@ -87,7 +88,8 @@ project; this repo's dev check `scripts/doctor.py` fails if one leaks in.
 
 Per project, tientien-mode keeps `.tientien/profile.yaml` (committed),
 `.tientien/state/friction.md` (committed: evidence for improving the
-harness) and `.tientien/state/mode` (personal solo/team choice, gitignored).
+harness), `.tientien/state/mode` (personal solo/team choice, gitignored) and,
+if you ask for it, `.tientien/profile.local.yaml` (personal, gitignored).
 Plans, decisions and the friction log appear when first used. Setup never
 edits your root `.gitignore` in a repo that has files; it says when `.env` is
 not ignored. No `CLAUDE.md` is created: Claude Code reads `AGENTS.md` itself

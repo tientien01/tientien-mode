@@ -20,7 +20,10 @@ and stays as it is. Read-only until the yes in step 3.
    offer that one; if it runs here, propose putting it back in `done`.
 3. Ask which mode this person works in (`solo` or `team`, default the
    profile's `mode`). On the answer, write only the `mode` file in
-   `.tientien/state/` (personal, never committed).
+   `.tientien/state/` (personal, never committed). Say in one line that
+   their own chat language, explain level and context limits can go in
+   `.tientien/profile.local.yaml` (`references/profile.md`); write it only
+   when they ask.
 4. End with what next would propose (`playbooks/next.md`), as one line.
 
 Done check: the intro covered profile, plans, glossary (or "none"), how

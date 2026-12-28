@@ -20,6 +20,12 @@ def _project(tmp: Path, profile: str = "done: x\n") -> Path:
     return tmp
 
 
+def _personal_off(root: Path) -> None:
+    """The one switch that works (SPEC R26); git must not track the file."""
+    personal = root / ".tientien" / "profile.local.yaml"
+    personal.write_text("hooks: {halt_guard: off}\n", "utf-8")
+
+
 def _event(root: Path, command: str, tool: str = "Bash") -> dict[str, object]:
     return {
         "hook_event_name": "PreToolUse",
@@ -134,8 +140,15 @@ def test_reason_follows_the_chat_language(tmp_path: Path, run_hook: RunHook) -> 
     assert reason.endswith("[HALT: pr create]")
 
 
-def test_silent_outside_a_git_repo(tmp_path: Path, run_hook: RunHook) -> None:
-    assert _guard(run_hook, tmp_path, "git push") == ""
+def test_asks_in_a_folder_that_is_no_git_repo(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """SPEC R26 since 2026-12-28 (D21): the command may enter a repo."""
+    for command in ("git push", "cd repo && git push", "git -C repo push"):
+        assert _asked(_guard(run_hook, tmp_path, command)) == "push"
+    assert _asked(_guard(run_hook, tmp_path, "gh pr create -R a/b")) == "pr create"
+    assert _guard(run_hook, tmp_path, "git status") == ""
+    assert not (tmp_path / ".tientien").exists()
 
 
 def test_asks_in_a_git_repo_without_a_profile(
@@ -151,13 +164,19 @@ def test_asks_in_a_git_repo_without_a_profile(
     assert not (tmp_path / ".tientien").exists()
 
 
-def test_silent_when_switched_off(tmp_path: Path, run_hook: RunHook) -> None:
+def test_the_shared_profile_cannot_switch_it_off(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """SPEC R26 since 2026-12-28; the personal file can (test_personal_profile)."""
     root = _project(tmp_path, "done: x\nhooks:\n  halt_guard: off\n")
-    assert _guard(run_hook, root, "git push") == ""
+    assert _asked(_guard(run_hook, root, "git push")) == "push"
 
 
 def test_other_hooks_off_leave_it_on(tmp_path: Path, run_hook: RunHook) -> None:
-    root = _project(tmp_path, "done: x\nhooks:\n  context_budget: off\n")
+    root = _project(tmp_path)
+    _git(root, "init", "-q")
+    personal = root / ".tientien" / "profile.local.yaml"
+    personal.write_text("hooks:\n  context_budget: off\n", "utf-8")
     assert _asked(_guard(run_hook, root, "git push")) == "push"
 
 
@@ -487,7 +506,7 @@ def test_the_profile_is_found_from_a_subfolder(
     assert _reason(out).startswith("Đẩy code")
     assert (root / ASKS).exists()  # logged beside the profile
     assert not (sub / ".tientien").exists()
-    _project(root, "done: x\nhooks: {halt_guard: off}\n")
+    _personal_off(root)
     assert run_hook("halt-guard", _event(sub, "git push"), **extra) == ""
 
 
@@ -495,7 +514,9 @@ def test_the_search_for_a_profile_stops_at_the_repo(
     tmp_path: Path, run_hook: RunHook
 ) -> None:
     """A repo inside another project's folder is not run by its profile."""
-    _project(tmp_path, "done: x\nhooks: {halt_guard: off}\n")
+    _personal_off(_project(tmp_path))
+    _git(tmp_path, "init", "-q")
+    assert _guard(run_hook, tmp_path, "git push") == ""
     inner = tmp_path / "inner"
     inner.mkdir()
     _git(inner, "init", "-q")
@@ -506,10 +527,11 @@ def test_another_repos_profile_does_not_switch_the_guard_off(
     tmp_path: Path, run_hook: RunHook
 ) -> None:
     """The session's project decides; a cloned repo the agent enters does not."""
-    for name, hooks in (("mine", "on"), ("cloned", "off")):
+    for name in ("mine", "cloned"):
         (tmp_path / name).mkdir()
-        _project(tmp_path / name, f"done: x\nhooks: {{halt_guard: {hooks}}}\n")
+        _project(tmp_path / name)
         _git(tmp_path / name, "init", "-q")
+    _personal_off(tmp_path / "cloned")
     event = _event(tmp_path / "cloned", "git push")
     out = run_hook("halt-guard", event, CLAUDE_PROJECT_DIR=str(tmp_path / "mine"))
     assert _asked(out) == "push"
@@ -521,7 +543,7 @@ def test_a_project_without_a_profile_is_not_run_by_a_cloned_repos(
     for name in ("mine", "cloned"):
         (tmp_path / name).mkdir()
         _git(tmp_path / name, "init", "-q")
-    _project(tmp_path / "cloned", "done: x\nhooks: {halt_guard: off}\n")
+    _personal_off(_project(tmp_path / "cloned"))
     event = _event(tmp_path / "cloned", "git push")
     out = run_hook("halt-guard", event, CLAUDE_PROJECT_DIR=str(tmp_path / "mine"))
     assert _asked(out) == "push"

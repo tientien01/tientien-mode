@@ -60,6 +60,10 @@ def test_a_hook_switched_off_is_off_in_every_form(
 ) -> None:
     root = _project(tmp_path, "done: x\n" + hooks)
     assert "hooks.halt_guard=off" in _sh(CHECK, "profile", "--root", str(root)).stdout
+    # the switch works only in the personal file, untracked (SPEC R26)
+    assert _push(run_hook, root) != ""
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (root / ".tientien/profile.local.yaml").write_text(hooks, encoding="utf-8")
     assert _push(run_hook, root) == ""
 
 
@@ -78,6 +82,8 @@ def test_other_values_leave_the_hook_on(
     tmp_path: Path, run_hook: RunHook, hooks: str
 ) -> None:
     root = _project(tmp_path, "done: x\n" + hooks)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (root / ".tientien/profile.local.yaml").write_text(hooks, encoding="utf-8")
     assert _push(run_hook, root) != ""
     profile = _sh(CHECK, "profile", "--root", str(root)).stdout
     assert "hooks.halt_guard=off" not in profile

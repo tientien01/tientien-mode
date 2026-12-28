@@ -4,8 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28; built on `feat/agents-block-rules`, all tasks
-done. Open: push, CI, PR (HALT).
+Completed 2026-12-28 — merged in PR #31.
 Size: large (10 or more files, most of them text). Risk: medium (new logic
 in a script that writes users' files): one independent review of the diff.
 
@@ -20,7 +19,7 @@ in a script that writes users' files): one independent review of the diff.
 ## Context
 
 - Authority: `SPEC.md` P1, P4, P13, P14; R5, R8, R15, R16, R37. Roadmap:
-  [`improvement-roadmap.md`](improvement-roadmap.md) wave 6. User decision
+  [`improvement-roadmap.md`](../active/improvement-roadmap.md) wave 6. User decision
   Q-T, 2026-12-28: work still starts by the typed command; the daily rules
   go in the block; the effect is measured after AU39.
 - Builds on AU25 (an empty `done` is legal) and AU26 (three files).
@@ -203,10 +202,16 @@ Each code task: a failing test first, then the change.
   `playbooks/init.md` in five scratch projects and named the expected command
   or none in each; four could not start here (no `make`, `just`, `pnpm`), a
   sixth project covered a command that runs. Acceptance 6: tests.
-- [ ] Push, CI on macOS and Linux, PR (HALT).
+- [x] PR #31 merged 2026-12-28; CI green on the PR and on `main`.
 
 ## Validation
 
 - Focused: `uv run pytest tests/test_tt_scaffold.py`.
 - End to end: acceptance 1–6. Done command: `bash scripts/check.sh`.
 - macOS and Linux: CI after a push (HALT).
+
+## Result
+
+AB1–AB9 shipped: 820 tests on Windows; CI green on three systems (runs
+52255234953, 52256047270). D27 closed; D28 and D29 opened. Not measured:
+whether the block changes how agents work (AU40, "block only").

@@ -33,15 +33,19 @@ they were before the split (R51 step 4).
 
 - R26. Hooks are thin shims over scripts; every hook has a non-hook fallback;
   hooks are silent in projects without `.tientien/`, except the halt
-  guard, which runs in any git repo, so push, PR and merge are asked
-  before a profile exists (P5; user decision 2026-12-22).
+  guard, which runs in every folder, so push, PR and merge are asked
+  before a profile exists (P5; user decisions 2026-12-22, 2026-12-28).
+  The halt guard is switched off only in the person's own
+  `.tientien/profile.local.yaml`, and only while git does not track that
+  file; a committed file never switches it off.
 - R36. **Hooks need no language runtime.** Hook scripts are POSIX `sh`
   with `awk`, `sed` and `grep`, present on macOS, Linux and Git Bash
   (which Claude Code uses on Windows); no Python, Node or uv. Where no
   `sh` exists (Windows without Git Bash, where hooks run in PowerShell)
   the hook does not run and nothing else breaks; init and doctor say how
   to get Git Bash. Each tientien-mode hook can be turned off on its own in
-  the profile (`hooks:` with `<name>: off`), because the host turns off
+  the profile (`hooks:` with `<name>: off`; the halt guard: only in the
+  personal file, R26), because the host turns off
   only all hooks (`disableAllHooks`) or the whole plugin. The
   context-budget limit is a share of the model's context window, 40 % by
   default; the window is the profile's `context_window`, else

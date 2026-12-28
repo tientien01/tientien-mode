@@ -335,10 +335,21 @@ a requirement also changes `SPEC.md` in the same commit.
   `scaffold/`, not in one manifest: rows for a new project have their own
   file since AU26. Answer: "push, mở PR và sửa câu SPEC R15 luôn đi".
 - 2026-12-28 (user): AU27, Gate 1 of
-  `docs/plans/active/agents-block-rules.md`. The `AGENTS.md` block carries
+  `docs/plans/completed/agents-block-rules.md`. The `AGENTS.md` block carries
   the daily rules, and the check command is the one the project already uses,
   shown with its source (`SPEC.md` R15). Q1 (a): the block tells every agent
   to ask before a push, pull request, merge, tag or deploy; a project's own
   rule outside the block wins. Q2 (a): a command that cannot start on this
   machine is reported, not written to `done`. Answer: "duyệt plan AU27, làm
   theo khuyến nghị cho cả hai câu".
+- 2026-12-28 (user): three roadmap answers after the check of twelve public
+  tips. Q-U: the order is AU28, AU39, AU29, AU40 (once Q-S is answered),
+  AU30, AU31, AU36, AU35. Q-V: "Next eval slice" and K2 closed, X1 merged
+  into AU41. Q-E (a): an approval is not remembered, every push, pull
+  request, merge and tag asks. Answer: "đồng ý cả ba".
+- 2026-12-28 (user): AU28, Gate 1 of
+  `docs/plans/active/personal-profile.md`. A personal file,
+  `.tientien/profile.local.yaml`, may set the chat language, explain level,
+  context limits and the halt guard (R37); a committed file never switches
+  the guard off, and the guard runs in every folder (R26, R36). Q1 (a): D21
+  is fixed here. Answer: "duyệt plan và đồng ý với đề xuất của Q1 của bạn".

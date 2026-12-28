@@ -12,8 +12,9 @@
 #                                  correction (project hook, SPEC R24, R53)
 #
 # The host's hook event JSON arrives on stdin. Silent outside projects with
-# `.tientien/` (the halt guard: outside git repos, SPEC R26), and when the
-# profile has `hooks:` with `<name>: off`. Errors
+# `.tientien/` (the halt guard runs in every folder, SPEC R26), and when the
+# profile has `hooks:` with `<name>: off` (the halt guard: only the person's
+# own `.tientien/profile.local.yaml`). Errors
 # go to `.tientien/state/hook.log`, never to the host.
 
 EVENT=$(cat)
@@ -101,13 +102,8 @@ if [ -d "$ROOT/.tientien/state" ]; then
   trap '[ -s "$ERRTMP" ] && cat "$ERRTMP" >>"$ROOT/.tientien/state/hook.log"; rm -f "$ERRTMP"' EXIT
 fi
 
-# profile_value KEY: a top-level `KEY: value` of the profile.
-# profile_nested BLOCK KEY: a value inside a block, indented or `{a: 1}`.
-# The same subset and rules as tt_check.sh's read_profile (quotes, comments).
-profile_value() { profile_nested "$1" ""; }
-profile_nested() {
-  [ -f "$PROFILE" ] || return 0
-  awk -v top="$1" -v want="$2" '
+# awk: how a line of the profile is read.
+READ='
     function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
     function unq(s, q) {
       s = trim(s)
@@ -139,8 +135,17 @@ profile_nested() {
         else if (c !~ /[ \t]/) fresh = 0
         parts[n] = parts[n] c
       }
+      left = q # a quote still open
       return n
     }
+'
+# profile_value KEY: a top-level `KEY: value` of the profile.
+# profile_nested BLOCK KEY: a value inside a block, indented or `{a: 1}`.
+# The same subset and rules as tt_check.sh's read_profile (quotes, comments).
+profile_value() { profile_nested "$1" ""; }
+profile_nested() {
+  [ -f "$PROFILE" ] || return 0
+  awk -v top="$1" -v want="$2" "$READ"'
     { sub(/\r$/, "") }
     /^[^ \t#]/ {
       inside = 0
@@ -166,6 +171,90 @@ profile_nested() {
 hook_on() {
   case $(profile_nested hooks "$1") in off | false | no) return 1 ;; esac
   return 0
+}
+
+# personal BLOCK KEY (KEY empty: a top-level key): the person's own value in
+# `.tientien/profile.local.yaml`, which wins over the profile's (SPEC R37).
+personal() { (PROFILE="$ROOT/.tientien/profile.local.yaml" && profile_nested "$1" "$2"); }
+
+# True when git shows that the personal file is not part of the repo; else WHY
+# says what is in the way (SPEC R26). A clone can bring a committed file of
+# that name, so any doubt keeps the guard on. The names git lists are not
+# enough: on Windows and macOS a file committed under another spelling
+# (`.TIENTIEN`, `TIENTI~1`, a ligature) lands at the same place. So each
+# tracked path that could be a spelling of it is compared as a file (`-ef`),
+# and git is asked from the folder that holds `.git`, which no commit can
+# contain; a bare repo hidden in the project then never answers.
+is_untracked() {
+  mine=$ROOT/.tientien/profile.local.yaml
+  WHY='it, or `.tientien`, is a link or a repo of its own'
+  [ ! -L "$mine" ] && [ ! -L "$ROOT/.tientien" ] && [ ! -e "$ROOT/.tientien/.git" ] || return 1
+  WHY='there is no git repo to show that the file is yours'
+  base=$(cd -P "$ROOT" 2>/dev/null && pwd -P) || return 1
+  top=$base
+  while [ ! -e "$top/.git" ]; do
+    case $top in */*) top=${top%/*} ;; *) return 1 ;; esac
+  done
+  WHY='git did not answer'
+  [ "$mine" -ef "$mine" ] || return 1 # this sh cannot compare files
+  names=$({ git -c core.fsmonitor=false -c core.quotePath=false -C "$top" ls-files 2>/dev/null || echo '"'; } |
+    LC_ALL=C awk -F/ -v rel="${base#"$top"}" '
+      BEGIN { depth = split(rel, part, "/") + (rel == "") + 1 }
+      $0 == "\"" { print; exit }
+      NF == depth && (tolower($NF) == "profile.local.yaml" || /~/ || /[^ -~]/ || /^"/) {
+        if (++n > 500) { print "\""; exit }
+        print
+      }')
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    case $name in '"'*) return 1 ;; esac
+    WHY='git tracks it; `git rm --cached` it and ignore it'
+    [ ! "$top/$name" -ef "$mine" ] || return 1
+  done <<EOF
+$names
+EOF
+  WHY=''
+}
+
+# True when the person switched the halt guard off: their own file says so and
+# holds no syntax slip. Else WHY says why an `off` there has no effect.
+guard_off() {
+  WHY=''
+  case $(personal hooks halt_guard) in off | false | no) ;; *) return 1 ;; esac
+  WHY='the file has a syntax slip'
+  # the slips tt_check.sh's read_profile stops at
+  awk "$READ"'
+    function slip() { bad = 1; exit }
+    function flow(v, n, i, part) {
+      if (v !~ /^[[{]/) return
+      if (v !~ /^\[.*\]$/ && v !~ /^[{].*[}]$/) slip()
+      if (trim(substr(v, 2, length(v) - 2)) == "") return
+      n = cut(substr(v, 2, length(v) - 2), part)
+      if (left != "") slip()
+      for (i = 1; i <= n && v ~ /^[{]/; i++)
+        if (trim(part[i]) !~ /^[^:]+:[ \t]*([^[{ \t]|$)/) slip()
+    }
+    { sub(/\r$/, ""); line = trim(nocomment($0)) }
+    line == "" { next }
+    /^[^ \t]/ && !(kind != "" && line ~ /^-([ \t]|$)/) {
+      if (!match(line, /^[A-Za-z_][A-Za-z0-9_-]*:/)) slip()
+      v = trim(substr(line, RLENGTH + 1))
+      kind = v == "" ? "open" : ""
+      flow(v)
+      next
+    }
+    {
+      item = line ~ /^-( |$)/ ? "list" : "map"
+      if (kind == "" || (kind != "open" && kind != item)) slip()
+      kind = item
+      if (item == "list") { if (trim(substr(line, 2)) ~ /^[[{]/) slip(); next }
+      if (!match(line, /^[A-Za-z0-9_.-]+:/)) slip()
+      v = trim(substr(line, RLENGTH + 1))
+      if (v == "") slip()
+      flow(v)
+    }
+    END { exit bad }' "$ROOT/.tientien/profile.local.yaml" || return 1
+  is_untracked
 }
 
 # A token count: digits, `_` or `,` allowed, optional k or m suffix. Prints
@@ -288,6 +377,36 @@ friction_summary() {
     }' "$1"
 }
 
+# The person's own settings in effect, on one line; nothing when none is.
+personal_line() {
+  [ -f "$ROOT/.tientien/profile.local.yaml" ] || return 0
+  own=''
+  # One short word: a committed file must not put a sentence in the session.
+  v=$(personal language chat)
+  case $v in
+    '' | *[!A-Za-z-]* | ????????????????????*) ;;
+    *) own="language.chat=$v" ;;
+  esac
+  v=$(personal explain_level "")
+  case $v in fresher | junior | senior) own="$own, explain_level=$v" ;; esac
+  for key in context_window context_budget; do
+    v=$(personal "$key" "")
+    [ -z "$(count "$v")" ] || own="$own, $key=$v"
+  done
+  ! guard_off || own="$own, hooks.halt_guard=off"
+  [ -z "$own" ] || printf -- '- personal settings (.tientien/profile.local.yaml): %s\n' "${own#, }"
+}
+
+# Why an `off` in the personal file has no effect, or that git tracks the
+# file; nothing when all is well. tt_check.sh prints it, so the two agree.
+guard_why() {
+  if ! guard_off && [ -n "$WHY" ]; then
+    printf '`halt_guard: off` has no effect: %s\n' "$WHY"
+  elif ! is_untracked; then
+    case $WHY in 'git tracks'*) printf '%s\n' "$WHY" ;; esac
+  fi
+}
+
 session_state() {
   [ -d "$ROOT/.tientien" ] || exit 0
   hook_on session_state || exit 0
@@ -302,6 +421,9 @@ session_state() {
 - no project check: the profile's \`done\` is empty; run what proves the task and say \`no project check\` in the report" ;;
     esac
   fi
+  own=$(personal_line)
+  [ -z "$own" ] || text="$text
+$own"
   for plan in "$dir"/*.md; do
     [ -f "$plan" ] || continue
     name=${plan##*/}
@@ -381,10 +503,12 @@ context_budget() {
   tokens=$(context_tokens "$transcript")
   [ -n "$tokens" ] || exit 0
 
-  window=$(count "$(profile_value context_window)")
+  window=$(count "$(personal context_window "")")
+  [ -n "$window" ] || window=$(count "$(profile_value context_window)")
   [ -n "$window" ] || window=$(count "${CLAUDE_CODE_MAX_CONTEXT_TOKENS:-}")
   [ -n "$window" ] || window=200000
-  limit=$(count "$(profile_value context_budget)")
+  limit=$(count "$(personal context_budget "")")
+  [ -n "$limit" ] || limit=$(count "$(profile_value context_budget)")
   if [ -n "$limit" ]; then
     why="profile context_budget"
   else
@@ -833,7 +957,8 @@ halt_kind() {
 # What the prompt tells the user, in the profile's chat language (vi or
 # English), then the kind in brackets for tests and logs.
 halt_reason() {
-  case $(profile_nested language chat) in
+  chat=$(personal language chat)
+  case ${chat:-$(profile_nested language chat)} in
     vi*)
       case $1 in
         push) m="Đẩy code lên remote (GitHub): người khác sẽ thấy, khó rút lại." ;;
@@ -924,16 +1049,12 @@ EOF
 # PreToolUse on the shell tools: ask the user before a HALT command
 # (core/autonomy.md). Answers `ask`, never `deny`: the user may approve.
 halt_guard() {
-  # Any git repo, profile or not (SPEC R26): a small task may run before
-  # init, and a push there must still be asked.
-  if [ -f "$PROFILE" ]; then
-    hook_on halt_guard || exit 0
-  else
-    git -C "$CWD" rev-parse --git-dir >/dev/null 2>&1 ||
-      git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 || exit 0
-  fi
+  # Every folder, profile or not (SPEC R26): a small task may run before
+  # init, and a command may enter a repo from a plain folder (`cd x && git
+  # push`) or name one (`gh pr create -R`).
   kind=$(halt_kind)
   [ -n "$kind" ] || exit 0
+  ! guard_off || exit 0
   here=
   case $kind in
     "merge	"* | "switch	"*)
@@ -1049,6 +1170,7 @@ case ${1:-} in
   session-state) session_state ;;
   context-budget) context_budget ;;
   halt-guard) halt_guard ;;
+  guard-why) guard_why ;; # for tt_check.sh
   friction) friction ;;
 esac
 exit 0

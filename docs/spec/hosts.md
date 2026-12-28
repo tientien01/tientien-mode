@@ -22,7 +22,10 @@ they were before the split (R51 step 4).
 - R37. **Profile, uninstall and upgrade**: only `done` and `authority` are
   required, and `done` may be empty; every other key has a documented
   default. An unknown key or value is a warning with the closest known
-  word, never applied. The profile may carry a schema version (none means
+  word, never applied. A personal file, `.tientien/profile.local.yaml`,
+  never committed, may set the chat language, explain level, context limits
+  and the halt guard; it wins over the profile for these and for nothing
+  else. The profile may carry a schema version (none means
   1); `tt_check.sh` reports an old schema and proposes the migration; an
   uninstall path removes the marker blocks and `.tientien/` after a dry
   run and the user's yes.
