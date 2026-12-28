@@ -24,7 +24,9 @@ they were before the split (R51 step 4).
   logical step per commit. Never on the repository's default branch, read
   from git (`origin/HEAD`, else the current branch at init), never assumed
   to be `main`. Every playbook and fallback follows this rule; none commits
-  on its own terms.
+  on its own terms. A project whose `done` is empty has no project check:
+  run what proves the task, commit, and say `no project check` in the
+  report.
 
 ## 6.6 Modes and roles
 

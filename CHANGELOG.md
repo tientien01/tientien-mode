@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Profile (AU25): only `done` and `authority` are required, and the template
+  is six lines. Every other key and its default is in
+  `references/profile.md`. `tt_check.sh` and `tt_resolve.sh` warn about a key
+  or value nothing reads and name the likely word; before, `data_consnt` or
+  `mode: tema` passed as `ok`. An empty `done` is legal and reported as `no
+  project check`; the agent may then commit on a feature branch after running
+  what proves the task. Old profiles stay valid. Update the plugin on every
+  machine of a team before shortening a shared profile: 0.7.0 still asks for
+  `plans`, `language`, `bricks` and `schema`.
+- `tt_scaffold.sh --apply` adds the `done` line when the profile has none
+  (D24).
+
 ## 0.7.0 — 2026-12-28
 
 - Push guard, after an independent review: PowerShell commands are read by

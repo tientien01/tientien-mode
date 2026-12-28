@@ -15,17 +15,17 @@ are for intent, not setup.
      `PRD.md`), `AGENTS.md`, `CLAUDE.md`; no `.git` at all: step 2's
      setup line offers `git init` (run on the yes; gates and hooks need
      git);
-   - stack, written to the profile's `stack` (the catalog's `when` reads
-     it): `pyproject.toml` or `requirements.txt` → `python` (with
+   - stack, for the profile's `stack` (the catalog's `when` reads it): `pyproject.toml` or `requirements.txt` → `python` (with
      `uv.lock`: the python-uv scaffold); `package.json` → `typescript` with
      a `tsconfig.json`, else `javascript`; `go.mod` → `go`; `Cargo.toml` →
      `rust`; `pom.xml` or `build.gradle*` → `java`;
    - done command, best first: `./scripts/check.sh` → `bash
      scripts/check.sh`; a Makefile `check:` target → `make check`; then
      `uv run pytest`, `python -m pytest`, `npm test` (only with a `test`
-     script), `cargo test`, `go test ./...` per stack. An empty repo has
-     none yet: it is set when the project is scaffolded;
-   - `tests`: `["tests/*"]` when a `tests/` folder exists;
+     script), `cargo test`, `go test ./...` per stack. None found: `done`
+     stays empty and the setup line says `no project check`; the scaffold
+     sets it in an empty repo. Never invent one;
+   - `tests`: only when tests live outside `tests/`;
    - authority: the spec found plus `AGENTS.md`;
    - languages: chat in the language the user writes in, files in English;
    - bricks: installed plugins, listed and mapped per
@@ -53,8 +53,10 @@ are for intent, not setup.
    - no `sh`: one line that the hooks will not run and how to get it (Git
      for Windows, https://git-scm.com/downloads/win); nothing else depends
      on it.
-3. After the yes, write: the profile from `templates/profile.yaml` (with
-   `default_branch` only when git has no `origin/HEAD` yet), the folders,
+3. After the yes, write: the profile from `templates/profile.yaml`, plus a
+   key from `references/profile.md` only where the detected value differs
+   from its default (`bricks` and `stack` when found, `language`,
+   `default_branch` when git has no `origin/HEAD` yet), the folders,
    `templates/friction.md` as `.tientien/state/friction.md`, the chosen
    mode (`solo` or `team`) as the one word in the `mode` file in
    `.tientien/state/` (without it this person is greeted as a new teammate
@@ -66,7 +68,9 @@ are for intent, not setup.
 4. Run `sh <skill folder>/scripts/tt_check.sh --root .`; fix every problem
    it reports. With `team` roles, run `sh <skill folder>/scripts/gen_roles.sh
    --root .` too. No `sh`: do the checks by reading the profile, and say so.
-   A done command that does not pass yet: say so; the task's route decides
+   Fix a `warning:` too: it is a misspelt key or value. With an empty
+   `done` the `AGENTS.md` block says `Done command: none yet; say "no
+   project check" in reports`. A done command that does not pass yet: say so; the task's route decides
    whether to add the smallest smoke test.
 5. Report in two lines what was created, then continue with the user's
    task on its route (or, when the task ran first, commit it now). Commit per Gate 2 (`core/autonomy.md`): on the

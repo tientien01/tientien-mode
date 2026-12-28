@@ -4,7 +4,10 @@ Date: 2026-12-18
 
 ## Status
 
-Backlog — PV1, PV5 and PV7 done 2026-12-22 in
+Backlog, mostly settled 2026-12-28 by
+[`profile-minimal.md`](../active/profile-minimal.md) (Q2, user): PV3, PV4 and
+PV6 are dropped, `schema` is optional; only PV2 is left, as AU28 in the
+roadmap. Before that: PV1, PV5 and PV7 done 2026-12-22 in
 `docs/plans/completed/wave4-subtraction.md` (commits 1092e6f, a82317e);
 PV2–PV4 and PV6 wait for the evals; the user starts them. Touches
 `templates/profile.yaml`, `scripts/tt_check.sh`, `hooks/scripts/tt_hook.sh`

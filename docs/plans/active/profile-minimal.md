@@ -4,7 +4,8 @@ Date: 2026-12-28
 
 ## Status
 
-Active — waiting for Gate 1 (it changes `SPEC.md`). Nothing is built.
+Active — Gate 1 passed 2026-12-28; built on `feat/profile-minimal`, all
+tasks done. Open: push, CI, PR (HALT).
 Size: large (10 or more files). Risk: medium (new logic in a check that
 other scripts call; no guard or consent rule gets weaker).
 
@@ -90,8 +91,8 @@ the personal file (AU28), friction off by default (AU29), D23.
   runtimes are read from the catalog, not written in the check. P14 kept.
   R37 and R8 change, so Gate 1.
 - `scripts/tt_check.sh`: the required list drops to two; one key table; a
-  `suggest` function (edit distance at most 2, at most 1 for words under
-  four letters); a `warnings` subcommand that prints only the warnings.
+  `closest` function (edit distance at most 2, at most 1 for words up to
+  five letters and for `stack`); a `warnings` subcommand that prints only the warnings.
   The `profile` subcommand's output does not change: five scripts parse it.
 - `scripts/tt_resolve.sh`: prints the `warnings` output as `#` lines on
   stdout. Not stderr: D20 showed the agent misses it there.
@@ -119,23 +120,23 @@ the personal file (AU28), friction off by default (AU29), D23.
 
 Each task: a failing test, then the change, then one commit.
 
-- [ ] T001 After Gate 1: branch `feat/profile-minimal`; baseline
+- [x] T001 After Gate 1: branch `feat/profile-minimal`; baseline
   `bash scripts/check.sh`; `SPEC.md` text and a decision log entry.
-- [ ] T002 PM1: `tt_check.sh`; a test that runs every profile reader on the
+- [x] T002 PM1: `tt_check.sh`; a test that runs every profile reader on the
   two-line profile. `tests/test_tt_check.py`,
   `tests/test_profile_readers.py`.
-- [ ] T003 PM2, PM4, PM5: key table, suggestions, `references/profile.md`,
+- [x] T003 PM2, PM4, PM5: key table, suggestions, `references/profile.md`,
   the test that compares them (after T002). A false-suggestion test:
   unrelated words get none.
-- [ ] T004 PM6: `tt_resolve.sh`, `tests/test_tt_resolve.py` (after T003).
-- [ ] T005 PM7, PM8, PM9: check, hook, scaffold and the commit rule's text;
+- [x] T004 PM6: `tt_resolve.sh`, `tests/test_tt_resolve.py` (after T003).
+- [x] T005 PM7, PM8, PM9: check, hook, scaffold and the commit rule's text;
   their tests (after T002).
-- [ ] T006 PM3: template and `playbooks/init.md` (after T003, T005). The
+- [x] T006 PM3: template and `playbooks/init.md` (after T003, T005). The
   test that keeps this repo's profile in step with the template moves to
   the key table.
-- [ ] T007 README, glossary, CHANGELOG; close D24; note PV3, PV4, PV6 and
+- [x] T007 README, glossary, CHANGELOG; close D24; note PV3, PV4, PV6 and
   the DS4 keys as Q2 decides; `bash scripts/check.sh`.
-- [ ] T008 Verify acceptance 1–5 by hand in scratch projects; review.
+- [x] T008 Verify acceptance 1–5 by hand in scratch projects; review.
 
 ## Risks And Recovery
 
@@ -162,23 +163,34 @@ Each task: a failing test, then the change, then one commit.
 - 2026-12-28 (auto): `project_terms` counts as known in the check — only
   this repo uses it (PV1), and a warning on each run would be noise.
 
+- 2026-12-28 (auto): one commit for the feature instead of one per task —
+  check, table, template and rule text are held together by the same tests.
+- 2026-12-28 (auto): the limit is one edit up to five letters — with two,
+  `note` was close to `mode` and `ruby` to `rust`.
+
 ## Needs your input
 
-- [ ] 2026-12-28 — Q1: `done` is empty; may the agent commit? Options: (a)
+- [x] 2026-12-28 — Q1: `done` is empty; may the agent commit? Options: (a)
   yes, on a feature branch, after running what proves the task, and the
   report says `no project check`; (b) ask before each commit; (c) no commit
   until there is a command. Recommend (a): a docs or notebook repo may never
   have a command, and a commit on a branch can be undone. Against: a weaker
   gate than today's text. Blocks: T001, T005.
-- [ ] 2026-12-28 — Q2: drop the planned keys `quick` (PV3), `private`
+  Answered 2026-12-28 (user): (a).
+- [x] 2026-12-28 — Q2: drop the planned keys `quick` (PV3), `private`
   (PV4), the rename of `tests` (PV6) and `runbooks`, `architecture`, `debt`
   (DS4)? Recommend yes: none is built, and each adds a line to learn. The
   DS4 paths stay as fixed defaults. Against: `private` was to name files the
   agent never reads; without it that rule is a sentence in `AGENTS.md`.
   Blocks: T007.
+  Answered 2026-12-28 (user): yes, drop them.
 
 ## Progress
 
 - [x] Current behavior measured and the plan written, 2026-12-28 (plan
   served by `ecc:plan`).
-- [ ] Gate 1: the plan, the `SPEC.md` wording, Q1 and Q2.
+- [x] Gate 1, 2026-12-28 (user): plan, `SPEC.md` wording, Q1 (a), Q2 yes.
+- [x] T001–T008, 2026-12-28 (implement served by `ecc:tdd-workflow`). Red:
+  35 of 43 new tests failed before the change. Green: 781 passed, doctor and
+  profile check ok. Acceptance 1–5 rerun on the scratch profiles of Context.
+- [ ] CI on macOS and Linux (needs a push).

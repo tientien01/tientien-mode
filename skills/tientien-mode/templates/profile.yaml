@@ -1,38 +1,5 @@
-# tientien-mode project profile: everything project-specific the portable
-# core needs. Written by playbooks/init.md; edit freely.
-schema: 1 # profile format version; tt_check.sh names the upgrade when it changes
-project: <name>
-language:
-  chat: en # replies to the user
-  files: en # code, docs, commit messages
-explain_level: junior # fresher | junior | senior
-authority: # win over tientien-mode; a conflict is reported, never resolved
+# tientien-mode settings for this project. Only these two keys are required;
+# every other key and its default: references/profile.md in the skill folder.
+done: # the one command that formats, lints and tests, e.g. make check
+authority: # files that win over tientien-mode; a conflict is reported
   - AGENTS.md
-done: <one command that formats, lints, tests> # e.g. make check
-plans: docs/plans/active
-decisions: docs/decisions
-specs: docs/specs # large features: one folder each (SPEC R41)
-# templates: {plan: docs/templates/plan.md, decision: docs/templates/decision.md}
-#   optional; default: the skill's templates/
-# workflow: docs/WORKFLOW.md # optional; default: AGENTS.md
-tooling: [] # project tool rules, e.g. "Use uv; never pip install"
-bricks: [] # installed engines the router may use (catalog/bricks.yaml)
-stack: [] # detected by init, matched by catalog `when: {stack: ...}`, e.g. [python]
-# overrides: {review: <skill or agent>} # optional: capability -> what serves it here
-mode: solo # default; /tientien-mode team|solo writes .tientien/state/mode
-# default_branch: <name> # only when git has no origin/HEAD; read from git otherwise
-data_consent: [] # providers allowed to receive diffs (a second model), e.g. [openai]
-tests: ["tests/*"] # files a tests-only role may change
-# who plays each role in team mode (references/agents.md); entry syntax:
-# claude | claude-<model> | codex | codex:<model>, optional @<effort>;
-# a role left out runs as lead
-roles:
-  lead: claude
-  # reviewer: claude-opus@high # only roles that differ from lead
-routes: [] # project-only router rows: {task, route}
-# size_tiers: {small: 3, large: 10} # optional: file counts for the size tier
-context_window: 200000 # tokens in your model's window, e.g. 1000000 for a 1M model
-# context_budget: 400000 # optional: warn at this many tokens, not 40 % of the window
-hooks: # on | off for each tientien-mode hook (needs sh: Git Bash on Windows)
-  session_state: on # session start: mode, active plans, friction count
-  context_budget: on # warns when the context grows past the budget

@@ -10,7 +10,9 @@ resume case is `evals/ev6`, 2 of 2 wrote the Spec and no code,
 2026-12-22); D20 on `feat/au24-host-brick` (`tt_resolve.sh` run from
 the skill folder found no profile and printed only to stderr, so the
 agent saw no candidate; `--root` is required now,
-`tests/test_tt_resolve.py::test_root_is_required`, 2026-12-23).
+`tests/test_tt_resolve.py::test_root_is_required`, 2026-12-23); D24 on
+`feat/profile-minimal` (the scaffold adds a missing `done` line,
+`tests/test_profile_minimal.py`, 2026-12-28).
 
 | ID | Defect | Fixed by |
 |---|---|---|
@@ -18,5 +20,4 @@ agent saw no candidate; `--root` is required now,
 | D21 | The push guard is silent when the session's folder is no git repo and has no profile, and the command enters one (`cd <repo> && git push`, `git -C <repo> push`). Measured 2026-12-28 | Open: `docs/spec/harness.md` R26 keeps it silent outside git repos and does not say which folder counts; the user decides |
 | D22 | `tt_uninstall.sh` on a profile with a syntax slip assumes the default folders without saying so, so custom plans and decisions folders are missing from its "keep" lines. Nothing in them is deleted. Measured 2026-12-28 | Open |
 | D23 | `tt_check.sh` prints `ok`, exit 0, for a missing authority file when `TMPDIR` names a folder that does not exist. Measured 2026-12-28 | Open |
-| D24 | `tt_scaffold.sh --apply` prints `set profile done:` for a profile with no `done` key and changes nothing. Measured 2026-12-28 | Open |
 | D25 | `overrides` for a catalog helper (`branch-review`) passes `tt_check.sh`, but `tt_resolve.sh` never prints it. Measured 2026-12-28 | Open |
