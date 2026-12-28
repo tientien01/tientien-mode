@@ -5,14 +5,17 @@
 #   sh tt_scaffold.sh [--root DIR] [--skill DIR] [--stack NAME] [--apply]
 #
 # Without --apply it is a dry run: it prints what it would do and writes
-# nothing. Entries come from scaffold/manifest.txt and
-# scaffold/stacks/<stack>/manifest.txt (stack default `sh`):
+# nothing. Entries come from scaffold/manifest.txt; with --stack, for a new
+# project, also from scaffold/new-project.txt and
+# scaffold/stacks/<stack>/manifest.txt:
 #   create  write the file only when it is missing; an existing file is kept
 #   block   keep one TIENTIEN:BEGIN/END block; text outside it is the user's
 #           (a CLAUDE.md that is a link to AGENTS.md or already imports it
 #           is left alone: a block there would replace or repeat the rules)
+#   import  as block, but only in a file that exists
 #   line    append each line the file lacks
 #   done    the stack's done command; written to the profile when it is empty
+#           (no stack: `done` stays as it is, and the block says so)
 # Values ({{project}}, {{done}}, {{authority}}, ...) come from the profile.
 # Every target is checked before anything is written: a broken marker pair
 # stops the run with one line (exit 2) and changes nothing. Running --apply
@@ -27,7 +30,7 @@ die() {
 here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
 ROOT=.
 SKILL="$here/.."
-STACK=sh
+STACK=""
 APPLY=""
 while [ $# -gt 0 ]; do
   case $1 in
@@ -44,14 +47,15 @@ SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
 BASE="$SKILL/scaffold"
 STACK_DIR="$BASE/stacks/$STACK"
 [ -f "$BASE/manifest.txt" ] || die "no scaffold manifest in $BASE"
-[ -f "$STACK_DIR/manifest.txt" ] || die "unknown stack \`$STACK\` (known: $(ls "$BASE/stacks" | tr '\n' ' '))"
+[ -z "$STACK" ] || [ -f "$STACK_DIR/manifest.txt" ] || die "unknown stack \`$STACK\` (known: $(ls "$BASE/stacks" | tr '\n' ' '))"
 [ -f "$ROOT/.tientien/profile.yaml" ] || die "no .tientien/profile.yaml in $ROOT (run init first)"
 
 P=$(sh "$here/tt_check.sh" profile --root "$ROOT") || exit 2
 get() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }'; }
 items() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "[]=") == 1 { print substr($0, length(k) + 4) }'; }
 
-stack_done=$(awk '$1 == "done" { sub(/^done[ \t]+/, ""); print; exit }' "$STACK_DIR/manifest.txt")
+stack_done=""
+[ -z "$STACK" ] || stack_done=$(awk '$1 == "done" { sub(/^done[ \t]+/, ""); print; exit }' "$STACK_DIR/manifest.txt")
 profile_done=$(get done)
 case $profile_done in '<'*) profile_done="" ;; esac # the template's placeholder
 project=$(get project)
@@ -63,18 +67,21 @@ default_authority='`AGENTS.md`'
 TT_PROJECT=$project
 TT_SLUG=$(printf '%s' "$project" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')
 TT_DONE=${profile_done:-$stack_done}
+if [ -n "$TT_DONE" ]; then
+  TT_DONE_RULE="\`$TT_DONE\`. It passes before every commit."
+else
+  TT_DONE_RULE='none yet; say `no project check` in reports.'
+fi
 TT_PLANS=${plans:-docs/plans/active}
-TT_PLANS_PARENT=$(dirname "$TT_PLANS")
 TT_DECISIONS=${decisions:-docs/decisions}
 TT_AUTHORITY=${authority:-$default_authority}
-TT_AUTHORITY_LIST=$(items authority | awk '{ print "- `" $0 "`: authority; it wins over code and other docs." }')
-export TT_PROJECT TT_SLUG TT_DONE TT_PLANS TT_PLANS_PARENT TT_DECISIONS TT_AUTHORITY TT_AUTHORITY_LIST
+export TT_PROJECT TT_SLUG TT_DONE TT_DONE_RULE TT_PLANS TT_DECISIONS TT_AUTHORITY
 
 # stdin with every {{name}} replaced by ENVIRON["TT_NAME"].
 render() {
   awk '
     BEGIN {
-      n = split("project slug done plans plans_parent decisions authority authority_list", names, " ")
+      n = split("project slug done done_rule plans decisions authority", names, " ")
       for (i = 1; i <= n; i++) { k = toupper("TT_" names[i]); vals[names[i]] = ENVIRON[k] }
     }
     { sub(/\r$/, "") }
@@ -100,12 +107,14 @@ markers() {
 }
 
 # True when the file imports AGENTS.md (`@AGENTS.md` as a word, outside code
-# and outside the TIENTIEN markers).
+# and outside the TIENTIEN markers). $2: the path from the file's folder to
+# the root, as a pattern (an import resolves from the file that holds it).
 imports_agents() {
-  awk '{ sub(/\r$/, "") }
+  awk -v up="${2:-([.]/)?}" 'BEGIN { want = "(^|[ \t])@" up "AGENTS[.]md([^A-Za-z0-9_/-]|$)" }
+    { sub(/\r$/, "") }
     /^[ \t]*```/ { code = !code; next }
     /<!-- TIENTIEN:BEGIN -->/ { ours = 1 }
-    !code && !ours && /(^|[ \t])@(\.\/)?AGENTS\.md([^A-Za-z0-9_\/-]|$)/ { found = 1 }
+    !code && !ours && $0 ~ want { found = 1 }
     /<!-- TIENTIEN:END -->/ { ours = 0 }
     END { exit found ? 0 : 1 }' "$1"
 }
@@ -129,7 +138,9 @@ PLAN="$TMP/plan"
 n=0
 
 # Pass 1: render every entry and decide its action; write nothing.
-for manifest in "$BASE/manifest.txt" "$STACK_DIR/manifest.txt"; do
+set -- "$BASE/manifest.txt"
+[ -z "$STACK" ] || set -- "$@" "$BASE/new-project.txt" "$STACK_DIR/manifest.txt"
+for manifest in "$@"; do
   dir=$(dirname "$manifest")
   while read -r kind src dst; do
     case $kind in '' | '#'* | done) continue ;; esac
@@ -140,13 +151,14 @@ for manifest in "$BASE/manifest.txt" "$STACK_DIR/manifest.txt"; do
     target="$ROOT/$dst"
     case $kind in
       create)
-        if [ -e "$target" ]; then action=keep; else action=create; fi
+        if [ -e "$target" ] || [ -L "$target" ]; then action=keep; else action=create; fi
         ;;
-      block)
+      block | import)
         leave_alone "$dst" >"$TMP/$n.why"
         if [ -s "$TMP/$n.why" ]; then
           action=leave
         elif [ ! -e "$target" ]; then
+          [ "$kind" = block ] || continue
           action=create
         else
           case $(markers "$target") in
@@ -225,6 +237,51 @@ if [ -n "$set_done" ]; then
       END { if (!seen) print "done: " d }' \
       "$ROOT/.tientien/profile.yaml" >"$TMP/profile" && cp "$TMP/profile" "$ROOT/.tientien/profile.yaml"
   fi
+fi
+
+note() { printf '%s: note: %s\n' "$ME" "$1"; }
+
+# With no CLAUDE.md the host reads AGENTS.md itself, but not beside one of
+# these files, here or in a folder above, unless it is imported. They may be
+# personal or another project's: say it, edit nothing.
+hidden_rules() {
+  if [ -f "$ROOT/.claude/CLAUDE.md" ]; then # the team's: a personal import does not cover it
+    imports_agents "$ROOT/.claude/CLAUDE.md" '[.][.]/' ||
+      note ".claude/CLAUDE.md is read instead of AGENTS.md; add the line \`@../AGENTS.md\` to it"
+    return
+  fi
+  if [ -f "$ROOT/CLAUDE.local.md" ]; then
+    imports_agents "$ROOT/CLAUDE.local.md" ||
+      note "CLAUDE.local.md is read instead of AGENTS.md; add the line \`@AGENTS.md\` to it"
+    return
+  fi
+  up=$(cd "$ROOT" && pwd -P)
+  while up=${up%/*} && [ -n "$up" ]; do # not the filesystem root: the host skips it
+    for f in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do
+      [ -f "$up/$f" ] || continue
+      # the user's own file: read beside AGENTS.md
+      [ "$f" = .claude/CLAUDE.md ] && [ "$up/.claude" -ef "${HOME:-/}/.claude" ] && continue
+      note "$up/$f is read instead of AGENTS.md; a CLAUDE.md here with the line \`@AGENTS.md\` fixes it"
+      return
+    done
+  done
+}
+[ -e "$ROOT/CLAUDE.md" ] || [ -L "$ROOT/CLAUDE.md" ] || hidden_rules
+
+# True when git, asked in a repo, says no rule ignores the path.
+not_ignored() {
+  git -C "$ROOT" check-ignore -q --no-index "$1" 2>/dev/null
+  [ $? -eq 1 ]
+}
+# A repo that has files keeps its ignore rules (SPEC R15): report only.
+if git -C "$ROOT" ls-files --error-unmatch .env >/dev/null 2>&1; then
+  note ".env is committed to git; an ignore rule does not take it out"
+elif [ -z "$STACK" ] && not_ignored .env; then
+  note "git does not ignore .env"
+fi
+# A file we wrote covers this; one that was there before may not.
+if [ -e "$ROOT/.tientien/.gitignore" ] && not_ignored .tientien/state/mode; then
+  note "git does not ignore .tientien/state/ (personal files); add \`/state/*\` and \`!/state/friction.md\` to .tientien/.gitignore"
 fi
 
 if [ "$changed" = 0 ]; then

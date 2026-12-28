@@ -4,7 +4,8 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28; being built on `feat/setup-three-files`.
+Active — Gate 1 passed 2026-12-28; built on `feat/setup-three-files`, all
+tasks done. Open: push, CI, PR (HALT).
 Size: large (10 or more files). Risk: high (`SPEC.md` changes; a script that
 removes files from a user's repo), raised from medium on 2026-12-28: tests
 come from a separate Test-author, then an independent review.
@@ -61,10 +62,10 @@ Prior art, read 2026-12-28:
 | ID | Behavior |
 |---|---|
 | SF1 | Without `--stack`, `tt_scaffold.sh` writes only the `AGENTS.md` block and `.tientien/.gitignore`, and SF2's import when it applies. It never touches the root `.gitignore` or `.gitattributes`, `README.md` or `docs/` |
-| SF2 | No Claude memory file: no `CLAUDE.md` is created (Q1). A `CLAUDE.md` that does not import `AGENTS.md` gets the `@AGENTS.md` block, as today. Only `.claude/CLAUDE.md` or `CLAUDE.local.md` exists: not edited; a note says to add the import, else `AGENTS.md` is not read |
+| SF2 | No Claude memory file: no `CLAUDE.md` is created (Q1). A `CLAUDE.md` that does not import `AGENTS.md` gets the `@AGENTS.md` block, as today. Only `.claude/CLAUDE.md` or `CLAUDE.local.md` exists: not edited; a note says to add the import, else `AGENTS.md` is not read; a personal import does not cover the team's file. The same note for such a file in a folder above (review) |
 | SF3 | The `sh` stack is removed. No `--stack` means no check script, no test, and `done` left as it is |
 | SF4 | With `done` empty, the block says `Done command: none yet; say "no project check" in reports` |
-| SF5 | In a git repo where `.env` is not ignored, one line: `note: git does not ignore .env`. Nothing is changed |
+| SF5 | In a git repo where `.env` is not ignored, one line: `note: git does not ignore .env`; when `.env` is committed the note says that instead (review). Nothing is changed. A `.tientien/.gitignore` that was there before is kept, with a note when it leaves the state folder exposed (review) |
 | SF6 | `--stack node` and `--stack python-uv` (a new project) still write a working project: `README.md`, `.env` rules, `.gitattributes`, package file, check script, a passing test |
 | SF7 | Init uses folders the project already has: a decisions folder found (`docs/adr`, `doc/adr`, `docs/decisions`, `adr`) goes in the profile's `decisions` when it is not the default. Whoever writes the first plan, decision or friction line creates its folder or file |
 | SF8 | Uninstall knows both layouts: everything it removes or lists today for a 0.7.0 project stays the same |
@@ -93,8 +94,8 @@ layout (their files work and stay).
 - `scaffold/new-project.txt`: rows for a new project (`README.md`, `.env`
   rules, `.gitattributes`), read only with `--stack`, so the two stacks do
   not each carry a copy.
-- `scaffold/legacy.txt`: the rows 0.7.0 wrote. Only uninstall reads it,
-  together with the live manifests.
+- `scaffold/uninstall.txt`: every row any version wrote. Only uninstall
+  reads it.
 - `scripts/tt_scaffold.sh`: SF1–SF6. `scripts/tt_uninstall.sh`: SF8.
 - Deleted: `scaffold/stacks/sh/`, the `docs/README.md` block, the three
   folder READMEs. The naming rule in the decisions README moves to
@@ -125,16 +126,16 @@ Each task: a failing test first, then the change.
 
 - [x] T001 After Gate 1: baseline `bash scripts/check.sh`; `SPEC.md` text and
   a decision log entry; `profile-minimal.md` to `completed/` with its Result.
-- [ ] T002 SF8 first, before any row goes: `legacy.txt`, `tt_uninstall.sh`,
+- [x] T002 SF8 first, before any row goes: `uninstall.txt`, `tt_uninstall.sh`,
   a test on a fixture tree as 0.7.0 wrote it. `tests/test_tt_uninstall.py`.
-- [ ] T003 SF1, SF3, SF6: manifests, `tt_scaffold.sh`, removal of `sh`
+- [x] T003 SF1, SF3, SF6: manifests, `tt_scaffold.sh`, removal of `sh`
   (after T002). `tests/test_tt_scaffold.py`; the manifest-and-files test
   covers the two new lists.
-- [ ] T004 SF2, SF4, SF5 (after T003). Same test file.
-- [ ] T005 SF7 and the texts under Plan (after T003).
-- [ ] T006 README, glossary, CHANGELOG; roadmap AU26 and
+- [x] T004 SF2, SF4, SF5 (after T003). Same test file.
+- [x] T005 SF7 and the texts under Plan (after T003).
+- [x] T006 README, glossary, CHANGELOG; roadmap AU26 and
   `backlog/docs-scaffold-v2.md` DS3 marked replaced; `bash scripts/check.sh`.
-- [ ] T007 Acceptance 1–5 by hand in scratch projects; review of the diff.
+- [x] T007 Acceptance 1–5 by hand in scratch projects; review of the diff.
 
 ## Risks And Recovery
 
@@ -163,6 +164,18 @@ Each task: a failing test first, then the change.
   ignored by git, so it is not one of the three.
 - 2026-12-28 (auto): a new project keeps its `.env` rules — Q-N speaks of
   repos that have files.
+- 2026-12-28 (auto): the old rows live in `scaffold/uninstall.txt`, not
+  `legacy.txt`: every row any version wrote, one list for uninstall instead
+  of two to merge. A test compares it with the live manifests.
+- 2026-12-28 (auto): init runs `tt_scaffold.sh --apply` instead of writing the
+  block by hand, so the notes of SF2 and SF5 reach the user.
+- 2026-12-28 (auto): from the review, four agents, same model, fresh
+  context: the notes marked (review) in SF2 and SF5, the block refreshed after
+  a profile change, a link at `.tientien/.gitignore` never written through.
+  Not taken: a note for `.env.local` (Q-N names `.env`). Older defects: D26,
+  D27.
+- 2026-12-28 (auto): the code was written while the Test-author wrote the
+  tests in another worktree; neither read the other's work.
 
 ## Needs your input
 
@@ -178,6 +191,11 @@ Each task: a failing test first, then the change.
 - [x] Current behavior measured and the plan written, 2026-12-28 (plan
   served by `ecc:plan`).
 - [x] Gate 1, 2026-12-28 (user): the plan, the `SPEC.md` wording, Q1 (a).
+- [x] T002–T007, 2026-12-28 (implement served by `ecc:tdd-workflow`, team
+  mode). Red: 14 of 39 tests of the Test-author failed on the old code, then
+  17 of 43 after the review. Green: all pass. Acceptance 1–5 rerun by hand;
+  both stacks' real check command passes.
+- [ ] Push, CI on macOS and Linux, PR (HALT).
 
 ## Validation
 

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Setup (AU26): a repo that has files gets three, `.tientien/profile.yaml`,
+  `.tientien/.gitignore` and the `AGENTS.md` block; it was 12. No folder
+  READMEs, no edit of the root `.gitignore`; a line says when git does not
+  ignore `.env`. The `sh` stack is gone: its check only looked for
+  `README.md` and passed on broken code. With no check command the block
+  says so. No `CLAUDE.md` is created (Claude Code reads `AGENTS.md` itself
+  from 2.1.277); an existing one that lacks the import still gets it, and a
+  note names a `.claude/CLAUDE.md`, a `CLAUDE.local.md` or a file in a folder
+  above that hides `AGENTS.md`. `--stack node` and `--stack python-uv` still write a working
+  new project. Projects set up earlier keep working and uninstall as before.
 - Profile (AU25): only `done` and `authority` are required, and the template
   is six lines. Every other key and its default is in
   `references/profile.md`. `tt_check.sh` and `tt_resolve.sh` warn about a key

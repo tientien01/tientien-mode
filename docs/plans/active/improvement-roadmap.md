@@ -255,7 +255,7 @@ Wave 6 — simplify:
   empty `done` legal and reported as `no project check`. Would replace
   PV3, PV4, PV6 and the keys of DS4. Plan:
   [`profile-minimal.md`](../completed/profile-minimal.md).
-- [ ] AU26 Setup writes three files: the profile, `.tientien/.gitignore`,
+- [x] AU26 (built 2026-12-28 on `feat/setup-three-files`, not merged) Setup writes three files: the profile, `.tientien/.gitignore`,
   the `AGENTS.md` block. Plans, decisions and logs appear on first use, in
   the project's own folders. `stacks/sh` goes: its check only looks for
   `README.md`, so it is always green. Reopens DS3 (Q-N). Plan:

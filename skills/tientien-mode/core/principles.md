@@ -37,6 +37,7 @@ Rules that hold for every task, whatever the route. "Profile" means
   never read as one of them.
 - Work that spans sessions gets one file in the profile's `plans` folder from
   plan template (`SKILL.md`, Start). A lasting decision goes in the `decisions` folder.
+  Setup makes neither folder: whoever writes the first file creates it.
 - Never read `.env*` or credentials. Follow the profile's `tooling` rules.
 - Attack the premise: after two failed fixes that share one assumption, write
   the assumption down and test it directly before a third fix.
@@ -46,9 +47,10 @@ Rules that hold for every task, whatever the route. "Profile" means
   Send independent edits and reads in one turn; never re-read a range already
   in context. When the context-budget hook warns, finish the step, update the
   plan, and suggest `/clear` or a new session at that milestone.
-- Friction: when a signal listed in `.tientien/state/friction.md` happens
-  (user correction, overridden decision, failed gate, ...), append one line
-  there; in read-only work, report it in the reply instead. Never act on it
+- Friction: when a signal listed in `templates/friction.md` happens (user
+  correction, overridden decision, failed gate, ...), append one line to
+  `.tientien/state/friction.md` (first time: copy that template there);
+  in read-only work, report it in the reply instead. Never act on it
   mid-task; it feeds `playbooks/harness-improvement.md`.
 - Grow as you go: at the end of a reply that did work, suggest what a
   fired trigger calls for, at most 3, never one the user declined

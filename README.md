@@ -54,8 +54,9 @@ In a project without `.tientien/profile.yaml`, the skill runs
 2. shows the detected setup and a dry run in one "ok?" line, and asks only
    for a value it could not detect, one question at a time with a
    recommended answer;
-3. writes `.tientien/profile.yaml` (`done`, `authority`, and only what
-   differs from a default) and runs `scripts/tt_check.sh`, which names a
+3. writes three files, `.tientien/profile.yaml` (`done`, `authority`, and
+   only what differs from a default), `.tientien/.gitignore` and a marked
+   block in `AGENTS.md`, and runs `scripts/tt_check.sh`, which names a
    misspelt key or value.
 
 You do not need to choose an engine. When a fallback is used often, add a
@@ -81,6 +82,10 @@ project; this repo's dev check `scripts/doctor.py` fails if one leaks in.
 Per project, tientien-mode keeps `.tientien/profile.yaml` (committed),
 `.tientien/state/friction.md` (committed: evidence for improving the
 harness) and `.tientien/state/mode` (personal solo/team choice, gitignored).
+Plans, decisions and the friction log appear when first used. Setup never
+edits your root `.gitignore` in a repo that has files; it says when `.env` is
+not ignored. No `CLAUDE.md` is created: Claude Code reads `AGENTS.md` itself
+from 2.1.277. On an older version, add a `CLAUDE.md` holding `@AGENTS.md`.
 
 ## Develop
 

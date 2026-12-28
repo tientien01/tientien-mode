@@ -1,0 +1,3 @@
+# Personal state stays out of git; the friction log is shared.
+/state/*
+!/state/friction.md

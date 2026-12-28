@@ -21,3 +21,5 @@ agent saw no candidate; `--root` is required now,
 | D22 | `tt_uninstall.sh` on a profile with a syntax slip assumes the default folders without saying so, so custom plans and decisions folders are missing from its "keep" lines. Nothing in them is deleted. Measured 2026-12-28 | Open |
 | D23 | `tt_check.sh` prints `ok`, exit 0, for a missing authority file when `TMPDIR` names a folder that does not exist. Measured 2026-12-28 | Open |
 | D25 | `overrides` for a catalog helper (`branch-review`) passes `tt_check.sh`, but `tt_resolve.sh` never prints it. Measured 2026-12-28 | Open |
+| D26 | `tt_scaffold.sh` appends its block through a `CLAUDE.md` that links to a file outside the project, so that file changes. Measured 2026-12-28 (review of AU26); older than AU26 | Open |
+| D27 | A `done` value holding `<!-- TIENTIEN:END -->` gives an `AGENTS.md` with broken markers; the next run stops with exit 2. Measured 2026-12-28 (review of AU26); older than AU26 | Open |
