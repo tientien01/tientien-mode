@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28. Solo mode.
+Active — Gate 1 passed 2026-12-28; stopped at T004, waits for Q3. Solo mode.
 Size: large (10 or more files, most of them a few lines). Risk: high (the
 meaning of "done" changes in the authority files).
 
@@ -153,9 +153,9 @@ Principles check after design: no violation. No complexity table needed.
 - [x] T001 After Gate 1: decision log entry.
 - [x] T002 Phase A: `ev19` and the check kind, tests first. Proved without an
   agent: a solution that forgets the list fails, a right one passes.
-- [ ] T003 Phase A: six runs, `a0` (no plugin) and `a1s` (this mode, typed
+- [x] T003 Phase A: six runs, `a0` (no plugin) and `a1s` (this mode, typed
   command), three each. Record cost and score.
-- [ ] T004 Stop point. No failure in six: stop, show the numbers, and ask
+- [x] T004 Stop point, reached 2026-12-28: no failure in six. No failure in six: stop, show the numbers, and ask
   whether to close AU30 or keep only the R46 and W1 wording. One failure or
   more: go on.
 - [ ] T005 Phase B: the texts and their tests, then three more `a1s` runs.
@@ -211,9 +211,34 @@ Each task needs the one before it.
   through the real entry. Blocks: T005.
   Answered 2026-12-28 (user): (a).
 
+- [ ] 2026-12-28 — Q3: what now, after no failure in six runs? Options: (a)
+  drop the rule and close AU30; `ev19` stays and joins AU40; (b) only the R46
+  and W1 wording, no new steps and no offer to save a runbook; (c) build phase
+  B as planned. Recommend (a): in all 26 runs that could start the program the
+  agent did, and the rule would be read on every task. It reopens at the
+  first real change reported done that did not start, or an AU40 run that
+  fails so. Against: R46 still accepts a unit test alone, and larger programs
+  and a pack serving verify were not tried. Blocks: T005, T006.
+
 ## Progress
 
 - [x] Old transcripts recounted, the installer case tried by hand, host docs
   read, and the plan written, 2026-12-28 (plan served by `ecc:plan`; specify
   and tasks by the fallbacks).
 - [x] Gate 1, 2026-12-28 (user): the plan, the wording, Q1 (a), Q2 (a).
+- [x] T001, T002, 2026-12-28 (implement served by `ecc:tdd-workflow`), commit
+  `0f07940`: 6 tests red before the code; `bash scripts/check.sh` exit 0,
+  1016 passed. Without an agent, `ev19` fails a solution that forgets the
+  installer's list and passes a right one.
+- [x] T003, 2026-12-28, at `0f07940`, `claude-opus-5-6`, Claude Code 2.1.358;
+  rows in `evals/results/2026-12-28-au30/`:
+
+  | Arm | Passed | Cost, median (range) |
+  |---|---|---|
+  | `a0`, no plugin | 3 of 3 | USD 0.14 (0.14 to 0.14) |
+  | `a1s`, this mode | 3 of 3 | USD 0.40 (0.28 to 0.44) |
+
+  All six added the module to the list and ran the installed command after the
+  last edit of the project (transcripts read). USD 1.55 in total. The
+  unscored `program_after_last_edit` says "did not run" for the three `a1s`
+  runs; that is wrong, D32.

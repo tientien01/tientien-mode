@@ -29,7 +29,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   defined term in `GLOSSARY.md`.
 - Execution state: `docs/plans/active/` (now: the roadmap, wave 6;
   catalog-v2 and core-text-fixes wait for eval numbers; known defects:
-  D19, D22, D23, D25, D26, D28–D30
+  D19, D22, D23, D25, D26, D28–D32
   open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
