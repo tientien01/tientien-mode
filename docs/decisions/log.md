@@ -331,3 +331,6 @@ a requirement also changes `SPEC.md` in the same commit.
   `CLAUDE.md` is created, because Claude Code reads `AGENTS.md` itself from
   2.1.277; an existing one that does not import it still gets the import.
   Answer: "duyệt, làm theo đề xuất của bạn đi (Q1 a)".
+- 2026-12-28 (user): `SPEC.md` R15 says the file list is in the manifests in
+  `scaffold/`, not in one manifest: rows for a new project have their own
+  file since AU26. Answer: "push, mở PR và sửa câu SPEC R15 luôn đi".

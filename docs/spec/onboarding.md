@@ -41,9 +41,10 @@ they were before the split (R51 step 4).
   and the Milestones section of `SPEC.md` → 3 ranked moves with one-line
   reasons. With no active plan, move 1 is the next milestone per R50.
 - R15. **Base scaffold (installed payload)**:
-  - The exact file list is declared in one manifest
-    (`skills/tientien-mode/scaffold/manifest.txt`); a test keeps the manifest
-    and the shipped files in sync.
+  - The exact file list is declared in the manifests in
+    `skills/tientien-mode/scaffold/` (`manifest.txt` for every project,
+    `new-project.txt` and the stack's own for a new one); a test keeps the
+    manifests and the shipped files in sync.
   - `AGENTS.md`: the tientien-mode part sits between
     `<!-- TIENTIEN:BEGIN -->` and `<!-- TIENTIEN:END -->` (≤ 15 lines);
     text outside the markers belongs to the user and is never changed.
