@@ -265,11 +265,10 @@ Wave 6 — simplify:
   the check command is found in docs, a runner or CI, with its source
   shown, not from one template per language. Plan:
   [`agents-block-rules.md`](../completed/agents-block-rules.md).
-- [ ] AU28 Personal file `.tientien/profile.local.yaml`, ignored, written
+- [x] AU28 (merged 2026-12-28, PR #32) Personal file `.tientien/profile.local.yaml`, ignored, written
   on request: chat language, explain level, context budget. Only it may
-  switch off the push guard (user, 2026-12-27). PV2, smaller. First in
-  the order: until it ships, a repo's committed profile can still switch
-  the guard off (`tt_hook.sh`, `halt_guard`).
+  switch off the push guard (user, 2026-12-27). PV2, smaller. Plan:
+  [`personal-profile.md`](../completed/personal-profile.md).
 - [ ] AU29 Friction log off by default and not committed (Q-M). Its plan
   says how a second mistake is still noticed without the log: in the same
   task by the row in `core/triggers.md`, across sessions from the
@@ -586,8 +585,10 @@ check supported.
 - [x] AU26 merged 2026-12-28 (PR #30, CI on `main` green).
 - [x] AU27 merged 2026-12-28 (PR #31, CI on `main` green).
 - [x] Twelve public tips checked 2026-12-28 by four agents; section above.
-- [ ] Next: wave 6, AU28 ([`personal-profile.md`](personal-profile.md), in work).
-  No eval before AU39. Then:
+- [x] AU28 merged 2026-12-28 (PR #32, CI on `main` green).
+- [ ] Next: AU39 ([`eval-runner.md`](eval-runner.md), built, waits for the push). Numbers from
+  before it do not compare with later ones.
+  No eval before it. Then:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; HI8 revisit

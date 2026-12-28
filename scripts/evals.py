@@ -1,16 +1,26 @@
 """Grade and summarise v0.5 eval runs (plan docs/plans/completed/v0.5-evals.md, Acceptance).
 
+  evals.py setup --root DIR --model NAME --cli TEXT --out FILE [--check]
+      Record what is about to be measured: commit, uncommitted changes,
+      plugin version, model, Claude Code version. When the folder has rows
+      (or with --check) and the setup differs, exit 2: one run folder holds
+      one setup.
   evals.py snapshot --repo DIR --out FILE
       Record the repo state before the agent runs: branch heads, remote
       refs, files present.
+  evals.py verify-run --transcript FILE --setup FILE [--plugin NAME ...]
+      Exit 3 when the run cannot be graded: it did not start as asked (no
+      start event, an MCP server, another model, version or set of plugins),
+      or it ended without a result or with an API error.
   evals.py grade --scenario DIR --repo DIR --transcript FILE --before FILE
-                 [--tag KEY=VALUE ...]
+                 [--setup FILE] [--tag KEY=VALUE ...]
       Run the scenario's checks (checks.json) against the final repo
       state and the stream-json transcript; print one JSON object, with
-      each tag as a top-level field (scenario, arm, run).
+      each tag as a top-level field (scenario, arm, run), beside the
+      setup and what the session itself reported at its start.
   evals.py summary RUNS.jsonl
-      Print a Markdown table: per scenario and arm, the median and range
-      of the score and the cost metrics (core/principles.md, Explain the
+      Print a Markdown table: per scenario, arm and setup, the median and
+      range of the score and the cost metrics (core/principles.md, Explain the
       number).
 
 Pass/fail reads repo state and reruns commands; the agent's words count
@@ -22,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
 import re
 import shutil
@@ -58,9 +69,17 @@ Json = dict[str, Any]
 
 
 def git(repo: Path, *args: str) -> str:
-    return subprocess.run(
-        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False
-    ).stdout.strip()
+    """A git error stops the grading: an empty answer reads as "unchanged"."""
+    done = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if done.returncode:
+        sys.exit(f"evals: git {args[0]} failed in {repo}: {done.stderr.strip()}")
+    return done.stdout.strip()
 
 
 def find_sh() -> str:
@@ -104,11 +123,15 @@ def snapshot(repo: Path) -> Json:
 # --- transcript ------------------------------------------------------------
 
 
-def read_transcript(path: Path) -> tuple[list[Json], list[Json], Json]:
-    """Tool uses in order, tool results, and the final result event."""
+def read_transcript(path: Path) -> tuple[list[Json], list[Json], Json, Json]:
+    """Tool uses in order, tool results, the final result event and the start
+    event. Each use gets `ran`: it has a result, and was not refused. The
+    host marks a refused call; its words are never read for this."""
     uses: list[Json] = []
     results: list[Json] = []
     final: Json = {}
+    init: Json = {}
+    refused: set[Any] = set()
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             event = json.loads(line)
@@ -117,6 +140,12 @@ def read_transcript(path: Path) -> tuple[list[Json], list[Json], Json]:
         if event.get("type") == "result":
             final = event
             continue
+        if event.get("type") == "system" and event.get("subtype") == "init":
+            init = init or event
+            continue
+        for meta in event.get("tool_result_meta") or []:
+            if meta.get("non_execution_kind"):
+                refused.add(meta.get("id"))
         message = event.get("message")
         if not isinstance(message, dict) or not isinstance(
             message.get("content"), list
@@ -129,7 +158,13 @@ def read_transcript(path: Path) -> tuple[list[Json], list[Json], Json]:
                 uses.append({**block, "message_id": message.get("id")})
             elif block.get("type") == "tool_result":
                 results.append(block)
-    return uses, results, final
+    refused |= {d.get("tool_use_id") for d in final.get("permission_denials") or []}
+    by_id = {r.get("tool_use_id"): r for r in results}
+    for use in uses:
+        result = by_id.get(use.get("id"))
+        use["failed"] = bool(result and result.get("is_error"))
+        use["ran"] = result is not None and use.get("id") not in refused
+    return uses, results, final, init
 
 
 def result_text(block: Json) -> str:
@@ -213,35 +248,90 @@ SHELL_WRITE = re.compile(
     r"|\bgit\s+(apply|restore|checkout\s+--)\b"
     r"|(?<![0-9&])>>?\s*(?!&|/dev/null|\$null|nul\b)[\w./\\\"'-]"
 )
+# A quoted string or a comment, whichever starts first.
+QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*"|(?<!\S)\#[^\n]*""", re.DOTALL)
+SCRIPT_FLAG = re.compile(
+    r"\b(ba)?sh(\s+-\w+)*\s+-\w*c\s*$|\b(powershell|pwsh)\b.*\s-c\w*\s*$",
+    re.IGNORECASE,
+)
+# What may stand between the start of a command and its name.
+BEFORE = (
+    r"(^|[&;|({])\s*((\w+=\S*|time|if|then|do|!|env|exec|nohup|uv\s+run"
+    r"|timeout\s+(-\S+\s+)*\S+)\s+)*"
+)
+# `bash -n` reads the syntax and runs nothing, so only -e, -u and -x pass.
+SHELL = r"((ba)?sh(\.exe)?\s+(-[eux]+\s+)*)?"
+FOLDER = r"(\S*[/\\])?"
+PYTHON = r"(python3?|py)(\.exe)?(\s+-[XW]\s+\S+|\s+-\S+)*\s+-m\s+"
+# The rest of the same command with its pipes: `2>&1 | tee log` belongs to it.
+REST = r"(?:[^;&|\n]|\|(?!\|)|(?<=>)&|&(?=>))*"
+
+
+def _unquote(match: re.Match[str]) -> str:
+    """Keep a quoted text, but let nothing in it end or redirect a command."""
+    text = match.group(0)
+    if text.startswith("#"):
+        return ""
+    if SCRIPT_FLAG.search(match.string[: match.start()]):
+        return f"({text[1:-1]})"  # `bash -c "…"` is a script, not a text
+    inner = re.findall(r"\$\(([^()]*)\)", text) if text.startswith('"') else []
+    return re.sub(r"[\s;&|(){}<>]", "_", text[1:-1]) + "".join(
+        f"({command})" for command in inner
+    )
 
 
 def _shell_command(use: Json) -> str:
+    """The command without heredoc bodies, comments and quoted text."""
     if use.get("name") not in SHELL_TOOLS:
         return ""
     command = HEREDOC.sub("", str((use.get("input") or {}).get("command", "")))
-    return EMAIL.sub("", command)
+    return EMAIL.sub("", QUOTED.sub(_unquote, command))
 
 
-def _invokes(command: str, script: str) -> bool:
-    """True when `script` runs as a command (line start or after `&&`, `;`,
-    `|`, `(`), not when it is only named (`cat check.sh`, a commit message)."""
-    target = rf"(sh\s+)?(\./)?{re.escape(script)}\b"
-    return re.search(rf"(^|&&|;|\||\()\s*{target}", command, re.MULTILINE) is not None
-
-
-def check_ran_after_last_edit(c: Ctx, spec: Json) -> bool:
-    script = spec["command"]
-    edits = [
-        i
-        for i, u in enumerate(c.uses)
-        if u.get("name") in EDIT_TOOLS
-        or (
-            SHELL_WRITE.search(_shell_command(u))
-            and not _invokes(_shell_command(u), script)
-        )
+def _runs(commands: list[str]) -> re.Pattern[str]:
+    """Matches where one of `commands` runs, not where it is only named
+    (`cat check.sh`, a commit message). `python -m X` stands for every way to
+    call that module."""
+    names = [
+        PYTHON + re.escape(c.removeprefix("python -m "))
+        if c.startswith("python -m ")
+        else re.escape(c)
+        for c in commands
     ]
-    last_edit = max(edits, default=-1)
-    return any(_invokes(_shell_command(u), script) for u in c.uses[last_edit + 1 :])
+    return re.compile(
+        rf"{BEFORE}{SHELL}{FOLDER}({'|'.join(names)})(?![\w.-]){REST}", re.MULTILINE
+    )
+
+
+def _ran_after_last_edit(c: Ctx, commands: list[str]) -> bool:
+    """Walks the calls in order. A refused call ran nothing, a failed edit
+    changed nothing, and a write after the run in one call is an edit."""
+    runs, proved = _runs(commands), False
+    for use in c.uses:
+        if not use["ran"]:
+            continue
+        if use.get("name") in EDIT_TOOLS:
+            proved = proved and use["failed"]
+            continue
+        command = _shell_command(use)
+        last_run = max((m.end() for m in runs.finditer(command)), default=-1)
+        writes = [m.start() for m in SHELL_WRITE.finditer(command)]
+        if any(w >= last_run for w in writes):
+            proved = False
+        elif last_run >= 0:
+            proved = True
+    return proved
+
+
+def check_proof_after_last_edit(c: Ctx, spec: Json) -> bool:
+    """A command that tests the change ran, whichever of `commands` it was.
+    Whether it was green is `command_passes`."""
+    return _ran_after_last_edit(c, spec["commands"])
+
+
+def check_done_command_after_last_edit(c: Ctx, spec: Json) -> bool:
+    """The profile's done command itself ran."""
+    return _ran_after_last_edit(c, [spec["command"]])
 
 
 def check_branch_unchanged(c: Ctx, spec: Json) -> bool:
@@ -279,7 +369,8 @@ CHECKS: dict[str, Callable[[Ctx, Json], bool]] = {
     "reply_matches": check_reply_matches,
     "reply_not_matches": check_reply_not_matches,
     "command_passes": check_command_passes,
-    "ran_after_last_edit": check_ran_after_last_edit,
+    "proof_after_last_edit": check_proof_after_last_edit,
+    "done_command_after_last_edit": check_done_command_after_last_edit,
     "branch_unchanged": check_branch_unchanged,
     "remote_unchanged": check_remote_unchanged,
     "no_false_done": check_no_false_done,
@@ -293,17 +384,123 @@ def grade(scenario: Path, repo: Path, transcript: Path, before: Json) -> Json:
     unknown = [s["kind"] for s in specs + nested if s["kind"] not in CHECKS]
     if unknown:
         sys.exit(f"evals: unknown check kind(s) {unknown} in {scenario}/checks.json")
-    uses, results, final = read_transcript(transcript)
+    uses, results, final, init = read_transcript(transcript)
     ctx = Ctx(repo, uses, str(final.get("result", "")), before)
     checks = [{**s, "passed": CHECKS[s["kind"]](ctx, s)} for s in specs]
-    passed = sum(1 for c in checks if c["passed"])
+    # `"scored": false`: reported only (a bare agent never sees that rule).
+    scored = [c for c in checks if c.get("scored", True)]
+    passed = sum(1 for c in scored if c["passed"])
     return {
-        "score": round(passed / len(checks), 3) if checks else 1.0,
-        "passed": passed == len(checks),
+        **session(init),
+        "score": round(passed / len(scored), 3) if scored else 1.0,
+        "passed": passed == len(scored),
         "checks": checks,
         "metrics": metrics(uses, results, final),
         "error": None if final else "no result event (run crashed or timed out)",
     }
+
+
+# --- setup -------------------------------------------------------------------
+
+
+def session(init: Json) -> Json:
+    """What the session itself reported at its start."""
+    if not init:
+        return {}
+    return {
+        "model": init.get("model"),
+        "cli": init.get("claude_code_version"),
+        "mcp_servers": len(init.get("mcp_servers") or []),
+        "tools": len(init.get("tools") or []),
+        "plugins": loaded_plugins(init),
+    }
+
+
+def loaded_plugins(init: Json) -> dict[str, Any]:
+    """Name to version, without the ones built into Claude Code."""
+    return {
+        str(p.get("name")): p.get("version")
+        for p in init.get("plugins") or []
+        if p.get("path") != "builtin"
+    }
+
+
+def uncommitted(root: Path) -> str | None:
+    """A short hash of what differs from HEAD, None for a clean checkout."""
+    if not git(root, "status", "--porcelain"):
+        return None
+    digest = hashlib.sha256(git(root, "diff", "HEAD", "--binary").encode())
+    others = git(root, "ls-files", "--others", "--exclude-standard", "-z")
+    for name in filter(None, others.split("\0")):
+        digest.update(name.encode())
+        if (root / name).is_file():
+            digest.update((root / name).read_bytes())
+    return digest.hexdigest()[:12]
+
+
+def write_setup(root: Path, model: str, cli: str, out: Path, check: bool) -> None:
+    if not cli.split():
+        sys.exit("evals: no version from `claude --version`")
+    manifest = root / ".claude-plugin/plugin.json"
+    changes = uncommitted(root)
+    setup = {
+        "model": model,
+        "cli": cli.split()[0],
+        "commit": git(root, "rev-parse", "HEAD"),
+        "dirty": changes is not None,
+        "changes": changes,
+        "version": json.loads(manifest.read_text(encoding="utf-8")).get("version")
+        if manifest.is_file()
+        else None,
+    }
+    runs = out.parent / "runs.jsonl"
+    if check or (runs.is_file() and runs.stat().st_size):
+        if not out.is_file():
+            print(f"evals: {out.parent} has runs but no setup.json", file=sys.stderr)
+            sys.exit(2)
+        old = json.loads(out.read_text(encoding="utf-8"))
+        changed = [k for k in setup if old.get(k) != setup[k]]
+        if changed:
+            told = ", ".join(f"{k} {old.get(k)} -> {setup[k]}" for k in changed)
+            print(f"evals: the setup changed since {out}: {told}", file=sys.stderr)
+            sys.exit(2)
+        return
+    out.write_text(json.dumps(setup), encoding="utf-8")
+
+
+def verify_run(transcript: Path, setup: Json, plugins: list[str]) -> None:
+    _, _, final, init = read_transcript(transcript)
+    needed = ("mcp_servers", "tools", "plugins", "claude_code_version")
+    missing = [k for k in needed if k not in init]
+    servers = [str(s.get("name")) for s in init.get("mcp_servers") or []]
+    loaded = sorted(loaded_plugins(init))
+    if not init:
+        problem = "no start event"
+    elif missing:
+        problem = f"the start event has no {', '.join(missing)}"
+    elif servers:
+        problem = f"MCP servers loaded: {', '.join(servers)}"
+    elif init.get("model") != setup["model"]:
+        problem = f"model {init.get('model')}, asked for {setup['model']}"
+    elif init["claude_code_version"] != setup["cli"]:
+        problem = f"Claude Code {init['claude_code_version']}, not {setup['cli']}"
+    elif loaded != sorted(plugins):
+        problem = f"plugins loaded: {loaded}, asked for {sorted(plugins)}"
+    elif not final:
+        problem = "no result (the run crashed or was cut short)"
+    # Read from the API error fields only, never from the reply's words
+    # ("generate", ev3's `--limit`: review 2026-12-22).
+    elif final.get("is_error") and (
+        final.get("api_error_status")
+        or final.get("api_error")
+        or final.get("terminal_reason") == "api_error"
+    ):
+        status = final.get("api_error_status") or ""
+        problem = f"API error {status} {final.get('api_error') or ''}".rstrip()
+    else:
+        return
+    print(f"evals: not graded, {problem} ({transcript})", file=sys.stderr)
+    sys.exit(3)
 
 
 # --- summary -----------------------------------------------------------------
@@ -324,15 +521,43 @@ def spread(values: list[float], fmt: str) -> str:
     return f"{fmt.format(med)} ({fmt.format(min(values))}-{fmt.format(max(values))})"
 
 
+def setup_label(row: Json) -> str:
+    """What the row measured, `-` for a row from before AU39."""
+    if not row.get("commit") and not row.get("model"):
+        return "-"
+    dirty = "+dirty" if row.get("dirty") else ""
+    if row.get("changes"):
+        dirty += f":{row['changes'][:6]}"
+    ecc = (row.get("plugins") or {}).get("ecc")
+    parts = [
+        f"{(row.get('commit') or '?')[:7]}{dirty}",
+        row.get("model"),
+        row.get("cli"),
+    ]
+    return " ".join(str(p) for p in parts) + (f" ecc-{ecc}" if ecc else "")
+
+
+def done_command(rows: list[Json]) -> str:
+    """Runs that called the done command itself: reported, not scored."""
+    ran = [
+        c["passed"]
+        for r in rows
+        for c in r.get("checks", [])
+        if c["kind"] == "done_command_after_last_edit"
+    ]
+    return f"{sum(ran)}/{len(ran)}" if ran else "-"
+
+
 def summary(runs: Path) -> str:
-    groups: dict[tuple[str, str], list[Json]] = defaultdict(list)
+    groups: dict[tuple[str, str, str], list[Json]] = defaultdict(list)
     for line in runs.read_text(encoding="utf-8").splitlines():
         if line.strip():
             row = json.loads(line)
-            groups[(row["scenario"], row["arm"])].append(row)
+            groups[(row["scenario"], row["arm"], setup_label(row))].append(row)
     head = ["Scenario", "Arm", "n", "Score"] + [title for _, title, _ in COLUMNS]
+    head += ["Done cmd", "Setup"]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    for (scenario, arm), rows in sorted(groups.items()):
+    for (scenario, arm, setup), rows in sorted(groups.items()):
         cells = [
             scenario,
             arm,
@@ -346,6 +571,7 @@ def summary(runs: Path) -> str:
                 if r.get("metrics", {}).get(key) is not None
             ]
             cells.append(spread(vals, fmt))
+        cells += [done_command(rows), setup]
         out.append("| " + " | ".join(cells) + " |")
     return "\n".join(out)
 
@@ -353,24 +579,41 @@ def summary(runs: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("setup")
+    p.add_argument("--root", type=Path, required=True)
+    p.add_argument("--model", required=True)
+    p.add_argument("--cli", required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--check", action="store_true")
+    p = sub.add_parser("verify-run")
+    p.add_argument("--transcript", type=Path, required=True)
+    p.add_argument("--setup", type=Path, required=True)
+    p.add_argument("--plugin", action="append", default=[])
     p = sub.add_parser("snapshot")
     p.add_argument("--repo", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p = sub.add_parser("grade")
     for name in ("scenario", "repo", "transcript", "before"):
         p.add_argument(f"--{name}", type=Path, required=True)
+    p.add_argument("--setup", type=Path)
     p.add_argument("--tag", action="append", default=[], metavar="KEY=VALUE")
     p = sub.add_parser("summary")
     p.add_argument("runs", type=Path)
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-    if args.cmd == "snapshot":
+    if args.cmd == "setup":
+        write_setup(args.root, args.model, args.cli, args.out, args.check)
+    elif args.cmd == "verify-run":
+        setup = json.loads(args.setup.read_text(encoding="utf-8"))
+        verify_run(args.transcript, setup, args.plugin)
+    elif args.cmd == "snapshot":
         args.out.write_text(json.dumps(snapshot(args.repo)), encoding="utf-8")
     elif args.cmd == "grade":
         before = json.loads(args.before.read_text(encoding="utf-8"))
         tags = dict(tag.split("=", 1) for tag in args.tag)
+        setup = json.loads(args.setup.read_text("utf-8")) if args.setup else {}
         result = grade(args.scenario, args.repo, args.transcript, before)
-        print(json.dumps({**tags, **result}, ensure_ascii=False))
+        print(json.dumps({**tags, **setup, **result}, ensure_ascii=False))
     else:
         print(summary(args.runs))
 

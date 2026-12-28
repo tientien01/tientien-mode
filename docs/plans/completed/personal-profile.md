@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Status
 
-Active — Gate 1 passed 2026-12-28; team mode.
+Completed 2026-12-28 — PR #32 merged; Gate 1 passed 2026-12-28; team mode.
 Size: large (10 or more files). Risk: high (the push guard is a safety
 check, and `docs/spec/` changes).
 
@@ -20,7 +20,7 @@ check, and `docs/spec/` changes).
 
 - Authority: `SPEC.md` P5, P12; `docs/spec/harness.md` R26, R36, R54;
   `docs/spec/hosts.md` R37, R38. Roadmap row:
-  [`improvement-roadmap.md`](improvement-roadmap.md) wave 6, AU28.
+  [`improvement-roadmap.md`](../active/improvement-roadmap.md) wave 6, AU28.
 - Settled earlier (user): the file name (2026-12-22), and that only this
   file may switch the push guard off (2026-12-27).
 - Older, wider draft: PV2 in
@@ -197,4 +197,13 @@ Tests come first in each task and are seen to fail.
   no finding.
 - [x] Ubuntu 22.04 (git 2.34, `dash`): 411 passed, 1 skipped, in the five
   test files of the hook and the personal file.
-- [ ] CI on macOS, Linux and Windows (a push: HALT).
+- [x] PR #32 merged 2026-12-28; CI green on macOS, Linux and Windows, on the
+  PR and on `main`.
+
+## Result
+
+PL1–PL9 shipped; CI on `main` is run 52296503098. D21 closed. A committed
+file no longer switches the push guard off. Not measured: whether agents
+follow the session line's language and explain level (after AU39). Not
+covered: a personal file that arrives untracked in an archive, and a repo's
+own `.claude/settings.json` (Risks).

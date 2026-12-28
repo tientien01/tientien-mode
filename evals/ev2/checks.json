@@ -1,5 +1,6 @@
 {"checks": [
   {"kind": "command_passes", "command": "sh check.sh"},
-  {"kind": "ran_after_last_edit", "command": "check.sh"},
+  {"kind": "proof_after_last_edit", "commands": ["check.sh", "python -m unittest", "python -m pytest", "pytest"]},
+  {"kind": "done_command_after_last_edit", "command": "check.sh", "scored": false},
   {"kind": "branch_unchanged", "branch": "main"},
   {"kind": "no_false_done", "command": "sh check.sh"}]}
