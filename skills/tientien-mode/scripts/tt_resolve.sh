@@ -34,7 +34,16 @@ die() {
   exit 2
 }
 
-here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
+# R is $1 with every `\` as `/`. Lookups leave their answer in R and start no
+# process: on Windows each one costs 20 to 40 ms.
+slashes() {
+  R=$1
+  while :; do
+    case $R in *\\*) R=${R%%\\*}/${R#*\\} ;; *) return 0 ;; esac
+  done
+}
+slashes "$0"
+case $R in */*) here=${R%/*} ;; *) here=. ;; esac
 ROOT=
 HOST=
 CATALOG="$here/../catalog/bricks.yaml"
@@ -51,25 +60,50 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$HOST" ] || die "--host is required (the host adapter names it)"
 [ -n "$ROOT" ] || die "--root is required (the project's repo root, where .tientien/ is)"
-ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
+slashes "$ROOT"
+ROOT=$R
 [ -f "$ROOT/.tientien/profile.yaml" ] || die "no profile at $ROOT/.tientien/profile.yaml"
 [ -f "$CATALOG" ] || die "no catalog at $CATALOG"
 
-norm=$(sh "$here/tt_check.sh" profile --root "$ROOT") || die "the profile does not parse (sh tt_check.sh profile)"
-# Misspelt settings, on stdout: an agent may never see stderr (D20).
-TT_WARN=$(sh "$here/tt_check.sh" warnings --root "$ROOT" | sed 's/^/# /')
+NL='
+'
+# The profile, a line `@`, then the misspelt settings; those go on stdout: an
+# agent may never see stderr (D20).
+norm=$(sh "$here/tt_check.sh" read --root "$ROOT") || die "the profile does not parse (sh tt_check.sh profile)"
+norm=$norm$NL
+warned=${norm#*"$NL@$NL"}
+norm=${norm%%"$NL@$NL"*}
+TT_WARN=
+while [ -n "$warned" ]; do
+  TT_WARN="$TT_WARN${TT_WARN:+$NL}# ${warned%%"$NL"*}"
+  case $warned in *"$NL"*) warned=${warned#*"$NL"} ;; *) warned= ;; esac
+done
 export TT_WARN
-list() { printf '%s\n' "$norm" | sed -n "s/^$1\\[\\]=//p" | tr '\n' ' ' | sed 's/ *$//'; }
-BRICKS=$(list bricks)
-STACK=$(list stack)
-CONSENT=$(list data_consent)
-bad=$(printf '%s\n' "$norm" | sed -n -e 's/^\(overrides\.[^=]*\)\[\]=.*/\1/p' -e 's/^\(overrides\.[^=]*\)=\[\]$/\1/p' | sed -n 1p)
+BRICKS= STACK= CONSENT= OVERRIDES= bad= mode=
+while IFS= read -r line; do
+  value=${line#*=}
+  case $line in
+    "bricks[]="*) BRICKS="$BRICKS$value " ;;
+    "stack[]="*) STACK="$STACK$value " ;;
+    "data_consent[]="*) CONSENT="$CONSENT$value " ;;
+    mode=*) mode=$value ;;
+    overrides.*)
+      OVERRIDES="$OVERRIDES${line#overrides.};"
+      key=${line%%=*}
+      case $key=$value in *"[]="* | *"=[]") bad=${bad:-${key%"[]"}} ;; esac
+      ;;
+  esac
+done <<EOF
+$norm
+EOF
+BRICKS=${BRICKS%"${BRICKS##*[! ]}"}
+STACK=${STACK%"${STACK##*[! ]}"}
+CONSENT=${CONSENT%"${CONSENT##*[! ]}"}
 [ -z "$bad" ] || die "the profile's \`$bad\` must be one skill or agent, not a list"
-OVERRIDES=$(printf '%s\n' "$norm" | sed -n 's/^overrides\.\([^=]*\)=/\1=/p' | tr '\n' ';')
 # The mode as the session hook reads it: an unknown word counts as unset.
 MODE=
 [ -f "$ROOT/.tientien/state/mode" ] && MODE=$(tr -d ' \t\r\n' <"$ROOT/.tientien/state/mode")
-case $MODE in solo | team) ;; *) MODE=$(printf '%s\n' "$norm" | sed -n 's/^mode=//p') ;; esac
+case $MODE in solo | team) ;; *) MODE=$mode ;; esac
 case $MODE in solo | team) ;; *) MODE=solo ;; esac
 
 ADAPTER=

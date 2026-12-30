@@ -7,9 +7,14 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from conftest import run_here
 
 REPO = Path(__file__).resolve().parents[1]
 DOCTOR = REPO / "scripts/doctor.py"
+sys.path.insert(0, str(REPO / "scripts"))
+
+import doctor
+from common import run_main
 
 PROFILE = """\
 language: {chat: vi, files: en}
@@ -50,12 +55,20 @@ WORK_TYPES = "".join(
 )
 
 
-def _run(root: Path, skill: Path | None = None) -> subprocess.CompletedProcess[str]:
-    args = [sys.executable, str(DOCTOR), str(root)]
+def _run(
+    root: Path, skill: Path | None = None, new_python: bool = False
+) -> subprocess.CompletedProcess[str]:
+    args = [str(DOCTOR), str(root)]
     if skill:
         args += ["--skill", str(skill)]
+    if not new_python:
+        return run_here(lambda: run_main("tt-doctor", doctor.main), args)
     return subprocess.run(
-        args, check=False, capture_output=True, text=True, encoding="utf-8"
+        [sys.executable, *args],
+        check=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     )
 
 
@@ -102,7 +115,7 @@ def test_clean_fixture_passes(tmp_path: Path) -> None:
     _write(
         skill / "adapters" / "hosts" / "claude-code.md", "Use isolation: worktree.\n"
     )
-    result = _run(root, skill)
+    result = _run(root, skill, new_python=True)
     assert result.returncode == 0, result.stdout
 
 

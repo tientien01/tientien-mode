@@ -24,7 +24,16 @@ die() {
   exit 2
 }
 
-here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
+# R is $1 with every `\` as `/`. Lookups leave their answer in R and start no
+# process: on Windows each one costs 20 to 40 ms.
+slashes() {
+  R=$1
+  while :; do
+    case $R in *\\*) R=${R%%\\*}/${R#*\\} ;; *) return 0 ;; esac
+  done
+}
+slashes "$0"
+case $R in */*) here=${R%/*} ;; *) here=. ;; esac
 ROOT=.
 SKILL="$here/.."
 APPLY=""
@@ -37,8 +46,10 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
-SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
+slashes "$ROOT"
+ROOT=$R
+slashes "$SKILL"
+SKILL=$R
 MANIFEST="$SKILL/scaffold/uninstall.txt"
 [ -f "$MANIFEST" ] || die "no uninstall list in $SKILL/scaffold"
 
@@ -49,12 +60,17 @@ if ! norm=$(sh "$here/tt_check.sh" profile --root "$ROOT" 2>/dev/null); then
   [ ! -f "$ROOT/.tientien/profile.yaml" ] ||
     printf 'note: .tientien/profile.yaml does not parse; the default folders are assumed for what is kept\n'
 fi
-folder() {
-  v=$(printf '%s\n' "$norm" | sed -n "s/^$1=//p" | sed -n 1p)
-  printf '%s' "${v:-$2}"
+NL='
+'
+folder() { # in R
+  R=
+  case $NL$norm$NL in *"$NL$1="*) R=$NL$norm$NL && R=${R#*"$NL$1="} && R=${R%%"$NL"*} ;; esac
+  R=${R:-$2}
 }
-PLANS=$(folder plans docs/plans/active)
-DECISIONS=$(folder decisions docs/decisions)
+folder plans docs/plans/active
+PLANS=$R
+folder decisions docs/decisions
+DECISIONS=$R
 
 markers() {
   awk '/<!-- TIENTIEN:BEGIN -->/ { b++; if (!bl) bl = NR }
@@ -62,24 +78,26 @@ markers() {
     END { if (b + e == 0) print "none"; else if (b != 1 || e != 1 || bl > el) print "broken"; else print "ok" }' "$1"
 }
 
-NL='
-'
 CR=$(printf '\r')
 BOM=$(printf '\357\273\277')
-# Line $1 of the file $2 with its line end, then an x: `$(...)` drops a last
-# new line.
-raw_line() { tail -n +"$1" "$2" | head -n 1 && printf x; }
+# In R: line $1 of the file $2 with its line end.
+raw_line() {
+  at_line=0
+  while IFS= read -r R; do
+    at_line=$((at_line + 1))
+    [ "$at_line" -lt "$1" ] || { R=$R$NL && return; }
+  done <"$2" # else R is a last line without a new line
+}
 
 # The file $1 without the block, every other byte as it was (D37). A block at
 # the end takes the one line end before it along: tt_scaffold.sh put it there.
 without_block() {
-  b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { print NR; exit }' "$1")
-  e=$(awk '/<!-- TIENTIEN:END -->/ { print NR; exit }' "$1")
-  first=$(raw_line "$b" "$1")
-  first=${first%%'<!-- TIENTIEN:BEGIN -->'*}
-  last=$(raw_line "$e" "$1")
-  last=${last#*'<!-- TIENTIEN:END -->'}
-  last=${last%x}
+  b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { b = NR } /<!-- TIENTIEN:END -->/ { print b " " NR; exit }' "$1")
+  e=${b#* } b=${b% *}
+  raw_line "$b" "$1"
+  first=${R%%'<!-- TIENTIEN:BEGIN -->'*}
+  raw_line "$e" "$1"
+  last=${R#*'<!-- TIENTIEN:END -->'}
   # The marker line goes whole when it held no text of the user's (D29).
   case ${first#"$BOM"}$last in "$NL" | "$CR$NL") last= ;; esac
   : >"$TMP/top"
@@ -96,6 +114,14 @@ without_block() {
   fi
 }
 
+# True when the file $1 holds more than spaces, tabs and line ends.
+has_text() {
+  while IFS= read -r text || [ -n "$text" ]; do
+    case $text in *[!"$CR"\ "	"]*) return 0 ;; esac
+  done <"$1"
+  return 1
+}
+
 TMP=$(mktemp -d) || die "cannot make a temporary folder"
 trap 'rm -rf "$TMP"' EXIT
 PLAN="$TMP/plan"
@@ -107,7 +133,14 @@ while read -r kind src dst; do
   case $kind in '' | '#'*) continue ;; esac
   case $dst in
     '{{plans}}'*) dst=$PLANS${dst#'{{plans}}'} ;;
-    '{{plans_parent}}'*) dst=$(dirname "$PLANS")${dst#'{{plans_parent}}'} ;;
+    '{{plans_parent}}'*)
+      case $PLANS in
+        */ | *//* | /*) parent=$(dirname "$PLANS") ;;
+        */*) parent=${PLANS%/*} ;;
+        *) parent=. ;;
+      esac
+      dst=$parent${dst#'{{plans_parent}}'}
+      ;;
     '{{decisions}}'*) dst=$DECISIONS${dst#'{{decisions}}'} ;;
   esac
   target="$ROOT/$dst"
@@ -120,7 +153,7 @@ while read -r kind src dst; do
       esac
       n=$((n + 1))
       without_block "$target" >"$TMP/$n"
-      if tr -d ' \t\r\n' <"$TMP/$n" | grep -q .; then
+      if has_text "$TMP/$n"; then
         printf 'unblock %s %s\n' "$n" "$dst" >>"$PLAN"
       else
         printf 'delete %s %s\n' "$n" "$dst" >>"$PLAN"
@@ -129,10 +162,12 @@ while read -r kind src dst; do
     line)
       [ -f "$target" ] || continue
       # the appended lines that stay, to name them
-      tr -d '\r' <"$target" >"$TMP/now"
-      tr -d '\r' <"$SKILL/scaffold/$src" | grep -vF '.tientien' | grep -xF -f "$TMP/now" >"$TMP/stay" &&
-        printf 'lines %s %s\n' "$(tr '\n' ',' <"$TMP/stay" | sed 's/,$//; s/ /~/g')" "$dst" >>"$PLAN"
-      grep -F '.tientien' "$TMP/now" >/dev/null || continue
+      stay=$(awk '{ gsub(/\r/, ""); ours = index($0, ".tientien") }
+        part == "now" { now[$0] = 1; if (ours) named = "named"; next }
+        !ours && ($0 in now) { gsub(/ /, "~"); list = n++ ? list "," $0 : $0 }
+        END { print named " " n + 0 " " list }' part=now "$target" part=src "$SKILL/scaffold/$src")
+      case $stay in *' 0 '*) ;; *) printf 'lines %s %s\n' "${stay#* * }" "$dst" >>"$PLAN" ;; esac
+      case $stay in named*) ;; *) continue ;; esac
       n=$((n + 1))
       # `read`, not sed or grep: on Windows those turn CRLF into LF (D37)
       while IFS= read -r text; do
@@ -145,14 +180,20 @@ while read -r kind src dst; do
   esac
 done <"$MANIFEST"
 # Which stack was applied is not recorded: name every stack's files found.
-cat "$SKILL"/scaffold/stacks/*/manifest.txt | awk '$1 == "create" && !seen[$3]++ { print $3 }' >"$TMP/stack"
+awk '$1 == "create" && !seen[$3]++ { print $3 }' "$SKILL"/scaffold/stacks/*/manifest.txt >"$TMP/stack"
 while read -r dst; do
   [ -e "$ROOT/$dst" ] && printf 'keep - %s\n' "$dst" >>"$PLAN"
 done <"$TMP/stack"
+set --
 for file in "$ROOT"/.claude/agents/tt-*.md "$ROOT"/.codex/agents/tt-*.toml; do
-  [ -f "$file" ] && grep -q 'Generated by tientien-mode scripts/gen_roles.sh' "$file" &&
-    printf 'role - %s\n' "${file#"$ROOT"/}" >>"$PLAN"
+  [ ! -f "$file" ] || set -- "$@" "$file"
 done
+if [ $# -gt 0 ]; then
+  grep -l 'Generated by tientien-mode scripts/gen_roles.sh' "$@" >"$TMP/roles"
+  while IFS= read -r file; do
+    printf 'role - %s\n' "${file#"$ROOT"/}" >>"$PLAN"
+  done <"$TMP/roles"
+fi
 [ -d "$ROOT/.tientien" ] && printf 'rmdir - .tientien/\n' >>"$PLAN"
 
 if ! grep -qvE '^(keep|lines) ' "$PLAN"; then
@@ -165,7 +206,7 @@ while read -r action id dst; do
   case $action in
     unblock) printf 'remove block  %s (text outside the markers stays)\n' "$dst" ;;
     delete) printf 'remove file   %s (it held only the block)\n' "$dst" ;;
-    unline) printf 'remove lines  %s: %s\n' "$dst" "$(tr -d '\r' <"$ROOT/$dst" | grep -F '.tientien' | tr '\n' ' ' | sed 's/ $//')" ;;
+    unline) printf 'remove lines  %s: %s\n' "$dst" "$(awk '{ gsub(/\r/, "") } index($0, ".tientien") { printf "%s%s", (n++ ? " " : ""), $0 }' "$ROOT/$dst")" ;;
     rmdir)
       printf 'remove folder %s (profile and state)\n' "$dst"
       [ ! -f "$ROOT/.tientien/profile.local.yaml" ] ||
@@ -182,16 +223,19 @@ if [ -z "$APPLY" ]; then
   exit 0
 fi
 
+set -- # the generated role files
 while read -r action id dst; do
   case $action in
     unblock | unline) cat "$TMP/$id" >"$ROOT/$dst" ;;
     delete) rm -f "$ROOT/$dst" ;;
-    role)
-      rm -f "$ROOT/$dst"
-      dir=$(dirname "$ROOT/$dst") # the folders too, once empty
-      rmdir "$dir" 2>/dev/null && rmdir "$(dirname "$dir")" 2>/dev/null
-      ;;
+    role) set -- "$@" "$ROOT/$dst" ;;
     rmdir) rm -rf "$ROOT/.tientien" ;;
   esac
 done <"$PLAN"
+if [ $# -gt 0 ]; then
+  rm -f "$@"
+  for dir in .claude .codex; do # the folders too, once empty
+    case $* in *"$ROOT/$dir/agents/"*) rmdir "$ROOT/$dir/agents" 2>/dev/null && rmdir "$ROOT/$dir" 2>/dev/null ;; esac
+  done
+fi
 printf '%s: removed; the user'"'"'s text outside the markers is kept\n' "$ME"

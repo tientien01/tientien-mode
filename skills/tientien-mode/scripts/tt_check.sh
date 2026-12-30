@@ -25,21 +25,32 @@ die() {
   exit 2
 }
 
-here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
+# R is $1 with every `\` as `/`. Lookups leave their answer in R and start no
+# process: on Windows each one costs 20 to 40 ms.
+slashes() {
+  R=$1
+  while :; do
+    case $R in *\\*) R=${R%%\\*}/${R#*\\} ;; *) return 0 ;; esac
+  done
+}
+slashes "$0"
+case $R in */*) here=${R%/*} ;; *) here=. ;; esac
 ROOT=.
 SKILL="$here/.."
 CMD=check
 while [ $# -gt 0 ]; do
   case $1 in
-    profile | warnings) CMD=$1 ;;
+    profile | warnings | read) CMD=$1 ;; # read: both, for tt_resolve.sh
     --root) ROOT=${2:?--root needs a folder} && shift ;;
     --skill) SKILL=${2:?--skill needs a folder} && shift ;;
     *) die "unknown argument \`$1\` (usage: tt_check.sh [profile|warnings] [--root DIR] [--skill DIR])" ;;
   esac
   shift
 done
-ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
-SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
+slashes "$ROOT"
+ROOT=$R
+slashes "$SKILL"
+SKILL=$R
 PROFILE="$ROOT/.tientien/profile.yaml"
 PERSONAL="$ROOT/.tientien/profile.local.yaml"
 
@@ -150,7 +161,7 @@ read_profile() {
   ' "$1"
 }
 
-# Reads the personal file once: OWN its lines, OWN_SLIP what stopped the read.
+# Reads the personal file: OWN its lines, OWN_SLIP what stopped the read.
 load_personal() {
   OWN= OWN_SLIP=
   [ -f "$PERSONAL" ] || return 1
@@ -210,13 +221,22 @@ subkeys() {
 $P
 EOF
 }
+# Prints the lines of $2 that are not empty, each after $1.
+prefixed() {
+  left=$2
+  while [ -n "$left" ]; do
+    [ -z "${left%%"$NL"*}" ] || printf '%s%s\n' "$1" "${left%%"$NL"*}"
+    case $left in *"$NL"*) left=${left#*"$NL"} ;; *) left= ;; esac
+  done
+}
 # True when line $2 is one of the lines of $1.
 has_line() { case $NL$1$NL in *"$NL$2$NL"*) ;; *) return 1 ;; esac; }
 
-if [ "$CMD" = profile ]; then
+if [ "$CMD" = profile ] || [ "$CMD" = read ]; then
   load_profile || die "no .tientien/profile.yaml in $ROOT"
   printf '%s\n' "$P"
-  exit 0
+  [ "$CMD" = read ] || exit 0
+  printf '@\n' # the warnings follow
 fi
 
 # Every key a profile may hold; references/profile.md has a row for each.
@@ -258,31 +278,48 @@ CLOSEST='
     return c == "" ? "" : "; did you mean `" c "`?"
   }'
 # hint WORD LIST: "; did you mean `x`?" or nothing.
-hint() { awk -v w="$1" -v list="$(printf '%s' "$2" | tr '\n' ' ')" "$CLOSEST"' BEGIN { print hint(w, list) }'; }
+hint() {
+  hint_for=$1
+  # shellcheck disable=SC2086
+  set -- $2
+  awk -v w="$hint_for" -v list="$*" "$CLOSEST"' BEGIN { print hint(w, list) }'
+}
 
-# One line per key or value the profile holds and nothing reads. Subkeys of
-# hooks, size_tiers and overrides, and brick names, are problems below.
-warnings() {
+# Reads the catalog once. WARNED: one line per key or value the profile holds
+# and nothing reads; subkeys of hooks, size_tiers and overrides, and brick
+# names, are problems below. SECOND: `<runtime>=<provider>` lines. KNOWN: the
+# bricks. CAPS: the capabilities and helpers.
+scan_catalog() {
   role_names=lead
   for f in "$SKILL"/roles/*.md; do
     f=${f##*/}
     role_names="$role_names ${f%.md}"
   done
-  # "runtimes|providers|stacks" of the catalog; `claude` is the host's own.
-  words=$(awk '
-    { sub(/\r$/, "") }
-    /^[^ \t#]/ { section = $1 }
-    section == "runtimes:" && /^  [A-Za-z0-9_-]+:/ { r = $1; sub(/:$/, "", r); run = run " " r }
-    /^    provider:/ && !($2 in seen) { seen[$2] = 1; prov = prov " " $2 }
-    !/^#/ && match($0, /stack: [a-z]+/) { stacks = stacks " " substr($0, RSTART + 7, RLENGTH - 7) }
-    END { print "claude" run "|" prov "|" stacks }
-  ' "$CATALOG" 2>/dev/null)
-  printf '%s\n' "$P" | awk -v keys="$KEYS" -v roles="$role_names" -v words="$words" "$CLOSEST"'
-    BEGIN { split(words, w, "|") }
+  catalog=$CATALOG
+  [ -f "$catalog" ] || catalog=/dev/null
+  R=$(printf '%s\n' "$P" | awk -v keys="$KEYS" -v roles="$role_names" "$CLOSEST"'
     function has(list, x) { return index(" " list " ", " " x " ") > 0 }
     function warn(what, x, list) {
       if (list != "" && x != "" && x != "[]" && !has(list, x))
         print "warning: profile: unknown " what " `" x "`" hint(x, list)
+    }
+    part == "catalog" {
+      sub(/\r$/, "")
+      if ($0 ~ /^[^ \t#]/) { section = $1; sub(/:.*$/, ":", section) }
+      if ($0 ~ /^  [A-Za-z0-9_-]+:/) {
+        name = $1; sub(/:$/, "", name)
+        if (section == "runtimes:") { run = run " " name; second[name] = name }
+        if (section == "bricks:") known = known name "\n"
+        if (section == "capabilities:" || section == "helpers:") caps = caps name "\n"
+      }
+      if ($0 ~ /^    provider:/) {
+        if (!($2 in listed)) { listed[$2] = 1; prov = prov " " $2 }
+        if (section == "runtimes:") {
+          v = $0; sub(/^    provider:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); second[name] = v
+        }
+      }
+      if ($0 !~ /^#/ && match($0, /stack: [a-z]+/)) stacks = stacks " " substr($0, RSTART + 7, RLENGTH - 7)
+      next
     }
     /^@/ {
       key = substr($0, 2); sub(/=.*$/, "", key)
@@ -301,7 +338,7 @@ warnings() {
       if (top == "templates") warn("key in `templates`", subkey, "plan decision")
       if (top == "roles") warn("role", subkey, roles)
     }
-    top == "roles" && subkey != "" { v = value; sub(/[-:@].*$/, "", v); warn("runtime in `roles." subkey "`", v, w[1]) }
+    top == "roles" && subkey != "" { v = value; sub(/[-:@].*$/, "", v); warn("runtime in `roles." subkey "`", v, "claude" run) }
     path == "hooks.halt_guard" && value ~ /^(off|false|no)$/ {
       print "warning: profile: `halt_guard: off` has no effect here; only your own .tientien/profile.local.yaml switches the guard off (SPEC R26)"
     }
@@ -310,20 +347,36 @@ warnings() {
     }
     path == "mode" { warn("`mode`", value, "solo team") }
     path == "explain_level" { warn("`explain_level`", value, "fresher junior senior") }
-    path == "data_consent" { warn("provider in `data_consent`", value, w[2]) }
+    path == "data_consent" { warn("provider in `data_consent`", value, prov) }
     # any stack is legal: only a near miss of one the catalog matches
-    path == "stack" && !has(w[3] " javascript", value) && closest(value, w[3], 1) != "" { warn("`stack`", value, w[3]) }
-  '
+    path == "stack" && !has(stacks " javascript", value) && closest(value, stacks, 1) != "" { warn("`stack`", value, stacks) }
+    END {
+      print "@second"; for (name in second) print name "=" second[name]
+      printf "@known\n%s@caps\n%s", known, caps
+    }
+  ' part=catalog "$catalog" part=profile -)
+  R=$NL$R$NL
+  WARNED=${R%%"$NL@second$NL"*}
+  R=${R#*"$NL@second"}
+  SECOND=${R%%"$NL@known$NL"*}
+  R=${R#*"$NL@known"}
+  KNOWN=${R%%"$NL@caps$NL"*}
+  CAPS=${R#*"$NL@caps"}
+}
+warnings() {
+  prefixed "" "$WARNED"
   # Whether the log is private is the hook's own judgment (SPEC R24). With no
   # personal file and no log it has nothing to say: do not start it.
   [ -f "$PERSONAL" ] || [ -e "$ROOT/.tientien/state/friction.md" ] || return 0
-  CLAUDE_PROJECT_DIR=$ROOT sh "$SKILL/hooks/scripts/tt_hook.sh" friction-why </dev/null |
-    sed 's/^/warning: .tientien\/state\/friction.md: /'
+  R=$(CLAUDE_PROJECT_DIR=$ROOT sh "$SKILL/hooks/scripts/tt_hook.sh" why </dev/null)
+  R=$NL$R$NL
+  guard_said=${R#*"$NL@$NL"} # for personal_warnings
+  prefixed 'warning: .tientien/state/friction.md: ' "${R%%"$NL@$NL"*}"
 }
 
 # The same for the personal file, which may hold six settings (SPEC R37).
 personal_warnings() {
-  load_personal || return 0
+  [ -f "$PERSONAL" ] || return 0
   if [ -n "$OWN_SLIP" ]; then
     printf 'warning: .tientien/profile.local.yaml line %s\n' "$OWN_SLIP"
     return 0
@@ -356,12 +409,13 @@ personal_warnings() {
     }
   '
   # Whether the guard's switch counts is the hook's own judgment (SPEC R26).
-  CLAUDE_PROJECT_DIR=$ROOT sh "$SKILL/hooks/scripts/tt_hook.sh" guard-why </dev/null |
-    sed 's/^/warning: .tientien\/profile.local.yaml: /'
+  prefixed 'warning: .tientien/profile.local.yaml: ' "$guard_said"
 }
 
-if [ "$CMD" = warnings ]; then
-  load_profile || die "no .tientien/profile.yaml in $ROOT"
+if [ "$CMD" = warnings ] || [ "$CMD" = read ]; then
+  [ "$CMD" = read ] || load_profile || die "no .tientien/profile.yaml in $ROOT"
+  load_personal || :
+  scan_catalog
   warnings
   personal_warnings
   exit 0
@@ -378,8 +432,10 @@ if ! load_profile; then
   exit 1
 fi
 
-{ warnings; personal_warnings; } | sed "s/^/$ME: /"
-if load_personal && [ -n "$OWN_SLIP" ]; then
+load_personal || :
+scan_catalog
+prefixed "$ME: " "$(warnings && personal_warnings)"
+if [ -n "$OWN_SLIP" ]; then
   problem ".tientien/profile.local.yaml line $OWN_SLIP"
 fi
 
@@ -471,10 +527,11 @@ for key in context_window context_budget; do
   type_of "$key"
   [ -n "$R" ] || continue
   get "$key"
-  v=$R
-  if ! printf '%s' "$v" | grep -Eq '^[0-9][0-9_,]*[kKmM]?$' || ! printf '%s' "$v" | grep -q '[1-9]'; then
-    problem "profile: \`$key\` must be a token count above 0 like 200000 or 1m, not \`$v\`"
-  fi
+  case ${R%[kKmM]} in
+    *[!0-9_,]* | [!0-9]*) ;;
+    *[1-9]*) continue ;;
+  esac
+  problem "profile: \`$key\` must be a token count above 0 like 200000 or 1m, not \`$R\`"
 done
 
 # SPEC R30: size tier file counts, small below large.
@@ -497,18 +554,6 @@ fi
 # SPEC R35: a role on another runtime (catalog `runtimes`) sends diffs to
 # its provider. SPEC R34: bricks the profile lists are catalog bricks.
 if [ -f "$CATALOG" ]; then
-  second=$(awk '
-    { sub(/\r$/, "") }
-    /^[^ \t#]/ { inside = ($0 ~ /^runtimes:/) }
-    inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); prov[name] = name }
-    inside && /^    provider:/ { v = $0; sub(/^    provider:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); prov[name] = v }
-    END { for (n in prov) print n "=" prov[n] }
-  ' "$CATALOG")
-  known=$(awk '
-    { sub(/\r$/, "") }
-    /^[^ \t#]/ { inside = ($0 ~ /^bricks:/) }
-    inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
-  ' "$CATALOG")
   # The provider an `overrides` value sends diffs to, or nothing: it starts
   # with a name of a `second_model` brick, or it is a runtime.
   second_provider() {
@@ -538,14 +583,9 @@ if [ -f "$CATALOG" ]; then
   items data_consent
   consent=$R
   # SPEC R9-R10: `overrides` names capabilities the catalog has.
-  caps=$(awk '
-    { sub(/\r$/, "") }
-    /^[^ \t#]/ { inside = ($0 ~ /^(capabilities|helpers):/) }
-    inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
-  ' "$CATALOG")
   subkeys overrides
   for cap in $R; do
-    if has_line "$caps" "$cap"; then
+    if has_line "$CAPS" "$cap"; then
       get "overrides.$cap"
       use=$R
       items "overrides.$cap"
@@ -569,15 +609,15 @@ if [ -f "$CATALOG" ]; then
     if [ -n "$new" ]; then
       problem "profile: \`overrides.$cap\` is now \`overrides.$new\` (SPEC R9)"
     else
-      problem "profile: \`overrides.$cap\` is not a capability in catalog/bricks.yaml$(hint "$cap" "$caps")"
+      problem "profile: \`overrides.$cap\` is not a capability in catalog/bricks.yaml$(hint "$cap" "$CAPS")"
     fi
   done
   items bricks
   for brick in $R; do
-    has_line "$known" "$brick" && continue
+    has_line "$KNOWN" "$brick" && continue
     case $brick in
       codex) problem "profile: brick \`codex\` is now \`codex-plugin\` (SPEC R34); rename it in \`bricks\`" ;;
-      *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml$(hint "$brick" "$known")" ;;
+      *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml$(hint "$brick" "$KNOWN")" ;;
     esac
   done
   subkeys roles
@@ -591,7 +631,7 @@ if [ -f "$CATALOG" ]; then
       while IFS= read -r line; do
         case $line in "$vendor="*) provider=${line#*=} ;; esac
       done <<EOF
-$second
+$SECOND
 EOF
       [ -n "$provider" ] || continue
       if ! has_line "$consent" "$provider"; then
@@ -624,32 +664,37 @@ if [ -f "$SETTINGS" ]; then
         }
         if (path != "") print path
       }
-    }' "$SETTINGS" | while IFS= read -r ref; do
-    [ -f "$ROOT/$ref" ] || printf 'settings.json: hook script not found `%s`\n' "$ref"
-  done)
-  [ -z "$refs" ] || problem "$refs"
+    }' "$SETTINGS")
+  while [ -n "$refs" ]; do
+    ref=${refs%%"$NL"*}
+    [ -f "$ROOT/$ref" ] || problem "settings.json: hook script not found \`$ref\`"
+    case $refs in *"$NL"*) refs=${refs#*"$NL"} ;; *) refs= ;; esac
+  done
 fi
 
 # SPEC R15: one TIENTIEN:BEGIN / TIENTIEN:END pair, in that order.
+set --
 for doc in AGENTS.md CLAUDE.md; do
-  [ -f "$ROOT/$doc" ] || continue
-  state=$(awk '
-    /<!-- TIENTIEN:BEGIN -->/ { b++; if (!bl) bl = NR }
-    /<!-- TIENTIEN:END -->/ { e++; if (!el) el = NR }
-    END {
-      if (b + e == 0) print "none"
-      else if (b != 1 || e != 1) print "count"
-      else if (bl > el) print "order"
-      else print "ok"
-    }' "$ROOT/$doc")
-  case $state in
-    count) problem "$doc: needs exactly one TIENTIEN:BEGIN and one TIENTIEN:END marker" ;;
-    order) problem "$doc: TIENTIEN:END comes before TIENTIEN:BEGIN" ;;
-  esac
+  [ ! -f "$ROOT/$doc" ] || set -- "$@" "doc=$doc" "$ROOT/$doc"
 done
+if [ $# -gt 0 ]; then
+  states=$(awk '
+    /<!-- TIENTIEN:BEGIN -->/ { b[doc]++; if (!bl[doc]) bl[doc] = FNR }
+    /<!-- TIENTIEN:END -->/ { e[doc]++; if (!el[doc]) el[doc] = FNR }
+    END {
+      n = split("AGENTS.md CLAUDE.md", docs, " ")
+      for (i = 1; i <= n; i++) {
+        doc = docs[i]
+        if (b[doc] + e[doc] == 0) continue
+        if (b[doc] != 1 || e[doc] != 1) print doc ": needs exactly one TIENTIEN:BEGIN and one TIENTIEN:END marker"
+        else if (bl[doc] > el[doc]) print doc ": TIENTIEN:END comes before TIENTIEN:BEGIN"
+      }
+    }' "$@")
+  [ -z "$states" ] || problem "$states"
+fi
 
 if [ -n "$problems" ]; then
-  printf '%s\n' "$problems" | sed '/^$/d' | sed "s/^/$ME: /"
+  prefixed "$ME: " "$problems"
   exit 1
 fi
 printf '%s: ok\n' "$ME"
