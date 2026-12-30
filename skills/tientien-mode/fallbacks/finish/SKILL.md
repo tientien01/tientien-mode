@@ -10,7 +10,8 @@ description: Close a task or milestone - final report with Done evidence, plan R
 2. Done evidence: the final report ends with it, one item per evidence
    the work type requires (`references/work-types.md`), each labelled `measured`,
    `inferred` or `guess`. A missing item makes the status
-   `not done: <gap>`, never "done".
+   `not done: <gap>`, never "done". Medium or large: name the change that is
+   hardest to undo and how to undo it.
 3. Large or authority-touching diff: the brief from
    `fallbacks/explain/SKILL.md` before asking to ship.
 4. A milestone: `playbooks/milestone-ship.md`. A task inside one: report

@@ -19,7 +19,9 @@ they were before the split (R51 step 4).
     plan-approval gates are replaced by this mode's (P18).
 - R7. Every auto decision is logged in the active plan's `## Decisions` as
   `YYYY-MM-DD (auto): choice — reason (commits: <hash>…)`, so it can be
-  undone (R39).
+  undone (R39). With no plan file the decision goes in the commit message.
+  The final report of medium and large work names the change that is hardest
+  to undo and how to undo it.
 - R8. Commits only on a feature branch, after the done command passes, one
   logical step per commit. Never on the repository's default branch, read
   from git (`origin/HEAD`, else the current branch at init), never assumed

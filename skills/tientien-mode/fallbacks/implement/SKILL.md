@@ -9,7 +9,8 @@ Input: the tasks (small work: the task and its acceptance), the flag:
 `change` (new or different behavior) or `preserving` (same behavior:
 refactor, upgrade, migration).
 
-1. Medium or large: `## Decisions` holds the user's yes to the plan, or
+1. Medium or large: `## Decisions` holds the user's yes to the plan, or to a
+   milestone contract that lists it (`core/autonomy.md`), or
    stop and ask for it (`fallbacks/plan/SKILL.md` step 7); an `(auto)`
    line is not a yes. Then the branch: on the default branch, create a
    feature branch first (`core/autonomy.md`, Gate 2).

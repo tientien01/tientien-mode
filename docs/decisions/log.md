@@ -401,3 +401,11 @@ a requirement also changes `SPEC.md` in the same commit.
   `scripts/check.sh` may skip the tests other than the doc tests when only
   notes changed (its Q2 a); CI runs everything. Answers: "như bạn đi đề xuất
   đi", "cho phép kiểm tra rút gọn".
+- 2026-12-30 (user): Gate 1 of steps C and D (Q3, Q4 of
+  `docs/plans/active/improvement-roadmap.md`), with the text written there. C: one
+  approval for the plans of a milestone, each plan's files compared by a script, an
+  independent review for a large one, a report at the end; `SPEC.md` P17, R7, R22,
+  R30, R50. D: on Codex the guard refuses outward commands instead of asking,
+  which replaces the user's earlier answer to Q1 of
+  `docs/plans/backlog/codex-parity.md`; R19, R26, R31, R34, P5, 5.1. Also the last
+  eight runs of H0. Answer: "đồng ý, sửa SPEC rồi làm tiếp C và D".

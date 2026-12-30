@@ -21,8 +21,8 @@ Teach-back (when the user asks, or the diff is large): ask two "what happens
 if X changes?" questions answerable from the brief. A wrong answer gets a
 re-explanation of that part only, not a lecture.
 
-Save the brief to a file only when the user asks or it explains a whole
-milestone; otherwise answer in chat.
+Save the brief to a file only when the user asks; otherwise answer in chat.
+A whole milestone gets its report instead (`templates/milestone-report.md`).
 
 ## Done check
 

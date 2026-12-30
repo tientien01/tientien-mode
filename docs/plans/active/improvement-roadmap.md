@@ -8,9 +8,8 @@ Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
 one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** Q3 and Q4 below, the approvals (Gate 1) of steps C and D. The user
-asked on 2026-12-30 to finish C and D and to stop only where they must decide.
-Nothing in `SPEC.md`, `docs/spec/` or `skills/` changes before the yes.
+**Next action:** finish step C on `feat/milestone-contract` (live runs), then the runs
+of H0 before any change of step D.
 
 ## Outcome
 
@@ -275,12 +274,12 @@ CV8 is part of H0B.
   one more path where a local pass says less. Blocks: that part of B1 only.
   Answered 2026-12-30 (user): (a).
 
-- [ ] 2026-12-30 — Q3 (Gate 1 of step C): the text under step C. Options: (a) as
+- [x] 2026-12-30 — Q3 (Gate 1 of step C): the text under step C. Options: (a) as
   written, with the script and the review after each plan; (b) without "large only
   by its number of files"; (c) no. Recommend (a), after the reading above.
   Against: one yes covers more code, so a wrong contract is found later. Blocks:
   step C.
-- [ ] 2026-12-30 — Q4 (Gate 1 of step D): the text under step D, and the last eight
+- [x] 2026-12-30 — Q4 (Gate 1 of step D): the text under step D, and the last eight
   runs of H0 first (four tasks on each host, synthetic repositories sent to
   Anthropic and OpenAI; the first four on Claude Code cost about USD 1.67, Codex
   uses the subscription). Options: (a) both; (b) the text, no runs: step D then has
@@ -288,6 +287,7 @@ CV8 is part of H0B.
   command is refused and the user runs it, which changes the user's answer of the
   same day (Codex's own prompt for the plain form): see
   [why](../backlog/codex-parity.md#needs-your-input). Blocks: step D.
+  Both answered 2026-12-30 (user): (a). "đồng ý, sửa SPEC rồi làm tiếp C và D".
 
 The money for step E is asked when it is reached.
 

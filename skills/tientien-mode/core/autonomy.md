@@ -24,6 +24,19 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   words, which changes no rule's meaning, is its own approval: make it
   and report it. An authority change the agent proposes still PARKs
   (SPEC R50).
+- **Milestone contract**: the user may approve a whole milestone once. One
+  message: goal, non-goals, `Done when`, the plans in order and the files or
+  folders each may change, the choices the user would notice, what you may
+  decide alone. Log the yes in `## Decisions`. It is the Gate 1 yes for the
+  medium plans it lists, and for a listed plan that is large only by its
+  number of files; for this milestone only. It never covers push, PR, merge or a tag.
+  A plan opens Gate 1 again when it leaves the contract, breaks an interface or
+  stored data, adds a dependency, or touches an authority file or a
+  security-sensitive area. Before each plan take `tt_guard.sh snapshot`; after
+  it, `check builder <snapshot>` with one `--allow` per path of the contract
+  (and the plan file) compares what changed. A large plan also gets an independent review
+  (`references/agents.md`). The next plan starts after both; a path
+  outside the list is asked about, never added to the list by you.
 - **Gate 2 (commit)**, the one commit rule for every route, playbook and
   fallback: commit only on a feature branch, only after the profile's
   `done` command passes, one logical step per commit, with a conventional
@@ -44,7 +57,7 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
 - **PROCEED** (default for anything that passed the gate): do it, then log it
   in the plan's `## Decisions` as
   `YYYY-MM-DD (auto): choice — reason (commits: <hash>…)`, so the user
-  reviews asynchronously and can revert.
+  reviews asynchronously and can revert. No plan file: in the commit message.
 - **PARK** (needs the user but other work can continue): product scope,
   user-visible behavior, UX, authority or acceptance-criteria changes, data
   sources, deleting data, cost, anything granting agent autonomy. Append it

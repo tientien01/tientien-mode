@@ -93,6 +93,6 @@ they were before the split (R51 step 4).
 - R21. Explain route: a brief with what changed, why, the 3 places to read,
   risks, rollback.
 - R22. Before shipping a large or authority-touching diff, the explain brief
-  is produced.
+  is produced. For a milestone, its report (R50) is that brief.
 - R23. Explain level in the profile (`fresher | junior | senior`) and
   optional teach-back questions.
