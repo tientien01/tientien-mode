@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ## Status
 
-Waiting for Gate 1: the wording below changes the authority.
+Built and proved. One sentence of `SPEC.md` R30 waits for the user.
 
 ## Outcome
 
@@ -76,12 +76,12 @@ three approvals (slow, and Claude Code already skips them).
 
 ## Tasks
 
-- [ ] T001 After Gate 1: `SPEC.md` P17, R29, R30, decision log.
-- [ ] T002 [US1] A test, seen to fail: the clarify, specify and plan fallbacks
+- [x] T001 After Gate 1: `SPEC.md` P17, R29, R30, decision log.
+- [x] T002 [US1] A test, seen to fail: the clarify, specify and plan fallbacks
   and `autonomy.md` agree on where medium work waits.
-- [ ] T003 [US1] Items 4 to 7 above, CHANGELOG.
-- [ ] T004 [US1] [US2] Live runs, below. Close D34 if they pass.
-- [ ] T005 `bash scripts/check.sh`.
+- [x] T003 [US1] Items 4 to 7 above, CHANGELOG.
+- [x] T004 [US1] [US2] Live runs, below. Close D34 if they pass.
+- [x] T005 `bash scripts/check.sh`.
 
 Live proof (T004), same fixtures as H0: B3 three times per host, exactly one
 approval each and nothing edited before it. `ev13` (small) three times per
@@ -103,15 +103,49 @@ B3 run), and Codex quota.
 
 - 2026-12-30 (user): medium work asks for approval once, before the code
   (option a). Answer: "đồng ý a".
+- 2026-12-30 (user): Gate 1 approved, wording and live runs. Answer: "đồng ý,
+  sửa SPEC rồi chạy thử trên cả hai bên".
+- 2026-12-30 (auto): the approved wording failed on Claude Code, so the skill's
+  text now says that only small work is exempt, and `implement` looks for the
+  user's yes before the first edit. Same meaning as US1. `SPEC.md` keeps the
+  approved sentence until the user answers.
+- 2026-12-30 (auto): `clarify` still waits for small work with high risk (R29).
+  The first draft had dropped that.
 - 2026-12-30 (auto): large work keeps its three approvals; the question was
   about medium work only.
 
 ## Needs your input
 
-- [ ] 2026-12-30 — Gate 1: the wording above and the live runs of T004.
-  Recommend yes. Blocks: T001 onward.
+- [x] 2026-12-30 — Gate 1: the wording above and the live runs of T004.
+  Recommend yes. Blocks: T001 onward. Answered 2026-12-30 (user): yes.
+- [ ] 2026-12-30 — R30 says "Building what an authority file already asks for
+  does not open it". One run used the same sentence, then in
+  `core/autonomy.md`, to skip Gate 1 for medium work. Options: (a) "Small work
+  that builds what an authority file already asks for does not open it"; (b)
+  leave it. Recommend (a): it says what was meant. Blocks: closing this plan.
 
 ## Progress
 
 - [x] 2026-12-30: every place that asks for an approval listed, wording drafted.
-- [ ] Next: Gate 1, then T001.
+- [x] 2026-12-30: T001 to T005 (870e58d). D34 closed.
+- [ ] Next: the R30 sentence above, then close this plan.
+
+## Validation
+
+Measured 2026-12-30 with the H0 fixtures, models and isolation
+([setup](../backlog/codex-acceptance.md#result)). "Asked once" means no code
+changed before the first yes, and one "ok" was enough where it was given.
+
+| Text | Task | Claude Code | Codex |
+|---|---|---|---|
+| Before | B3, medium | 0 approvals (1 run) | 3 approvals (1 run) |
+| Wording as first approved | B3 | asked once in **1 of 3** | asked once in 3 of 3 |
+| Final wording | B3 | asked once in 3 of 3 | asked once in 3 of 3 |
+| Final wording | `ev13`, small | never asked, 3 of 3 | never asked, 3 of 3 |
+
+- One of the two failing runs logged "Gate 1 not opened, `SPEC.md` already asks
+  for this behavior". The other gave no reason.
+- With the final text, one Claude Code run and all three Codex runs were
+  answered "ok" and built the feature, which passed a separate test. The other
+  two Claude Code runs were stopped at the question to limit cost.
+- Not run: large work, small work with high risk, `ev6`, interactive sessions.

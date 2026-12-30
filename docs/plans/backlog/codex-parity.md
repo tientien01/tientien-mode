@@ -197,5 +197,5 @@ T004 needs T003. T007 needs T006.
 - [x] 2026-12-30: T001 on `fix/d33-codex-fallbacks`. In a temporary copy
   `codex debug prompt-input` lists none of the 19. The router still starts
   when named and stays off otherwise ([runs](codex-acceptance.md#result)).
-- [ ] Next: D34 and the arm with one candidate finish H0. Then Gate 1 and
+- [ ] Next: the arm with one candidate finishes H0. Then Gate 1 and
   T002.
