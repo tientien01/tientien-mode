@@ -146,11 +146,13 @@ render() {
     }' "$@"
 }
 
+# The user's files are read as bytes (LC_ALL=C): the awk of macOS gives up at
+# one that is not UTF-8.
 # In MARKS: none, broken or ok, kept for the file asked last.
 markers() {
   [ "$marks_of" != "$1" ] || return 0
   marks_of=$1
-  MARKS=$(awk '{ i = index($0, "<!-- TIENTIEN:BEGIN -->"); j = index($0, "<!-- TIENTIEN:END -->") }
+  MARKS=$(LC_ALL=C awk '{ i = index($0, "<!-- TIENTIEN:BEGIN -->"); j = index($0, "<!-- TIENTIEN:END -->") }
     i { b++; if (!bl) bl = NR }
     j { e++; if (!el) el = NR }
     i && j && j < i { e = 9 } # one line, the wrong way round
@@ -162,7 +164,7 @@ marks_of=
 # and outside the TIENTIEN markers). $2: the path from the file's folder to
 # the root, as a pattern (an import resolves from the file that holds it).
 imports_agents() {
-  awk -v up="${2:-([.]/)?}" 'BEGIN { want = "(^|[ \t])@" up "AGENTS[.]md([^A-Za-z0-9_/-]|$)" }
+  LC_ALL=C awk -v up="${2:-([.]/)?}" 'BEGIN { want = "(^|[ \t])@" up "AGENTS[.]md([^A-Za-z0-9_/-]|$)" }
     { sub(/\r$/, "") }
     /^[ \t]*```/ { code = !code; next }
     /<!-- TIENTIEN:BEGIN -->/ { ours = 1 }
@@ -285,10 +287,11 @@ for manifest in "$@"; do
             none) action=merge ;;
             broken) die "$dst: needs exactly one TIENTIEN:BEGIN before one TIENTIEN:END; fix it by hand, nothing was written" ;;
             ok)
-              awk '/<!-- TIENTIEN:BEGIN -->/ { on = 1; sub(/^.*<!-- TIENTIEN:BEGIN/, "<!-- TIENTIEN:BEGIN") }
+              LC_ALL=C awk '/<!-- TIENTIEN:BEGIN -->/ { on = 1; sub(/^.*<!-- TIENTIEN:BEGIN/, "<!-- TIENTIEN:BEGIN") }
                 on { last = sub(/TIENTIEN:END -->.*$/, "TIENTIEN:END -->"); sub(/\r$/, ""); print; if (last) exit }' "$target" >"$TMP/old"
               if cmp -s "$TMP/old" "$TMP/$n"; then action=unchanged; else action=merge; fi
               ;;
+            *) die "$dst: cannot read it, nothing was written" ;;
           esac
         fi
         ;;
@@ -296,7 +299,7 @@ for manifest in "$@"; do
         leave_alone "$dst"
         have=$target
         [ -f "$have" ] || have=/dev/null
-        awk 'part == "have" { gsub(/\r/, ""); have[$0] = 1; next }
+        LC_ALL=C awk 'part == "have" { gsub(/\r/, ""); have[$0] = 1; next }
           $0 != "" && !($0 in have)' part=have "$have" part=want "$TMP/$n" >"$TMP/$n.add"
         if [ -n "$why" ]; then
           printf '%s\n' "$why" >"$TMP/$n.why"
@@ -349,7 +352,7 @@ while read -r i action dst; do
           # head and tail keep every byte of the lines outside; awk would turn
           # CRLF into LF on Windows and add a missing last newline. On the
           # marker lines, what is before BEGIN or after END is the user's (D29).
-          b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { b = NR } /<!-- TIENTIEN:END -->/ { print b " " NR; exit }' "$target")
+          b=$(LC_ALL=C awk '/<!-- TIENTIEN:BEGIN -->/ { b = NR } /<!-- TIENTIEN:END -->/ { print b " " NR; exit }' "$target")
           e=${b#* } b=${b% *}
           raw_line "$b" "$target"
           open=$R

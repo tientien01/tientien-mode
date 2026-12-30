@@ -49,7 +49,14 @@ def copy_repo(key: str, root: Path, build: Callable[[Path], None]) -> None:
     per worker, each test gets its own copy (six git processes less)."""
     if key not in _BUILT:
         made = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        build(Path(made.name))
+        # git's background upkeep adds and removes files while they are copied
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setenv("GIT_CONFIG_COUNT", "2")
+            patch.setenv("GIT_CONFIG_KEY_0", "maintenance.auto")
+            patch.setenv("GIT_CONFIG_VALUE_0", "false")
+            patch.setenv("GIT_CONFIG_KEY_1", "gc.auto")
+            patch.setenv("GIT_CONFIG_VALUE_1", "0")
+            build(Path(made.name))
         _BUILT[key] = made
     shutil.copytree(_BUILT[key].name, root, dirs_exist_ok=True)
 

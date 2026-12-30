@@ -4,6 +4,8 @@ second run changes nothing. SF8 names docs/plans/completed/setup-three-files.md:
 a project set up by 0.7.0 still uninstalls the way 0.7.0 did it."""
 
 import hashlib
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -28,12 +30,15 @@ bricks: []
 """
 
 
-def _sh(script: Path, root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _sh(
+    script: Path, root: Path, *args: str, **env: str
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [find_sh(), str(script), "--root", str(root), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env={**os.environ, **env},
         check=False,
     )
 
@@ -589,3 +594,45 @@ def test_markers_the_wrong_way_round_on_one_line_stop(tmp_path: Path) -> None:
     for script in (SCAFFOLD, UNINSTALL):
         assert _sh(script, tmp_path, "--apply").returncode == 2
     assert agents.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("fails", "code"), [('[ "$LC_ALL" != C ]', 0), ("true", 2)], ids=["bytes", "never"]
+)
+def test_an_awk_that_gives_up_costs_no_text(
+    tmp_path: Path, fails: str, code: int
+) -> None:
+    """The awk of macOS stops at a byte that is not UTF-8 (CI of PR 38), unless
+    it reads bytes. The scripts went on with an empty answer."""
+    awk = shutil.which("awk", path=str(Path(find_sh()).parent)) or shutil.which("awk")
+    assert awk
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "awk").write_text(
+        f"""#!/bin/sh
+if {fails}; then
+  for a in "$@"; do
+    case $a in *AGENTS.md) echo "awk: gives up" >&2; exit 2 ;; esac
+  done
+fi
+exec '{Path(awk).as_posix()}' "$@"
+""",
+        encoding="utf-8",
+        newline="\n",
+    )
+    (fake / "awk").chmod(0o755)
+    path = os.pathsep.join([str(fake), str(Path(awk).parent), os.environ["PATH"]])
+    root = tmp_path / "project"
+    (root / ".tientien").mkdir(parents=True)
+    (root / ".tientien/profile.yaml").write_text(PROFILE, encoding="utf-8")
+    agents = root / "AGENTS.md"
+    agents.write_bytes(b"mine \xff\n")
+    done = _sh(SCAFFOLD, root, "--apply", PATH=path, LC_ALL="")
+    assert done.returncode == code, done.stdout + done.stderr
+    assert (b"TIENTIEN" in agents.read_bytes()) == (code == 0)
+    if code:  # set up elsewhere, removed here
+        assert _sh(SCAFFOLD, root, "--apply").returncode == 0
+    installed = agents.read_bytes()
+    done = _sh(UNINSTALL, root, "--apply", PATH=path, LC_ALL="")
+    assert done.returncode == code, done.stdout + done.stderr
+    assert agents.read_bytes() == (installed if code else b"mine \xff\n")

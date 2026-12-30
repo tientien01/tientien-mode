@@ -17,7 +17,8 @@
 - The uninstall no longer writes or deletes through a link that ends outside
   the project (D45).
 - Install and uninstall give your `AGENTS.md` back byte for byte: line ends, a
-  missing last new line, text on a marker's line (D29, D37). A link to a file
+  missing last new line, text on a marker's line, bytes that are not UTF-8
+  (D29, D37). A link to a file
   outside the project is left alone (D26). Setup no longer asks git inside a
   repository hidden in a subfolder, which could start a program (D31).
 - `tt_resolve.sh` names the helpers it has (`# helpers:`), with overrides, and

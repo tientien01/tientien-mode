@@ -678,7 +678,7 @@ for doc in AGENTS.md CLAUDE.md; do
   [ ! -f "$ROOT/$doc" ] || set -- "$@" "doc=$doc" "$ROOT/$doc"
 done
 if [ $# -gt 0 ]; then
-  states=$(awk '
+  states=$(LC_ALL=C awk '
     /<!-- TIENTIEN:BEGIN -->/ { b[doc]++; if (!bl[doc]) bl[doc] = FNR }
     /<!-- TIENTIEN:END -->/ { e[doc]++; if (!el[doc]) el[doc] = FNR }
     END {

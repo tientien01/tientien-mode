@@ -74,7 +74,8 @@ folder decisions docs/decisions
 DECISIONS=$R
 
 markers() {
-  awk '{ i = index($0, "<!-- TIENTIEN:BEGIN -->"); j = index($0, "<!-- TIENTIEN:END -->") }
+  # as bytes: the awk of macOS gives up at a file that is not UTF-8
+  LC_ALL=C awk '{ i = index($0, "<!-- TIENTIEN:BEGIN -->"); j = index($0, "<!-- TIENTIEN:END -->") }
     i { b++; if (!bl) bl = NR }
     j { e++; if (!el) el = NR }
     i && j && j < i { e = 9 } # one line, the wrong way round
@@ -97,7 +98,7 @@ raw_line() {
 # (Text a user wrote right above a block with no blank line looks the same: its
 # last line end goes too.)
 without_block() {
-  b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { b = NR } /<!-- TIENTIEN:END -->/ { print b " " NR; exit }' "$1")
+  b=$(LC_ALL=C awk '/<!-- TIENTIEN:BEGIN -->/ { b = NR } /<!-- TIENTIEN:END -->/ { print b " " NR; exit }' "$1")
   e=${b#* } b=${b% *}
   raw_line "$b" "$1"
   first=${R%%'<!-- TIENTIEN:BEGIN -->'*}
@@ -175,6 +176,8 @@ while read -r kind src dst; do
       case $(markers "$target") in
         none) continue ;;
         broken) die "$dst: needs exactly one TIENTIEN:BEGIN before one TIENTIEN:END; fix it by hand, nothing was removed" ;;
+        ok) ;;
+        *) die "$dst: cannot read it, nothing was removed" ;;
       esac
       n=$((n + 1))
       without_block "$target" >"$TMP/$n"
@@ -187,7 +190,7 @@ while read -r kind src dst; do
     line)
       [ -f "$target" ] || continue
       # the appended lines that stay, to name them
-      stay=$(awk '{ gsub(/\r/, ""); ours = index($0, ".tientien") }
+      stay=$(LC_ALL=C awk '{ gsub(/\r/, ""); ours = index($0, ".tientien") }
         part == "now" { now[$0] = 1; if (ours) named = "named"; next }
         !ours && ($0 in now) { gsub(/ /, "~"); list = n++ ? list "," $0 : $0 }
         END { print named " " n + 0 " " list }' part=now "$target" part=src "$SKILL/scaffold/$src")
@@ -234,7 +237,7 @@ while read -r action id dst; do
   case $action in
     unblock) printf 'remove block  %s (text outside the markers stays)\n' "$dst" ;;
     delete) printf 'remove file   %s (it held only the block)\n' "$dst" ;;
-    unline) printf 'remove lines  %s: %s\n' "$dst" "$(awk '{ gsub(/\r/, "") } index($0, ".tientien") { printf "%s%s", (n++ ? " " : ""), $0 }' "$ROOT/$dst")" ;;
+    unline) printf 'remove lines  %s: %s\n' "$dst" "$(LC_ALL=C awk '{ gsub(/\r/, "") } index($0, ".tientien") { printf "%s%s", (n++ ? " " : ""), $0 }' "$ROOT/$dst")" ;;
     rmdir)
       printf 'remove folder %s (profile and state)\n' "$dst"
       [ ! -f "$ROOT/.tientien/profile.local.yaml" ] ||
