@@ -22,32 +22,32 @@ bricks:
     source: repo
 capabilities:
   clarify:
-    fallback: fallbacks/clarify/SKILL.md
+    fallback: fallbacks/clarify/FALLBACK.md
     candidates:
       - {brick: alpha, kind: skill, use: "alpha:clarify", start: model, hosts: [h1]}
       - {brick: beta, kind: skill, use: "beta-clarify", start: model, hosts: [h1], notes: "brick: gamma, use: \\"x\\""}
   specify:
-    fallback: fallbacks/specify/SKILL.md
+    fallback: fallbacks/specify/FALLBACK.md
     candidates:
       - {brick: beta, kind: skill, use: "beta-specify", start: model, hosts: [h1]}
   implement:
-    fallback: fallbacks/implement/SKILL.md
+    fallback: fallbacks/implement/FALLBACK.md
     candidates:
       - {brick: alpha, kind: skill, use: "alpha:tdd", start: model, hosts: [h1], when: {flag: change}}
       - {brick: beta, start: model, hosts: [h1], chain: [{kind: skill, use: "beta-impl"}, {kind: skill, use: "beta-converge"}]}
   review:
-    fallback: fallbacks/review/SKILL.md
+    fallback: fallbacks/review/FALLBACK.md
     runs: all
     candidates:
       - {brick: alpha, kind: agent, use: "alpha:py", start: model, hosts: [h1], when: {stack: python}}
       - {brick: alpha, kind: agent, use: "alpha:code", start: model, hosts: [h1]}
       - {brick: alpha, kind: agent, use: "alpha:far", start: model, hosts: [h2]}
   session:
-    fallback: fallbacks/session/SKILL.md
+    fallback: fallbacks/session/FALLBACK.md
     candidates:
       - {brick: alpha, kind: skill, use: "alpha:team-save", start: model, hosts: [h1], when: {mode: team}}
   explain:
-    fallback: fallbacks/explain/SKILL.md
+    fallback: fallbacks/explain/FALLBACK.md
     candidates: []
 
 helpers:
@@ -90,19 +90,19 @@ def _lines(tmp: Path, profile: str, *args: str, mode: str = "") -> dict[str, str
 def test_one_brick(tmp_path: Path) -> None:
     got = _lines(tmp_path, "bricks: [alpha]\nstack: []\n")
     assert got["clarify"] == (
-        "alpha:clarify, else fallback fallbacks/clarify/SKILL.md; "
+        "alpha:clarify, else fallback fallbacks/clarify/FALLBACK.md; "
         "dropped: beta-clarify (brick beta not in bricks)"
     )
     # P18 / CV1: the fallback line names what would serve it.
     assert got["specify"] == (
-        "fallback fallbacks/specify/SKILL.md; "
+        "fallback fallbacks/specify/FALLBACK.md; "
         "dropped: beta-specify (brick beta not in bricks)"
     )
     assert got["implement"] == (
-        "alpha:tdd [flag: change], else fallback fallbacks/implement/SKILL.md; "
+        "alpha:tdd [flag: change], else fallback fallbacks/implement/FALLBACK.md; "
         "dropped: beta-impl -> beta-converge (brick beta not in bricks)"
     )
-    assert got["explain"] == "fallback fallbacks/explain/SKILL.md"
+    assert got["explain"] == "fallback fallbacks/explain/FALLBACK.md"
     assert "lookup" not in got  # helpers are not phases
 
 
@@ -141,7 +141,7 @@ def test_an_unknown_host_is_said(tmp_path: Path) -> None:
 def test_install_line_is_named_for_a_missing_brick(tmp_path: Path) -> None:
     got = _lines(tmp_path, "bricks: [beta]\n")
     assert (
-        got["clarify"] == "beta-clarify, else fallback fallbacks/clarify/SKILL.md; "
+        got["clarify"] == "beta-clarify, else fallback fallbacks/clarify/FALLBACK.md; "
         "dropped: alpha:clarify (brick alpha not in bricks)"
     )
     asked = ("--host", "h1", "--install")
@@ -163,19 +163,21 @@ def test_install_line_is_named_for_a_missing_brick(tmp_path: Path) -> None:
 def test_first_brick_in_the_profile_wins(tmp_path: Path) -> None:
     got = _lines(tmp_path, "bricks: [beta, alpha]\n")
     assert got["clarify"] == (
-        "beta-clarify, else fallback fallbacks/clarify/SKILL.md; "
+        "beta-clarify, else fallback fallbacks/clarify/FALLBACK.md; "
         "dropped: alpha:clarify (brick alpha listed after beta)"
     )
     assert got["implement"] == (
-        "beta-impl -> beta-converge, else fallback fallbacks/implement/SKILL.md; "
+        "beta-impl -> beta-converge, else fallback fallbacks/implement/FALLBACK.md; "
         "dropped: alpha:tdd (brick alpha listed after beta)"
     )
 
 
 def test_no_bricks(tmp_path: Path) -> None:
     got = _lines(tmp_path, "bricks: []\n")
-    assert got["clarify"].startswith("fallback fallbacks/clarify/SKILL.md; dropped: ")
-    assert got["review"].startswith("fallback fallbacks/review/SKILL.md; dropped: ")
+    assert got["clarify"].startswith(
+        "fallback fallbacks/clarify/FALLBACK.md; dropped: "
+    )
+    assert got["review"].startswith("fallback fallbacks/review/FALLBACK.md; dropped: ")
 
 
 @pytest.mark.parametrize(
@@ -184,14 +186,14 @@ def test_no_bricks(tmp_path: Path) -> None:
         (
             "stack: [python]\n",
             (
-                "all of alpha:py, alpha:code, else fallback fallbacks/review/SKILL.md; "
+                "all of alpha:py, alpha:code, else fallback fallbacks/review/FALLBACK.md; "
                 "dropped: alpha:far (not on h1)"
             ),
         ),
         (
             "",  # init found no stack: the stack reviewer never resolves
             (
-                "all of alpha:code, else fallback fallbacks/review/SKILL.md; "
+                "all of alpha:code, else fallback fallbacks/review/FALLBACK.md; "
                 "dropped: alpha:py (needs stack python), "
                 "alpha:far (not on h1)"
             ),
@@ -206,17 +208,17 @@ def test_mode_from_the_state_file_beats_the_profile(tmp_path: Path) -> None:
     profile = "bricks: [alpha]\nmode: solo\n"
     solo = _lines(tmp_path, profile)
     assert solo["session"] == (
-        "fallback fallbacks/session/SKILL.md; dropped: alpha:team-save (needs mode team)"
+        "fallback fallbacks/session/FALLBACK.md; dropped: alpha:team-save (needs mode team)"
     )
     assert _lines(tmp_path, profile, mode="team")["session"] == (
-        "alpha:team-save, else fallback fallbacks/session/SKILL.md"
+        "alpha:team-save, else fallback fallbacks/session/FALLBACK.md"
     )
 
 
 def test_override_wins(tmp_path: Path) -> None:
     got = _lines(tmp_path, "bricks: [alpha]\noverrides: {specify: my-spec}\n")
     assert got["specify"] == (
-        "my-spec (override), else fallback fallbacks/specify/SKILL.md; "
+        "my-spec (override), else fallback fallbacks/specify/FALLBACK.md; "
         "dropped: beta-specify (brick beta not in bricks)"
     )
 
@@ -299,7 +301,9 @@ def test_the_shipped_catalog_resolves(tmp_path: Path) -> None:
         if not ln.startswith("#")
     )
     assert lines["review"].startswith("all of ecc:python-reviewer, ecc:code-reviewer")
-    assert lines["specify"].startswith("fallback fallbacks/specify/SKILL.md; dropped: ")
+    assert lines["specify"].startswith(
+        "fallback fallbacks/specify/FALLBACK.md; dropped: "
+    )
     assert "# install spec-kit (the user runs it): uvx " in result.stdout
 
 
@@ -311,7 +315,7 @@ bricks:
     source: repo
 capabilities:
   clarify:
-    fallback: fallbacks/clarify/SKILL.md
+    fallback: fallbacks/clarify/FALLBACK.md
     candidates:
       - {brick: zeta, kind: skill, use: "z", start: model, hosts: [h1]}
       - {brick: beta, kind: skill, use: "beta-ask", start: model, hosts: [h1], after: specify}
@@ -326,14 +330,14 @@ capabilities:
             "[beta, alpha]",
             (
                 "beta-ask [after: specify], alpha:brainstorm [covers: specify], "
-                "else fallback fallbacks/clarify/SKILL.md; "
+                "else fallback fallbacks/clarify/FALLBACK.md; "
                 "dropped: z (brick zeta not in bricks)"
             ),
         ),
         (
             "[beta]",
             (
-                "beta-ask [after: specify], else fallback fallbacks/clarify/SKILL.md; "
+                "beta-ask [after: specify], else fallback fallbacks/clarify/FALLBACK.md; "
                 "dropped: z (brick zeta not in bricks), "
                 "alpha:brainstorm (brick alpha not in bricks)"
             ),
@@ -394,12 +398,12 @@ def _host_lines(tmp: Path, profile: str, host: str = "h1") -> dict[str, str]:
 def test_host_brick_serves_before_the_fallback(tmp_path: Path) -> None:
     got = _host_lines(tmp_path, "bricks: [h1]\n")
     assert got["review"] == (
-        "all of code-review, else fallback fallbacks/review/SKILL.md; "
+        "all of code-review, else fallback fallbacks/review/FALLBACK.md; "
         "dropped: alpha:py (brick alpha not in bricks), "
         "alpha:code (brick alpha not in bricks), alpha:far (brick alpha not in bricks)"
     )
     assert got["specify"] == (
-        "Explore, else fallback fallbacks/specify/SKILL.md; "
+        "Explore, else fallback fallbacks/specify/FALLBACK.md; "
         "dropped: beta-specify (brick beta not in bricks)"
     )
 
@@ -407,19 +411,21 @@ def test_host_brick_serves_before_the_fallback(tmp_path: Path) -> None:
 def test_host_brick_comes_after_a_pack(tmp_path: Path) -> None:
     got = _host_lines(tmp_path, "bricks: [alpha, beta, h1]\n")
     assert got["review"] == (
-        "all of alpha:code, code-review, else fallback fallbacks/review/SKILL.md; "
+        "all of alpha:code, code-review, else fallback fallbacks/review/FALLBACK.md; "
         "dropped: alpha:py (needs stack python), "
         "alpha:far (not on h1)"
     )
     assert (
-        got["specify"] == "beta-specify, else fallback fallbacks/specify/SKILL.md; "
+        got["specify"] == "beta-specify, else fallback fallbacks/specify/FALLBACK.md; "
         "dropped: Explore (brick h1 listed after beta)"
     )
 
 
 def test_host_brick_on_another_host_falls_back(tmp_path: Path) -> None:
     got = _host_lines(tmp_path, "bricks: [h1]\n", host="h2")
-    assert got["specify"].startswith("fallback fallbacks/specify/SKILL.md; dropped: ")
+    assert got["specify"].startswith(
+        "fallback fallbacks/specify/FALLBACK.md; dropped: "
+    )
     assert "Explore (not on h2)" in got["specify"]
 
 
@@ -478,7 +484,7 @@ def test_a_second_model_override_needs_consent(tmp_path: Path, use: str) -> None
     profile = f"bricks: [alpha]\noverrides:\n  clarify: '{use}'\n"
     refused = _overridden(tmp_path, profile)
     assert refused["clarify"] == (
-        "alpha:clarify, else fallback fallbacks/clarify/SKILL.md; "
+        "alpha:clarify, else fallback fallbacks/clarify/FALLBACK.md; "
         f"dropped: {use} (override; acme not in data_consent), "
         "beta-clarify (brick beta not in bricks)"
     )
@@ -487,7 +493,7 @@ def test_a_second_model_override_needs_consent(tmp_path: Path, use: str) -> None
     allowed = _overridden(tmp_path, profile + "data_consent: [acme]\n")
     assert allowed["clarify"] == (
         f"{use} [second model, start: user] (override), alpha:clarify, "
-        "else fallback fallbacks/clarify/SKILL.md; "
+        "else fallback fallbacks/clarify/FALLBACK.md; "
         "dropped: beta-clarify (brick beta not in bricks)"
     )
 
@@ -503,7 +509,7 @@ def test_a_name_that_only_looks_like_a_second_model_wins(
 def test_an_override_names_every_reviewer_it_replaces(tmp_path: Path) -> None:
     profile = "bricks: [alpha]\nstack: [python]\noverrides: {review: my-reviewer}\n"
     assert _lines(tmp_path, profile)["review"] == (
-        "my-reviewer (override), else fallback fallbacks/review/SKILL.md; "
+        "my-reviewer (override), else fallback fallbacks/review/FALLBACK.md; "
         "dropped: alpha:py (overridden), alpha:code (overridden), "
         "alpha:far (not on h1)"
     )

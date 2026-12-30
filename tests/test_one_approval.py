@@ -15,7 +15,7 @@ def text(path: Path) -> str:
 
 
 def fallback(name: str) -> str:
-    return text(SKILL / "fallbacks" / name / "SKILL.md")
+    return text(SKILL / "fallbacks" / name / "FALLBACK.md")
 
 
 def test_clarify_and_specify_leave_medium_work_to_gate_1() -> None:

@@ -13,7 +13,7 @@ description: Close a task or milestone - final report with Done evidence, plan R
    `not done: <gap>`, never "done". Medium or large: name the change that is
    hardest to undo and how to undo it.
 3. Large or authority-touching diff: the brief from
-   `fallbacks/explain/SKILL.md` before asking to ship.
+   `fallbacks/explain/FALLBACK.md` before asking to ship.
 4. A milestone: `playbooks/milestone-ship.md`. A task inside one: report
    and stop; the branch stays for the milestone's PR.
 5. Push, PR, merge and tags are HALT: say what would run and wait for the

@@ -42,7 +42,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/core/` | `principles.md`, `autonomy.md` (PROCEED/PARK/HALT, Gate 1, Gate 2), `triggers.md` |
 | `S/references/` | `work-types.md` (S1–S21, W1–W8, Done evidence), `agents.md` (roles, risk and size tiers, evidence), `windows.md` |
 | `S/catalog/bricks.yaml` | Bricks, runtimes, host terms, capabilities with candidates and fallbacks, helpers |
-| `S/fallbacks/<phase>/SKILL.md` | One per capability, each ending in `## Done check` |
+| `S/fallbacks/<phase>/FALLBACK.md` | One per capability, each ending in `## Done check` |
 | `S/playbooks/` | start, init, adopt, join, next, undo, plugins, recommend, harness-improvement, milestone-ship |
 | `S/roles/`, `S/worker.md` | Vendor-free role contracts; rules every subagent reads first |
 | `S/adapters/` | `hosts/<host>.md`, `second-model/<provider>.md`: the only files besides the catalog that name a host or engine |

@@ -26,12 +26,12 @@ bricks:
     source: repo
 capabilities:
   plan:
-    fallback: fallbacks/plan/SKILL.md
+    fallback: fallbacks/plan/FALLBACK.md
     candidates:
       - {brick: alpha, kind: command, use: "alpha:plan", start: model, hosts: [h]}
       - {brick: beta, kind: skill, use: "beta-plan", start: model, hosts: [h]}
   review:
-    fallback: fallbacks/review/SKILL.md
+    fallback: fallbacks/review/FALLBACK.md
     candidates:
       - {brick: alpha, kind: agent, use: "alpha:gone", start: model, hosts: [h]}
       - {brick: alpha, start: model, hosts: [h], chain: [{kind: skill, use: "alpha:plan"}, {kind: agent, use: "alpha:reviewer"}]}

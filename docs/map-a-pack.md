@@ -70,11 +70,11 @@ bricks:
 
 capabilities:
   clarify:
-    fallback: fallbacks/clarify/SKILL.md
+    fallback: fallbacks/clarify/FALLBACK.md
     candidates:
       - {brick: acme, kind: skill, use: "acme:brainstorm", start: model, hosts: [claude-code], covers: [specify]}
   review:
-    fallback: fallbacks/review/SKILL.md
+    fallback: fallbacks/review/FALLBACK.md
     runs: all
     candidates:
       - {brick: acme, kind: agent, use: "acme:go-review", start: model, hosts: [claude-code], when: {stack: go}}
@@ -82,6 +82,6 @@ capabilities:
 
 With `bricks: [acme]` and `stack: [go]`, `tt_resolve.sh --host
 claude-code` prints
-`clarify: acme:brainstorm [covers: specify], else fallback fallbacks/clarify/SKILL.md`
+`clarify: acme:brainstorm [covers: specify], else fallback fallbacks/clarify/FALLBACK.md`
 and
-`review: all of acme:go-review, else fallback fallbacks/review/SKILL.md`.
+`review: all of acme:go-review, else fallback fallbacks/review/FALLBACK.md`.

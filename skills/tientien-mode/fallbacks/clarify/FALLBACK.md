@@ -41,12 +41,12 @@ terminology.
    be stated as Assumptions. Then give the recommendation in 3–5 lines:
    goal, non-goals, acceptance, next step. Wait for "ok" (P17); the user
    may keep going instead. Medium: do not wait here; Gate 1 covers it
-   (`fallbacks/plan/SKILL.md` step 7).
+   (`fallbacks/plan/FALLBACK.md` step 7).
 6. Then (after the "ok" where one is due) the answers go into the spec's `## Clarifications`
    with the date, the Assumptions into `## Assumptions`: the project
    `SPEC.md` when starting from an idea, the plan's Spec section for
    medium work, the feature's `spec.md` in its spec folder for large work
-   (`fallbacks/specify/SKILL.md` step 1). Then delete `interview.md`.
+   (`fallbacks/specify/FALLBACK.md` step 1). Then delete `interview.md`.
 7. Settled terms (SPEC R55): each term an answer fixed (terminology
    category, or a name the user chose for a concept) gets one row in
    `GLOSSARY.md` at the repo root: `| **term** (also: other names) |

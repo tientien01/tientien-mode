@@ -161,8 +161,8 @@ CATALOG_FIXTURE = "capabilities:\n  clarify: {}\n  ship-it: {}\n"
 GLOSSARY_FIXTURE = """| Term | Meaning | Defined in |
 |---|---|---|
 | **size tier** (also: small, medium, large) | How big. | `SPEC.md` R30 |
-| **clarify** | Interview. | `S/fallbacks/clarify/SKILL.md` |
-| **ghost** | Gone. | `S/fallbacks/ghost/SKILL.md`, `docs/nowhere.md` |
+| **clarify** | Interview. | `S/fallbacks/clarify/FALLBACK.md` |
+| **ghost** | Gone. | `S/fallbacks/ghost/FALLBACK.md`, `docs/nowhere.md` |
 """
 
 
@@ -175,6 +175,6 @@ def test_negative_proof_new_spec_term_and_capability_fail() -> None:
 
 def test_negative_proof_missing_file_fails() -> None:
     assert missing_files(GLOSSARY_FIXTURE) == [
-        "S/fallbacks/ghost/SKILL.md",
+        "S/fallbacks/ghost/FALLBACK.md",
         "docs/nowhere.md",
     ]

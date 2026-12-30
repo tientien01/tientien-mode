@@ -84,7 +84,7 @@ current host's file in `adapters/hosts/` only. Add the profile's `routes` rows.
 | Deploy, roll back, secrets, monitoring (S19) | W7 | `cap:operate` (HALT before acting) |
 | Improve a metric (S9) | W8 | `cap:improve-metric` |
 | Pause, or resume earlier work (S10) | - | `cap:session` |
-| Stuck after two failed fixes | - | `fallbacks/root-cause/SKILL.md`; second opinion `cap:rescue` (diagnosis only) |
+| Stuck after two failed fixes | - | `fallbacks/root-cause/FALLBACK.md`; second opinion `cap:rescue` (diagnosis only) |
 | Milestone done / open its PR | - | `playbooks/milestone-ship.md` |
 | Agent repeats a mistake / "improve the harness" (S12) | - | `playbooks/harness-improvement.md` |
 | Which plugins serve this project, rescan plugins | - | `playbooks/plugins.md` |

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Codex's `$` menu shows `tientien-mode` alone. The 19 built-in phase files stood
+  beside it as skills; they are now named `FALLBACK.md` (D46). A copied skill keeps
+  them until you run `install.sh codex --force`; a plugin until it is updated.
 - When no hook has reported at session start, the first reply now says so on every
   route ("no guard here" on Codex). Before, "what next?" said nothing.
 - On Codex, ECC serves two phases: `clarify` and `improve-metric`.

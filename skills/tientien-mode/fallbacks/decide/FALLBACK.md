@@ -8,7 +8,7 @@ description: Make a design or technology choice with the user - at least two opt
 The choice is always the user's (P13, P17); this step prepares it.
 
 1. Clarify what is being decided, the constraints and who is affected;
-   missing high-impact facts → `fallbacks/clarify/SKILL.md`.
+   missing high-impact facts → `fallbacks/clarify/FALLBACK.md`.
 2. Criteria: from the project `SPEC.md` Principles and the user's
    constraints (cost, team skills, scale, time, risk); say which weigh
    most and why.

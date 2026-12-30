@@ -19,7 +19,7 @@ description: Investigate to a proven cause - reproduce, isolate (logs, bisect, p
    and show the symptom appear and disappear (before / after), or the
    bisect result naming the commit.
 5. After two failed fixes that share an assumption:
-   `fallbacks/root-cause/SKILL.md`.
+   `fallbacks/root-cause/FALLBACK.md`.
 6. Hand off to W1: the reproduction becomes a failing regression test,
    then `cap:implement` (change) fixes it.
 

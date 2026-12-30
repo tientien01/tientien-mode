@@ -18,7 +18,7 @@ Read-only (P13): a question is not permission to edit.
    `git blame` on the lines.
 4. Answer: every claim cites `file:line`, a command run, or a commit, and
    is labelled `measured`, `inferred` or `guess`. Say what was not traced.
-5. For a human walkthrough of a large diff: `fallbacks/explain/SKILL.md`.
+5. For a human walkthrough of a large diff: `fallbacks/explain/FALLBACK.md`.
 
 ## Done check
 

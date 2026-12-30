@@ -7,7 +7,7 @@ and stays as it is. Read-only until the yes in step 3.
 
 1. Read and summarize, one short block each, every claim labelled:
    - the profile: done command, authority files, bricks, mode, roles,
-     explain level (`fallbacks/explain/SKILL.md` pitches to it);
+     explain level (`fallbacks/explain/FALLBACK.md` pitches to it);
    - the active plans in the profile's `plans` folder: title, status,
      open steps, open "Needs your input" items;
    - `GLOSSARY.md` at the repo root, if it exists: its terms, one line

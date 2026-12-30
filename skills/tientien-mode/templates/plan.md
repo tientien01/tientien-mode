@@ -7,18 +7,18 @@ in this order, never as an empty heading. An absent section means its
 phase has not run; resume reads Progress, never the headings.
 - Context: authority files, code and decisions the work depends on;
   large work links its spec folder. Added by explore or specify.
-- Spec: `fallbacks/specify/SKILL.md`, shape of `templates/feature-spec.md`;
+- Spec: `fallbacks/specify/FALLBACK.md`, shape of `templates/feature-spec.md`;
   large work: one line linking the folder's `spec.md`.
-- Clarifications: `fallbacks/clarify/SKILL.md`, `### YYYY-MM-DD`, then
+- Clarifications: `fallbacks/clarify/FALLBACK.md`, `### YYYY-MM-DD`, then
   `- Q: question → A: answer.`
-- Plan: `fallbacks/plan/SKILL.md` (technical context, principles check
+- Plan: `fallbacks/plan/FALLBACK.md` (technical context, principles check
   before and after design, complexity table). Data model, Contracts,
   Research: only on their signal (R41), as subsections here.
-- Tasks: `fallbacks/tasks/SKILL.md`, shape of `templates/tasks.md`;
+- Tasks: `fallbacks/tasks/FALLBACK.md`, shape of `templates/tasks.md`;
   large work: one line linking `tasks.md`.
 - Risks And Recovery, Unknowns: added by plan.
 - Validation: focused proof, each acceptance scenario
-  (`fallbacks/verify/SKILL.md`), the done command. Added by verify.
+  (`fallbacks/verify/FALLBACK.md`), the done command. Added by verify.
 - Result: verified outcome, limits, follow-up; written before the plan
   moves to the completed folder. -->
 

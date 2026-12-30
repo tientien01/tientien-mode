@@ -35,7 +35,7 @@ runtimes:
   codex: {provider: openai}
 capabilities:
   explore:
-    fallback: fallbacks/explore/SKILL.md
+    fallback: fallbacks/explore/FALLBACK.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:code-explorer", start: model, hosts: [claude-code]}
       - {brick: codex, kind: command, use: "/codex:review", start: user, hosts: [claude-code]}
@@ -84,7 +84,7 @@ def _fixture(tmp: Path) -> tuple[Path, Path]:
     _write(skill / "core" / "principles.md", "Log to `.tientien/state/f.md`.\n")
     _write(skill / "catalog" / "bricks.yaml", CATALOG)
     _write(
-        skill / "fallbacks" / "explore" / "SKILL.md",
+        skill / "fallbacks" / "explore" / "FALLBACK.md",
         "Read.\n\n## Done check\n\nCited.\n",
     )
     _write(skill / "references" / "work-types.md", WORK_TYPES)
@@ -174,7 +174,7 @@ def test_engine_leak_fails(tmp_path: Path, rel: str, text: str, message: str) ->
 
 SESSION_CAP = """\
   session:
-    fallback: fallbacks/session/SKILL.md
+    fallback: fallbacks/session/FALLBACK.md
     candidates:
       - {brick: ecc, kind: command, use: "ecc:save-session", start: model, hosts: [claude-code]}
 """
@@ -202,7 +202,8 @@ def test_session_candidate_keeps_state_in_repo(
     ).replace("helpers:\n", SESSION_CAP + "helpers:\n")
     _write(skill / "catalog" / "bricks.yaml", catalog)
     _write(
-        skill / "fallbacks" / "session" / "SKILL.md", "Save.\n\n## Done check\n\nOk.\n"
+        skill / "fallbacks" / "session" / "FALLBACK.md",
+        "Save.\n\n## Done check\n\nOk.\n",
     )
     result = _run(root, skill)
     assert (result.returncode == 1) is fails, result.stdout
@@ -359,8 +360,8 @@ def _cap(body: str) -> str:
             "`chain` is a non-empty list, without `use`",
         ),
         (
-            _cap("    fallback: fallbacks/nope/SKILL.md\n    candidates: []\n"),
-            "fallback `fallbacks/nope/SKILL.md` does not exist",
+            _cap("    fallback: fallbacks/nope/FALLBACK.md\n    candidates: []\n"),
+            "fallback `fallbacks/nope/FALLBACK.md` does not exist",
         ),
         (_cap("    runs: some\n    candidates: []\n"), "`runs` is `first` or `all`"),
         (_cap("    - {brick: ecc}\n"), "capability `review` must be a mapping"),
@@ -394,13 +395,17 @@ def test_catalog_shape_mistake_fails(
 def test_catalog_after_and_covers(tmp_path: Path, extra: str, message: str) -> None:
     """AU6, AU9: phase order and coverage name real capabilities."""
     root, skill = _fixture(tmp_path)
-    _write(skill / "fallbacks" / "review" / "SKILL.md", "Review.\n## Done check\nok\n")
-    _write(skill / "fallbacks" / "specify" / "SKILL.md", "Spec.\n## Done check\nok\n")
+    _write(
+        skill / "fallbacks" / "review" / "FALLBACK.md", "Review.\n## Done check\nok\n"
+    )
+    _write(
+        skill / "fallbacks" / "specify" / "FALLBACK.md", "Spec.\n## Done check\nok\n"
+    )
     body = (
-        "    fallback: fallbacks/review/SKILL.md\n    candidates:\n"
+        "    fallback: fallbacks/review/FALLBACK.md\n    candidates:\n"
         "      - {brick: ecc, kind: agent, use: g, start: model, hosts: [claude-code]"
         + extra
-        + "}\n  specify:\n    fallback: fallbacks/specify/SKILL.md\n    candidates: []\n"
+        + "}\n  specify:\n    fallback: fallbacks/specify/FALLBACK.md\n    candidates: []\n"
     )
     _write(skill / "catalog" / "bricks.yaml", _cap(body))
     result = _run(root, skill)
@@ -457,9 +462,9 @@ def test_writer_agent_is_team_only(
 ) -> None:
     """SPEC R18: in solo only read-only subagents start on their own."""
     root, skill = _fixture(tmp_path)
-    _write(skill / "fallbacks" / cap / "SKILL.md", "Do.\n## Done check\nok\n")
+    _write(skill / "fallbacks" / cap / "FALLBACK.md", "Do.\n## Done check\nok\n")
     body = (
-        f"  {cap}:\n    fallback: fallbacks/{cap}/SKILL.md\n"
+        f"  {cap}:\n    fallback: fallbacks/{cap}/FALLBACK.md\n"
         f"    candidates:\n      - {candidate}\n"
     )
     _write(skill / "catalog" / "bricks.yaml", SHAPE + body + "helpers:\n")
@@ -473,9 +478,11 @@ def test_writer_agent_is_team_only(
 
 def test_catalog_chain_and_when_pass(tmp_path: Path) -> None:
     root, skill = _fixture(tmp_path)
-    _write(skill / "fallbacks" / "review" / "SKILL.md", "Review.\n## Done check\nok\n")
+    _write(
+        skill / "fallbacks" / "review" / "FALLBACK.md", "Review.\n## Done check\nok\n"
+    )
     body = (
-        "    fallback: fallbacks/review/SKILL.md\n    runs: all\n    candidates:\n"
+        "    fallback: fallbacks/review/FALLBACK.md\n    runs: all\n    candidates:\n"
         "      - {brick: ecc, kind: agent, use: g, start: model, hosts: [claude-code],"
         " when: {stack: go}}\n"
         "      - {brick: ecc, start: model, hosts: [claude-code, codex],"
@@ -564,45 +571,28 @@ def test_pack_entry_mistake_fails(tmp_path: Path, catalog: str, message: str) ->
     assert message in result.stdout
 
 
-OFF = "policy:\n  allow_implicit_invocation: false\n"
-
-
-def test_every_fallback_is_hidden_as_a_skill() -> None:
-    """D33: a host that lists nested skills would offer `plan` or `review`
-    beside the router, without its gates."""
+def test_the_router_is_the_only_skill_shipped() -> None:
+    """D33, D46: a host lists every SKILL.md, so `plan` or `review` stood in its
+    menu beside the router, without its gates."""
     skill = REPO / "skills/tientien-mode"
-    folders = [skill, *(f.parent for f in skill.glob("fallbacks/*/SKILL.md"))]
-    assert len(folders) > 1
-    for folder in folders:
-        text = (folder / "agents/openai.yaml").read_text(encoding="utf-8")
-        assert text.endswith(OFF), folder
+    assert list(skill.rglob("SKILL.md")) == [skill / "SKILL.md"]
+    text = (skill / "agents/openai.yaml").read_text(encoding="utf-8")
+    assert text.endswith("policy:\n  allow_implicit_invocation: false\n")
 
 
-@pytest.mark.parametrize(
-    "setting", [None, OFF.replace("false", "true"), "policy: {}\n", "- x\n"]
-)
-def test_fallback_offered_as_a_skill_fails(tmp_path: Path, setting: str | None) -> None:
+@pytest.mark.parametrize("where", ["fallbacks/explore", "playbooks/deep/er"])
+def test_a_second_skill_file_fails(tmp_path: Path, where: str) -> None:
     root, skill = _fixture(tmp_path)
-    _write(skill / "agents/openai.yaml", OFF)
-    if setting is not None:
-        _write(skill / "fallbacks/explore/agents/openai.yaml", setting)
+    _write(skill / where / "SKILL.md", "Do.\n\n## Done check\n\nOk.\n")
     result = _run(root, skill)
     assert result.returncode == 1
-    assert "fallbacks/explore: offered as a skill of its own" in result.stdout
-
-
-def test_hidden_fallback_passes(tmp_path: Path) -> None:
-    root, skill = _fixture(tmp_path)
-    _write(skill / "agents/openai.yaml", OFF)
-    _write(skill / "fallbacks/explore/agents/openai.yaml", OFF)
-    result = _run(root, skill)
-    assert result.returncode == 0, result.stdout
+    assert f"{where}/SKILL.md: offered as a skill of its own" in result.stdout
 
 
 def test_fallback_without_done_check_fails(tmp_path: Path) -> None:
     """SPEC R33: a fallback is a file with steps and its own done check."""
     root, skill = _fixture(tmp_path)
-    _write(skill / "fallbacks" / "explore" / "SKILL.md", "Read the code.\n")
+    _write(skill / "fallbacks" / "explore" / "FALLBACK.md", "Read the code.\n")
     result = _run(root, skill)
     assert result.returncode == 1
     assert "has no `## Done check`" in result.stdout

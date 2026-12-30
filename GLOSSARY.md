@@ -59,25 +59,25 @@ exist. Add the line in the same commit as the term.
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| **clarify** | The intent interview for a task or project. | `S/fallbacks/clarify/SKILL.md` |
-| **specify** | Write the spec: user stories, acceptance scenarios, requirements. | `S/fallbacks/specify/SKILL.md` |
-| **plan** | Technical plan with a principles check before and after design. | `S/fallbacks/plan/SKILL.md`, `SPEC.md` R42 |
-| **tasks** | `T001 [P] [US1]` task list in phases with checkpoints. | `S/fallbacks/tasks/SKILL.md`, `SPEC.md` R43 |
-| **analyze** | Read-only check across spec, plan and tasks. | `S/fallbacks/analyze/SKILL.md`, `SPEC.md` R44 |
-| **implement** | Task by task, tests first, flag `change` or `preserving`. | `S/fallbacks/implement/SKILL.md`, `SPEC.md` R45 |
-| **debug** | Reproduce, isolate and prove a cause. | `S/fallbacks/debug/SKILL.md` |
-| **verify** | Show each acceptance scenario passing. | `S/fallbacks/verify/SKILL.md`, `SPEC.md` R46 |
-| **review** | Review a diff by risk tier; every matching candidate runs. | `S/fallbacks/review/SKILL.md` |
+| **clarify** | The intent interview for a task or project. | `S/fallbacks/clarify/FALLBACK.md` |
+| **specify** | Write the spec: user stories, acceptance scenarios, requirements. | `S/fallbacks/specify/FALLBACK.md` |
+| **plan** | Technical plan with a principles check before and after design. | `S/fallbacks/plan/FALLBACK.md`, `SPEC.md` R42 |
+| **tasks** | `T001 [P] [US1]` task list in phases with checkpoints. | `S/fallbacks/tasks/FALLBACK.md`, `SPEC.md` R43 |
+| **analyze** | Read-only check across spec, plan and tasks. | `S/fallbacks/analyze/FALLBACK.md`, `SPEC.md` R44 |
+| **implement** | Task by task, tests first, flag `change` or `preserving`. | `S/fallbacks/implement/FALLBACK.md`, `SPEC.md` R45 |
+| **debug** | Reproduce, isolate and prove a cause. | `S/fallbacks/debug/FALLBACK.md` |
+| **verify** | Show each acceptance scenario passing. | `S/fallbacks/verify/FALLBACK.md`, `SPEC.md` R46 |
+| **review** | Review a diff by risk tier; every matching candidate runs. | `S/fallbacks/review/FALLBACK.md` |
 | **security-review** | Added when a diff touches input, external calls, paths or secrets. | `S/catalog/bricks.yaml` |
-| **finish** | Close a branch: report, then HALT before push, PR, merge. | `S/fallbacks/finish/SKILL.md` |
-| **explore** | Map code read-only, every claim located. | `S/fallbacks/explore/SKILL.md` |
-| **explain** | A brief for the human, at the profile's explain level. | `S/fallbacks/explain/SKILL.md` |
-| **improve-metric** | Baseline, change, re-measure with the same method. | `S/fallbacks/measure/SKILL.md` |
-| **session** | Save or resume work through files. | `S/fallbacks/session/SKILL.md` |
-| **decide** | Options, criteria, a decision record for the user. | `S/fallbacks/decide/SKILL.md` |
-| **audit** | Located, checked findings on code, not a diff. | `S/fallbacks/audit/SKILL.md` |
-| **document** | Docs checked against the code. | `S/fallbacks/document/SKILL.md` |
-| **operate** | Plan and dry run, HALT, then observe the real environment. | `S/fallbacks/operate/SKILL.md` |
+| **finish** | Close a branch: report, then HALT before push, PR, merge. | `S/fallbacks/finish/FALLBACK.md` |
+| **explore** | Map code read-only, every claim located. | `S/fallbacks/explore/FALLBACK.md` |
+| **explain** | A brief for the human, at the profile's explain level. | `S/fallbacks/explain/FALLBACK.md` |
+| **improve-metric** | Baseline, change, re-measure with the same method. | `S/fallbacks/measure/FALLBACK.md` |
+| **session** | Save or resume work through files. | `S/fallbacks/session/FALLBACK.md` |
+| **decide** | Options, criteria, a decision record for the user. | `S/fallbacks/decide/FALLBACK.md` |
+| **audit** | Located, checked findings on code, not a diff. | `S/fallbacks/audit/FALLBACK.md` |
+| **document** | Docs checked against the code. | `S/fallbacks/document/FALLBACK.md` |
+| **operate** | Plan and dry run, HALT, then observe the real environment. | `S/fallbacks/operate/FALLBACK.md` |
 
 ## Project, specs and state
 
@@ -113,7 +113,7 @@ exist. Add the line in the same commit as the term.
 | **decline** (also: declined suggestion) | The user's no to a suggestion, one line in `declined.md` in `.tientien/state/`; never suggested again. | `S/core/triggers.md` |
 | **lesson check** | A mistake encoded as a test, script or hook, with a positive and a negative proof. | `SPEC.md` R28, P11 |
 | **explain level** (also: fresher, junior, senior) | The profile's `explain_level`: how the explain brief is pitched. | `SPEC.md` R23 |
-| **teach-back** | Optional questions after an explain brief that check the human understood. | `S/fallbacks/explain/SKILL.md` |
+| **teach-back** | Optional questions after an explain brief that check the human understood. | `S/fallbacks/explain/FALLBACK.md` |
 | **coverage matrix** | The user-story map traced to work types and situations. | `SPEC.md` R49 |
 | **glossary** | This file; in a user's project, `GLOSSARY.md` grown from settled terms. | `SPEC.md` R55 |
 | **doctor** | `scripts/doctor.py`: this repo's checks over the shipped files. | `SPEC.md` R40 |

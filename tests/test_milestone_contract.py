@@ -89,7 +89,7 @@ def test_the_command_in_the_rule_compares_folders(tmp_path: Path) -> None:
 
 def test_implement_and_plan_accept_the_contract_as_the_yes() -> None:
     for name in ("plan", "implement"):
-        body = text(SKILL / "fallbacks" / name / "SKILL.md")
+        body = text(SKILL / "fallbacks" / name / "FALLBACK.md")
         assert "milestone contract" in body, name
 
 
@@ -110,5 +110,5 @@ def test_report_template_has_every_part() -> None:
 
 def test_auto_decision_without_a_plan_goes_in_the_commit() -> None:
     assert "commit message" in text(AUTONOMY).split("**PROCEED**", 1)[1][:500]
-    finish = text(SKILL / "fallbacks" / "finish" / "SKILL.md")
+    finish = text(SKILL / "fallbacks" / "finish" / "FALLBACK.md")
     assert "hardest to undo" in finish
