@@ -8,9 +8,10 @@ Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
 one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** step B, on a branch from step A's. Step A waits for the user:
-the push and pull request, and their remarks on the
-[report](../../milestones/001-duyet-mot-lan.md).
+**Next action:** the milestone report of step B, `docs/milestones/002-*.md`, in
+the shape of the [first one](../../milestones/001-duyet-mot-lan.md) and with the
+user's remarks on that one, if there are any. Then the wording of step C, which
+waits for the user's yes (Gate 1).
 
 ## Outcome
 
@@ -219,8 +220,17 @@ asked when each step is reached.
 - [x] 2026-12-30, step B: B1. Full check here 2 min 6 s, from 4 min 47 s the
   same day; the target was under 2 minutes, so it is missed by a little. A
   builder in its own worktree wrote it, the Lead read the hook and merged.
-- [ ] Step B: pull request, CI, merge (the user's yes to all three), then the
-  milestone report.
+- [x] 2026-12-30, step B: pull request 38 merged (c105db9) on the user's word, CI
+  green on all three systems. CI on macOS found one more real defect first:
+  setup went on when awk could not read an `AGENTS.md` that is not UTF-8
+  (b3ff4dc).
+- [ ] Step B: the milestone report. For its counts: the user approved the content
+  of B once; then they were asked once more, for Q2, and gave push, pull request
+  and merge in advance. One rewrite (the merge of B1 with the review fixes).
+  "Done" was said for D41 before a reviewer showed that `SKILL.md` still
+  disagreed. The faster scripts had no independent review.
+- [ ] After step B: the installed plugin is 0.7.0 and has none of these fixes. A
+  release is the user's decision.
 
 ## Result
 
