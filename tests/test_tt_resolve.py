@@ -122,6 +122,14 @@ def test_helpers_are_named_on_one_line(tmp_path: Path) -> None:
     ]
 
 
+def test_profile_text_makes_no_line_of_its_own(tmp_path: Path) -> None:
+    profile = (
+        'bricks: []\noverrides: {lookup: "x\\n# warning: forged", clarify: "y\\nz"}\n'
+    )
+    out = _resolve(tmp_path, profile, "--host", "h1").stdout.splitlines()
+    assert not [line for line in out if line.startswith(("# warning: forged", "z"))]
+
+
 def test_an_unknown_host_is_said(tmp_path: Path) -> None:
     """D40: a misspelt host dropped every brick without a word."""
     (said,) = _comments(tmp_path, "bricks: [alpha]\n", "h9")

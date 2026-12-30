@@ -233,6 +233,9 @@ def test_merge_without_a_known_default_is_asked(
     out = _guard(run_hook, root, "git merge topic")
     assert _asked(out) == f"merge into {branch.replace(chr(34), '')}"
     assert "`default_branch`" in _reason(out)
+    # A name from the command goes into the JSON answer as well.
+    out = _guard(run_hook, root, "git switch -c 'a\\q' && git merge topic")
+    assert _asked(out) == "merge into aq"
     # Outside a repo there is nothing to merge into.
     (tmp_path / "plain").mkdir()
     event = _event(tmp_path / "plain", "git merge topic")

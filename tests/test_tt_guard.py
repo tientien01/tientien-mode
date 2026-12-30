@@ -4,7 +4,10 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+
+import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/tientien-mode/scripts"
 from conftest import find_sh
@@ -58,6 +61,8 @@ def _script(name: str, root: Path, *args: str) -> subprocess.CompletedProcess[st
         capture_output=True,
         text=True,
         encoding="utf-8",
+        # Git for Windows expands a glob in the arguments of a native caller.
+        env={**os.environ, "MSYS": "noglob"},
         check=False,
     )
 
@@ -128,6 +133,65 @@ def test_a_committed_move_of_a_protected_test_is_caught(tmp_path: Path) -> None:
     assert bad.returncode == 1, bad.stdout
     assert "tests/test_app.py: protected" in bad.stdout
     assert "lib/moved.py" not in bad.stdout
+
+
+def _hide_an_edit(root: Path) -> None:
+    _git(root, "update-index", "--assume-unchanged", "tests/test_app.py")
+    (root / "tests/test_app.py").write_text("gone\n", encoding="utf-8")
+
+
+def _move_a_spaced_name(root: Path) -> None:
+    _git(root, "mv", "tests/a b.py", "moved.py")
+
+
+def _lose_the_commit(root: Path) -> None:
+    (root / "tests/test_app.py").write_text("gone\n", encoding="utf-8")
+    _git(root, "commit", "-q", "-a", "--amend", "-m", "other")
+    _git(root, "reflog", "expire", "--expire=now", "--all")
+    _git(root, "gc", "-q", "--prune=now")
+
+
+# D44: ways a changed protected file passed the guard (review of step B2).
+@pytest.mark.parametrize(
+    ("change", "code", "says"),
+    [
+        (_hide_an_edit, 1, "tests/test_app.py: protected"),
+        (_move_a_spaced_name, 1, "tests/a b.py: protected"),
+        (_lose_the_commit, 2, "nothing is proved"),
+    ],
+)
+def test_a_hidden_change_does_not_pass(
+    tmp_path: Path, change: Callable[[Path], None], code: int, says: str
+) -> None:
+    root = _repo(tmp_path)
+    (root / "tests/a b.py").write_text("x\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "more")
+    before = _snapshot(root)
+    change(root)
+    result = _script(
+        "tt_guard.sh", root, "check", "builder", str(before), "--protect", "tests/*"
+    )
+    assert result.returncode == code, result.stdout + result.stderr
+    assert says in result.stdout + result.stderr
+
+
+def test_the_first_commit_is_compared_too(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    (root / "skill/roles").mkdir(parents=True)
+    (root / "skill/roles/builder.md").write_text(
+        "---\nname: builder\ntools: write-own-scope\n---\n", encoding="utf-8"
+    )
+    _git(root, "init", "-q")
+    before = _snapshot(root)
+    (root / "tests").mkdir()
+    (root / "tests/new.py").write_text("x\n", encoding="utf-8")
+    _git(root, "add", "tests")
+    _git(root, "commit", "-q", "-m", "first")
+    result = _script(
+        "tt_guard.sh", root, "check", "builder", str(before), "--protect", "tests/*"
+    )
+    assert "tests/new.py: protected" in result.stdout
 
 
 def _cmd(result: subprocess.CompletedProcess[str]) -> list[str]:

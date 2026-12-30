@@ -17,7 +17,10 @@
 # decides. Exit 1 on a violation, 2 with one line on bad input.
 #
 # Snapshot format: `head <sha>` then one `<blob sha or missing> <path>` per
-# modified, staged or untracked file.
+# modified, staged or untracked file, and per file git was told not to look at
+# (assume-unchanged, skip-worktree).
+# Not seen: files git ignores, and edits inside a submodule or a nested repo
+# that was already changed at the snapshot.
 
 ME=tt-guard
 die() {
@@ -58,16 +61,17 @@ SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
 
 TOP=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repository: $CWD"
 
+# git puts a path with a space, a quote or a backslash in quotes.
+unquote() { sed '/^".*"$/{ s/^"//; s/"$//; s/\\\(["\\]\)/\1/g; }'; }
+
 snapshot() {
-  printf 'head %s\n' "$(git -C "$TOP" rev-parse HEAD 2>/dev/null || echo none)"
-  git -C "$TOP" -c core.quotepath=off status --porcelain=v1 --untracked-files=all |
-    while IFS= read -r entry; do
-      path=${entry#???}
-      case $entry in
-        R*) printf 'missing %s\n' "${path%% -> *}" && path=${path#* -> } ;; # old path is gone
-        C*) path=${path#* -> } ;;
-      esac
-      case $path in \"*\") path=$(printf '%s' "$path" | sed 's/^"//; s/"$//; s/\\"/"/g; s/\\\\/\\/g') ;; esac
+  printf 'head %s\n' "$(git -C "$TOP" rev-parse -q --verify HEAD || echo none)"
+  {
+    # --no-renames: a moved file is two entries, its old name one of them
+    git -C "$TOP" -c core.quotepath=off status --porcelain=v1 --no-renames --untracked-files=all | sed 's/^...//'
+    git -C "$TOP" -c core.quotepath=off ls-files -v | sed -n 's/^[a-zS] //p'
+  } | unquote |
+    while IFS= read -r path; do
       if [ -f "$TOP/$path" ]; then
         printf '%s %s\n' "$(git -C "$TOP" hash-object -- "$path")" "$path"
       else
@@ -124,11 +128,16 @@ touched=$(
     { side = $1; sha = $2; path = substr($0, length(side) + length(sha) + 3)
       if (side == "N") n[path] = sha; else o[path] = sha; all[path] = 1 }
     END { for (p in all) if (n[p] != o[p]) print p }'
-  if [ "$old_head" != "$new_head" ] && [ "$old_head" != none ]; then
+  if [ "$old_head" = "$new_head" ]; then
+    :
+  elif [ "$old_head" = none ]; then
+    git -C "$TOP" -c core.quotepath=off ls-tree -r --full-tree --name-only HEAD | unquote
+  else
     # --no-renames: a moved file counts under its old name too (D35)
-    git -C "$TOP" -c core.quotepath=off diff --no-renames --name-only "$old_head" HEAD
+    commits=$(git -C "$TOP" -c core.quotepath=off diff --no-renames --name-only "$old_head" HEAD) || exit 1
+    printf '%s\n' "$commits" | unquote
   fi
-)
+) || die "cannot compare with commit $old_head of the snapshot, so nothing is proved"
 touched=$(printf '%s\n' "$touched" | sed '/^$/d' | sort -u)
 
 bad=""

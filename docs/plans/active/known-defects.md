@@ -27,7 +27,9 @@ Code, `tests/test_one_approval.py` and [live runs](../completed/one-approval.md#
 red before: D23, D35, D38 and D43 (a `TMPDIR` that names no folder ended the
 hook before it could ask, so a push ran without a question; measured
 2026-12-30) in step B2; D22, D26, D29, D31, D37, D25, D40 and D41 in step B3
-of the [plan](improvement-roadmap.md).
+of the [plan](improvement-roadmap.md); after the independent review of that
+branch, D45 (the uninstall wrote and deleted through links that end outside
+the project, and setup through a linked `.tientien/`).
 
 | ID | Defect | Fixed by |
 |---|---|---|
@@ -37,3 +39,4 @@ of the [plan](improvement-roadmap.md).
 | D36 | With the default branch known, `git pull origin feat`, `git fetch . feat:main`, `git branch -f main feat`, `git reset --hard feat` and `git rebase feat` pass the halt guard without a question. Measured 2026-12-30. Its first case, a merge where nobody names the default branch, is asked since step B2 | Open: step D of the [plan](improvement-roadmap.md) |
 | D39 | The session-state hook prints nothing when the session starts in a subfolder of the project, or above it; the halt guard searches upward. Measured 2026-12-30 | Open |
 | D42 | Profile slips: `size_tiers: {small: 3}` prints a raw shell error and a wrong message; `done:make check` and a second `done:` line pass as `ok`; `plans: "docs/my plans"` is refused although the hook reads it. Measured 2026-12-30 | Open |
+| D44 | `tt_guard.sh check` does not see a protected file that git ignores, nor an edit in a submodule or a nested repo that was already changed at the snapshot. Reproduced by a reviewer 2026-12-30. The other ways found then (a moved name with a space, `assume-unchanged`, a lost snapshot commit, a first commit) are fixed on `fix/review-findings` | Open: ignored files cannot simply be flagged, a test run writes caches there |

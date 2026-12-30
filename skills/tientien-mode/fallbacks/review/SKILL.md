@@ -11,8 +11,8 @@ risk tier (`references/agents.md`), the spec or task it serves.
 1. Roles by risk tier: low, self-review; medium, one independent
    reviewer; high, a Test-author first and a cross-model review when the
    profile allows a second model (`data_consent`). Solo: no role of its
-   own runs; self-review plus every read-only `cap:review` candidate that
-   resolves. None does: the report says `no independent review (solo)`
+   own runs; self-review, plus the read-only `cap:review` candidates that
+   resolve (high: all, medium: the first, low: none). None does: the report says `no independent review (solo)`
    (`references/agents.md`, Risk tiers).
 2. Independent reviewer (team): a read-only subagent (the Reviewer role,
    `roles/reviewer.md`), kicked off per `worker.md` with the diff's scope
@@ -20,7 +20,7 @@ risk tier (`references/agents.md`), the spec or task it serves.
    it, in parallel.
 3. Security: when the diff touches user input, external calls, file
    paths or secrets, add `cap:security-review`, or the same reviewer
-   focused on those four.
+   (solo: self-review) focused on those four.
 4. A finding counts only with evidence (`references/agents.md`,
    Evidence); otherwise it is "not verified" and nothing changes.
 5. Triage: act (defect with evidence), consider (judgment), dismiss (no

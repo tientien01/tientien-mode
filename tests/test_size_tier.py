@@ -179,3 +179,21 @@ def test_first_reply_problems_catch_the_old_rule() -> None:
     old = flat(read(ROUTER))
     old = old[: old.index("Small and low risk")]
     assert first_reply_problems(old) == ["one line", "no header", "junior"]
+
+
+def test_the_files_agree_on_who_reviews_in_solo() -> None:
+    """D41, SPEC R18: Scouts and the read-only candidates that resolve."""
+    skill = Path(__file__).resolve().parents[1] / "skills/tientien-mode"
+
+    def text(rel: str) -> str:
+        return " ".join((skill / rel).read_text(encoding="utf-8").split())
+
+    assert "Scouts, and the review candidates that resolve" in text("SKILL.md")
+    review = text("fallbacks/review/SKILL.md")
+    assert "Solo: no role of its own runs" in review
+    assert "high: all, medium: the first, low: none" in review
+    ship = text("playbooks/milestone-ship.md")
+    assert "reviewer subagent" not in ship and "`cap:review`" in ship
+    # Paths an agent can follow from a user's project.
+    assert "`sh <skill folder>/scripts/tt_uninstall.sh" in text("SKILL.md")
+    assert "both open Gate 1" in text("playbooks/start.md")

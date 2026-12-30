@@ -1139,7 +1139,7 @@ halt_guard() {
   case $kind in
     "merge	"* | "switch	"*)
       lands_on_default "$kind" || exit 0
-      kind="merge into ${BASE:-$(printf '%s' "$here" | tr -d '"|')}"
+      kind="merge into ${BASE:-$(printf '%s' "$here" | tr -cd 'A-Za-z0-9._/-')}"
       [ -n "$BASE" ] || UNKNOWN=1
       ;;
   esac

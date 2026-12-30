@@ -127,8 +127,10 @@ render() {
 }
 
 markers() {
-  awk '/<!-- TIENTIEN:BEGIN -->/ { b++; if (!bl) bl = NR }
-    /<!-- TIENTIEN:END -->/ { e++; if (!el) el = NR }
+  awk '{ i = index($0, "<!-- TIENTIEN:BEGIN -->"); j = index($0, "<!-- TIENTIEN:END -->") }
+    i { b++; if (!bl) bl = NR }
+    j { e++; if (!el) el = NR }
+    i && j && j < i { e = 9 } # one line, the wrong way round
     END { if (b + e == 0) print "none"; else if (b != 1 || e != 1 || bl > el) print "broken"; else print "ok" }' "$1"
 }
 
@@ -158,6 +160,17 @@ ends_inside() {
   case $real/ in "${base%/}"/*) ;; *) return 1 ;; esac
 }
 
+# True when $1, a path below $ROOT, or a folder it is in is a link that ends
+# outside the project. No process starts when nothing on the way is a link.
+outside() {
+  p=$1
+  while [ "$p" != "$ROOT" ]; do
+    [ ! -L "$p" ] || { ! ends_inside "$1"; return; }
+    case $p in */*) p=${p%/*} ;; *) return 1 ;; esac
+  done
+  return 1
+}
+
 # Why this target must not be written, or nothing.
 leave_alone() {
   why=
@@ -170,8 +183,7 @@ leave_alone() {
   elif [ -f "$ROOT/$1" ] && [ "$(markers "$ROOT/$1")" = none ] && imports_agents "$ROOT/$1"; then
     why="it already imports AGENTS.md"
   fi
-  [ -n "$why" ] || [ ! -L "$ROOT/$1" ] || ends_inside "$ROOT/$1" ||
-    why="a link to a file outside the project"
+  if [ -z "$why" ] && outside "$ROOT/$1"; then why="a link to a file outside the project"; fi
   printf '%s' "$why"
 }
 
@@ -206,6 +218,11 @@ for manifest in "$@"; do
     case $kind in
       create)
         if [ -e "$target" ] || [ -L "$target" ]; then action=keep; else action=create; fi
+        # the file is new, but a folder above it may be a link
+        if [ "$action" = create ] && outside "$target"; then
+          action=leave
+          echo "its folder is a link to outside the project" >"$TMP/$n.why"
+        fi
         ;;
       block | import)
         leave_alone "$dst" >"$TMP/$n.why"
@@ -308,7 +325,9 @@ while read -r i action dst; do
       ;;
   esac
 done <"$PLAN"
-if [ -n "$set_done" ]; then
+if [ -n "$set_done" ] && outside "$ROOT/.tientien/profile.yaml"; then
+  printf '%s: keep profile (a link to a file outside the project); set `done: %s` there yourself\n' "$ME" "$set_done"
+elif [ -n "$set_done" ]; then
   changed=1
   printf '%s: set profile done: %s\n' "$ME" "$set_done"
   if [ -n "$APPLY" ]; then

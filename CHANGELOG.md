@@ -8,7 +8,11 @@
   without a word.
 - The question before a push no longer disappears when `TMPDIR` names a folder
   that does not exist (D43), and `tt_check.sh` no longer says `ok` then (D23).
-- `tt_guard.sh` sees a protected test that was moved and committed (D35).
+- `tt_guard.sh` sees a protected test that was moved and committed (D35), one
+  git was told not to look at, and names with a space; it fails when the
+  snapshot's commit is gone (D44, in part).
+- The uninstall no longer writes or deletes through a link that ends outside
+  the project (D45).
 - Install and uninstall give your `AGENTS.md` back byte for byte: line ends, a
   missing last new line, text on a marker's line (D29, D37). A link to a file
   outside the project is left alone (D26). Setup no longer asks git inside a

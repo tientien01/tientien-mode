@@ -74,8 +74,14 @@ case $MODE in solo | team) ;; *) MODE=solo ;; esac
 
 ADAPTER=
 [ -f "$here/../adapters/hosts/$HOST.md" ] && ADAPTER=1
-awk -v host="$HOST" -v adapter="$ADAPTER" -v bricks="$BRICKS" -v stack="$STACK" -v mode="$MODE" \
-  -v overrides="$OVERRIDES" -v consent="$CONSENT" -v show_install="$INSTALL" '
+# Profile text goes through the environment: `-v` would turn `\n` in it into a
+# line of its own.
+export BRICKS STACK CONSENT OVERRIDES
+awk -v host="$HOST" -v adapter="$ADAPTER" -v mode="$MODE" -v show_install="$INSTALL" '
+BEGIN {
+  bricks = ENVIRON["BRICKS"]; stack = ENVIRON["STACK"]
+  consent = ENVIRON["CONSENT"]; overrides = ENVIRON["OVERRIDES"]
+}
 function field(s, key,    v) {
   if (!match(s, key ": [^,}]+")) return ""
   v = substr(s, RSTART + length(key) + 2, RLENGTH - length(key) - 2)
@@ -213,6 +219,8 @@ END {
       p = provider(over[cap])
       helper[cap] = over[cap] (p == "" ? " (override)" : has(consent, p) ? " [second model, start: user] (override)" : " (override dropped: " p " not in data_consent)")
     }
+    else if (cap in helper && (p = provider(helper[cap])) != "" && !has(consent, p))
+      helper[cap] = helper[cap] " [needs " p " in data_consent]"
     if (cap in helper) out = out (out == "" ? "" : "; ") cap ": " helper[cap]
   }
   if (out != "") print "# helpers: " out
