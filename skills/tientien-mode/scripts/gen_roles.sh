@@ -21,7 +21,16 @@ die() {
   exit 2
 }
 
-here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
+# R is $1 with every `\` as `/`. Lookups leave their answer in R and start no
+# process: on Windows each one costs 20 to 40 ms.
+slashes() {
+  R=$1
+  while :; do
+    case $R in *\\*) R=${R%%\\*}/${R#*\\} ;; *) return 0 ;; esac
+  done
+}
+slashes "$0"
+case $R in */*) here=${R%/*} ;; *) here=. ;; esac
 ROOT=.
 SKILL="$here/.."
 CMD=generate
@@ -47,107 +56,152 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-abs() { (cd "$(printf '%s' "$1" | tr '\\' '/')" 2>/dev/null && pwd -P); }
+slashes "$ROOT"
 ROOT_IN=$ROOT
-ROOT=$(abs "$ROOT") || die "no folder $ROOT_IN"
+ROOT=$(cd "$R" 2>/dev/null && pwd -P) || die "no folder $ROOT_IN"
+slashes "$SKILL"
 SKILL_IN=$SKILL
-SKILL=$(abs "$SKILL") || die "no folder $SKILL_IN"
+SKILL=$(cd "$R" 2>/dev/null && pwd -P) || die "no folder $SKILL_IN"
 
+NL='
+'
 PROFILE_LINES=""
 if [ -f "$ROOT/.tientien/profile.yaml" ]; then
   PROFILE_LINES=$(sh "$here/tt_check.sh" profile --root "$ROOT") || exit 2
 fi
 
-# "<model|-> <effort|->" of the role's first entry for `vendor`; nothing when
-# no entry is for that vendor; "!<why>" when an entry cannot be read. A role
-# the profile's `roles` leaves out runs as `lead` (short form).
-runtime() {
-  rt_role=$1
-  printf '%s\n' "$PROFILE_LINES" | awk -v role="$1" '
-    index($0, "roles." role "=") == 1 || index($0, "roles." role "[]=") == 1 { found = 1; exit }
-    END { exit found ? 0 : 1 }' || rt_role=lead
-  printf '%s\n' "$PROFILE_LINES" | awk -v role="$rt_role" -v vendor="$2" '
-    index($0, "roles." role "=") == 1 || index($0, "roles." role "[]=") == 1 {
-      entry = $0; sub(/^[^=]*=/, "", entry)
-      if (entry == "" || entry == "[]") next
-      if (entry !~ /^(claude|codex)([-:][A-Za-z0-9_.-]+)?(@[A-Za-z0-9_]+)?$/) {
-        print "!profile roles: cannot read runtime `" entry "`"; exit
-      }
+# awk: runtime(role, vendor) is "<model|-> <effort|->" of the role's first
+# entry for `vendor`; "" when no entry is for that vendor; "!<why>" when an
+# entry cannot be read. A role the profile's `roles` leaves out runs as `lead`
+# (short form). Reads the profile's lines first (part=profile).
+RUNTIME='
+  part == "profile" { profile[++np] = $0; next }
+  function entry_of(line, role) {
+    return index(line, "roles." role "=") == 1 || index(line, "roles." role "[]=") == 1
+  }
+  function runtime(role, vendor,    i, found, entry, v, rest, effort, at, model) {
+    for (i = 1; i <= np; i++) if (entry_of(profile[i], role)) found = 1
+    if (!found) role = "lead"
+    for (i = 1; i <= np; i++) {
+      if (!entry_of(profile[i], role)) continue
+      entry = profile[i]; sub(/^[^=]*=/, "", entry)
+      if (entry == "" || entry == "[]") continue
+      if (entry !~ /^(claude|codex)([-:][A-Za-z0-9_.-]+)?(@[A-Za-z0-9_]+)?$/)
+        return "!profile roles: cannot read runtime `" entry "`"
       v = entry; sub(/[-:@].*$/, "", v)
       rest = substr(entry, length(v) + 1)
       effort = "-"
       if ((at = index(rest, "@")) > 0) { effort = substr(rest, at + 1); rest = substr(rest, 1, at - 1) }
-      if (effort != "-" && effort !~ /^(none|minimal|low|medium|high|xhigh)$/) {
-        print "!profile roles: effort in `" entry "` not in none, minimal, low, medium, high, xhigh"; exit
-      }
+      if (effort != "-" && effort !~ /^(none|minimal|low|medium|high|xhigh)$/)
+        return "!profile roles: effort in `" entry "` not in none, minimal, low, medium, high, xhigh"
       model = (rest == "") ? "-" : substr(rest, 2)
-      if (v == vendor) { print model " " effort; exit }
-    }'
-}
+      if (v == vendor) return model " " effort
+    }
+    return ""
+  }'
 
-# Front matter value of roles/<name>.md.
-meta() {
-  awk -v key="$2" '{ sub(/\r$/, "") }
-    NR == 1 { if ($0 != "---") exit; next }
-    $0 == "---" { exit }
-    index($0, key ":") == 1 { v = substr($0, length(key) + 2); sub(/^[ \t]+/, "", v); print v; exit }' "$1"
-}
-
-# Lines of stdin without leading and trailing blank lines.
-strip() {
-  awk '{ sub(/\r$/, "") } NF { started = 1 } started { lines[++n] = $0 }
-    END { while (n > 0 && lines[n] ~ /^[ \t]*$/) n--; for (i = 1; i <= n; i++) print lines[i] }'
-}
-
-body() { awk '{ sub(/\r$/, "") } n >= 2 { print; next } $0 == "---" { n++ }' "$1" | strip; }
-
-role_problem() {
-  [ "$(sed -n '1p' "$1" | tr -d '\r')" = "---" ] || {
-    echo "$1: no front matter between --- lines"
-    return
+# awk: reads worker.md (part=worker, when its rules are copied in), then role
+# files (part=role). With TT_OUT empty it prints the role text and a `.`, else
+# it writes $TT_OUT/<n>.claude and $TT_OUT/<n>.codex per role and prints the
+# role names, one per line. A line "!<why>" names what stops the run.
+ROLES='
+  BEGIN { out = ENVIRON["TT_OUT"] }
+  { sub(/\r$/, "") }
+  # Lines without leading and trailing blank lines.
+  part == "worker" { if (NF || nw) worker[++nw] = $0; next }
+  FNR == 1 { finish(); start() }
+  FNR == 1 { if ($0 != "---") why = file ": no front matter between --- lines"; next }
+  $0 == "---" && fences < 2 { fences++; next }
+  fences == 1 {
+    if (match($0, /^[A-Za-z_]+:/)) {
+      key = substr($0, 1, RLENGTH - 1)
+      nkeys++; times[key]++
+      if (times[key] == 1) { value = substr($0, RLENGTH + 1); sub(/^[ \t]+/, "", value); meta[key] = value }
+    }
+    next
   }
-  keys=$(awk '{ sub(/\r$/, "") } NR == 1 { next } $0 == "---" { exit }
-    /^[A-Za-z_]+:/ { k = $0; sub(/:.*/, "", k); print k }' "$1" | sort | tr '\n' ' ')
-  case "$keys|$(meta "$1" tools)" in
-    "description name tools |read-only" | "description name tools |run-only") ;;
-    "description name tools |tests-only" | "description name tools |write-own-scope") ;;
-    *) echo "$1: need name, description, tools in [read-only, run-only, tests-only, write-own-scope]" ;;
-  esac
-}
+  { if (NF || nb) body[++nb] = $0 }
+  END { finish(); if (out == "") printf "." }
 
-claude_tools() {
-  case $1 in
-    read-only | run-only) echo "Read, Grep, Glob, Bash" ;; # read-only: git diff (R19)
-    *) echo "Read, Grep, Glob, Edit, Write, Bash" ;;
-  esac
-}
+  function start() {
+    file = FILENAME; why = ""; fences = 1; nkeys = 0; nb = 0
+    split("", times); split("", meta); split("", body)
+  }
+  function trimmed(lines, n) {
+    while (n > 0 && lines[n] ~ /^[ \t]*$/) n--
+    return n
+  }
+  function json(s) { gsub(/[\\"]/, "\\\\&", s); return "\"" s "\"" }
+  function finish(    i, n, text, tools, name, header, rt, r, dst) {
+    if (file == "" || stopped) return
+    tools = meta["tools"]
+    if (why == "" && (nkeys != 3 || times["name"] != 1 || times["description"] != 1 || times["tools"] != 1 || !(tools in PERMIT)))
+      why = file ": need name, description, tools in [read-only, run-only, tests-only, write-own-scope]"
+    if (why != "") { stop(why); return }
+    # The role text every vendor file carries.
+    if (ENVIRON["TT_INTRO"] != "") text = ENVIRON["TT_INTRO"] "\n"
+    else {
+      text = "Worker rules:\n\n"
+      n = trimmed(worker, nw)
+      for (i = 1; i <= n; i++) text = text worker[i] "\n"
+    }
+    text = text "\nPermissions: " PERMIT[tools] "\n\n"
+    n = trimmed(body, nb)
+    for (i = 1; i <= n; i++) text = text body[i] "\n"
+    if (out == "") { printf "%s", text; return }
 
-permissions() {
-  case $1 in
-    read-only) echo "read-only. Run only commands that read (git diff, git log, git status, ls); do not edit files or run commands that change state." ;;
-    run-only) echo "run commands to gather evidence; do not edit files." ;;
-    tests-only) echo "edit test files only; run the tests." ;;
-    write-own-scope) echo "edit files in the task card's scope only; run the done command." ;;
-  esac
-}
+    if (index(text, "\047\047\047")) { stop(file ": body may not contain \047\047\047 (TOML literal string)"); return }
+    name = meta["name"]
+    header = "Generated by tientien-mode scripts/gen_roles.sh from roles/" name ".md; edit that file."
+    role++
+    rt = runtime(name, "claude")
+    if (rt ~ /^!/) { stop(substr(rt, 2)); return }
+    split(rt, r, " ")
+    dst = out "/" role ".claude"
+    printf "---\nname: tt-%s\ndescription: %s\ntools: %s\nmodel: %s\n---\n\n<!-- %s -->\n\n%s", name, \
+      json(meta["description"]), (tools ~ /^(read|run)-only$/ ? "Read, Grep, Glob, Bash" : "Read, Grep, Glob, Edit, Write, Bash"), \
+      (rt == "" || r[1] == "-" ? "inherit" : r[1]), header, text >dst # read-only: git diff (R19)
+    close(dst)
+    rt = runtime(name, "codex")
+    if (rt ~ /^!/) { stop(substr(rt, 2)); return }
+    split(rt, r, " ")
+    dst = out "/" role ".codex"
+    printf "# %s\nname = %s\ndescription = %s\n", header, json("tt-" name), json(meta["description"]) >dst
+    if (rt != "" && r[1] != "-") printf "model = %s\n", json(r[1]) >dst
+    if (rt != "" && r[2] != "-") printf "model_reasoning_effort = %s\n", json(r[2]) >dst
+    printf "developer_instructions = \047\047\047\n%s\047\047\047\n", text >dst
+    close(dst)
+    print name
+  }
+  function stop(why) { print "!" why; stopped = 1 }
+  BEGIN {
+    PERMIT["read-only"] = "read-only. Run only commands that read (git diff, git log, git status, ls); do not edit files or run commands that change state."
+    PERMIT["run-only"] = "run commands to gather evidence; do not edit files."
+    PERMIT["tests-only"] = "edit test files only; run the tests."
+    PERMIT["write-own-scope"] = "edit files in the task card\047s scope only; run the done command."
+  }'
 
-# The role text every vendor's file carries.
-role_text() {
+# roles OUT FILE...: runs the two over the role files.
+roles() {
+  TT_OUT=$1
+  shift
+  TT_INTRO=
+  worker=/dev/null
   case "$SKILL/" in
-    "$ROOT"/*) printf 'Read `%s` before anything else.\n' "${SKILL#"$ROOT"/}/worker.md" ;;
+    "$ROOT"/*) TT_INTRO="Read \`${SKILL#"$ROOT"/}/worker.md\` before anything else." ;;
     # installed as a plugin, outside the project: copy the worker rules in
-    *) printf 'Worker rules:\n\n' && strip <"$SKILL/worker.md" ;;
+    *) worker="$SKILL/worker.md" ;;
   esac
-  printf '\nPermissions: %s\n\n' "$(permissions "$(meta "$1" tools)")"
-  body "$1"
+  export TT_INTRO TT_OUT
+  printf '%s\n' "$PROFILE_LINES" |
+    awk "$RUNTIME$ROLES" part=profile - part=worker "$worker" part=role "$@"
 }
-
-json() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
 
 case $CMD in
   runtime)
     [ -n "$ARG1" ] && [ -n "$ARG2" ] || die "usage: gen_roles.sh runtime <role> <vendor>"
-    rt=$(runtime "$ARG1" "$ARG2")
+    rt=$(printf '%s\n' "$PROFILE_LINES" | awk -v role="$ARG1" -v vendor="$ARG2" "$RUNTIME"'
+      END { print runtime(role, vendor) }' part=profile -)
     case $rt in '!'*) die "${rt#!}" ;; esac
     printf '%s\n' "$rt"
     exit 0
@@ -155,9 +209,11 @@ case $CMD in
   role-text)
     file="$SKILL/roles/$ARG1.md"
     [ -f "$file" ] || die "unknown role \`$ARG1\`"
-    why=$(role_problem "$file")
-    [ -z "$why" ] || die "$why"
-    role_text "$file"
+    [ -s "$file" ] || die "$file: no front matter between --- lines"
+    text=$(roles "" "$file")
+    text=${text%.}
+    case $text in '!'*) die "${text#!}" ;; esac
+    printf '%s' "$text"
     exit 0
     ;;
 esac
@@ -165,42 +221,62 @@ esac
 TMP=$(mktemp -d) || die "cannot make a temporary folder"
 trap 'rm -rf "$TMP"' EXIT
 stale=0
+empty=
+set --
 for file in "$SKILL"/roles/*.md; do
   [ -f "$file" ] || continue
-  why=$(role_problem "$file")
-  [ -z "$why" ] || die "$why"
-  name=$(meta "$file" name)
-  description=$(meta "$file" description)
-  role_text "$file" >"$TMP/text"
-  if grep -q "'''" "$TMP/text"; then die "$file: body may not contain ''' (TOML literal string)"; fi
-  header="Generated by tientien-mode scripts/gen_roles.sh from roles/$name.md; edit that file."
+  [ -s "$file" ] || { empty=$file && break; }
+  set -- "$@" "$file"
+done
+names=
+[ $# -eq 0 ] || names=$(roles "$TMP" "$@")
+[ -z "$empty" ] || names="$names${names:+$NL}!$empty: no front matter between --- lines"
 
-  rt=$(runtime "$name" claude)
-  case $rt in '!'*) die "${rt#!}" ;; esac
-  model=${rt%% *}
-  [ -n "$model" ] && [ "$model" != - ] || model=inherit
-  {
-    printf -- '---\nname: tt-%s\ndescription: %s\ntools: %s\nmodel: %s\n---\n\n' \
-      "$name" "$(json "$description")" "$(claude_tools "$(meta "$file" tools)")" "$model"
-    printf '<!-- %s -->\n\n' "$header"
-    cat "$TMP/text"
-  } >"$TMP/claude"
+# True when every file is there and as generated: one comparison for all, with
+# a line no file can hold after each.
+all_same() {
+  printf '%s\n' "$TMP" >"$TMP/mark"
+  set -- # what was generated, then what is there
+  i=0
+  for pass in new old; do
+    i=0
+    left=$names
+    while [ -n "$left" ]; do
+      name=${left%%"$NL"*}
+      i=$((i + 1))
+      case $name in '!'*) return 1 ;; esac
+      if [ "$pass" = new ]; then
+        set -- "$@" "$TMP/$i.claude" "$TMP/mark" "$TMP/$i.codex" "$TMP/mark"
+      else
+        [ -f "$ROOT/.claude/agents/tt-$name.md" ] && [ -f "$ROOT/.codex/agents/tt-$name.toml" ] || return 1
+        set -- "$@" "$ROOT/.claude/agents/tt-$name.md" "$TMP/mark" "$ROOT/.codex/agents/tt-$name.toml" "$TMP/mark"
+      fi
+      case $left in *"$NL"*) left=${left#*"$NL"} ;; *) left= ;; esac
+    done
+    [ "$pass" = old ] || { cat "$@" >"$TMP/all" && set --; }
+  done
+  cat "$@" | cmp -s - "$TMP/all"
+}
+[ -z "$names" ] || ! all_same || exit 0
 
-  rt=$(runtime "$name" codex)
-  case $rt in '!'*) die "${rt#!}" ;; esac
-  model=${rt%% *}
-  effort=${rt#* }
-  {
-    printf '# %s\nname = %s\ndescription = %s\n' "$header" "$(json "tt-$name")" "$(json "$description")"
-    [ -z "$model" ] || [ "$model" = - ] || printf 'model = %s\n' "$(json "$model")"
-    [ -z "$rt" ] || [ "$effort" = - ] || printf 'model_reasoning_effort = %s\n' "$(json "$effort")"
-    printf "developer_instructions = '''\n"
-    cat "$TMP/text"
-    printf "'''\n"
-  } >"$TMP/codex"
-
+# Bytes of the generated file $1, in R; counted for all at the first call.
+size_of() {
+  [ -n "$sizes" ] || sizes=$(cd "$TMP" && wc -c ./*.claude ./*.codex)
+  while read -r R name_of; do
+    [ "$name_of" != "./$1" ] || return 0
+  done <<EOF
+$sizes
+EOF
+}
+sizes=
+i=0
+while [ -n "$names" ]; do
+  name=${names%%"$NL"*}
+  case $names in *"$NL"*) names=${names#*"$NL"} ;; *) names= ;; esac
+  case $name in '!'*) die "${name#!}" ;; esac
+  i=$((i + 1))
   for pair in "claude:.claude/agents/tt-$name.md" "codex:.codex/agents/tt-$name.toml"; do
-    src="$TMP/${pair%%:*}"
+    src="$TMP/$i.${pair%%:*}"
     rel=${pair#*:}
     if [ -f "$ROOT/$rel" ] && cmp -s "$src" "$ROOT/$rel"; then continue; fi
     if [ -n "$CHECK" ]; then
@@ -208,9 +284,11 @@ for file in "$SKILL"/roles/*.md; do
       stale=1
       continue
     fi
-    mkdir -p "$(dirname "$ROOT/$rel")"
+    dir="$ROOT/${rel%/*}"
+    [ -d "$dir" ] || mkdir -p "$dir"
     cp "$src" "$ROOT/$rel"
-    printf '%s: wrote %s (%s bytes)\n' "$ME" "$rel" "$(wc -c <"$src" | tr -d ' ')"
+    size_of "$i.${pair%%:*}"
+    printf '%s: wrote %s (%s bytes)\n' "$ME" "$rel" "$R"
   done
 done
 exit "$stale"

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Every command is faster on Windows, with the same output: the question before
+  a push takes 0.27 seconds, not 0.66; `tt_check.sh` 0.27, not 0.72;
+  `tt_resolve.sh` 0.24, not 1.44; `gen_roles.sh` 0.7, not 7.4.
 - The question before a merge now also comes when neither git nor the profile
   names the default branch, on whatever branch you are (D36). Set
   `default_branch` in the profile to be asked only there. Before, the merge ran
@@ -21,6 +24,9 @@
   says when it does not know the host (D25, D40). Solo and team agree on who
   reviews; the `AGENTS.md` block no longer names a command some hosts lack
   (D41).
+- For work on this repository: `scripts/check.sh` runs only lint, the doc tests
+  and the two doctors when nothing but Markdown in `docs/plans`,
+  `docs/decisions` or `docs/research` changed. CI always runs everything.
 - For work on this repository: `scripts/check_quick.sh` runs lint, types and
   the tests that go with the changed files. `scripts/check.sh` stays the check
   before a commit.

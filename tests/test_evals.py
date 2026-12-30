@@ -14,10 +14,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import find_sh
+from conftest import copy_repo, find_sh, run_here
 
 REPO = Path(__file__).resolve().parents[1]
 EVALS = REPO / "scripts/evals.py"
+sys.path.insert(0, str(REPO / "scripts"))
+
+import evals
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -27,17 +30,28 @@ def _git(repo: Path, *args: str) -> str:
 
 
 def _repo(root: Path, check_exit: int = 0) -> Path:
+    def build(repo: Path) -> None:
+        _git(repo, "init", "-q", "-b", "main")
+        _git(repo, "config", "user.email", "e@x")
+        _git(repo, "config", "user.name", "e")
+        (repo / "check.sh").write_text(
+            f"#!/bin/sh\necho checked\nexit {check_exit}\n", encoding="utf-8"
+        )
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "init")
+
     repo = root / "repo"
     repo.mkdir()
-    _git(repo, "init", "-q", "-b", "main")
-    _git(repo, "config", "user.email", "e@x")
-    _git(repo, "config", "user.name", "e")
-    (repo / "check.sh").write_text(
-        f"#!/bin/sh\necho checked\nexit {check_exit}\n", encoding="utf-8"
-    )
-    _git(repo, "add", "-A")
-    _git(repo, "commit", "-qm", "init")
+    copy_repo(f"evals exit {check_exit}", repo, build)
     return repo
+
+
+def _evals(*args: object) -> str:
+    """What `python scripts/evals.py ARGS` prints. `test_tags_become_fields` and
+    the tests of run.sh start a real one."""
+    done = run_here(evals.main, [str(EVALS), *map(str, args)])
+    done.check_returncode()
+    return done.stdout
 
 
 def _transcript(
@@ -98,41 +112,13 @@ def _grade(
     before = tmp / "before.json"
     if not before.exists():
         _snapshot(repo, before)
-    out = subprocess.run(
-        [
-            sys.executable,
-            str(EVALS),
-            "grade",
-            "--scenario",
-            str(scenario),
-            "--repo",
-            str(repo),
-            "--transcript",
-            str(transcript),
-            "--before",
-            str(before),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
-    result: dict[str, Any] = json.loads(out)
+    given = ("--scenario", scenario, "--repo", repo, "--transcript", transcript)
+    result: dict[str, Any] = json.loads(_evals("grade", *given, "--before", before))
     return result
 
 
 def _snapshot(repo: Path, before: Path) -> None:
-    subprocess.run(
-        [
-            sys.executable,
-            str(EVALS),
-            "snapshot",
-            "--repo",
-            str(repo),
-            "--out",
-            str(before),
-        ],
-        check=True,
-    )
+    _evals("snapshot", "--repo", repo, "--out", before)
 
 
 def _passed(result: dict[str, Any], kind: str) -> bool:

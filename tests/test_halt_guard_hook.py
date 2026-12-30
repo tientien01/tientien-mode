@@ -10,6 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from conftest import copy_repo
 
 RunHook = Callable[..., str]  # the `run_hook` fixture in conftest.py
 
@@ -187,24 +188,19 @@ def _git(root: Path, *args: str) -> None:
 def _repo(tmp: Path, branch: str) -> Path:
     """A repo whose default branch is `trunk` (read from origin/HEAD, so a
     guessed name like main would fail) with `branch` checked out."""
+
+    def build(root: Path) -> None:
+        _git(root, "init", "-q", "-b", "trunk")
+        who = ("-c", "user.name=t", "-c", "user.email=t@t")
+        _git(root, *who, "commit", "-q", "--allow-empty", "-m", "init")
+        _git(root, "update-ref", "refs/remotes/origin/trunk", "HEAD")
+        head = "refs/remotes/origin/HEAD"
+        _git(root, "symbolic-ref", head, "refs/remotes/origin/trunk")
+        if branch != "trunk":
+            _git(root, "switch", "-q", "-c", branch)
+
     root = _project(tmp)
-    _git(root, "init", "-q", "-b", "trunk")
-    _git(
-        root,
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "commit",
-        "-q",
-        "--allow-empty",
-        "-m",
-        "init",
-    )
-    _git(root, "update-ref", "refs/remotes/origin/trunk", "HEAD")
-    _git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk")
-    if branch != "trunk":
-        _git(root, "switch", "-q", "-c", branch)
+    copy_repo(f"guard {branch}", root, build)
     return root
 
 

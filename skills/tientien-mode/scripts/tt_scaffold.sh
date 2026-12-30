@@ -29,7 +29,16 @@ die() {
   exit 2
 }
 
-here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
+# R is $1 with every `\` as `/`. Lookups leave their answer in R and start no
+# process: on Windows each one costs 20 to 40 ms.
+slashes() {
+  R=$1
+  while :; do
+    case $R in *\\*) R=${R%%\\*}/${R#*\\} ;; *) return 0 ;; esac
+  done
+}
+slashes "$0"
+case $R in */*) here=${R%/*} ;; *) here=. ;; esac
 ROOT=.
 SKILL="$here/.."
 STACK=""
@@ -44,8 +53,10 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
-SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
+slashes "$ROOT"
+ROOT=$R
+slashes "$SKILL"
+SKILL=$R
 BASE="$SKILL/scaffold"
 STACK_DIR="$BASE/stacks/$STACK"
 [ -f "$BASE/manifest.txt" ] || die "no scaffold manifest in $BASE"
@@ -66,10 +77,19 @@ get() {
       ;;
   esac
 }
-items() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "[]=") == 1 { print substr($0, length(k) + 4) }'; }
 
-# A marker inside a value would end the block early (D27).
-marked=$(printf '%s\n' "$P" | awk '/<!-- TIENTIEN:(BEGIN|END) -->/ { sub(/(\[\])?=.*$/, ""); print; exit }')
+marked= authority= tools= comma= dot=
+while IFS= read -r line; do
+  # A marker inside a value would end the block early (D27).
+  case $line in *'<!-- TIENTIEN:BEGIN -->'* | *'<!-- TIENTIEN:END -->'*) [ -n "$marked" ] || marked=${line%%=*} ;; esac
+  case $line in
+    "authority[]="*) authority="$authority$comma\`${line#*=}\`" comma=', ' ;;
+    "tooling[]="*) line=${line#*=} && tools="$tools$dot${line%.}" dot='. ' ;;
+  esac
+done <<EOF
+$P
+EOF
+marked=${marked%"[]"}
 [ -z "$marked" ] || die ".tientien/profile.yaml: \`$marked\` holds a TIENTIEN marker; take it out, nothing was written"
 
 stack_done=""
@@ -79,15 +99,15 @@ profile_done=$R
 case $profile_done in '<'*) profile_done="" ;; esac # the template's placeholder
 get project
 project=$R
-case $project in '' | '<name>') project=$(basename "$(cd "$ROOT" && pwd -P)") ;; esac
+case $project in '' | '<name>') project=$(cd "$ROOT" && pwd -P) && project=${project##*/} ;; esac
 get plans
 plans=$R
 get decisions
 decisions=$R
-authority=$(items authority | awk '{ printf "%s`%s`", (NR > 1 ? ", " : ""), $0 }')
 default_authority='`AGENTS.md`'
 TT_PROJECT=$project
-TT_SLUG=$(printf '%s' "$project" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')
+TT_SLUG= # only a new project's files name it
+[ -z "$STACK" ] || TT_SLUG=$(printf '%s' "$project" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')
 TT_DONE=${profile_done:-$stack_done}
 if [ -n "$TT_DONE" ]; then
   TT_RULES="- Done command: \`$TT_DONE\`. Run it before every commit; show its result lines.
@@ -95,7 +115,6 @@ if [ -n "$TT_DONE" ]; then
 else
   TT_RULES='- Done command: none yet; run what proves the change and say `no project check` in reports.'
 fi
-tools=$(items tooling | awk '{ sub(/[.]$/, ""); printf "%s%s", (NR > 1 ? ". " : ""), $0 }')
 [ -z "$tools" ] || TT_RULES="$TT_RULES
 - Tools: $tools."
 TT_PLANS=${plans:-docs/plans/active}
@@ -103,7 +122,8 @@ TT_DECISIONS=${decisions:-docs/decisions}
 TT_AUTHORITY=${authority:-$default_authority}
 export TT_PROJECT TT_SLUG TT_DONE TT_RULES TT_PLANS TT_DECISIONS TT_AUTHORITY
 
-# stdin with every {{name}} replaced by ENVIRON["TT_NAME"].
+# Stdin, or the files in "$@", with every {{name}} replaced by
+# ENVIRON["TT_NAME"]; after an operand `out=N` it goes to $TT_OUT/N.
 render() {
   awk '
     BEGIN {
@@ -115,24 +135,28 @@ render() {
       line = $0
       for (i = 1; i <= n; i++) {
         tag = "{{" names[i] "}}"
-        out = ""
+        tail = ""
         while ((j = index(line, tag)) > 0) {
-          out = out substr(line, 1, j - 1) vals[names[i]]
+          tail = tail substr(line, 1, j - 1) vals[names[i]]
           line = substr(line, j + length(tag))
         }
-        line = out line
+        line = tail line
       }
-      print line
-    }'
+      if (out == "") print line; else print line >(ENVIRON["TT_OUT"] "/" out)
+    }' "$@"
 }
 
+# In MARKS: none, broken or ok, kept for the file asked last.
 markers() {
-  awk '{ i = index($0, "<!-- TIENTIEN:BEGIN -->"); j = index($0, "<!-- TIENTIEN:END -->") }
+  [ "$marks_of" != "$1" ] || return 0
+  marks_of=$1
+  MARKS=$(awk '{ i = index($0, "<!-- TIENTIEN:BEGIN -->"); j = index($0, "<!-- TIENTIEN:END -->") }
     i { b++; if (!bl) bl = NR }
     j { e++; if (!el) el = NR }
     i && j && j < i { e = 9 } # one line, the wrong way round
-    END { if (b + e == 0) print "none"; else if (b != 1 || e != 1 || bl > el) print "broken"; else print "ok" }' "$1"
+    END { if (b + e == 0) print "none"; else if (b != 1 || e != 1 || bl > el) print "broken"; else print "ok" }' "$1")
 }
+marks_of=
 
 # True when the file imports AGENTS.md (`@AGENTS.md` as a word, outside code
 # and outside the TIENTIEN markers). $2: the path from the file's folder to
@@ -171,7 +195,7 @@ outside() {
   return 1
 }
 
-# Why this target must not be written, or nothing.
+# In `why`: why this target must not be written, or nothing.
 leave_alone() {
   why=
   if [ "$1" != CLAUDE.md ]; then
@@ -180,19 +204,22 @@ leave_alone() {
     why="the same file as AGENTS.md"
   elif [ -L "$ROOT/$1" ] && [ ! -e "$ROOT/$1" ]; then
     why="a link"
-  elif [ -f "$ROOT/$1" ] && [ "$(markers "$ROOT/$1")" = none ] && imports_agents "$ROOT/$1"; then
+  elif [ -f "$ROOT/$1" ] && markers "$ROOT/$1" && [ "$MARKS" = none ] && imports_agents "$ROOT/$1"; then
     why="it already imports AGENTS.md"
   fi
   if [ -z "$why" ] && outside "$ROOT/$1"; then why="a link to a file outside the project"; fi
-  printf '%s' "$why"
 }
 
 BEGIN='<!-- TIENTIEN:BEGIN -->'
 END='<!-- TIENTIEN:END -->'
-CR=$(printf '\r')
-# Line $1 of the file $2 with its line end, then an x: `$(...)` drops a last
-# new line.
-raw_line() { tail -n +"$1" "$2" | head -n 1 && printf x; }
+# In R: line $1 of the file $2 with its line end.
+raw_line() {
+  at_line=0
+  while IFS= read -r R; do
+    at_line=$((at_line + 1))
+    [ "$at_line" -lt "$1" ] || { R=$R$NL && return; }
+  done <"$2" # else R is a last line without a new line
+}
 # The rendered block $1 with line end $2 (as printf reads it), none after the
 # last line.
 block_text() { awk -v eol="$2" '{ printf "%s%s", (NR > 1 ? eol : ""), $0 }' "$1"; }
@@ -203,9 +230,30 @@ PLAN="$TMP/plan"
 : >"$PLAN"
 n=0
 
+# Every source of the manifests, rendered by one awk into $TMP/<n>, numbered
+# as pass 1 counts them.
+render_all() {
+  rows=$#
+  count=0
+  for manifest in "$@"; do
+    while read -r kind src dst; do
+      case $kind in '' | '#'* | done) continue ;; esac
+      from=${manifest%/*}/$src
+      [ -f "$from" ] || break 2 # pass 1 names it
+      case $from in /* | ?:*) ;; *) from=./$from ;; esac
+      count=$((count + 1))
+      : >"$TMP/$count"
+      set -- "$@" "out=$count" "$from"
+    done <"$manifest"
+  done
+  shift "$rows"
+  [ $# -eq 0 ] || TT_OUT=$TMP render "$@"
+}
+
 # Pass 1: render every entry and decide its action; write nothing.
 set -- "$BASE/manifest.txt"
 [ -z "$STACK" ] || set -- "$@" "$BASE/new-project.txt" "$STACK_DIR/manifest.txt"
+render_all "$@"
 for manifest in "$@"; do
   dir=${manifest%/*}
   while read -r kind src dst; do
@@ -213,7 +261,6 @@ for manifest in "$@"; do
     [ -f "$dir/$src" ] || die "$manifest: no source file $src"
     case $dst in *'{{'*) dst=$(printf '%s\n' "$dst" | render) ;; esac
     n=$((n + 1))
-    render <"$dir/$src" >"$TMP/$n"
     target="$ROOT/$dst"
     case $kind in
       create)
@@ -225,14 +272,16 @@ for manifest in "$@"; do
         fi
         ;;
       block | import)
-        leave_alone "$dst" >"$TMP/$n.why"
-        if [ -s "$TMP/$n.why" ]; then
+        leave_alone "$dst"
+        if [ -n "$why" ]; then
+          printf '%s\n' "$why" >"$TMP/$n.why"
           action=leave
         elif [ ! -e "$target" ]; then
           [ "$kind" = block ] || continue
           action=create
         else
-          case $(markers "$target") in
+          markers "$target"
+          case $MARKS in
             none) action=merge ;;
             broken) die "$dst: needs exactly one TIENTIEN:BEGIN before one TIENTIEN:END; fix it by hand, nothing was written" ;;
             ok)
@@ -244,15 +293,13 @@ for manifest in "$@"; do
         fi
         ;;
       line)
-        : >"$TMP/$n.add"
-        leave_alone "$dst" >"$TMP/$n.why"
-        while IFS= read -r want; do
-          [ -n "$want" ] || continue
-          if [ ! -f "$target" ] || ! tr -d '\r' <"$target" | grep -qxF -- "$want"; then
-            printf '%s\n' "$want" >>"$TMP/$n.add"
-          fi
-        done <"$TMP/$n"
-        if [ -s "$TMP/$n.why" ]; then
+        leave_alone "$dst"
+        have=$target
+        [ -f "$have" ] || have=/dev/null
+        awk 'part == "have" { gsub(/\r/, ""); have[$0] = 1; next }
+          $0 != "" && !($0 in have)' part=have "$have" part=want "$TMP/$n" >"$TMP/$n.add"
+        if [ -n "$why" ]; then
+          printf '%s\n' "$why" >"$TMP/$n.why"
           action=leave
         elif [ -s "$TMP/$n.add" ]; then
           action=append
@@ -269,18 +316,19 @@ set_done=""
 [ -n "$profile_done" ] || set_done=$stack_done
 
 # Pass 2: report, and write with --apply.
+marks_of=
 changed=0
 while read -r i action dst; do
   target="$ROOT/$dst"
   case $action in
     keep) printf '%s: keep %s (exists)\n' "$ME" "$dst" ;;
-    leave) printf '%s: keep %s (%s)\n' "$ME" "$dst" "$(cat "$TMP/$i.why")" ;;
+    leave) IFS= read -r why <"$TMP/$i.why" && printf '%s: keep %s (%s)\n' "$ME" "$dst" "$why" ;;
     unchanged) printf '%s: unchanged %s\n' "$ME" "$dst" ;;
     create)
       changed=1
       printf '%s: create %s\n' "$ME" "$dst"
       if [ -n "$APPLY" ]; then
-        mkdir -p "$(dirname "$target")" && cp "$TMP/$i" "$target" || die "cannot write $dst"
+        { [ -d "${target%/*}" ] || mkdir -p "${target%/*}"; } && cp "$TMP/$i" "$target" || die "cannot write $dst"
         case $dst in *.sh) chmod +x "$target" 2>/dev/null ;; esac
       fi
       ;;
@@ -288,28 +336,32 @@ while read -r i action dst; do
       changed=1
       printf '%s: merge %s (between the TIENTIEN markers; text outside them kept)\n' "$ME" "$dst"
       if [ -n "$APPLY" ]; then
-        if [ "$(markers "$target")" = none ]; then
+        CR=$(printf '\r')
+        markers "$target"
+        if [ "$MARKS" = none ]; then
           # tt_uninstall.sh takes out these bytes and no others (D37)
           eol='\n'
-          case $(raw_line 1 "$target") in *"$CR$NL"x) eol='\r\n' ;; esac
+          raw_line 1 "$target"
+          case $R in *"$CR$NL") eol='\r\n' ;; esac
           { [ ! -s "$target" ] || printf "$eol"; block_text "$TMP/$i" "$eol"; printf "$eol"; } >>"$target" ||
             die "cannot write $dst"
         else
           # head and tail keep every byte of the lines outside; awk would turn
           # CRLF into LF on Windows and add a missing last newline. On the
           # marker lines, what is before BEGIN or after END is the user's (D29).
-          b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { print NR; exit }' "$target")
-          e=$(awk '/<!-- TIENTIEN:END -->/ { print NR; exit }' "$target")
-          open=$(raw_line "$b" "$target")
-          close=$(raw_line "$e" "$target")
-          close=${close#*"$END"}
+          b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { b = NR } /<!-- TIENTIEN:END -->/ { print b " " NR; exit }' "$target")
+          e=${b#* } b=${b% *}
+          raw_line "$b" "$target"
+          open=$R
+          raw_line "$e" "$target"
+          close=${R#*"$END"}
           eol='\n'
-          case $open in *"$CR$NL"x) eol='\r\n' ;; esac
+          case $open in *"$CR$NL") eol='\r\n' ;; esac
           {
             [ "$b" -eq 1 ] || head -n $((b - 1)) "$target"
             printf '%s' "${open%%"$BEGIN"*}"
             block_text "$TMP/$i" "$eol"
-            printf '%s' "${close%x}"
+            printf '%s' "$close"
             tail -n +$((e + 1)) "$target"
           } >"$TMP/new" && cp "$TMP/new" "$target" || die "cannot write $dst"
         fi
@@ -317,7 +369,7 @@ while read -r i action dst; do
       ;;
     append)
       changed=1
-      sed "s|^|$ME: append $dst: |" "$TMP/$i.add"
+      while IFS= read -r want; do printf '%s: append %s: %s\n' "$ME" "$dst" "$want"; done <"$TMP/$i.add"
       if [ -n "$APPLY" ]; then
         if [ -s "$target" ] && [ -n "$(tail -c 1 "$target")" ]; then printf '\n' >>"$target"; fi
         cat "$TMP/$i.add" >>"$target" || die "cannot write $dst"

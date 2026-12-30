@@ -25,7 +25,16 @@ die() {
   exit 2
 }
 
-here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
+# R is $1 with every `\` as `/`. Lookups leave their answer in R and start no
+# process: on Windows each one costs 20 to 40 ms.
+slashes() {
+  R=$1
+  while :; do
+    case $R in *\\*) R=${R%%\\*}/${R#*\\} ;; *) return 0 ;; esac
+  done
+}
+slashes "$0"
+case $R in */*) here=${R%/*} ;; *) here=. ;; esac
 SKILL="$here/.."
 CWD=""
 ROLE=""
@@ -55,7 +64,8 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$ROLE" ] && [ -n "$CARD" ] || die "usage: tt_run.sh <role> <task-card.md> [--cwd DIR] [--dry-run]"
 [ -f "$CARD" ] || die "no task card $CARD"
-SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
+slashes "$SKILL"
+SKILL=$R
 
 ROOT=$(git -C "${CWD:-.}" rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repository: ${CWD:-.}"
 common=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir) || die "git too old for --path-format"
@@ -75,9 +85,10 @@ provider=$(awk '
 ' "$SKILL/catalog/bricks.yaml" 2>/dev/null)
 provider=${provider:-codex}
 profile=$(sh "$here/tt_check.sh" profile --root "$ROOT") || exit 2
-if ! printf '%s\n' "$profile" | grep -qxF "data_consent[]=$provider"; then
-  die "\`$provider\` is not in the profile's \`data_consent\`, so no diff is sent to it; add \`data_consent: [$provider]\` to .tientien/profile.yaml if you allow it"
-fi
+case $NL$profile$NL in
+  *"$NL""data_consent[]=$provider$NL"*) ;;
+  *) die "\`$provider\` is not in the profile's \`data_consent\`, so no diff is sent to it; add \`data_consent: [$provider]\` to .tientien/profile.yaml if you allow it" ;;
+esac
 
 rt=$(sh "$here/gen_roles.sh" runtime "$ROLE" codex --root "$ROOT" --skill "$SKILL") || exit 2
 model=${rt%% *}
