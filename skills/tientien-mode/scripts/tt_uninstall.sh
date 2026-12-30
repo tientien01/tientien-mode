@@ -44,7 +44,11 @@ MANIFEST="$SKILL/scaffold/uninstall.txt"
 
 # The folders the scaffold used; a profile that does not parse means the
 # default ones, never a stop.
-norm=$(sh "$here/tt_check.sh" profile --root "$ROOT" 2>/dev/null) || norm=
+if ! norm=$(sh "$here/tt_check.sh" profile --root "$ROOT" 2>/dev/null); then
+  norm=
+  [ ! -f "$ROOT/.tientien/profile.yaml" ] ||
+    printf 'note: .tientien/profile.yaml does not parse; the default folders are assumed for what is kept\n'
+fi
 folder() {
   v=$(printf '%s\n' "$norm" | sed -n "s/^$1=//p" | sed -n 1p)
   printf '%s' "${v:-$2}"
@@ -56,6 +60,40 @@ markers() {
   awk '/<!-- TIENTIEN:BEGIN -->/ { b++; if (!bl) bl = NR }
     /<!-- TIENTIEN:END -->/ { e++; if (!el) el = NR }
     END { if (b + e == 0) print "none"; else if (b != 1 || e != 1 || bl > el) print "broken"; else print "ok" }' "$1"
+}
+
+NL='
+'
+CR=$(printf '\r')
+BOM=$(printf '\357\273\277')
+# Line $1 of the file $2 with its line end, then an x: `$(...)` drops a last
+# new line.
+raw_line() { tail -n +"$1" "$2" | head -n 1 && printf x; }
+
+# The file $1 without the block, every other byte as it was (D37). A block at
+# the end takes the one line end before it along: tt_scaffold.sh put it there.
+without_block() {
+  b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { print NR; exit }' "$1")
+  e=$(awk '/<!-- TIENTIEN:END -->/ { print NR; exit }' "$1")
+  first=$(raw_line "$b" "$1")
+  first=${first%%'<!-- TIENTIEN:BEGIN -->'*}
+  last=$(raw_line "$e" "$1")
+  last=${last#*'<!-- TIENTIEN:END -->'}
+  last=${last%x}
+  # The marker line goes whole when it held no text of the user's (D29).
+  case ${first#"$BOM"}$last in "$NL" | "$CR$NL") last= ;; esac
+  : >"$TMP/top"
+  [ "$b" -eq 1 ] || head -n $((b - 1)) "$1" >"$TMP/top"
+  tail -n +$((e + 1)) "$1" >"$TMP/tail"
+  if [ -z "$first$last" ] && [ -s "$TMP/top" ] && [ ! -s "$TMP/tail" ]; then
+    size=$(wc -c <"$TMP/top")
+    case $(tail -c 2 "$TMP/top" && printf x) in *"$CR$NL"x) size=$((size - 2)) ;; *"$NL"x) size=$((size - 1)) ;; esac
+    if [ "$size" -gt 0 ]; then head -c "$size" "$TMP/top"; fi
+  else
+    cat "$TMP/top"
+    printf '%s' "$first$last"
+    cat "$TMP/tail"
+  fi
 }
 
 TMP=$(mktemp -d) || die "cannot make a temporary folder"
@@ -81,7 +119,7 @@ while read -r kind src dst; do
         broken) die "$dst: needs exactly one TIENTIEN:BEGIN before one TIENTIEN:END; fix it by hand, nothing was removed" ;;
       esac
       n=$((n + 1))
-      awk '/<!-- TIENTIEN:BEGIN -->/ { on = 1 } !on { print } /<!-- TIENTIEN:END -->/ { on = 0 }' "$target" >"$TMP/$n"
+      without_block "$target" >"$TMP/$n"
       if tr -d ' \t\r\n' <"$TMP/$n" | grep -q .; then
         printf 'unblock %s %s\n' "$n" "$dst" >>"$PLAN"
       else
@@ -96,7 +134,11 @@ while read -r kind src dst; do
         printf 'lines %s %s\n' "$(tr '\n' ',' <"$TMP/stay" | sed 's/,$//; s/ /~/g')" "$dst" >>"$PLAN"
       grep -F '.tientien' "$TMP/now" >/dev/null || continue
       n=$((n + 1))
-      tr -d '\r' <"$target" | grep -vF '.tientien' >"$TMP/$n"
+      # `read`, not sed or grep: on Windows those turn CRLF into LF (D37)
+      while IFS= read -r text; do
+        case $text in *.tientien*) ;; *) printf '%s\n' "$text" ;; esac
+      done <"$target" >"$TMP/$n"
+      case $text in *.tientien*) ;; *) printf '%s' "$text" >>"$TMP/$n" ;; esac # no last new line
       printf 'unline %s %s\n' "$n" "$dst" >>"$PLAN"
       ;;
     create) [ -e "$target" ] && printf 'keep - %s\n' "$dst" >>"$PLAN" ;;

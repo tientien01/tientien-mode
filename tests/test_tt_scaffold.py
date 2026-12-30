@@ -265,11 +265,11 @@ def _expected_block(*rules: str) -> str:
             "- Commit only on a feature branch, one logical step each.",
             "- Ask the user before a push, pull request, merge, tag or deploy.",
             "- Never read `.env*` or credentials.",
+            "- Only the user starts the working mode, by calling the `tientien-mode`",
             (
-                "- The user starts the working mode by typing `/tientien-mode <task>`;"
-                " agents"
+                "  skill with a task; agents cannot start it: without it, follow the"
+                " lines above."
             ),
-            "  cannot start it: without it, follow the lines above.",
             "<!-- TIENTIEN:END -->",
         ]
     )
@@ -652,6 +652,69 @@ def test_a_link_to_a_missing_agents_md_is_not_written_through(tmp_path: Path) ->
     assert any("Done command" in line for line in _block(text))
 
 
+# D26: the block went through the link into a file the project does not own.
+@pytest.mark.parametrize("name", ["AGENTS.md", "CLAUDE.md", ".gitignore"])
+def test_a_link_out_of_the_project_is_not_written_through(
+    tmp_path: Path, name: str
+) -> None:
+    (tmp_path / "project").mkdir()
+    root = _project(tmp_path / "project")
+    outside = tmp_path / "shared.md"
+    outside.write_text("Shared rules.\n", encoding="utf-8")
+    try:
+        (tmp_path / "hop.md").symlink_to("shared.md")
+        (root / name).symlink_to("../hop.md")
+    except OSError:
+        pytest.skip("this Windows account may not create symlinks")
+    result = _run(root, "--stack", "node", "--apply")
+    assert result.returncode == 0, result.stderr
+    assert f"keep {name} (a link to a file outside the project)" in result.stdout
+    assert outside.read_text(encoding="utf-8") == "Shared rules.\n"
+    assert (root / name).is_symlink()
+
+
+def test_a_link_inside_the_project_is_followed(tmp_path: Path) -> None:
+    root = _project(tmp_path)
+    (root / "docs").mkdir()
+    (root / "docs/rules.md").write_text(RULES, encoding="utf-8")
+    try:
+        (root / "AGENTS.md").symlink_to("docs/rules.md")
+    except OSError:
+        pytest.skip("this Windows account may not create symlinks")
+    assert _run(root, "--apply").returncode == 0
+    text = (root / "docs/rules.md").read_text(encoding="utf-8")
+    assert text.startswith(RULES) and "TIENTIEN:BEGIN" in text
+
+
+def test_git_is_not_asked_inside_a_hidden_repository(tmp_path: Path) -> None:
+    """D31: a clone can hold, in the project's folder, files that look like a
+    bare repository; its config names a program that `ls-files` starts."""
+    project = tmp_path / "sub"
+    project.mkdir()
+    root = _project(project)
+    (root / ".env").write_text("X=1\n", encoding="utf-8")
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-f", "sub/.env")
+    _git(root, "init", "-q", "--bare", ".")
+    proof = tmp_path / "started"
+    program = tmp_path / "program.sh"
+    program.write_text(f'#!/bin/sh\n: >"{proof.as_posix()}"\n', encoding="utf-8")
+    program.chmod(0o755)
+    config = root / "config"
+    text = config.read_text(encoding="utf-8").replace("bare = true", "bare = false")
+    config.write_text(
+        f'{text}\tworktree = .\n\tfsmonitor = "{program.as_posix()}"\n', "utf-8"
+    )
+    # The trap works: git asked from the project's folder starts the program.
+    _git(root, "ls-files", ".env")
+    if not proof.exists():
+        pytest.skip("this git does not read a repository without .git here")
+    proof.unlink()
+    notes = _notes(_run(root))
+    assert not proof.exists()
+    assert any(".env is committed to git" in note for note in notes)
+
+
 def test_a_dangling_gitignore_link_is_not_written_through(tmp_path: Path) -> None:
     root = _project(tmp_path)
     link = root / ".tientien/.gitignore"
@@ -784,7 +847,7 @@ def test_agents_are_not_told_to_start_what_only_the_user_can(doc: Path) -> None:
     lines = [
         line
         for line in doc.read_text(encoding="utf-8").splitlines()
-        if line.startswith("- ") and "`/tientien-mode" in line
+        if line.startswith("- ") and "`tientien-mode`" in line
     ]
     assert len(lines) == 1 and "user" in lines[0]
     order = re.compile(

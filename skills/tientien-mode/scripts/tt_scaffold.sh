@@ -11,7 +11,8 @@
 #   create  write the file only when it is missing; an existing file is kept
 #   block   keep one TIENTIEN:BEGIN/END block; text outside it is the user's
 #           (a CLAUDE.md that is a link to AGENTS.md or already imports it
-#           is left alone: a block there would replace or repeat the rules)
+#           is left alone: a block there would replace or repeat the rules;
+#           so is a link that ends outside the project)
 #   import  as block, but only in a file that exists
 #   line    append each line the file lacks
 #   done    the stack's done command; written to the profile when it is empty
@@ -144,17 +145,45 @@ imports_agents() {
     END { exit found ? 0 : 1 }' "$1"
 }
 
-# Why this block target must not be written, or nothing.
-leave_alone() {
-  [ "$1" = CLAUDE.md ] || return 0
-  if [ "$ROOT/$1" -ef "$ROOT/AGENTS.md" ]; then
-    echo "the same file as AGENTS.md"
-  elif [ -L "$ROOT/$1" ] && [ ! -e "$ROOT/$1" ]; then
-    echo "a link"
-  elif [ -f "$ROOT/$1" ] && [ "$(markers "$ROOT/$1")" = none ] && imports_agents "$ROOT/$1"; then
-    echo "it already imports AGENTS.md"
-  fi
+# True when the link $1 ends inside the project. In doubt, no: writing through
+# it would change a file that is not the project's (D26).
+ends_inside() {
+  at=$1 hops=0
+  while [ -L "$at" ]; do
+    hops=$((hops + 1))
+    [ "$hops" -le 40 ] && to=$(readlink "$at") || return 1
+    case $to in /* | [A-Za-z]:*) at=$to ;; *) at=${at%/*}/$to ;; esac
+  done
+  real=$(cd -P "${at%/*}/" 2>/dev/null && pwd -P) && base=$(cd -P "$ROOT" && pwd -P) || return 1
+  case $real/ in "${base%/}"/*) ;; *) return 1 ;; esac
 }
+
+# Why this target must not be written, or nothing.
+leave_alone() {
+  why=
+  if [ "$1" != CLAUDE.md ]; then
+    :
+  elif [ "$ROOT/$1" -ef "$ROOT/AGENTS.md" ]; then
+    why="the same file as AGENTS.md"
+  elif [ -L "$ROOT/$1" ] && [ ! -e "$ROOT/$1" ]; then
+    why="a link"
+  elif [ -f "$ROOT/$1" ] && [ "$(markers "$ROOT/$1")" = none ] && imports_agents "$ROOT/$1"; then
+    why="it already imports AGENTS.md"
+  fi
+  [ -n "$why" ] || [ ! -L "$ROOT/$1" ] || ends_inside "$ROOT/$1" ||
+    why="a link to a file outside the project"
+  printf '%s' "$why"
+}
+
+BEGIN='<!-- TIENTIEN:BEGIN -->'
+END='<!-- TIENTIEN:END -->'
+CR=$(printf '\r')
+# Line $1 of the file $2 with its line end, then an x: `$(...)` drops a last
+# new line.
+raw_line() { tail -n +"$1" "$2" | head -n 1 && printf x; }
+# The rendered block $1 with line end $2 (as printf reads it), none after the
+# last line.
+block_text() { awk -v eol="$2" '{ printf "%s%s", (NR > 1 ? eol : ""), $0 }' "$1"; }
 
 TMP=$(mktemp -d) || die "cannot make a temporary folder"
 trap 'rm -rf "$TMP"' EXIT
@@ -190,7 +219,8 @@ for manifest in "$@"; do
             none) action=merge ;;
             broken) die "$dst: needs exactly one TIENTIEN:BEGIN before one TIENTIEN:END; fix it by hand, nothing was written" ;;
             ok)
-              awk '/<!-- TIENTIEN:BEGIN -->/ { on = 1 } on { sub(/\r$/, ""); print } /<!-- TIENTIEN:END -->/ { on = 0 }' "$target" >"$TMP/old"
+              awk '/<!-- TIENTIEN:BEGIN -->/ { on = 1; sub(/^.*<!-- TIENTIEN:BEGIN/, "<!-- TIENTIEN:BEGIN") }
+                on { last = sub(/TIENTIEN:END -->.*$/, "TIENTIEN:END -->"); sub(/\r$/, ""); print; if (last) exit }' "$target" >"$TMP/old"
               if cmp -s "$TMP/old" "$TMP/$n"; then action=unchanged; else action=merge; fi
               ;;
           esac
@@ -198,13 +228,20 @@ for manifest in "$@"; do
         ;;
       line)
         : >"$TMP/$n.add"
+        leave_alone "$dst" >"$TMP/$n.why"
         while IFS= read -r want; do
           [ -n "$want" ] || continue
           if [ ! -f "$target" ] || ! tr -d '\r' <"$target" | grep -qxF -- "$want"; then
             printf '%s\n' "$want" >>"$TMP/$n.add"
           fi
         done <"$TMP/$n"
-        if [ -s "$TMP/$n.add" ]; then action=append; else action=unchanged; fi
+        if [ -s "$TMP/$n.why" ]; then
+          action=leave
+        elif [ -s "$TMP/$n.add" ]; then
+          action=append
+        else
+          action=unchanged
+        fi
         ;;
       *) die "$manifest: unknown kind \`$kind\`" ;;
     esac
@@ -235,17 +272,27 @@ while read -r i action dst; do
       printf '%s: merge %s (between the TIENTIEN markers; text outside them kept)\n' "$ME" "$dst"
       if [ -n "$APPLY" ]; then
         if [ "$(markers "$target")" = none ]; then
-          { [ -s "$target" ] && printf '\n'; cat "$TMP/$i"; } >>"$target" || die "cannot write $dst"
+          # tt_uninstall.sh takes out these bytes and no others (D37)
+          eol='\n'
+          case $(raw_line 1 "$target") in *"$CR$NL"x) eol='\r\n' ;; esac
+          { [ ! -s "$target" ] || printf "$eol"; block_text "$TMP/$i" "$eol"; printf "$eol"; } >>"$target" ||
+            die "cannot write $dst"
         else
           # head and tail keep every byte of the lines outside; awk would turn
-          # CRLF into LF on Windows and add a missing last newline
+          # CRLF into LF on Windows and add a missing last newline. On the
+          # marker lines, what is before BEGIN or after END is the user's (D29).
           b=$(awk '/<!-- TIENTIEN:BEGIN -->/ { print NR; exit }' "$target")
           e=$(awk '/<!-- TIENTIEN:END -->/ { print NR; exit }' "$target")
+          open=$(raw_line "$b" "$target")
+          close=$(raw_line "$e" "$target")
+          close=${close#*"$END"}
           eol='\n'
-          [ "$(head -n "$b" "$target" | tail -n 1 | tr -cd '\r' | wc -c)" -eq 0 ] || eol='\r\n'
+          case $open in *"$CR$NL"x) eol='\r\n' ;; esac
           {
             [ "$b" -eq 1 ] || head -n $((b - 1)) "$target"
-            awk -v eol="$eol" '{ printf "%s%s", $0, eol }' "$TMP/$i"
+            printf '%s' "${open%%"$BEGIN"*}"
+            block_text "$TMP/$i" "$eol"
+            printf '%s' "${close%x}"
             tail -n +$((e + 1)) "$target"
           } >"$TMP/new" && cp "$TMP/new" "$target" || die "cannot write $dst"
         fi
@@ -300,13 +347,25 @@ hidden_rules() {
 }
 [ -e "$ROOT/CLAUDE.md" ] || [ -L "$ROOT/CLAUDE.md" ] || hidden_rules
 
+# git is asked from the folder that holds `.git`. From the project's own, when
+# that is a subfolder, git could take files there for a repository and run a
+# program its config names (D31).
+top=$(cd -P "$ROOT" && pwd -P)
+inner=
+while [ ! -e "$top/.git" ]; do
+  case $top in */*) inner=${top##*/}/$inner && top=${top%/*} ;; *) break ;; esac
+done
+ask_git() {
+  [ -e "$top/.git" ] && git -c core.fsmonitor=false -C "$top/" "$@" >/dev/null 2>&1
+}
 # True when git, asked in a repo, says no rule ignores the path.
 not_ignored() {
-  git -C "$ROOT" check-ignore -q --no-index "$1" 2>/dev/null
+  [ -e "$top/.git" ] || return 1
+  ask_git check-ignore -q --no-index -- "$inner$1"
   [ $? -eq 1 ]
 }
 # A repo that has files keeps its ignore rules (SPEC R15): report only.
-if git -C "$ROOT" ls-files --error-unmatch .env >/dev/null 2>&1; then
+if ask_git ls-files --error-unmatch -- ":(literal)$inner.env"; then
   note ".env is committed to git; an ignore rule does not take it out"
 elif [ -z "$STACK" ] && not_ignored .env; then
   note "git does not ignore .env"

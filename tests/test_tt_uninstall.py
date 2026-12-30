@@ -457,3 +457,76 @@ def test_a_broken_profile_does_not_block_the_uninstall(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     assert "docs/decisions/README.md" in _kept(result.stdout)  # the default folders
     assert not (root / ".tientien").exists()
+    assert "note: .tientien/profile.yaml does not parse" in result.stdout  # D22
+
+
+BOM = b"\xef\xbb\xbf"
+
+
+@pytest.mark.parametrize(
+    "mine",
+    [
+        b"one\r\ntwo\r\n",
+        b"one\r\ntwo",
+        b"one\ntwo\n",
+        b"one\ntwo",
+        b"one\r\n\r\n\r\n",
+        BOM + b"one\r\ntwo\r\n",
+        "Vi\u1ec7t\n".encode() + b"\xff\n",  # not UTF-8 either
+    ],
+)
+def test_install_then_uninstall_gives_every_byte_back(
+    tmp_path: Path, mine: bytes
+) -> None:
+    """D37: CRLF became LF and an empty line stayed at the end."""
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien/profile.yaml").write_text(PROFILE, encoding="utf-8")
+    agents = tmp_path / "AGENTS.md"
+    agents.write_bytes(mine)
+    for _ in range(2):  # a refresh in between changes nothing
+        assert _sh(SCAFFOLD, tmp_path, "--apply").returncode == 0
+    installed = agents.read_bytes()
+    assert installed.startswith(mine) and b"TIENTIEN:END" in installed
+    if b"\r\n" in mine:
+        assert installed.count(b"\n") == installed.count(b"\r\n")
+    assert _sh(UNINSTALL, tmp_path, "--apply").returncode == 0
+    assert agents.read_bytes() == mine
+
+
+@pytest.mark.parametrize("eol", [b"\n", b"\r\n"])
+@pytest.mark.parametrize(
+    ("before", "after", "left"),
+    [
+        (BOM, b"@next", BOM + b"next"),
+        (b"mine ", b" yours@next@", b"mine  yours@next@"),
+        (b"mine ", b"@next", b"mine @next"),
+        (b"top@", b"@next", b"top@next"),
+        (b"top@", b" yours", b"top@ yours"),
+    ],
+)
+def test_text_on_a_marker_line_is_kept(
+    tmp_path: Path, eol: bytes, before: bytes, after: bytes, left: bytes
+) -> None:
+    """D29: a refresh and an uninstall took the whole marker line."""
+    before, after, left = (x.replace(b"@", eol) for x in (before, after, left))
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien/profile.yaml").write_text(PROFILE, encoding="utf-8")
+    agents = tmp_path / "AGENTS.md"
+    old = eol.join([b"<!-- TIENTIEN:BEGIN -->", b"old", b"<!-- TIENTIEN:END -->"])
+    agents.write_bytes(before + old + after)
+    assert _sh(SCAFFOLD, tmp_path, "--apply").returncode == 0
+    data = agents.read_bytes()
+    assert data.startswith(before + b"<!-- TIENTIEN:BEGIN -->" + eol)
+    assert data.endswith(eol + b"<!-- TIENTIEN:END -->" + after)
+    assert b"old" not in data
+    assert "nothing to change" in _sh(SCAFFOLD, tmp_path, "--apply").stdout
+    assert _sh(UNINSTALL, tmp_path, "--apply").returncode == 0
+    assert agents.read_bytes() == left
+
+
+def test_the_other_lines_of_an_ignore_file_keep_their_bytes(tmp_path: Path) -> None:
+    root = _old_project(tmp_path, "sh")
+    ignore = root / ".gitignore"
+    ignore.write_bytes(b"build\r\n.tientien/state/*\r\n*.log")
+    assert _sh(UNINSTALL, root, "--apply").returncode == 0
+    assert ignore.read_bytes() == b"build\r\n*.log"

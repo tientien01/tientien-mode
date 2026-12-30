@@ -10,8 +10,8 @@
 - Commit only on a feature branch, one logical step each.
 - Ask the user before a push, pull request, merge, tag or deploy.
 - Never read `.env*` or credentials.
-- The user starts the working mode by typing `/tientien-mode <task>`; agents
-  cannot start it: without it, follow the lines above.
+- Only the user starts the working mode, by calling the `tientien-mode`
+  skill with a task; agents cannot start it: without it, follow the lines above.
 <!-- TIENTIEN:END -->
 
 ## This repo
@@ -28,8 +28,8 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
 - Execution state: `docs/plans/active/` (now: the one plan,
-  `improvement-roadmap.md`; known defects: D19, D22, D23, D25, D26,
-  D28–D31, D35–D42 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
+  `improvement-roadmap.md`; known defects: D19, D28, D30, D36,
+  D39, D42 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
   and the installed skill differ, this repo's files are the ones to edit.
