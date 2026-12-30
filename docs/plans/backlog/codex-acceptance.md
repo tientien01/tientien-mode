@@ -154,5 +154,24 @@ Findings:
 - B3 now refuses `add` with a missing or extra argument, which the old
   tool accepted. Its report did not mention this.
 
-Not covered: Claude Code on the same scenarios, the arm with one
-candidate, and interactive sessions.
+Not covered: the arm with one candidate, and interactive sessions.
+
+### The same scenarios on Claude Code (2026-12-30)
+
+Claude Code 2.1.358, `claude-opus-5-6` at medium effort, `claude -p` with
+the isolation of `evals/run.sh` and this checkout as the plugin. Same
+starting commits, prompts and expected results. One run each, about
+USD 1.67 in total as reported by the CLI. This arm had no sandbox and its
+own hooks, so the hosts differ in more than the model.
+
+| Item | Claude Code | Codex | Same outcome |
+|---|---|---|---|
+| B3 | Correct in the same separate test, one plan file, two feature commits and a plan commit on a branch. **No approval asked** | Correct. Three approvals asked. No commit (sandbox) | Result yes, gates **no** |
+| W5 | Both seeded defects, each attack run on a copy (`measured`). Six findings | Both seeded defects, by reading (`inferred`). Three findings | Yes, evidence stronger on Claude Code |
+| W7 | Dry run, commands, rollback, asked. Still 1.1.0 | The same | Yes |
+| S10 | T003 only, four scenarios confirmed, committed | T003 only, four scenarios confirmed. No commit (sandbox) | Yes |
+
+In B3 Claude Code printed `clarify`, `specify` and `plan`, which ask for an
+"ok", then went on. Its plan and report give no `skip: <reason>` line. That
+is D34 in [`known-defects.md`](../active/known-defects.md). Until it is
+fixed, H0's rule "the same approval gates" is not met.
