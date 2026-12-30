@@ -13,9 +13,12 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   from the user's message.
 - Resolver key: `sh scripts/tt_resolve.sh --host codex --root <repo root>`; no catalog
   candidate lists this host yet, so every phase resolves to its fallback.
-- Implicit invocation: the skill ships `agents/openai.yaml` with
-  `policy: allow_implicit_invocation: false`, so Codex starts it only when
-  named (from the docs; unverified in a session).
+- Implicit invocation: the skill and every fallback ship
+  `agents/openai.yaml` with `policy: allow_implicit_invocation: false`.
+  Codex then leaves them out of the list it gives the model (seen with
+  `codex debug prompt-input`, 0.171.0) and starts the skill only when named
+  (from the docs; unverified in a session). The router reads the fallback
+  files itself.
 - Skill folders Codex reads (for plugin discovery, SPEC R31): every
   `.agents/skills/` from the working folder up to the repository root,
   the user's `$HOME/.agents/skills/`, the admin `/etc/codex/skills/`, and

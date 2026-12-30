@@ -4,14 +4,13 @@ Date: 2026-12-18
 
 ## Status
 
-Active — fixes K3, K4, K5 done 2026-12-22; K2 dropped 2026-12-28; K1, K6 wait for the
-evals. Touches `SPEC.md` and `core/`, so Gate 1 when it opens. Size: medium by file count, large by
-the authority signal (R30). Can ship with v0.4.2 or on its own branch.
+Blocked — K3, K4, K5 done 2026-12-22. K2 dropped under roadmap Q-V.
+K1 and K6 await eval evidence and a separate Gate 1 on their own branch
+(Q2). Large by the authority signal (R30).
 
 ## Outcome
 
-Six small gaps found while reviewing the project on 2026-12-18 are
-closed, each with the check or text that holds it:
+The original six findings and their disposition follow.
 
 - K1. P21 "Look before building" in `SPEC.md` section 3, enforced (text
   only) in `fallbacks/plan/SKILL.md` and `fallbacks/decide/SKILL.md`.
@@ -107,8 +106,9 @@ closed, each with the check or text that holds it:
 
 - [x] Gate 1 (user, 2026-12-22): "ok làm dọn dẹp rồi core-text-fixes
   luôn đi", on the proposed scope K3, K4, K5 (AU19) only.
-- [ ] Next: K1, K6 after the eval numbers (T003, T004); this plan
-  stays active until then.
+- [ ] Next: check whether evals show missed prior art (K1) or wasted
+  context (K6). If neither is measured, retain the hold. X3 owns model
+  tier experiments. Handoff tests do not approve cache or model rules.
 
 ## Result
 

@@ -26,11 +26,12 @@ Input: the clarified intent (`fallbacks/clarify/SKILL.md`), the project
 6. Unknowns: at most 3 `[NEEDS CLARIFICATION: question]` markers. More
    than 3, or one that changes scope or a story's priority → back to
    clarify, one question at a time; never guess scope (P17).
-7. Show the spec; medium or large waits for the user's "ok" on goal,
-   stories and acceptance before the plan.
+7. Show the spec. Large: wait for the user's "ok" on goal, stories and
+   acceptance before the plan. Medium: do not wait here; Gate 1 covers
+   it (`fallbacks/plan/SKILL.md` step 7).
 
 ## Done check
 
 Every story has a priority, an independent test and at least one scenario;
-every FR is testable; no implementation names; open markers ≤ 3; the user
-said "ok".
+every FR is testable; no implementation names; open markers ≤ 3; large: the
+user said "ok".

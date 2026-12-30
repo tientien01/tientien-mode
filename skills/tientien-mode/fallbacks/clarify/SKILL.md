@@ -40,8 +40,9 @@ terminology.
    language), or when no high-impact category is Missing and the rest can
    be stated as Assumptions. Then give the recommendation in 3–5 lines:
    goal, non-goals, acceptance, next step. Wait for "ok" (P17); the user
-   may keep going instead.
-6. After the "ok": the answers go into the spec's `## Clarifications`
+   may keep going instead. Medium: do not wait here; Gate 1 covers it
+   (`fallbacks/plan/SKILL.md` step 7).
+6. Then (after the "ok" where one is due) the answers go into the spec's `## Clarifications`
    with the date, the Assumptions into `## Assumptions`: the project
    `SPEC.md` when starting from an idea, the plan's Spec section for
    medium work, the feature's `spec.md` in its spec folder for large work
@@ -56,5 +57,5 @@ terminology.
 ## Done check
 
 Every high-impact category is Clear or an Assumption the user saw, the
-recommendation got the user's "ok", and every answer is in
+recommendation got the user's "ok" (medium: at Gate 1), and every answer is in
 `## Clarifications`. Report which categories stayed Assumptions.

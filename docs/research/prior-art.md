@@ -694,3 +694,61 @@ For `docs/plans/completed/harness-improvement-v2.md` (HI1–HI8). Read
   runtime, tokens, error types per task; HI1), Entelligence "Where AI
   coding agents waste tokens" (synthetic sessions; HI7), AutoForge PR
   #312 (a hook that stops stale-file retries after two failures; HI8).
+
+## 4.14 Host coordination
+
+2026-12-29. Measured by reading the linked revisions. No external
+project was installed or run. The last column is inferred and feeds
+the [host study](../plans/backlog/host-coordination.md). These are
+research references, with no catalog or installation approval.
+
+| Source and license at review | Mechanism observed | What to test here |
+|---|---|---|
+| [overstory](https://github.com/jayminwest/overstory/blob/ff38f3f76f084abcc34f519bcaa69580f6e53cf1/src/commands/sling.ts#L688-L840), MIT | Checks depth, active sessions, duplicate tasks and limits per parent. | H4 counts the whole tree. The archived project is a reference only. |
+| [oh-my-codex](https://github.com/Yeachan-Heo/oh-my-codex/blob/c8fde41ae77622e5a939c7633fc9356c053db4a5/src/team/state/tasks.ts#L78-L145), MIT | Checks version on claim and owner, token and expiry on renewal. | H4 rejects a late result after reassignment. Avoid a tmux requirement. |
+| [claude-codex-coordination](https://github.com/sun9huni/claude-codex-coordination/blob/f717630eb17245e3b6c5d4c98931257485bebc49/scripts/handoff.sh#L265-L326), MIT | Serializes handoffs with a directory lock when flock is unavailable. | H2 tries one writer first. H4 tests concurrent claims and stale locks on Git Bash. |
+| [gastown](https://github.com/gastownhall/gastown/blob/c781c1204077a55db0f0a5413293d518ca69ee43/docs/concepts/polecat-lifecycle.md#L45-L68), MIT | Branch and review evidence outlive a session. | H2 preserves work and proof across interruptions without automatic push. |
+| [herdr-synapse](https://github.com/vitalysim/herdr-synapse/blob/b8a5c5f27ddc4ddb23a4b6ee929ee3adc3bb9f6a/herdr_team/charter.py#L1-L18), Apache-2.0 | Separates human authority from delegated missions and records acknowledgments. | H1A rejects peer approval claims. Keep the existing permission gates. |
+| [build-squad](https://github.com/sturlese/build-squad/blob/d8c78823874c99a9e127b5f1d33ad75b32288fac/plugins/build-squad/agents/build-squad-auditor.toml#L1-L8), MIT | Declares a sandbox in the agent file. [Codex documentation](https://developers.openai.com/codex/subagents/) says this field cannot override the parent. | H1A measures effective isolation. Generated files alone prove only configuration. |
+| [codex-bridge](https://github.com/aproto9787/codex-bridge/blob/678b7c28dc677a01601dec00ffebd3ac3846e27d/codex-bridge.mjs#L1944-L1949), MIT | Starts a thread with full access and no approval prompts. | H1A rejects this policy even if messages pass. |
+| [Agent Boundary Protocol](https://github.com/danieltty/agent-boundary-protocol/blob/5c25d1b07665e49fca4d10439b32d1e182df9452/tools/agent_boundary.py#L110-L178), MIT | Checks declared file ownership and observed changes separately. | H2B tests overlapping scopes and protects shared files before and after worker execution. |
+| [GitHub Squad](https://github.com/github/squad/blob/d3800dbc5a46ad32596fa4361d67f97873bbd9e7/templates/scribe-charter.md#L8-L40), MIT | A designated writer consolidates accepted decisions from separate submissions. | H2B keeps Progress with the Lead. Use [role boundaries](https://github.com/github/squad/blob/d3800dbc5a46ad32596fa4361d67f97873bbd9e7/templates/charter.md#L12-L32) for H1B. |
+| [oh-my-codex Verifier](https://github.com/Yeachan-Heo/oh-my-codex/blob/c8fde41ae77622e5a939c7633fc9356c053db4a5/prompts/verifier.md#L6-L28), MIT | Verifies claims against fresh evidence and identifies gaps. | H1B tests partial results separately from successful checks. |
+| [hcom](https://github.com/aannoo/hcom/blob/6e5292718a35926dc0b5778fc65d3667d863c544/src/hooks/claude.rs#L667-L695), MIT | Attaches nested agents to the root when hook events cannot reliably identify the immediate parent. | H4 tracks assignments independently of hook inference. H5 separates delivery from authorization. |
+
+[Claude subagents](https://code.claude.com/docs/en/sub-agents) and
+[Claude agent teams](https://code.claude.com/docs/en/agent-teams) have
+different nesting rules. Verify the exact host surface before routing.
+A session-local concurrency limit cannot by itself bound another CLI.
+
+## 4.15 Skill choice
+
+2026-12-30. Papers: abstracts only. Repositories: the linked page or
+README only, nothing installed or run. Host facts are from the hosts'
+documentation. Feeds H0B and H0C of the
+[host study](../plans/backlog/host-coordination.md).
+
+| Source | What it reports | Use here |
+|---|---|---|
+| [Lost in Implicit Routing](https://arxiv.org/abs/2610.18522) | With 1,000 irrelevant skills, recall of the relevant one fell from 73.6% to 27.4%. Explicit selection kept 73.9%. | Choose in a separate step before the work. |
+| [One Skill Too Many](https://arxiv.org/abs/2610.11647) | A similar skill took one in five runs from the installed one. The final reply named the skill used in 0.9% of those runs. | Record the choice and check what was opened. |
+| [When Skill Libraries Help](https://arxiv.org/abs/2612.26833) | 9 of 54 settings improved task resolution significantly. | Measure the result, not only the use. |
+| [Skill Following](https://arxiv.org/abs/2609.00549) | Several models did worse on the tasks where they retrieved a skill. | "None fits" is a valid answer. |
+| [gstack-evals note](https://github.com/garrytan/gstack-evals/blob/main/docs/research-journal/notes/2026-11-21-skill-routing-hooks-claude-and-codex.md) | On Claude Code a hook naming the skill raised opens from 0/60 to 48/60. On Codex 52/60 opened it without the hook. | Test each host separately. |
+| [paulrberg/agent-skills](https://github.com/PaulRBerg/agent-skills), MIT | One orchestration skill with a separate guide per host and worker pair. | The four routes. |
+| [sub-agents-skills](https://github.com/shinpr/sub-agents-skills), MIT | One agent definition run on several backends. Needs Python. | Keep one role source. R54 rules out its runtime. |
+| [What Do Additional Agents Buy?](https://arxiv.org/abs/2612.28759), [When Are Parallel Subagents Effective](https://arxiv.org/abs/2611.33893) | A tuned single agent matched or beat teams on the newest models tested. Parallel subagents added about 1 to 5 points at up to 3.8 times the cost. | One agent by default. |
+| [Codex hooks](https://learn.chatgpt.com/docs/hooks), [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) | Plugin hooks, subagent start and stop hooks. `ask` is not supported before a tool call. | H0B. |
+| [Claude skills](https://code.claude.com/docs/en/skills), [Claude subagents](https://code.claude.com/docs/en/sub-agents) | Descriptions share 1% of the context window. A subagent without `Skill` in its tools cannot invoke skills. | H0C and the Claude routes. |
+
+Index and graph, read the same day (README or abstract only):
+
+| Source | How it saves tokens or finds the skill | Use here |
+|---|---|---|
+| [graph-of-skills](https://github.com/davidliuk/graph-of-skills), MIT | Search by meaning and words, then follow dependencies backwards. Removing the graph cost 5.1 points at 1,000 skills. Python and an embedding service. | Graph later, if misses are measured. |
+| [SkillDAG](https://github.com/Ericbai06/SkillDAG), MIT | Typed relations: depends on, conflicts, specializes, duplicates. The agent can propose new ones. | Names for the small set of relations. |
+| [skill-depot](https://github.com/Ruhal-Doshi/skill-depot), MIT | SQLite with vectors. Returns a snippet, then an outline, then the full text. | Read in steps. |
+| [skill-issue](https://github.com/SahilBachu/skill-issue), Apache-2.0 | Keyword and vector search, then a small model says yes or no for each. Three at most. Its own test: 77% to 93% right at 1,000 skills, no clear gain at 100. | "None" is a normal answer. Search the body too. |
+| [hussi9/skill-router](https://github.com/hussi9/skill-router), MIT | Index cached by file hash. The project's route wins. The choice follows each subagent. | Same order of priority. |
+| [skills-at-scale report](https://github.com/garrytan/g-harness-evals/blob/main/docs/benchmarks/2026-11-skills-at-scale/report.md) | A resolver raised opens of the right skill by 12 to 16 points at 1,500 skills, opened unneeded ones too, and changed no task result it could measure. | Count wrong and unneeded skills as well. |
+| [SkillSeek](https://arxiv.org/abs/2609.38822) | Standard search matched a model-driven search loop at almost no extra cost. | Keyword search first. |

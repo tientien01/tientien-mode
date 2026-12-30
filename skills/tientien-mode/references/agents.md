@@ -73,7 +73,7 @@ starting tier: raise it only for a large signal you name, never lower it.
 |---|---|---|
 | Large | ≥ 10 files, a breaking change to a public interface or schema (removed, renamed or changed in meaning; data needing a migration), or a new user-facing dependency. An addition that keeps old callers and data working is not breaking | a plan file plus a spec folder in the profile's `specs` (`spec.md`, `tasks.md`); analyze before implement; Gate 1 (plan approval) |
 | Small | ≤ 3 files, and none of the large signals | the task, its acceptance and the done command; no plan file |
-| Medium | everything else | one plan file in the profile's `plans` folder, spec and tasks inside it |
+| Medium | everything else | one plan file in the profile's `plans` folder, spec and tasks inside it; Gate 1, once |
 
 The profile's `size_tiers` (`{small: 3, large: 10}`) overrides the counts.
 

@@ -27,10 +27,9 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   `skills/tientien-mode/references/work-types.md` for the W1–W8 and
   S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
-- Execution state: `docs/plans/active/` (now: the roadmap, wave 6;
-  catalog-v2 and core-text-fixes wait for eval numbers; known defects:
-  D19, D22, D23, D25, D26, D28–D31
-  open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
+- Execution state: `docs/plans/active/` (now: the one plan,
+  `improvement-roadmap.md`; known defects: D19, D22, D23, D25, D26,
+  D28–D31, D35–D42 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
   and the installed skill differ, this repo's files are the ones to edit.
@@ -50,7 +49,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/templates/`, `S/scaffold/` | Files written into users' projects; `scaffold/manifest.txt` lists them |
 | `S/scripts/*.sh`, `S/hooks/scripts/tt_hook.sh` | What users run: POSIX `sh` only |
 | `hooks/hooks.json`, `.claude-plugin/` | Plugin manifest and hook registration |
-| `scripts/` | Dev tooling for this repo: `check.sh`, `doctor.py`, `common.py`, `install.sh` |
+| `scripts/` | Dev tooling for this repo: `check.sh`, `check_quick.sh` (while editing), `doctor.py`, `common.py`, `install.sh` |
 | `tests/` | pytest over the scripts, hooks, catalog, docs and SPEC |
 
 ## Invariants the checks enforce

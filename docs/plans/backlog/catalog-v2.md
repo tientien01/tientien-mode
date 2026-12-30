@@ -4,9 +4,9 @@ Date: 2026-12-19
 
 ## Status
 
-Active — first half opened 2026-12-22 (roadmap priority step 5): CV1,
-CV2, CV9, CV12, AU6 (`after:`), AU9 (`covers:`); CV3–CV8 and CV11 wait for
-eval numbers. Was: backlog, not started. CV1, CV9–CV12 stand on
+Blocked — first half merged in PR #16. The second half needs an eval
+arm that actually loads a brick and the decisions listed in Progress.
+Host observations can be collected independently. CV1, CV9–CV12 stand on
 their own; CV2–CV8 follow decision
 [0001](../../decisions/0001-catalog-role.md) (option B, chosen by the
 user on 2026-12-19). Touches `SPEC.md` (P18, R10, R31, R32, R33), the catalog,
@@ -40,8 +40,7 @@ skill or a whole plugin does worse than the fallback.
   one phase at a time.
 - CV7. Gap suggestions come from cards and evidence, not from an
   author-only allowlist (R32 change).
-- CV8. Codex candidates for packs that support it (Superpowers, spec-kit,
-  pstack ship Codex support).
+- CV8. Codex candidates with verified host support and acceptance evidence.
 - CV9. ECC pinned (`repository`, `commit`, `install`, `adds`); a dev
   script compares pins and skill names with upstream.
   - CV10. `when: {risk: ...}` to bound `runs: all` review. Moved
@@ -177,8 +176,10 @@ skill or a whole plugin does worse than the fallback.
 - **CV7 — R32 change.** Suggestions from cards and evidence; the shipped
   allowlist stays as reviewed cards with pinned commits, not the only
   source; still never installed by the agent.
-- **CV8 — Codex.** Map Superpowers, spec-kit and pstack on Codex after
-  reading their Codex integrations; check in the Codex acceptance runs.
+- **CV8 — Codex.** Use the [Codex checklist](codex-acceptance.md)
+  to verify actual availability and invocation for ECC, Superpowers and
+  Spec Kit before proposing mappings. Keep pstack as AU32's unmapped
+  test case per the roadmap. No automatic catalog entry.
 - **CV9 — pins.** ECC gets the four R32 fields; `scripts/upstream_check.py`
   (dev tooling, this repo only) compares pins, latest releases and skill
   names with upstream via `gh api`.
@@ -200,8 +201,8 @@ Rejected:
   upstream check is dev tooling in `scripts/`). R31 kept (plugin text is
   data; cards need the user's yes). P4 kept (cards flag competing
   routers; ours wins).
-- Order: CV1 → CV2 → CV9, CV10, CV12 → decision 0001 → CV3, CV4 → CV5 → CV6, CV7,
-  CV8, CV11.
+- After T004, use the holds in Progress. CV8 observations need no card
+  scanner or scoring system. The proposals below remain subject to review.
 
 ## Tasks
 
@@ -218,7 +219,7 @@ Rejected:
 - [ ] T006 CV4: local catalog merge and per-brick split; `tt_check.sh`.
 - [ ] T007 CV5: phase-run log rule, `tt_score.sh`, ladder rows in
   `triggers.md`; tests with a seeded candidate that fails its Done check.
-- [ ] T008 CV6–CV8, CV11 with the v0.5 plan and the Codex acceptance runs.
+- [ ] T008 CV6–CV8, CV11 using the roadmap experiments and host evidence.
 - [ ] T009 `bash scripts/check.sh`; CHANGELOG; `GLOSSARY.md` lines (card,
   phase run, baseline sampling).
 
@@ -300,10 +301,12 @@ Rejected:
   51011836832, measured with `gh run list`).
 - [x] Audit of 2026-12-27: proposes dropping CV3's cards and CV5's
   scoring (Q-Q), and replacing CV4 with AU32 and CV7 with AU34 of
-  [`improvement-roadmap.md`](improvement-roadmap.md). Nothing is
+  [`improvement-roadmap.md`](../completed/roadmap-2026-12.md). Nothing is
   dropped until the user answers.
-- [ ] Next: the second half (T005–T008) waits for eval numbers
-  (roadmap priority step 5).
+- [ ] Next: review the brick arm when available. AU40 alone has no brick.
+  Q-Q gates T005/T007. Reconcile T006 with AU32 (Q-O) and CV7 with AU34
+  (Q-R) before building either. CV6 shares AU41's comparison (Q-P).
+  Reuse H0 results for CV8. Reassess CV11 if Q-Q removes cards.
 
 ## Validation
 

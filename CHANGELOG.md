@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- For work on this repository: `scripts/check_quick.sh` runs lint, types and
+  the tests that go with the changed files. `scripts/check.sh` stays the check
+  before a commit.
+- `tt_check.sh` is about three times faster on Windows (4.2 to 1.2 seconds on
+  this repository) and says the same: its lookups no longer start a process
+  each. `tt_resolve.sh` and the scaffold call it, so they gain too.
+  `install.sh` copies the folder in one step (5.4 to 0.4 seconds).
+- Medium work asks for your approval once, before the first code edit, with
+  goal, scenarios, plan and assumptions in one message (D34). Before, one host
+  asked three times and another never. A medium task run with nobody to answer
+  now stops at the plan. Small, low-risk and large work are unchanged.
+- Codex no longer offers the 19 built-in fallbacks (`plan`, `review`, ...) as
+  skills of their own beside tientien-mode, where one could start without the
+  router and its gates (D33). An older copy keeps them: run `install.sh codex`
+  again with `--force`, and the same `--dest` if you used one.
 - Friction log (AU29): private and off by default. It quoted failed commands
   and your messages in a file that git committed. **To keep using it, add
   `hooks: {friction: on}` to `.tientien/profile.local.yaml`**; the same line

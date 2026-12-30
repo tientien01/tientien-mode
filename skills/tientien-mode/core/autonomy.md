@@ -7,11 +7,20 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
 - **Defaults are not authority; inspection is not permission.** A default
   value in code or config does not settle a product choice. A request to
   read, explain or review does not authorize edits.
-- **Reversible work proceeds without asking**: edits, tests, evals, choosing
+- **Reversible work proceeds without asking**, after Gate 1 where it
+  opens: edits, tests, evals, choosing
   between implementation options. Choose, then state what you chose and why.
-- **Gate 1 (plan approval) only when** the change touches authority-governed
-  behavior or a security-sensitive area, or the size tier is `large`.
-  Otherwise skip it. An authority edit the user dictated in so many
+- **Gate 1 (approval before the first code edit)** when the size tier is
+  `medium` or `large`, a security-sensitive area is touched, or an
+  authority file changes. Medium and large work always opens it, however
+  exactly the authority already asks for the change: the yes covers how,
+  not only what. Only small work skips it for that reason. Medium work
+  asks once: one message
+  with goal, non-goals, acceptance scenarios, the plan, the choices the
+  user would notice (data format, interface) and the assumptions. `clarify`
+  and `specify` do not wait for an "ok" of their own there. Large work
+  keeps those too. Log the yes in `## Decisions`. With no one to answer,
+  write the plan, ask and stop. An authority edit the user dictated in so many
   words, which changes no rule's meaning, is its own approval: make it
   and report it. An authority change the agent proposes still PARKs
   (SPEC R50).

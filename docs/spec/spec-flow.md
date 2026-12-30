@@ -23,7 +23,8 @@ they were before the split (R51 step 4).
     no high-impact category is Missing and what remains can be stated as
     Assumptions. Then it stops asking and gives its recommendation: goal,
     non-goals, acceptance and next step in 3–5 lines, and waits for "ok"
-    (P17). The user can keep going instead.
+    (P17); medium work does not wait here, its one approval is Gate 1.
+    The user can keep going instead.
   - Every 5 questions, one progress line (categories clear / left) so the
     user can stop early.
   - Each answer is recorded at once as `Q → A` under `## Clarifications`
@@ -36,7 +37,9 @@ they were before the split (R51 step 4).
   or a new user-facing dependency. An addition that keeps old callers
   and old data working is not breaking. `medium`: everything else.
   Authority files and security-sensitive areas are not size signals:
-  they open Gate 1 and make the risk tier high. A milestone's `Size` in
+  they open Gate 1 and make the risk tier high. Gate 1 also opens for
+  medium and large work. Small work that builds what an authority file
+  already asks for does not open it; editing that file does. A milestone's `Size` in
   the project `SPEC.md` is the starting tier: the agent raises it only
   for a large signal it names, never lowers it. The profile may override
   the thresholds (`size_tiers`). Gate 1, R41 and the bricks started for

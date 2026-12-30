@@ -4,15 +4,8 @@ Date: 2026-12-18
 
 ## Status
 
-Backlog, mostly settled 2026-12-28 by
-[`profile-minimal.md`](../completed/profile-minimal.md) (Q2, user): PV3, PV4 and
-PV6 are dropped, `schema` is optional; only PV2 is left, as AU28 in the
-roadmap. Before that: PV1, PV5 and PV7 done 2026-12-22 in
-`docs/plans/completed/wave4-subtraction.md` (commits 1092e6f, a82317e);
-PV2–PV4 and PV6 wait for the evals; the user starts them. Touches
-`templates/profile.yaml`, `scripts/tt_check.sh`, `hooks/scripts/tt_hook.sh`
-and `SPEC.md` R37 (schema), so Gate 1 when it opens. Size: large
-(authority file, a profile schema change).
+Superseded. No queued work. Retained at the path cited by AU28.
+The original proposals below are historical. Use R37 for current behavior.
 
 ## Outcome
 
@@ -122,19 +115,15 @@ Rejected:
 
 ## Tasks
 
-- [ ] T001 Branch; Gate 1; prior-art notes from Context.
+- [x] T001 Superseded by the individual plans in Result.
 - [x] T002 PV1, PV7 (1092e6f, wave 4): template and this repo's profile; `tt_check.sh` test
   for both.
-- [ ] T003 PV2: tests first (local overrides profile; a team key in the
-  local file is reported; `state/mode` still wins over the profile),
-  then `tt_check.sh`, `tt_hook.sh`, `gitignore.lines`, `join.md`.
+- [x] T003 PV2 shipped in narrower form in AU28. No personal mode or role override.
 - [x] T004 PV5 (a82317e, wave 4; `tt_run.sh` reads it through
   `gen_roles.sh runtime`, `tt_check.sh` already accepted a short map): short `roles` in `gen_roles.sh`, `tt_run.sh`, `tt_check.sh`
   with tests for both forms.
-- [ ] T005 PV3, PV4: profile keys, `core/principles.md`, `worker.md`,
-  guard; `GLOSSARY.md` lines for new terms.
-- [ ] T006 SPEC R37 and the decision log if the schema number changes;
-  `bash scripts/check.sh`; CHANGELOG line.
+- [x] T005 PV3 and PV4 dropped by AU25 Q2.
+- [x] T006 No combined schema change. AU25 also dropped PV6 and DS4 keys.
 
 ## Risks And Recovery
 
@@ -172,7 +161,7 @@ Rejected:
 
 ## Progress
 
-- [ ] Gate 1 when the user opens this plan.
+- [x] 2026-12-29: reconciled the original tasks against the shipped plans.
 
 ## Validation
 
@@ -186,4 +175,7 @@ Rejected:
 
 ## Result
 
-Written before the plan moves to the completed folder.
+PV1, PV5 and PV7 shipped in [wave 4](../completed/wave4-subtraction.md).
+[AU25 Q2](../completed/profile-minimal.md#needs-your-input) dropped PV3,
+PV4 and PV6. [AU28](../completed/personal-profile.md#result) shipped the
+personal layer with a smaller scope. See those plans for the checks run.

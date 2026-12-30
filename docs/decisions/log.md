@@ -375,3 +375,25 @@ a requirement also changes `SPEC.md` in the same commit.
   `docs/plans/completed/start-the-program.md`): no failure in six runs, so
   `SPEC.md` R46 and the W1 row stay as they are. D32 is fixed on the same
   branch. Answer: "đóng AU30 theo khuyến nghị, sửa luôn D32".
+- 2026-12-30 (user): the host work goes ahead of AU31, and Q-O of the
+  roadmap is yes: the agent may use an installed skill that is not mapped,
+  after reading it and naming it, and asks first when it acts outside the
+  repository or its mapping would be stored. R31 changes with Gate 1 of H0C
+  in `docs/plans/backlog/host-coordination.md`. Answer: "tôi chọn là có".
+- 2026-12-30 (user): D34, Gate 1 of `docs/plans/active/one-approval.md`.
+  Medium work asks for approval once, before the first code edit; clarify and
+  specify no longer wait there. Building what an authority file already asks
+  for does not open Gate 1, editing the file does. `SPEC.md` P17, R29 and R30.
+  Large work keeps its three approvals. Answer: "đồng ý, sửa SPEC rồi chạy
+  thử trên cả hai bên".
+- 2026-12-30 (user): R30, the exemption from Gate 1 is for small work only:
+  "Small work that builds what an authority file already asks for does not open
+  it". A run had used the earlier sentence to skip the approval for medium work
+  (`docs/plans/completed/one-approval.md`). Answer: "đồng ý, sửa câu R30 rồi
+  đóng plan".
+- 2026-12-30 (auto): one plan for the whole product,
+  `docs/plans/active/improvement-roadmap.md`, after a review by seven
+  read-only agents. The earlier roadmap is
+  `docs/plans/completed/roadmap-2026-12.md`; three waiting plans moved to
+  `docs/plans/backlog/`. Its order is a proposal: it would change the user's
+  order of the same day, so it waits for Q1 of that plan.

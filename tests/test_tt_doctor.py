@@ -551,6 +551,41 @@ def test_pack_entry_mistake_fails(tmp_path: Path, catalog: str, message: str) ->
     assert message in result.stdout
 
 
+OFF = "policy:\n  allow_implicit_invocation: false\n"
+
+
+def test_every_fallback_is_hidden_as_a_skill() -> None:
+    """D33: a host that lists nested skills would offer `plan` or `review`
+    beside the router, without its gates."""
+    skill = REPO / "skills/tientien-mode"
+    folders = [skill, *(f.parent for f in skill.glob("fallbacks/*/SKILL.md"))]
+    assert len(folders) > 1
+    for folder in folders:
+        text = (folder / "agents/openai.yaml").read_text(encoding="utf-8")
+        assert text.endswith(OFF), folder
+
+
+@pytest.mark.parametrize(
+    "setting", [None, OFF.replace("false", "true"), "policy: {}\n", "- x\n"]
+)
+def test_fallback_offered_as_a_skill_fails(tmp_path: Path, setting: str | None) -> None:
+    root, skill = _fixture(tmp_path)
+    _write(skill / "agents/openai.yaml", OFF)
+    if setting is not None:
+        _write(skill / "fallbacks/explore/agents/openai.yaml", setting)
+    result = _run(root, skill)
+    assert result.returncode == 1
+    assert "fallbacks/explore: offered as a skill of its own" in result.stdout
+
+
+def test_hidden_fallback_passes(tmp_path: Path) -> None:
+    root, skill = _fixture(tmp_path)
+    _write(skill / "agents/openai.yaml", OFF)
+    _write(skill / "fallbacks/explore/agents/openai.yaml", OFF)
+    result = _run(root, skill)
+    assert result.returncode == 0, result.stdout
+
+
 def test_fallback_without_done_check_fails(tmp_path: Path) -> None:
     """SPEC R33: a fallback is a file with steps and its own done check."""
     root, skill = _fixture(tmp_path)
