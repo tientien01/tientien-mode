@@ -117,7 +117,8 @@ they were before the split (R51 step 4).
     `## Decisions` and covers that milestone only. Push, PR, merge and tags
     stay HALT. The milestone ends with a report in the user's chat language,
     `docs/milestones/<NNN>-<name>.md`, built from the records of its plans
-    and checked against git. Only the user marks it accepted; an unread
+    and checked against git. A plan or wave that has its own report (R22) is
+    linked there, not told again. Only the user marks it accepted; an unread
     report blocks no merge the user asks for.
   - Amending the project spec: when feature work shows `SPEC.md` is wrong
     or missing something, the agent PARKs, proposes the amendment with a

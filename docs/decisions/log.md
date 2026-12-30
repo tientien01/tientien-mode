@@ -425,3 +425,9 @@ a requirement also changes `SPEC.md` in the same commit.
   `openai` and `anthropic` in this repository, at most 18 Codex and 10 Claude sessions.
   Added by the user: one host alone must run smoothly when the other has no
   subscription. Answer: "duyệt đợt 0 và đợt 1, bắt đầu làm đi".
+- 2026-12-31 (user): every finished piece of code work leaves a note to read later, not
+  only a milestone (R22, R50). Answer: "không chỉ là milestone mà tôi muốn tientien-mode
+  khi code xong một đợt hay gì đó [...] cũng ghi chú lại để tôi đọc lại và hiểu bạn đã
+  làm những gì". (auto): small work gets no file, medium one page, the folder keeps its
+  name `docs/milestones/`. Rejected: a file for every small fix (noise), a second
+  folder (links and numbers would split).

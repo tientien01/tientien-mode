@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Every finished piece of medium or large code work leaves a report in
+  `docs/milestones/`, in your chat language: a plan or one wave of it, not only a
+  milestone. Medium work gets one page. An unread report blocks nothing.
 - One host is enough. When Codex is not installed, not logged in or out of quota,
   `tt_run.sh` says so in one line and ends with 4; the role runs on your own host, no
   gate waits, and Codex is left alone for an hour (`--retry` asks again).

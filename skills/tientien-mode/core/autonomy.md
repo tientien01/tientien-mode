@@ -48,6 +48,9 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   `done`): run what proves the task, commit, and say `no project check`
   in the report (SPEC R8). Subagents do not commit unless
   their kickoff says so; the Lead commits.
+- **Report**: finished code work of medium or large size (a plan, one wave of
+  it, a milestone) ends with a report the user can read later, before you ask to
+  push: `fallbacks/finish/FALLBACK.md`, whichever skill did the work (SPEC R22).
 - **Ask gate** (before any question, in order): already answered by authority,
   a decision record, the active plan's Decisions, or memory? → follow it. Can a
   test, probe or experiment with an objective measure settle it? → run it.

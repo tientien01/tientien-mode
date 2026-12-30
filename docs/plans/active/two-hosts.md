@@ -41,7 +41,8 @@ one; full access for any agent; a release (asked separately).
 7. Parallel writers, the skill index, sub-leads and messages each have a decision
    with a number.
 8. `bash scripts/check.sh` passes, CI is green after a push the user allowed, and
-   `docs/milestones/003-*.md` is written.
+   each wave has its report in `docs/milestones/`
+   ([003](../../milestones/003-hai-host-mot-minh-van-chay.md) for waves 0 and 1).
 
 ## What the review found
 

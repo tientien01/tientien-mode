@@ -92,7 +92,14 @@ they were before the split (R51 step 4).
 
 - R21. Explain route: a brief with what changed, why, the 3 places to read,
   risks, rollback.
-- R22. Before shipping a large or authority-touching diff, the explain brief
-  is produced. For a milestone, its report (R50) is that brief.
+- R22. **Every finished piece of code work of medium or large size leaves a
+  report** the user can read later: `docs/milestones/<NNN>-<name>.md`, in the
+  profile's `language.chat`. A piece is a plan, one wave of a plan, or a
+  milestone, whichever is finished first. It is written after the checks
+  pass, before the user is asked to push, and committed with the work.
+  Medium: one page (what works now, how the code works, the decisions, what
+  was not checked). Large or authority-touching work and a milestone: every
+  part of the template. Small work: the final reply says it, no file. Only
+  the user marks a report accepted, and an unread one blocks nothing.
 - R23. Explain level in the profile (`fresher | junior | senior`) and
   optional teach-back questions.

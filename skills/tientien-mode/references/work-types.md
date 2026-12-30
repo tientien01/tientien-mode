@@ -56,4 +56,5 @@ implement.
 The final report of every task ends with a "Done evidence" list: one item
 per evidence its type requires (a chain: every type in it), each labelled
 `measured`, `inferred` or `guess`. A missing item makes the status
-`not done: <gap>`, never "done".
+`not done: <gap>`, never "done". Code work of medium or large size adds the
+path of its report (`fallbacks/finish/FALLBACK.md`, step 3).
