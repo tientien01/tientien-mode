@@ -4,11 +4,10 @@ Date: 2026-12-29
 
 ## Status
 
-Put first by the user on 2026-12-30; the [current plan](../active/improvement-roadmap.md)
-asks whether to keep that order (its Q1), and holds H1A to H5. H0 lacks one
-arm. D33 and D34, found by H0, are fixed. H0B and H0C
-change the authority, so each passes its own Gate 1. Open one piece at a
-time, with its own size check.
+The study behind the [milestone contract](two-hosts.md), which waits for the
+user's yes and holds the order and state of H1A to H5. H0 has run on both hosts;
+one difference is left (S10: a plan with no logged yes). H0B and H0C part 1 are
+done ([codex-parity.md](codex-parity.md)). H0C part 2 waits for its count.
 
 ## Outcome
 
@@ -474,7 +473,8 @@ No hook beyond those H0B brings to Codex. Test user-run shell changes on Git Bas
   repository or its mapping would be stored. Against: reading can miss an
   outward step, and R31 puts the yes first.
   Answered 2026-12-30 (user): yes. R31 changes with H0C's Gate 1.
-- [ ] 2026-12-30 — Gate 1 for H0B and for H0C, each with its SPEC wording.
+- [x] 2026-12-30 — Gate 1 for H0B and for H0C, each with its SPEC wording.
+  Answered 2026-12-30 (user): yes, as Q4 of the [plan](../active/improvement-roadmap.md).
 
 Scheduling was settled in roadmap Q-W and Q-X. Any change to authority,
 permissions, cost or data sharing returns to the user before that step.
@@ -495,4 +495,6 @@ permissions, cost or data sharing returns to the user before that step.
   the approval gates do not (D34), so H0 has not passed.
 - [x] 2026-12-30: D34 fixed. Both hosts ask once for medium work, three runs
   of three each ([runs](../completed/one-approval.md#validation)).
-- [ ] Next: both hosts with one candidate.
+- [x] 2026-12-30: both hosts with one candidate
+  ([runs](codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
+- [ ] Next: Q1 of the [contract](two-hosts.md).
