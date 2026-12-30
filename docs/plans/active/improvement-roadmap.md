@@ -8,10 +8,9 @@ Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
 one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** the milestone report of step B, `docs/milestones/002-*.md`, in
-the shape of the [first one](../../milestones/001-duyet-mot-lan.md) and with the
-user's remarks on that one, if there are any. Then the wording of step C, which
-waits for the user's yes (Gate 1).
+**Next action:** Q3 and Q4 below, the approvals (Gate 1) of steps C and D. The user
+asked on 2026-12-30 to finish C and D and to stop only where they must decide.
+Nothing in `SPEC.md`, `docs/spec/` or `skills/` changes before the yes.
 
 ## Outcome
 
@@ -100,9 +99,39 @@ Extend `fallbacks/explain` and `playbooks/milestone-ship.md`; no second
 mechanism. The route learns milestones of several plans and a repo without a
 remote. The commit or report names the change hardest to undo (AU11, AU38).
 
-Open choice for that Gate 1: may a plan that is large only by its number of
-files run under the contract? Decision 0002 says no. Security, authority and
-breaking changes stop either way.
+Text to approve (Q3). It replaces "Text to approve" of decision 0002.
+
+- P17, added: "A milestone contract the user approved is that "ok" for the plans
+  it lists (R30)."
+- R30, added: "A milestone contract (R50) the user approved is the Gate 1 approval
+  of the medium plans it lists, and of a plan that is large only by its number of
+  files. A plan opens Gate 1 again when it leaves the contract, breaks an
+  interface or stored data, adds a dependency, or touches an authority file or a
+  security-sensitive area."
+- R50, added to the loop: "The user may approve a milestone once, by its
+  contract: goal, non-goals, `Done when`, the plans in order, the choices the user
+  would notice, and what the agent may decide alone. It is logged in
+  `## Decisions` and covers that milestone only. Push, PR, merge and tags stay
+  HALT. The milestone ends with a report in the user's chat language,
+  `docs/milestones/<NNN>-<name>.md`, built from the records of its plans and
+  checked against git. Only the user marks it accepted; an unread report blocks no
+  merge the user asks for."
+- R22, added: "For a milestone, its report (R50) is that brief."
+- R7, added: "With no plan file the decision goes in the commit message. The final
+  report of medium and large work names the change that is hardest to undo and how
+  to undo it."
+
+Tasks: tests for the wording first (`tests/test_one_approval.py`), then the spec,
+`core/autonomy.md`, `fallbacks/plan`, `fallbacks/implement`, `fallbacks/explain`,
+`playbooks/milestone-ship.md` (several plans; no remote: the local merge is the
+HALT), `playbooks/next.md`, `GLOSSARY.md`. A report template from 001 and 002. The
+script that checks a report against git waits until a report was wrong (P9).
+Proof: three live runs on Claude Code of a milestone with two medium plans; one
+approval, no code before it, and a plan that touches security stops.
+
+Why "large only by its number of files" is in: a commit of B1 touched 12 files
+under the contract of step B and nothing went wrong. That is one case. Against:
+nobody independent reviewed it.
 
 ### Step D — Codex reaches the same floor (large, own approvals)
 
@@ -111,7 +140,11 @@ breaking changes stop either way.
    Gate 1, since both change P5: publishing commands, `gh api` that merges or
    opens a pull request, `gh repo create --push`, `gh pr review`, other
    forges, the other ways to move the default branch (D36), and the notes on
-   auto mode and cloud sessions.
+   auto mode and cloud sessions. Measured 2026-12-30 on `c17b4fa`, with a sample
+   event per command: 24 such forms pass without a question (`gh api` on a pull
+   request, `gh repo create --push`, `gh pr review|comment|ready`, `gh issue
+   create`, `gh workflow run`, `glab`, `tea`, npm, pnpm, uv, twine, cargo and
+   docker publishing, and the forms of D36).
 3. [H0C](../backlog/host-coordination.md) part 1: the Lead names the fitting
    skill on the task card and the role is able to start it. Today a generated
    Claude role has no `Skill` tool (checked) and Codex resolves 0 of 19 phases
@@ -119,6 +152,25 @@ breaking changes stop either way.
 
 This step does not run under the step B contract: it is security work with
 live checks only the user can run.
+
+Text to approve (Q4): the four changes in
+[codex-parity.md](../backlog/codex-parity.md) (R26, R34, section 5.1, P5), and:
+
+- P5, "Enforced by", added: "The guard also asks before package publishing, a
+  comment, review or issue on a forge, other forges' commands, and any command
+  that moves the default branch. Its list is partial: a form it does not know runs
+  without a question."
+- R19, added: "The Lead names on the task card the process skill that fits the
+  role, phase and host, with the reason, or "none fits". The worker opens it before
+  its first edit and reports the skills it used. A domain skill on the card is a
+  hint. A role on a host that needs a tool to start skills is given it; its other
+  permissions do not change."
+- R31, added: "The agent may use an installed skill that is not mapped, after
+  reading it and naming it. It asks first when the skill acts outside the
+  repository, or before its mapping is stored." (the user's yes to Q-O)
+
+Moving the default branch is asked only when it would take commits from another
+branch: a plain `git pull` and `git reset --hard HEAD` still pass.
 
 ### Step E — Decide after D, or earlier if the user wants (optional)
 
@@ -205,8 +257,18 @@ CV8 is part of H0B.
   one more path where a local pass says less. Blocks: that part of B1 only.
   Answered 2026-12-30 (user): (a).
 
-The contract for step B, the wording for C and D, and the money for E are
-asked when each step is reached.
+- [ ] 2026-12-30 — Q3 (Gate 1 of step C): the text under step C. Options: (a) as
+  written; (b) without "large only by its number of files"; (c) no. Recommend (a).
+  Against: one yes covers more code, so a wrong contract is found later. Blocks:
+  step C.
+- [ ] 2026-12-30 — Q4 (Gate 1 of step D): the text under step D, and the last eight
+  runs of H0 first (four tasks on each host, synthetic repositories sent to
+  Anthropic and OpenAI; the first four on Claude Code cost about USD 1.67, Codex
+  uses the subscription). Options: (a) both; (b) the text, no runs: step D then has
+  no "before"; (c) no. Recommend (a). Against: more questions, and on Codex some
+  commands are refused. Blocks: step D.
+
+The money for step E is asked when it is reached.
 
 ## Progress
 
@@ -224,11 +286,10 @@ asked when each step is reached.
   green on all three systems. CI on macOS found one more real defect first:
   setup went on when awk could not read an `AGENTS.md` that is not UTF-8
   (b3ff4dc).
-- [ ] Step B: the milestone report. For its counts: the user approved the content
-  of B once; then they were asked once more, for Q2, and gave push, pull request
-  and merge in advance. One rewrite (the merge of B1 with the review fixes).
-  "Done" was said for D41 before a reviewer showed that `SKILL.md` still
-  disagreed. The faster scripts had no independent review.
+- [x] 2026-12-30, step B: [report 002](../../milestones/002-chot-chan-giu-duoc.md),
+  written before any remark on 001; it is not accepted yet.
+- [ ] Step C: after Q3.
+- [ ] Step D: after Q4.
 - [ ] After step B: the installed plugin is 0.7.0 and has none of these fixes. A
   release is the user's decision.
 
