@@ -101,13 +101,10 @@ evidence requirements even when the hosts use different plugins or skills.
 
 ### H0B — Equip Codex like Claude Code (large, Gate 1)
 
-| Gap | Change | Proof |
-|---|---|---|
-| D33: fallbacks offered as skills | `agents/openai.yaml` with `allow_implicit_invocation: false` in each fallback folder | Tried in a temporary copy: 18 of 18 changed fallbacks left the list, the unchanged control stayed. |
-| No hooks | Ship a Codex plugin from this repository and reuse the hook scripts. Codex sets `CLAUDE_PLUGIN_ROOT` for plugin hooks (documentation). | Session state, context budget and guard each observed in a live session after the user trusts the hooks. |
-| The guard's `ask` lets the call run | Answer `deny` on Codex and say how the user can run the command. Check whether an execution policy rule can ask instead. | Push, tag and merge are stopped. An ordinary command is not. |
-| No skill mapped | Add a host to a candidate only after it was seen offered and used there. Start with the four skills above. | One live use each, recorded in the checklist. |
-| No ECC reviewers | Use the role files of `gen_roles.sh` and the skills H0C finds. | One review with a seeded defect. |
+Spec, tasks and open questions: [codex-parity.md](codex-parity.md). In
+short: hide the fallbacks (D33), ship a Codex plugin with the session state
+and a guard that refuses, map four skills after a live use, and check the
+role files. The context budget hook stays on Claude Code.
 
 Compare both hosts again on the H0 tasks. Report correct completions,
 false Done, interventions and time per host. Few runs show a gap. They do
@@ -136,7 +133,8 @@ What is chosen and what is only suggested (P20):
 
 | Kind | Who decides | On the card |
 |---|---|---|
-| Required by the project | The project | Must be used, or the assignment stops |
+| Required: a "must" in `AGENTS.md` or another authority file | The project | Must be used, or the assignment stops. Rare: security, a team rule. |
+| Preferred: `overrides` or `routes` in the profile | The project, the Lead may deviate | Used first. A change needs a reason in the report. |
 | Process skill: plan, test, review, verify | The Lead | Chosen, opened before the first edit |
 | Domain skill: UI, a database, a language | The worker's host | A hint at most. The worker may skip it or use others. Never blocked. |
 
@@ -148,11 +146,18 @@ The Lead does this for each assignment, for the host that will run it:
 2. **Need.** Write the need from role, phase, stack, touched files and
    risk. Example: "review, read-only, Python, handles file paths".
 3. **Rank**, in this order:
-   1. required by the project (`overrides`, `routes`). It is never replaced
-      silently. If it cannot start on that host, stop that assignment and ask.
-   2. mapped for the phase in the catalog, on that host.
-   3. other installed process skills that match the need.
-   4. the fallback.
+   1. required by an authority file. If it cannot start on that host, stop
+      that assignment and ask.
+   2. preferred in the profile. Leave it only when it does not fit the task,
+      is not installed, breaks the role's permission or its result failed
+      the phase's done check. Another skill that only looks better is
+      suggested to the user, not used.
+   3. mapped for the phase in the catalog, on that host.
+   4. other installed process skills that match the need.
+   5. the fallback.
+
+   A preference can age. When it was left twice for the same reason,
+   propose a profile change. The agent never edits the profile for this.
 4. **Read** the first choice in full when it is not mapped or required.
    Read a second or third only when two look alike or the first does not
    fit. Drop one that breaks the role's permission, needs a missing tool
@@ -160,7 +165,7 @@ The Lead does this for each assignment, for the host that will run it:
    the repository, or before its mapping is stored (Q-O).
 5. **Choose** one process skill. "None fits" is a valid answer. Name a
    domain skill only as a hint, when the touched files point to one.
-6. **Record** on the card: need, required, chosen (name, path, host),
+6. **Record** on the card: need, required, preferred, chosen (name, path, host),
    hints, and finalists dropped with the reason.
 7. **Confirm.** The worker opens the required and chosen skills before its
    first edit and reports every skill it used, domain skills included. The Lead checks this against the run's
@@ -174,15 +179,15 @@ skills in the user's Codex folders (measured). The savings are inferred.
 | Case | What the Lead does | Extra tokens |
 |---|---|---|
 | Small and low risk, nothing required | Skip the choice, as today | about 0 |
-| Required or mapped | Use it. The worker reads it. | about 0 |
+| Required, preferred or mapped | Use it. The worker reads it. | about 0 |
 | Same role, phase, host and file types as before in this task | Reuse the choice | about 0 |
 | New need, with the index | Read 5 lines from it, up to 12 if unsure, then one skill | about 400 to 900, plus the skill (median 1,850, large ones 5,000) |
 | Not done | Put every description in context | about 32,000 |
 
 **The index (part 2).** A cache in `.tientien/state/`, never committed and
-safe to delete (P2, P7). It holds one text file per host, one line per skill: name, path,
-description, start of the body, content hash. A POSIX `sh` and `awk`
-script builds and searches it by keyword (BM25). Only changed skills are
+safe to delete (P2, P7). It holds one text file per host, one line per
+skill: name, path, description, start of the body, content hash. A POSIX
+`sh` and `awk` script builds and searches it by keyword (BM25). Only changed skills are
 read again. No database, server or model (R54). The need is written in
 English, like most skills.
 
@@ -207,7 +212,9 @@ together that the index misses would be the reason to reopen this.
 
 Exit, on both hosts, with a fixed set of labelled tasks:
 
-- a project-required skill is used or the assignment stops, every time;
+- a required skill is used or the assignment stops, every time;
+- a preferred skill is left only with one of the four reasons, and the
+  report names it;
 - count fitting process skills missed, wrong ones used, and skills used
   where none was needed. Compare the host alone, part 1, and part 2 when
   built. Part 2 stays only if it misses fewer than part 1;
@@ -445,6 +452,9 @@ No hook beyond those H0B brings to Codex. Test user-run shell changes on Git Bas
   after reading it and naming it (Q-O).
 - 2026-12-30 (auto): a keyword index in a text file before a database or a
   graph. It found every labelled skill in the trial and adds no runtime.
+- 2026-12-30 (user): a project's skill choice is a preference the agent may
+  leave with a stated reason, since it can age. Only a "must" in an
+  authority file stays strict.
 - 2026-12-30 (user): H0C follows P20 as it stands. The Lead chooses process
   skills, domain skills are hints, and the index is built only if H0 shows
   misses. Cost accepted: domain skills can still be missed by the host.
@@ -475,5 +485,6 @@ permissions, cost or data sharing returns to the user before that step.
 - [x] 2026-12-30: goal restated. Skill visibility on Codex measured, D33
   found and its fix tried in a temporary copy. H0B, H0C, the role needs and
   the four routes added.
+- [x] 2026-12-30: H0B specified in `codex-parity.md`, for review.
 - [ ] Next: the user runs the two invocation checks and B8 on Codex, then
   the rest of H0. No live result has been collected for this study.
