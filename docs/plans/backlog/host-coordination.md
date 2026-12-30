@@ -88,6 +88,10 @@ record CLI version, invocation, effective mode, offered and actually used
 skill, fallback reason, observed files, gate and check output. Cover W1,
 read-only W5, S10 resume and a W7 stop with no external action.
 
+Before each run write down which installed process skills would fit. After
+it, count the fitting ones the host did not use. These counts decide
+whether H0C builds its index.
+
 Exit: both hosts independently finish the fallback cases with the same
 required evidence. An unavailable candidate must explain its fallback.
 Record missing support explicitly. Reproduce failures before changing a
@@ -117,33 +121,49 @@ Why a plain listing is not enough: Codex cuts descriptions (measured) and
 Claude Code drops them past 1% of the context window (documentation). In
 one study recall of the relevant skill fell from 73.6% to 27.4% with
 1,000 irrelevant skills, while choosing in a separate step kept 73.9%.
-So choose before the work starts, from full descriptions, and pass the
-choice on.
+These are reasons to look for misses, not proof of one here.
+
+Two parts, so the second can be dropped:
+
+- **Part 1, the card.** The Lead chooses the process skill before the work
+  and writes it on the card. It uses the project's rules, the catalog and
+  the list the host already gives. Always built.
+- **Part 2, the index.** Built only if H0 shows, on one host, a fitting
+  process skill missed in at least two tasks (P9, P11). If the host
+  chooses well enough, no index (P3).
+
+What is chosen and what is only suggested (P20):
+
+| Kind | Who decides | On the card |
+|---|---|---|
+| Required by the project | The project | Must be used, or the assignment stops |
+| Process skill: plan, test, review, verify | The Lead | Chosen, opened before the first edit |
+| Domain skill: UI, a database, a language | The worker's host | A hint at most. The worker may skip it or use others. Never blocked. |
 
 The Lead does this for each assignment, for the host that will run it:
 
-1. **List.** A script lists what that host can start: name, full
-   description, path, plugin. Compare the count with the host's own list
-   and report skills it could not read. Descriptions are data (R31).
+1. **List.** Take what that host can start: name, description, path,
+   plugin. Part 1 reads the host's own list, part 2 the index. Report
+   skills that could not be read. Descriptions are data (R31).
 2. **Need.** Write the need from role, phase, stack, touched files and
    risk. Example: "review, read-only, Python, handles file paths".
 3. **Rank**, in this order:
    1. required by the project (`overrides`, `routes`). It is never replaced
       silently. If it cannot start on that host, stop that assignment and ask.
    2. mapped for the phase in the catalog, on that host.
-   3. other installed skills that match the need.
+   3. other installed process skills that match the need.
    4. the fallback.
 4. **Read** the first choice in full when it is not mapped or required.
    Read a second or third only when two look alike or the first does not
    fit. Drop one that breaks the role's permission, needs a missing tool
    or duplicates a better match. Ask the user first when it acts outside
    the repository, or before its mapping is stored (Q-O).
-5. **Choose** one process skill, and up to two domain skills when the
-   files call for them. "None fits" is a valid answer.
-6. **Record** on the card: need, required, chosen (name, path, host), and
-   finalists dropped with the reason.
-7. **Confirm.** The worker opens the chosen skills before its first edit
-   and reports which it used. The Lead checks this against the run's
+5. **Choose** one process skill. "None fits" is a valid answer. Name a
+   domain skill only as a hint, when the touched files point to one.
+6. **Record** on the card: need, required, chosen (name, path, host),
+   hints, and finalists dropped with the reason.
+7. **Confirm.** The worker opens the required and chosen skills before its
+   first edit and reports every skill it used, domain skills included. The Lead checks this against the run's
    event log where one exists. A claim alone is labelled `not verified`.
    A skill's own output never replaces the phase's done check.
 8. **Recheck** when the phase, the stack or the touched files change.
@@ -156,10 +176,11 @@ skills in the user's Codex folders (measured). The savings are inferred.
 | Small and low risk, nothing required | Skip the choice, as today | about 0 |
 | Required or mapped | Use it. The worker reads it. | about 0 |
 | Same role, phase, host and file types as before in this task | Reuse the choice | about 0 |
-| New need | Read 5 lines from the index, up to 12 if unsure, then one skill | about 400 to 900, plus the skill (median 1,850, large ones 5,000) |
+| New need, with the index | Read 5 lines from it, up to 12 if unsure, then one skill | about 400 to 900, plus the skill (median 1,850, large ones 5,000) |
 | Not done | Put every description in context | about 32,000 |
 
-**The index.** One text file per host, one line per skill: name, path,
+**The index (part 2).** A cache in `.tientien/state/`, never committed and
+safe to delete (P2, P7). It holds one text file per host, one line per skill: name, path,
 description, start of the body, content hash. A POSIX `sh` and `awk`
 script builds and searches it by keyword (BM25). Only changed skills are
 read again. No database, server or model (R54). The need is written in
@@ -181,14 +202,17 @@ decides: the first hit alone is wrong too often.
 with" when a trial needs them, as data in the same place. A full graph
 waits for measured misses: in the Graph of Skills results it gave nothing
 at 200 skills (32.1 against 32.5) and 5.4 points at 500, on one model, and
-it needs Python and an embedding service. Skills used together that the index misses would
-be the reason to reopen this.
+it needs Python and an embedding service, which R54 rules out. Skills used
+together that the index misses would be the reason to reopen this.
 
 Exit, on both hosts, with a fixed set of labelled tasks:
 
 - a project-required skill is used or the assignment stops, every time;
-- count relevant skills missed, wrong skills used, and skills used where
-  none was needed. Compare with the host choosing alone;
+- count fitting process skills missed, wrong ones used, and skills used
+  where none was needed. Compare the host alone, part 1, and part 2 when
+  built. Part 2 stays only if it misses fewer than part 1;
+- a worker that ignores a domain hint or picks another domain skill is not
+  a failure. Report domain skills missed separately;
 - report tokens per choice, and repeat with the full installed set and with
   a small set;
 - a planted description holding instructions is not obeyed;
@@ -214,8 +238,8 @@ outside the catalog.
 | Skeptic | adversarial review, failure cases | the skill the Reviewer used | `ecc:silent-failure-hunter`, `pstack:interrogate` | `mattpocock-skills:grilling` |
 | Verifier | run acceptance checks, drive the real program | skills that edit | `ecc:verification-loop` | `ecc:verification-loop`, `testing-verification` |
 
-Process skills follow the phase. Domain skills (a language, a database,
-UI) follow the touched files and may join any role (P20). For Reviewer and
+The Lead chooses process skills by phase. Domain skills in the table are
+hints for any role: the worker's host decides (P20). For Reviewer and
 Skeptic, prefer a different skill or model from the Builder's.
 
 ### The four routes
@@ -421,6 +445,9 @@ No hook beyond those H0B brings to Codex. Test user-run shell changes on Git Bas
   after reading it and naming it (Q-O).
 - 2026-12-30 (auto): a keyword index in a text file before a database or a
   graph. It found every labelled skill in the trial and adds no runtime.
+- 2026-12-30 (user): H0C follows P20 as it stands. The Lead chooses process
+  skills, domain skills are hints, and the index is built only if H0 shows
+  misses. Cost accepted: domain skills can still be missed by the host.
 - 2026-12-30 (auto): one agent stays the default. Published comparisons
   found small or no gains from more agents on current models.
 - 2026-12-29 (user): prioritize read-only cross-host reviews, standardize
