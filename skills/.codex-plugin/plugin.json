@@ -17,6 +17,6 @@
     "planning",
     "skills"
   ],
-  "skills": "./skills/",
-  "hooks": "./hooks/codex-hooks.json"
+  "skills": "./tientien-mode",
+  "hooks": "./.codex-plugin/hooks.json"
 }

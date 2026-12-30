@@ -14,9 +14,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / ".codex-plugin" / "plugin.json"
-HOOKS = ROOT / "hooks" / "codex-hooks.json"
-SCRIPT = "skills/tientien-mode/hooks/scripts/tt_hook.sh"
+MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
+PLUGIN = ROOT / "skills"  # what Codex copies: nothing but what ships
+MANIFEST = PLUGIN / ".codex-plugin" / "plugin.json"
+HOOKS = PLUGIN / ".codex-plugin" / "hooks.json"
+SCRIPT = "tientien-mode/hooks/scripts/tt_hook.sh"
 
 
 def _load(path: Path) -> dict[str, object]:
@@ -37,12 +39,24 @@ def test_the_manifests_agree() -> None:
 
 def test_the_manifest_names_files_that_exist() -> None:
     codex = _load(MANIFEST)
-    assert (ROOT / str(codex["hooks"])).resolve() == HOOKS
-    assert (ROOT / str(codex["skills"]) / "tientien-mode" / "SKILL.md").is_file()
+    assert (PLUGIN / str(codex["hooks"])).resolve() == HOOKS
+    # "./" is accepted and loads no skill (Codex 0.180.0, 2026-12-31).
+    assert (PLUGIN / str(codex["skills"]) / "SKILL.md").is_file()
+
+
+def test_codex_installs_only_what_ships() -> None:
+    """Codex trusts a hook for the exact bytes of the installed folder, `.git`
+    included. With the repository as that folder any commit or fetch switched the
+    guard off, and a push ran (D47, 2026-12-31; openai/codex 56793)."""
+    (entry,) = json.loads(MARKETPLACE.read_text("utf-8"))["plugins"]
+    assert entry["name"] == _load(MANIFEST)["name"]
+    assert (ROOT / entry["source"]["path"]).resolve() == PLUGIN
+    assert {p.name for p in PLUGIN.iterdir()} == {".codex-plugin", "tientien-mode"}
+    assert not (ROOT / ".codex-plugin").exists()
 
 
 def test_both_command_lines_run_the_same_hook() -> None:
-    assert (ROOT / SCRIPT).is_file()
+    assert (PLUGIN / SCRIPT).is_file()
     for event, hook in _lines():
         posix = re.fullmatch(
             rf'sh "\$\{{PLUGIN_ROOT\}}/{re.escape(SCRIPT)}" (.+)', hook["command"]
@@ -142,4 +156,4 @@ def test_a_session_without_the_state_line_reports_the_guard_on_every_route() -> 
     assert f"No line that starts with `{state}`" in start
     assert "on every route" in start
     assert "`adapters/hosts/`" in start
-    assert state in (ROOT / SCRIPT).read_text("utf-8")
+    assert state in (PLUGIN / SCRIPT).read_text("utf-8")

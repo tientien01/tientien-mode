@@ -1,0 +1,12 @@
+{
+  "name": "tientien-mode",
+  "interface": { "displayName": "tientien-mode" },
+  "plugins": [
+    {
+      "name": "tientien-mode",
+      "source": { "source": "local", "path": "./skills" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -35,10 +35,12 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   `.codex/agents/tt-<role>.toml`. A Codex agent file cannot set a sandbox;
   a writer role works in its own worktree (`git worktree add <dir> -b
   <branch>`) and ends with `scripts/tt_guard.sh` like on every host.
-- Hooks: the plugin's `hooks/codex-hooks.json` runs `tt_hook.sh` for the
+- Hooks: the plugin's `.codex-plugin/hooks.json` runs `tt_hook.sh` for the
   session state and the HALT guard; no context budget, since Codex says its
   transcript format may change. Codex skips them until the user opens `/hooks`
-  and trusts them, and again after each update. On Windows Codex starts hooks from
+  and trusts them, and again after each update. "Hook failed: plugin contents
+  changed; hook approval required" means such a hook did not run: a push is not
+  stopped until `/hooks` is approved again. On Windows Codex starts hooks from
   PowerShell, so that line goes through the `sh` of Git.
 - No line that starts with `tientien-mode state at session start`: take it that no
   hook runs and say in the first reply "no guard here", with `/hooks` as the way to

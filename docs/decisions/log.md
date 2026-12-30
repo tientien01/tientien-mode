@@ -413,3 +413,10 @@ a requirement also changes `SPEC.md` in the same commit.
   so that Codex's `$` menu shows the router alone (D46). R34 keeps its text: a
   fallback is no skill there now, so nothing can start it by itself. Answer: "đồng ý
   sửa".
+- 2026-12-31 (user): Codex installs `skills/` alone, through
+  `.agents/plugins/marketplace.json`, since it trusts a hook for the exact bytes of
+  the installed folder and the repository's `.git` changes all the time (D47).
+  `SPEC.md` P5 names the moved file, `skills/.codex-plugin/hooks.json`; the rule is
+  unchanged. Rejected: wait for Codex to skip `.git` (openai/codex 56793), because
+  until then a push runs. The same answer covers the release of 0.8.0: push, pull
+  request, and merge when CI is green. Answer: "làm như bạn đề xuất".

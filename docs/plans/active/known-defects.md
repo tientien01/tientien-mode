@@ -32,7 +32,11 @@ branch, D45 (the uninstall wrote and deleted through links that end outside
 the project, and setup through a linked `.tientien/`); D36 on
 `feat/codex-parity` (`tests/test_halt_guard_outward.py`, 2026-12-30); D46 on
 `fix/codex-live-checks` (Codex's `$` menu listed the 19 fallbacks beside the router;
-seen by the user, `tests/test_tt_doctor.py`, 2026-12-30).
+seen by the user, `tests/test_tt_doctor.py`, 2026-12-30); D47 on
+`chore/release-0.8.0` (on Codex the hooks lost their approval when only `.git`
+changed, since Codex hashes the whole installed folder and that was the
+repository, [56793](https://github.com/openai/codex/issues/56793); a push ran,
+seen by the user, `tests/test_codex_plugin.py`, 2026-12-31).
 
 | ID | Defect | Fixed by |
 |---|---|---|

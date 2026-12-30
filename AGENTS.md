@@ -48,7 +48,8 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/adapters/` | `hosts/<host>.md`, `second-model/<provider>.md`: the only files besides the catalog that name a host or engine |
 | `S/templates/`, `S/scaffold/` | Files written into users' projects; `scaffold/manifest.txt` lists them |
 | `S/scripts/*.sh`, `S/hooks/scripts/tt_hook.sh` | What users run: POSIX `sh` only |
-| `hooks/`, `.claude-plugin/`, `.codex-plugin/` | Plugin manifests and hook registration, for Claude Code and Codex |
+| `hooks/`, `.claude-plugin/` | Plugin manifest and hook registration for Claude Code |
+| `skills/.codex-plugin/`, `.agents/plugins/` | The same for Codex, which installs `skills/` alone: it trusts a hook for the exact bytes of the folder, `.git` included |
 | `scripts/` | Dev tooling for this repo: `check.sh` (only the doc tests when nothing but notes changed), `check_quick.sh` (while editing), `doctor.py`, `common.py`, `install.sh` |
 | `tests/` | pytest over the scripts, hooks, catalog, docs and SPEC |
 
@@ -93,7 +94,7 @@ Break one and `bash scripts/check.sh` fails; fix the cause, never the check.
 - A lesson from friction: `S/playbooks/harness-improvement.md`; encode it as
   a test, script or hook before prose, with a positive and a negative
   proof (R28). A new hook starts in the project's `.claude/settings.json` (R53).
-- A release: bump the version in `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
+- A release: bump the version in `.claude-plugin/plugin.json`, `skills/.codex-plugin/plugin.json`,
   `.claude-plugin/marketplace.json` and `pyproject.toml`, add a
   `CHANGELOG.md` entry, and move the finished plan to
   `docs/plans/completed/` with its Result (`S/playbooks/milestone-ship.md`).
