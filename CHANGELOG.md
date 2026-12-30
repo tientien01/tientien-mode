@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Codex no longer offers the 19 built-in fallbacks (`plan`, `review`, ...) as
+  skills of their own beside tientien-mode, where one could start without the
+  router and its gates (D33). An older copy keeps them: run `install.sh codex`
+  again with `--force`, and the same `--dest` if you used one.
 - Friction log (AU29): private and off by default. It quoted failed commands
   and your messages in a file that git committed. **To keep using it, add
   `hooks: {friction: on}` to `.tientien/profile.local.yaml`**; the same line

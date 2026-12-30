@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ## Status
 
-Reviewed — Q1 and Q2 answered 2026-12-30, Gate 1 still open. Piece H0B
+Reviewed — Q1 and Q2 answered 2026-12-30, T001 built, Gate 1 still open. Piece H0B
 of the [host plan](host-coordination.md). CP1 fixes a defect without
 changing the authority and can go first. The rest starts after the H0
 baseline, so the comparison has a "before".
@@ -142,7 +142,7 @@ Principles check after design: no violation. The cost is 19 small files.
 
 Tests first, seen to fail.
 
-- [ ] T001 CP1: the 19 files, the `doctor.py` check with a positive and a
+- [x] T001 CP1: the 19 files, the `doctor.py` check with a positive and a
   negative case. Close D33. Can ship alone.
 - [ ] T002 After H0 and Gate 1: SPEC wording, decision log.
 - [ ] T003 CP4: the guard's answers and the rule lines, with tests.
@@ -195,4 +195,8 @@ T004 needs T003. T007 needs T006.
 
 - [x] 2026-12-30: spec written from the measurements above.
 - [x] 2026-12-30: CP4 rewritten: the host's prompt plus a refusal.
-- [ ] Next: T001 on `fix/d33-codex-fallbacks`. T002 onward after H0.
+- [x] 2026-12-30: T001 on `fix/d33-codex-fallbacks`. In a temporary copy
+  `codex debug prompt-input` lists none of the 19. That the router still
+  starts when named is for H0.
+- [ ] Next: H0, run by the user after refreshing the personal copy in
+  `~/.agents/skills`. Then Gate 1 and T002.
