@@ -52,7 +52,19 @@ STACK_DIR="$BASE/stacks/$STACK"
 [ -f "$ROOT/.tientien/profile.yaml" ] || die "no .tientien/profile.yaml in $ROOT (run init first)"
 
 P=$(sh "$here/tt_check.sh" profile --root "$ROOT") || exit 2
-get() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }'; }
+# Lookups as in tt_check.sh: the answer is in R, no process starts.
+NL='
+'
+get() {
+  R=
+  case $NL$P$NL in
+    *"$NL$1="*)
+      R=$NL$P$NL
+      R=${R#*"$NL$1="}
+      R=${R%%"$NL"*}
+      ;;
+  esac
+}
 items() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "[]=") == 1 { print substr($0, length(k) + 4) }'; }
 
 # A marker inside a value would end the block early (D27).
@@ -61,12 +73,16 @@ marked=$(printf '%s\n' "$P" | awk '/<!-- TIENTIEN:(BEGIN|END) -->/ { sub(/(\[\])
 
 stack_done=""
 [ -z "$STACK" ] || stack_done=$(awk '$1 == "done" { sub(/^done[ \t]+/, ""); print; exit }' "$STACK_DIR/manifest.txt")
-profile_done=$(get done)
+get done
+profile_done=$R
 case $profile_done in '<'*) profile_done="" ;; esac # the template's placeholder
-project=$(get project)
+get project
+project=$R
 case $project in '' | '<name>') project=$(basename "$(cd "$ROOT" && pwd -P)") ;; esac
-plans=$(get plans)
-decisions=$(get decisions)
+get plans
+plans=$R
+get decisions
+decisions=$R
 authority=$(items authority | awk '{ printf "%s`%s`", (NR > 1 ? ", " : ""), $0 }')
 default_authority='`AGENTS.md`'
 TT_PROJECT=$project
@@ -150,11 +166,11 @@ n=0
 set -- "$BASE/manifest.txt"
 [ -z "$STACK" ] || set -- "$@" "$BASE/new-project.txt" "$STACK_DIR/manifest.txt"
 for manifest in "$@"; do
-  dir=$(dirname "$manifest")
+  dir=${manifest%/*}
   while read -r kind src dst; do
     case $kind in '' | '#'* | done) continue ;; esac
     [ -f "$dir/$src" ] || die "$manifest: no source file $src"
-    dst=$(printf '%s\n' "$dst" | render)
+    case $dst in *'{{'*) dst=$(printf '%s\n' "$dst" | render) ;; esac
     n=$((n + 1))
     render <"$dir/$src" >"$TMP/$n"
     target="$ROOT/$dst"
