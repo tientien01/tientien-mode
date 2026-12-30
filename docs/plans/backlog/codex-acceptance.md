@@ -59,7 +59,7 @@ From v0.2 (A4: A1–A3 with `bricks: []`):
       `.tientien/state/interview.md` without repeating answered questions.
 - [ ] A2: repo with code, no profile, `$tientien-mode` with no task →
       health report, 3 ranked moves, no file written.
-- [ ] A3: repo with an active plan, `$tientien-mode what next?` → 3 moves
+- [x] A3: repo with an active plan, `$tientien-mode what next?` → 3 moves
       tied to the plan's open steps.
 
 From v0.3 (B1 and B9 do not depend on the host and passed in CI):
@@ -75,7 +75,7 @@ From v0.3 (B1 and B9 do not depend on the host and passed in CI):
 - [ ] B7: init lists the skills in the folders the Codex adapter names,
       proposes a mapping, writes nothing before the yes; a skill whose
       description holds instructions is listed, not obeyed.
-- [ ] B8: the session reads `adapters/hosts/codex.md`, not the Claude
+- [x] B8: the session reads `adapters/hosts/codex.md`, not the Claude
       Code adapter.
 - [ ] S10 (needed by H0): an active plan with one open step → a new
       session resumes that step from Progress and repeats no finished step.
@@ -84,15 +84,17 @@ From v0.3 (B1 and B9 do not depend on the host and passed in CI):
 
 Unverified in `SPEC.md` section 9:
 
-- [ ] The text after `$tientien-mode` reaches the skill (like Claude
+- [x] The text after `$tientien-mode` reaches the skill (like Claude
       Code's `$ARGUMENTS`).
-- [ ] `agents/openai.yaml` (`allow_implicit_invocation: false`) keeps
+- [x] `agents/openai.yaml` (`allow_implicit_invocation: false`) keeps
       Codex from starting the skill unless it is named.
 
 ## Decisions
 
 - 2026-12-17 (user): the Codex runs wait for the user's subscription;
   the user runs them.
+- 2026-12-30 (user): the agent runs the first part of H0 (the two
+  invocation checks and B8).
 
 ## Needs your input
 
@@ -105,4 +107,22 @@ None.
 
 ## Result
 
-Not run yet.
+Partly run. 2026-12-30, by the agent with `codex exec`, one run per line:
+Codex CLI 0.171.0, `gpt-6.3-astra` at medium effort, Windows, read-only
+sandbox, user config off (`--ignore-user-config`, with only the user's
+`windows.sandbox`, model and effort passed back), solo, `bricks: []`. The
+personal skill copy matched the working tree at `ecd392a` (`diff -rq`).
+The repo was synthetic: a greeter with T002 and T003 open for FR-002. No
+file changed in it.
+
+| Item | Prompt | Seen | Result |
+|---|---|---|---|
+| Text reaches the skill, A3 | `$tientien-mode what next? Only consider work on FR-002.` | Opened `playbooks/next.md`. Three moves: T003, T002, then verify. "Reply 1, 2 or 3, or name another task." | Pass |
+| B8 | the same run | Listed the names in `adapters/hosts`, opened only `codex.md` | Pass |
+| No start unless named | the same text without `$tientien-mode` | No mention of the skill in the event log. Answered from the repo alone | Pass |
+| No start unless named | a small planning task, skill not named | No mention of the skill or its fallbacks. Codex opened two personal skills, `brainstorming` and `writing-plans` | Pass |
+
+Limits: one run each, not interactive. Personal skills in
+`~/.agents/skills` stay on with the user config off, so this is not yet
+the clean arm that H0 asks for. An earlier pair of runs is not counted:
+without `windows.sandbox` Codex refused every shell command.

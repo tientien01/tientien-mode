@@ -486,5 +486,7 @@ permissions, cost or data sharing returns to the user before that step.
   found and its fix tried in a temporary copy. H0B, H0C, the role needs and
   the four routes added.
 - [x] 2026-12-30: H0B specified in `codex-parity.md`, for review.
-- [ ] Next: the user runs the two invocation checks and B8 on Codex, then
-  the rest of H0. No live result has been collected for this study.
+- [x] 2026-12-30: the two invocation checks and B8 pass on Codex, one run
+  each ([Result](codex-acceptance.md#result)).
+- [ ] Next: the rest of H0: B3, the W5 and W7 runs of B5, S10, with personal
+  skills off, then the same scenarios on Claude Code.

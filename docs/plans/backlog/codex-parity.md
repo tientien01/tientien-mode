@@ -173,7 +173,6 @@ T004 needs T003. T007 needs T006.
 
 - Which shell runs a hook on Windows, and whether `PLUGIN_ROOT` expands
   there. T004 probes it.
-- Whether the text after `$tientien-mode` reaches the skill. H0 checks it.
 - Whether the ECC skills work well on Codex. Offered is not used.
 
 ## Needs your input
@@ -196,7 +195,6 @@ T004 needs T003. T007 needs T006.
 - [x] 2026-12-30: spec written from the measurements above.
 - [x] 2026-12-30: CP4 rewritten: the host's prompt plus a refusal.
 - [x] 2026-12-30: T001 on `fix/d33-codex-fallbacks`. In a temporary copy
-  `codex debug prompt-input` lists none of the 19. That the router still
-  starts when named is for H0.
-- [ ] Next: H0, run by the user after refreshing the personal copy in
-  `~/.agents/skills`. Then Gate 1 and T002.
+  `codex debug prompt-input` lists none of the 19. The router still starts
+  when named and stays off otherwise ([runs](codex-acceptance.md#result)).
+- [ ] Next: the rest of H0 (B3, W5 and W7 of B5, S10). Then Gate 1 and T002.
