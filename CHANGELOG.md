@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- When no hook has reported at session start, the first reply now says so on every
+  route ("no guard here" on Codex). Before, "what next?" said nothing.
+- On Codex, ECC serves two phases: `clarify` and `improve-metric`.
 - Codex: the repository is now a Codex plugin too. It shows the session state and
   refuses a push, a merge and the like, with the command for you to run, because
   Codex cannot ask from a hook. Trust its hooks once in `/hooks`; use the plugin or

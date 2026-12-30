@@ -175,7 +175,7 @@ capabilities:
   clarify:
     fallback: fallbacks/clarify/SKILL.md
     candidates:
-      - {brick: ecc, kind: skill, use: "ecc:intent-driven-development", start: model, hosts: [claude-code]}
+      - {brick: ecc, kind: skill, use: "ecc:intent-driven-development", start: model, hosts: [claude-code, codex]}
       - {brick: spec-kit, kind: skill, use: "speckit-clarify", start: model, hosts: [claude-code], after: specify, notes: "Clarifies a written spec."}
       - {brick: superpowers, kind: skill, use: "superpowers:brainstorming", start: model, hosts: [claude-code], covers: [specify], notes: "Its design-doc approval (HARD-GATE) is kept; commit the doc per Gate 2; its hand-off goes to cap:plan."}
   specify:
@@ -247,7 +247,7 @@ capabilities:
   improve-metric:
     fallback: fallbacks/measure/SKILL.md
     candidates:
-      - {brick: ecc, kind: skill, use: "ecc:benchmark-optimization-loop", start: model, hosts: [claude-code]}
+      - {brick: ecc, kind: skill, use: "ecc:benchmark-optimization-loop", start: model, hosts: [claude-code, codex]}
   session:
     fallback: fallbacks/session/SKILL.md
     # No ECC candidate (P7): ecc:save-session and ecc:resume-session write

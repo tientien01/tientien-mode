@@ -9,8 +9,8 @@ one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-
 keeps the history and what each AU, Q and X id means.
 
 **Next action:** the live checks of [codex-parity.md](../backlog/codex-parity.md)
-(T006, steps in its Progress). Checks 5 to 7 need the user in Codex; 8 and 9 the agent
-can run with the user's yes for the quota. Then T007 closes step D.
+(T006, steps in its Progress). Checks 5 and 6 need the user in Codex; D46 needs a
+yes for a file name in R33. Then T008 closes step D.
 
 ## Outcome
 
@@ -334,7 +334,8 @@ The money for step E is asked when it is reached.
   plugin and the skill on the task card built and reviewed. Pull request 39 holds
   step B's report, C and D; merged (a254db1) on the user's word, CI green on all
   three systems.
-- [ ] Step D: live checks on Codex (T006), then the skills mapped for it (T007).
+- [ ] Step D: checks 7, 8 and 9 run on Codex and two skills mapped (T007); 5 and 6
+  are left, with D46.
 - [ ] After step B: the installed plugin is 0.7.0 and has none of these fixes. A
   release is the user's decision.
 
