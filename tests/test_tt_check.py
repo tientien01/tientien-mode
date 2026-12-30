@@ -1,5 +1,6 @@
 """tt_check.sh: a user's project checks in POSIX sh (SPEC R15, R35, R54)."""
 
+import os
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -28,12 +29,13 @@ SETTINGS = (
 )
 
 
-def _run(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _run(root: Path, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [find_sh(), str(CHECK), *args, "--root", str(root), "--skill", str(SKILL)],
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env={**os.environ, **env},
         check=False,
     )
 
@@ -467,3 +469,13 @@ def test_an_open_quote_in_a_flow_list_is_an_error(tmp_path: Path) -> None:
     result = _run(tmp_path, "profile")
     assert result.returncode == 2
     assert "line 2: a quote is not closed" in result.stderr
+
+
+def test_a_missing_temporary_folder_hides_no_problem(tmp_path: Path) -> None:
+    """D23: the check wrote what it found to a file there, and said `ok`."""
+    root = _fixture(tmp_path)
+    (root / "h.sh").unlink()
+    result = _run(root, TMPDIR="/no/such/folder")
+    assert result.returncode == 1, result.stdout
+    assert "settings.json: hook script not found `h.sh`" in result.stdout
+    assert result.stderr == ""

@@ -23,7 +23,10 @@
 # candidate for this host gets one `# install` line at the end (the user
 # runs it, never the agent: R32). The first line names what the script cannot
 # see: whether each candidate is listed in this session (the agent checks).
-# `# warning:` lines after it name profile keys or values nothing reads.
+# `# warning:` lines after it name profile keys or values nothing reads, or a
+# host with neither an adapter nor a candidate (D40).
+# `# helpers:` names what serves a `cap:` that is no phase (branch-review,
+# rescue, ...), overrides included; one that is not named has nothing here.
 
 ME=tt-resolve
 die() {
@@ -31,7 +34,16 @@ die() {
   exit 2
 }
 
-here=$(dirname "$(printf '%s' "$0" | tr '\\' '/')")
+# R is $1 with every `\` as `/`. Lookups leave their answer in R and start no
+# process: on Windows each one costs 20 to 40 ms.
+slashes() {
+  R=$1
+  while :; do
+    case $R in *\\*) R=${R%%\\*}/${R#*\\} ;; *) return 0 ;; esac
+  done
+}
+slashes "$0"
+case $R in */*) here=${R%/*} ;; *) here=. ;; esac
 ROOT=
 HOST=
 CATALOG="$here/../catalog/bricks.yaml"
@@ -48,29 +60,62 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$HOST" ] || die "--host is required (the host adapter names it)"
 [ -n "$ROOT" ] || die "--root is required (the project's repo root, where .tientien/ is)"
-ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
+slashes "$ROOT"
+ROOT=$R
 [ -f "$ROOT/.tientien/profile.yaml" ] || die "no profile at $ROOT/.tientien/profile.yaml"
 [ -f "$CATALOG" ] || die "no catalog at $CATALOG"
 
-norm=$(sh "$here/tt_check.sh" profile --root "$ROOT") || die "the profile does not parse (sh tt_check.sh profile)"
-# Misspelt settings, on stdout: an agent may never see stderr (D20).
-TT_WARN=$(sh "$here/tt_check.sh" warnings --root "$ROOT" | sed 's/^/# /')
+NL='
+'
+# The profile, a line `@`, then the misspelt settings; those go on stdout: an
+# agent may never see stderr (D20).
+norm=$(sh "$here/tt_check.sh" read --root "$ROOT") || die "the profile does not parse (sh tt_check.sh profile)"
+norm=$norm$NL
+warned=${norm#*"$NL@$NL"}
+norm=${norm%%"$NL@$NL"*}
+TT_WARN=
+while [ -n "$warned" ]; do
+  TT_WARN="$TT_WARN${TT_WARN:+$NL}# ${warned%%"$NL"*}"
+  case $warned in *"$NL"*) warned=${warned#*"$NL"} ;; *) warned= ;; esac
+done
 export TT_WARN
-list() { printf '%s\n' "$norm" | sed -n "s/^$1\\[\\]=//p" | tr '\n' ' ' | sed 's/ *$//'; }
-BRICKS=$(list bricks)
-STACK=$(list stack)
-CONSENT=$(list data_consent)
-bad=$(printf '%s\n' "$norm" | sed -n -e 's/^\(overrides\.[^=]*\)\[\]=.*/\1/p' -e 's/^\(overrides\.[^=]*\)=\[\]$/\1/p' | sed -n 1p)
+BRICKS= STACK= CONSENT= OVERRIDES= bad= mode=
+while IFS= read -r line; do
+  value=${line#*=}
+  case $line in
+    "bricks[]="*) BRICKS="$BRICKS$value " ;;
+    "stack[]="*) STACK="$STACK$value " ;;
+    "data_consent[]="*) CONSENT="$CONSENT$value " ;;
+    mode=*) mode=$value ;;
+    overrides.*)
+      OVERRIDES="$OVERRIDES${line#overrides.};"
+      key=${line%%=*}
+      case $key=$value in *"[]="* | *"=[]") bad=${bad:-${key%"[]"}} ;; esac
+      ;;
+  esac
+done <<EOF
+$norm
+EOF
+BRICKS=${BRICKS%"${BRICKS##*[! ]}"}
+STACK=${STACK%"${STACK##*[! ]}"}
+CONSENT=${CONSENT%"${CONSENT##*[! ]}"}
 [ -z "$bad" ] || die "the profile's \`$bad\` must be one skill or agent, not a list"
-OVERRIDES=$(printf '%s\n' "$norm" | sed -n 's/^overrides\.\([^=]*\)=/\1=/p' | tr '\n' ';')
 # The mode as the session hook reads it: an unknown word counts as unset.
 MODE=
 [ -f "$ROOT/.tientien/state/mode" ] && MODE=$(tr -d ' \t\r\n' <"$ROOT/.tientien/state/mode")
-case $MODE in solo | team) ;; *) MODE=$(printf '%s\n' "$norm" | sed -n 's/^mode=//p') ;; esac
+case $MODE in solo | team) ;; *) MODE=$mode ;; esac
 case $MODE in solo | team) ;; *) MODE=solo ;; esac
 
-awk -v host="$HOST" -v bricks="$BRICKS" -v stack="$STACK" -v mode="$MODE" \
-  -v overrides="$OVERRIDES" -v consent="$CONSENT" -v show_install="$INSTALL" '
+ADAPTER=
+[ -f "$here/../adapters/hosts/$HOST.md" ] && ADAPTER=1
+# Profile text goes through the environment: `-v` would turn `\n` in it into a
+# line of its own.
+export BRICKS STACK CONSENT OVERRIDES
+awk -v host="$HOST" -v adapter="$ADAPTER" -v mode="$MODE" -v show_install="$INSTALL" '
+BEGIN {
+  bricks = ENVIRON["BRICKS"]; stack = ENVIRON["STACK"]
+  consent = ENVIRON["CONSENT"]; overrides = ENVIRON["OVERRIDES"]
+}
 function field(s, key,    v) {
   if (!match(s, key ": [^,}]+")) return ""
   v = substr(s, RSTART + length(key) + 2, RLENGTH - length(key) - 2)
@@ -126,6 +171,15 @@ section == "capabilities" && /^  [a-z-]+:$/ {
 }
 section == "capabilities" && /^    fallback: / { v = $0; sub(/^    fallback: /, "", v); fb[cap] = v; next }
 section == "capabilities" && /^    runs: all/ { all[cap] = 1; next }
+section == "helpers" && /^  [a-z-]+:/ { cap = $1; sub(/:$/, "", cap); helpers[++nhelp] = cap; next }
+section == "helpers" && /^    - \{/ {
+  known[cap] = known[cap] " " commas(inside($0, "hosts", "[", "]"))
+  if (rank(field($0, "brick")) && has(commas(inside($0, "hosts", "[", "]")), host) && !(cap in helper)) {
+    helper[cap] = uses($0)
+    if ($0 !~ /start: model/) helper[cap] = helper[cap] " [start: " field($0, "start") "]"
+  }
+  next
+}
 section == "capabilities" && /^      - \{/ {
   line = $0
   i = index(line, ", notes:"); if (i) line = substr(line, 1, i - 1)
@@ -141,6 +195,9 @@ END {
   printf "# host %s, mode %s, bricks %s; stack %s; each use still has to be listed in this session (the agent checks)\n", \
     host, mode, (bricks == "" ? "none" : bricks), (stack == "" ? "none" : stack)
   if (ENVIRON["TT_WARN"] != "") print ENVIRON["TT_WARN"]
+  for (c in ch) hosts = hosts " " commas(ch[c])
+  for (c in known) hosts = hosts known[c]
+  if (!adapter && !has(hosts, host)) printf "# warning: unknown host `%s`, so no brick serves anything; use a file name in adapters/hosts/\n", host
   for (k = 1; k <= ncap; k++) {
     cap = caps[k]
     # candidates in profile-brick order, catalog order within a brick
@@ -189,6 +246,18 @@ END {
     else out = (all[cap] && !replaced ? "all of " : "") served ", else fallback " fb[cap]
     printf "%s: %s%s\n", cap, out, (dropped == "" ? "" : "; dropped: " dropped)
   }
+  out = ""
+  for (k = 1; k <= nhelp; k++) {
+    cap = helpers[k]
+    if (cap in over) {
+      p = provider(over[cap])
+      helper[cap] = over[cap] (p == "" ? " (override)" : has(consent, p) ? " [second model, start: user] (override)" : " (override dropped: " p " not in data_consent)")
+    }
+    else if (cap in helper && (p = provider(helper[cap])) != "" && !has(consent, p))
+      helper[cap] = helper[cap] " [needs " p " in data_consent]"
+    if (cap in helper) out = out (out == "" ? "" : "; ") cap ": " helper[cap]
+  }
+  if (out != "") print "# helpers: " out
   if (show_install) for (b in missing) printf "# install %s (the user runs it): %s\n", b, install[b]
 }
 function commas(s) { gsub(/,/, " ", s); return s }

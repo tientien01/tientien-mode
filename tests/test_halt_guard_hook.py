@@ -10,6 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from conftest import copy_repo
 
 RunHook = Callable[..., str]  # the `run_hook` fixture in conftest.py
 
@@ -187,24 +188,19 @@ def _git(root: Path, *args: str) -> None:
 def _repo(tmp: Path, branch: str) -> Path:
     """A repo whose default branch is `trunk` (read from origin/HEAD, so a
     guessed name like main would fail) with `branch` checked out."""
+
+    def build(root: Path) -> None:
+        _git(root, "init", "-q", "-b", "trunk")
+        who = ("-c", "user.name=t", "-c", "user.email=t@t")
+        _git(root, *who, "commit", "-q", "--allow-empty", "-m", "init")
+        _git(root, "update-ref", "refs/remotes/origin/trunk", "HEAD")
+        head = "refs/remotes/origin/HEAD"
+        _git(root, "symbolic-ref", head, "refs/remotes/origin/trunk")
+        if branch != "trunk":
+            _git(root, "switch", "-q", "-c", branch)
+
     root = _project(tmp)
-    _git(root, "init", "-q", "-b", "trunk")
-    _git(
-        root,
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "commit",
-        "-q",
-        "--allow-empty",
-        "-m",
-        "init",
-    )
-    _git(root, "update-ref", "refs/remotes/origin/trunk", "HEAD")
-    _git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk")
-    if branch != "trunk":
-        _git(root, "switch", "-q", "-c", branch)
+    copy_repo(f"guard {branch}", root, build)
     return root
 
 
@@ -220,12 +216,39 @@ def test_merge_on_a_feature_branch_is_silent(tmp_path: Path, run_hook: RunHook) 
     assert _guard(run_hook, root, "git merge trunk") == ""
 
 
-def test_merge_without_a_known_default_is_silent(
-    tmp_path: Path, run_hook: RunHook
+@pytest.mark.parametrize("branch", ["main", "feat/x", 'a"b'])
+def test_merge_without_a_known_default_is_asked(
+    tmp_path: Path, run_hook: RunHook, branch: str
 ) -> None:
+    """D36: no origin/HEAD and no `default_branch`. No name is assumed, so any
+    branch may be the default one; the question says so and how to end it."""
     root = _project(tmp_path)
-    _git(root, "init", "-q", "-b", "main")  # no origin/HEAD: no name is assumed
-    assert _guard(run_hook, root, "git merge feat/x") == ""
+    _git(root, "init", "-q")
+    head = root / ".git" / "HEAD"  # Windows refuses to create a file named a"b
+    head.write_text(f"ref: refs/heads/{branch}\n", "utf-8")
+    out = _guard(run_hook, root, "git merge topic")
+    assert _asked(out) == f"merge into {branch.replace(chr(34), '')}"
+    assert "`default_branch`" in _reason(out)
+    # A name from the command goes into the JSON answer as well.
+    out = _guard(run_hook, root, "git switch -c 'a\\q' && git merge topic")
+    assert _asked(out) == "merge into aq"
+    # Outside a repo there is nothing to merge into.
+    (tmp_path / "plain").mkdir()
+    event = _event(tmp_path / "plain", "git merge topic")
+    head.unlink()
+    assert run_hook("halt-guard", event) == ""
+
+
+@pytest.mark.parametrize("command", ["git push", "git merge feat/x"])
+def test_a_missing_temporary_folder_does_not_silence_the_guard(
+    tmp_path: Path, run_hook: RunHook, command: str
+) -> None:
+    """D43: the hook sent its errors to a file there and ended when it could
+    not, so the command ran without a question."""
+    root = _repo(tmp_path, "trunk")
+    (root / ".tientien" / "state").mkdir()
+    out = run_hook("halt-guard", _event(root, command), TMPDIR="/no/such/folder")
+    assert _asked(out) in ("push", "merge into trunk")
 
 
 # AF3: ordinary shapes of the listed commands. Each shape hides the command

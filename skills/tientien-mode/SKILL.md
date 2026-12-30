@@ -40,8 +40,8 @@ Arguments: `$ARGUMENTS`. A first word `solo` or `team` writes that word to the
 task. A task after it is one-shot: run it in that mode, then restore the
 previous mode. No word: read that file, else the profile's `mode`, else `solo`.
 
-- `solo`: you play every role (code, tests, checks); read-only Scout
-  subagents only. When a team trigger fires (large separable work, two
+- `solo`: you play every role (code, tests, checks); subagents only read:
+  Scouts, and the review candidates that resolve. When a team trigger fires (large separable work, two
   failed fixes, design fork, branch review before a PR), suggest
   `/tientien-mode team` in one line and continue solo. The final report
   says what checked the work: high risk (security, secrets, data loss,
@@ -89,7 +89,7 @@ current host's file in `adapters/hosts/` only. Add the profile's `routes` rows.
 | Agent repeats a mistake / "improve the harness" (S12) | - | `playbooks/harness-improvement.md` |
 | Which plugins serve this project, rescan plugins | - | `playbooks/plugins.md` |
 | What plugins would help? (none installed for a phase) | - | `playbooks/recommend.md` (lists only; never installs) |
-| Remove tientien-mode from this repo | - | `sh scripts/tt_uninstall.sh --root .` (dry run), then `--apply` after the yes |
+| Remove tientien-mode from this repo | - | `sh <skill folder>/scripts/tt_uninstall.sh --root .` (dry run), then `--apply` after the yes |
 | Pick an agent or subagent | - | `references/agents.md` |
 | Shell or file work on a Windows machine | - | `references/windows.md`, once per session |
 | Nothing fits | - | the profile's `workflow` file, else `AGENTS.md`; say no route fit |

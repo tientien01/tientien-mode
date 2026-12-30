@@ -154,7 +154,7 @@ Held means kept, with the event that reopens it. Nothing is deleted.
 | HI8 | Review of harness lessons | 2027-01-23 |
 | M2, M4 to M6 | Leftovers of the modes plan | A named need |
 | Codex A1, A2, A7, B2, B4 to B7 | Remaining acceptance runs | Before SPEC 5.1 calls Codex full |
-| D22, D25, D28, D30, D38 to D40, D42 | Small defects | The next change to that script |
+| D28, D30, D39, D42 | Small defects | The next change to that script |
 
 AU40 and Q-S are replaced by the screen and the harder cases. AU32 is H0C;
 CV8 is part of H0B.
@@ -175,6 +175,15 @@ CV8 is part of H0B.
   B as written here is approved; stop only for important decisions. Answer:
   "như bạn đi đề xuất đi, Q1 cho tới khi hoàn thành luôn, chỉ dừng lại để hỏi
   khi cần quyết định quan trọng từ tôi".
+- 2026-12-30 (auto): B2 also fixes D43, found while reproducing D23: with a bad
+  `TMPDIR` the push guard ended without asking. It is the most serious of them.
+- 2026-12-30 (auto): D36, first case: with no known default branch the guard
+  asks at every merge. Not chosen: guess `main` (R8 forbids it), or trust
+  git's own `init.defaultBranch` (it says nothing about this repo). Cost: more
+  questions in a repo with no remote until `default_branch` is set.
+- 2026-12-30 (auto): D22, D25, D38 and D40 taken along, since their scripts
+  changed anyway. The `AGENTS.md` block says "calling the `tientien-mode`
+  skill" and names no host's command.
 - 2026-12-30 (auto): that yes does not cover the shortcut in B1. It loosens a
   gate and was not named in the message the user answered, so it is parked as
   Q2. Push, pull request and merge are still asked.
@@ -188,11 +197,12 @@ CV8 is part of H0B.
   milestone, and the guard is repaired before it is copied to Codex. Against:
   Codex stays without our push guard for longer, and skill choice waits for
   two more steps. Blocks: everything after A. Answered 2026-12-30 (user): (a).
-- [ ] 2026-12-30 — Q2: may the check before a commit skip the tests when only
+- [x] 2026-12-30 — Q2: may the check before a commit skip the tests when only
   `docs/plans`, `docs/decisions` or `docs/research` changed? Lint, `doctor.py`
   and the doc tests still run, and CI runs everything. Options: (a) yes, as
   written under step B; (b) no, always the full check. Recommend (a). Against:
   one more path where a local pass says less. Blocks: that part of B1 only.
+  Answered 2026-12-30 (user): (a).
 
 The contract for step B, the wording for C and D, and the money for E are
 asked when each step is reached.
@@ -201,8 +211,16 @@ asked when each step is reached.
 
 - [x] 2026-12-30: five reviews, a draft, two attacks on it, this version.
 - [x] 2026-12-30: step A, the report written; it is not accepted yet.
-- [ ] Step A: pushed, pull request merged, the user's remarks recorded.
-- [ ] Step B: B1, B2, B3.
+- [x] 2026-12-30, step A: pull request 37 merged (c776566) on the user's word,
+  after macOS CI failed once on `check_quick.sh` (413bbf4).
+- [ ] Step A: the user's remarks on the report recorded.
+- [x] 2026-12-30, step B: B2 and B3 (69cfaf9, e56816d, 288fa3d), then the fixes
+  after two independent reviews (e273bfa). Team mode from here on (user).
+- [x] 2026-12-30, step B: B1. Full check here 2 min 6 s, from 4 min 47 s the
+  same day; the target was under 2 minutes, so it is missed by a little. A
+  builder in its own worktree wrote it, the Lead read the hook and merged.
+- [ ] Step B: pull request, CI, merge (the user's yes to all three), then the
+  milestone report.
 
 ## Result
 

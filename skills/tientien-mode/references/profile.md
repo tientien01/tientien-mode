@@ -60,7 +60,7 @@ for six settings and holds nothing else:
 | `roles` | `{<role>: <runtime>}` for team mode (`references/agents.md`). A runtime is the host's own or one under `runtimes` in the catalog, as `<runtime>`, `<runtime>-<model>` or `<runtime>:<model>`, with an optional `@<effort>` | a role left out runs as `lead` |
 | `routes` | List of project-only router rows, each `"<task>: <route>"` | none |
 | `size_tiers` | `{small: 3, large: 10}`: file counts for the size tier (SPEC R30) | 3 and 10 |
-| `default_branch` | Its name, only when git has no `origin/HEAD` | read from git |
+| `default_branch` | Its name, only when git has no `origin/HEAD` | read from git; known to neither, every merge is asked |
 | `context_window` | Tokens in your model's window, e.g. `1m` | the host's setting, else 200000 |
 | `context_budget` | Warn at this many tokens | 40 % of the window |
 | `hooks` | `{<hook>: off}` for `session_state` or `context_budget`; `halt_guard: off` and `friction: on` work only in the personal file | all on but `friction` |

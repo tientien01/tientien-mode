@@ -18,7 +18,7 @@
 # personal file says `hooks: {friction: on}`. Errors
 # go to `.tientien/state/hook.log`, never to the host.
 
-EVENT=$(cat)
+case ${1:-} in why | *-why) EVENT= ;; *) EVENT=$(cat) ;; esac
 
 # False when no word the halt guard looks for is in the event, so most shell
 # commands end here, before any other process starts. Quotes, backslashes
@@ -69,8 +69,65 @@ event_field() {
     }'
 }
 
-ROOT=${CLAUDE_PROJECT_DIR:-$(event_field cwd)}
-ROOT=$(printf '%s' "${ROOT:-.}" | tr '\\' '/')
+# field KEY [text]: the same answer in R. The event is split at its quotes
+# without a process; event_field reads what that leaves in doubt (an escape
+# other than `\\` in a path, an unusual layout, a long event).
+field() { quick_field "$1" "${2:-}" || R=$(event_field "$1" "${2:-}"); }
+quick_field() {
+  R=
+  [ "${#EVENT}" -le 20000 ] || return 1
+  case $EVENT in *"$NL"*) return 1 ;; esac
+  qf_key=$1 qf_mode=$2 qf_at=start
+  set -f
+  IFS='"'
+  set -- $EVENT
+  unset IFS
+  set +f
+  for qf in "$@"; do
+    case $qf_at in
+      start) qf_at=key ;; # the text before the first quote
+      key) [ "$qf" != "$qf_key" ] || qf_at=colon ;;
+      colon)
+        case $qf in ':' | ': ') qf_at=value ;; *) return 1 ;; esac
+        ;;
+      value) qf_at=found && break ;;
+    esac
+  done
+  case $qf_at in
+    start | key) return 0 ;; # no such key
+    found) ;;
+    *) return 1 ;;
+  esac
+  case $qf in
+    *\\) return 1 ;; # perhaps an escaped quote
+    *\\*) [ "$qf_mode" != text ] && [ "${#qf}" -le 1000 ] || return 1 ;;
+  esac
+  while :; do
+    case $qf in
+      *\\\\*) R=$R${qf%%\\*} qf=${qf#*\\} ;;
+      *\\*) return 1 ;;
+      *) break ;;
+    esac
+    case $qf in \\*) R=$R/ qf=${qf#?} ;; *) return 1 ;; esac
+  done
+  R=$R$qf
+}
+
+NL='
+'
+R= # where field, look, own and count leave their answer, as in tt_check.sh
+# R is $1 with every `\` as `/`.
+slashes() {
+  R=$1
+  while :; do
+    case $R in *\\*) R=${R%%\\*}/${R#*\\} ;; *) return 0 ;; esac
+  done
+}
+
+R=${CLAUDE_PROJECT_DIR:-}
+[ -n "$R" ] || field cwd
+slashes "${R:-.}"
+ROOT=$R
 PROFILE="$ROOT/.tientien/profile.yaml"
 
 # Sets UP to the nearest folder at or above $1 that holds a profile; stops
@@ -89,8 +146,8 @@ find_up() {
 # is a repo with none (UP then stops at its .git): a cloned repo the agent
 # enters must not switch the guard off.
 if [ "${1:-}" = halt-guard ]; then
-  CWD=$(event_field cwd)
-  CWD=${CWD:-$ROOT}
+  field cwd
+  CWD=${R:-$ROOT}
   if find_up "$ROOT" || { [ ! -e "$UP/.git" ] && find_up "$CWD"; }; then
     ROOT=$UP
     PROFILE="$ROOT/.tientien/profile.yaml"
@@ -99,8 +156,14 @@ fi
 # Errors go to a temporary file, kept in hook.log only when there were any.
 if [ -d "$ROOT/.tientien/state" ]; then
   ERRTMP="${TMPDIR:-/tmp}/tt_hook.$$"
-  exec 2>"$ERRTMP"
-  trap '[ -s "$ERRTMP" ] && cat "$ERRTMP" >>"$ROOT/.tientien/state/hook.log"; rm -f "$ERRTMP"' EXIT
+  # Tried first: an `exec` that cannot write ends the script, and the halt
+  # guard with it, so the command would run without a question (D43).
+  if { true >"$ERRTMP"; } 2>/dev/null; then
+    exec 2>"$ERRTMP"
+    trap '[ -s "$ERRTMP" ] && cat "$ERRTMP" >>"$ROOT/.tientien/state/hook.log"; rm -f "$ERRTMP"' EXIT
+  else
+    exec 2>/dev/null
+  fi
 fi
 
 # awk: how a line of the profile is read.
@@ -168,9 +231,52 @@ profile_nested() {
     }' "$PROFILE"
 }
 
+# look BLOCK KEY (KEY empty: a top-level key): the same answer in R, without a
+# process when the value holds no quote, comment, map or tab. own: the same
+# from the person's own file.
+look() { quick_value "$1" "$2" || R=$(profile_nested "$1" "$2"); }
+own() {
+  shared=$PROFILE
+  PROFILE="$ROOT/.tientien/profile.local.yaml"
+  look "$1" "$2"
+  PROFILE=$shared
+}
+quick_value() {
+  R=
+  [ -f "$PROFILE" ] || return 0
+  [ -r "$PROFILE" ] || return 1
+  inside=
+  while IFS= read -r line || [ -n "$line" ]; do
+    case $line in
+      *[[:cntrl:]]*) return 1 ;; # a tab, or a line that ends in CRLF
+      '' | '#'*) continue ;;
+      ' '*)
+        [ -n "$inside" ] || continue
+        line=${line#"${line%%[! ]*}"}
+        case $line in "$2:"*) line=${line#"$2:"} ;; *) continue ;; esac
+        ;;
+      "$1:"*)
+        inside=
+        line=${line#"$1:"}
+        case $line in
+          *[\"\'#{]*) return 1 ;;
+          *[!\ ]*) [ -z "$2" ] || continue ;;
+          *) [ -z "$2" ] || { inside=1 && continue; } ;;
+        esac
+        ;;
+      *) inside= && continue ;;
+    esac
+    case $line in *[\"\'#]*) return 1 ;; esac
+    line=${line#"${line%%[! ]*}"}
+    R=${line%"${line##*[! ]}"}
+    return 0
+  done <"$PROFILE"
+}
+
 # False only when the profile's `hooks:` block sets `<name>: off`.
 hook_on() {
-  case $(profile_nested hooks "$1") in off | false | no) return 1 ;; esac
+  look hooks "$1"
+  case $R in off | false | no) return 1 ;; esac
   return 0
 }
 
@@ -227,6 +333,13 @@ EOF
 # True when the personal file holds none of the slips tt_check.sh's
 # read_profile stops at.
 personal_reads() {
+  [ -z "$reads" ] || return "$reads"
+  personal_scan
+  reads=$?
+  return "$reads"
+}
+reads='' # its answer, once known
+personal_scan() {
   awk "$READ"'
     function slip() { bad = 1; exit }
     function flow(v, n, i, part) {
@@ -264,6 +377,8 @@ personal_reads() {
 # holds no syntax slip. Else WHY says why an `off` there has no effect.
 guard_off() {
   WHY=''
+  [ -f "$ROOT/.tientien/profile.local.yaml" ] || return 1
+  # The strict reader, not `own`: this switch ends the questions.
   case $(personal hooks halt_guard) in off | false | no) ;; *) return 1 ;; esac
   WHY='the personal file has a syntax slip'
   personal_reads && is_untracked profile.local.yaml
@@ -274,7 +389,8 @@ guard_off() {
 # no git; friction_on is also true to "private": git does not have the log and
 # would not take it. Else WHY says why an `on` has no effect.
 friction_wanted() {
-  case $(personal hooks friction) in on | true | yes) return 0 ;; esac
+  own hooks friction
+  case $R in on | true | yes) return 0 ;; esac
   return 1
 }
 friction_on() {
@@ -296,10 +412,14 @@ log_private() {
   WHY=''
 }
 
-# A token count: digits, `_` or `,` allowed, optional k or m suffix. Prints
-# nothing for 0 or an unreadable count, which then counts as unset.
+# A token count: digits, `_` or `,` allowed, optional k or m suffix. R is
+# empty for 0 or an unreadable count, which then counts as unset.
 count() {
-  v=$(printf '%s' "$1" | tr -d '_,')
+  R=
+  v=$1
+  while :; do
+    case $v in *[_,]*) v=${v%%[_,]*}${v#*[_,]} ;; *) break ;; esac
+  done
   mult=1
   case $v in
     *k | *K) mult=1000 v=${v%?} ;;
@@ -308,15 +428,20 @@ count() {
   case $v in '' | *[!0-9]*) return 0 ;; esac
   # A leading 0 would make the shell read the number as octal.
   while [ "${#v}" -gt 1 ] && [ "${v#0}" != "$v" ]; do v=${v#0}; done
-  [ "$v" = 0 ] || printf '%s' $((v * mult))
+  [ "$v" = 0 ] || R=$((v * mult))
 }
 
 # Lines on stdin -> one JSON string body (escaped, joined with \n). Other
 # control characters are dropped: JSON forbids them raw.
 json_text() {
-  tr -d '\001-\010\013-\037' |
-    sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/	/\\t/g' |
-    awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }'
+  LC_ALL=C awk '
+    NR > 1 { printf "\\n" }
+    {
+      gsub(/[\001-\010\013-\037]/, "")
+      gsub(/[\\"]/, "\\\\&")
+      gsub(/\t/, "\\t")
+      printf "%s", $0
+    }'
 }
 
 # Stdin -> one line of at most $1 characters, cut at a space so a cut never
@@ -337,14 +462,19 @@ one_line() {
     }'
 }
 
-current_mode() {
-  m=""
+current_mode() { # in R
+  R=
   if [ -f "$ROOT/.tientien/state/mode" ]; then
-    m=$(tr -d ' \t\r\n' <"$ROOT/.tientien/state/mode")
+    while IFS= read -r line || [ -n "$line" ]; do
+      case $line in
+        *[![:lower:]]*) R=$(tr -d ' \t\r\n' <"$ROOT/.tientien/state/mode") && break ;;
+      esac
+      R=$R$line
+    done <"$ROOT/.tientien/state/mode"
   fi
-  case $m in solo | team) echo "$m" && return ;; esac
-  m=$(profile_value mode)
-  case $m in solo | team) echo "$m" ;; *) echo solo ;; esac
+  case $R in solo | team) return ;; esac
+  look mode ""
+  case $R in solo | team) ;; *) R=solo ;; esac
 }
 
 # Friction for the session start (SPEC R24, R17): the entry count, the
@@ -419,27 +549,32 @@ friction_summary() {
 # The person's own settings in effect, on one line; nothing when none is.
 personal_line() {
   [ -f "$ROOT/.tientien/profile.local.yaml" ] || return 0
-  own=''
+  settings=''
   # One short word: a committed file must not put a sentence in the session.
-  v=$(personal language chat)
+  own language chat
+  v=$R
   case $v in
     '' | *[!A-Za-z-]* | ????????????????????*) ;;
-    *) own="language.chat=$v" ;;
+    *) settings="language.chat=$v" ;;
   esac
-  v=$(personal explain_level "")
-  case $v in fresher | junior | senior) own="$own, explain_level=$v" ;; esac
+  own explain_level ""
+  v=$R
+  case $v in fresher | junior | senior) settings="$settings, explain_level=$v" ;; esac
   for key in context_window context_budget; do
-    v=$(personal "$key" "")
-    [ -z "$(count "$v")" ] || own="$own, $key=$v"
+    own "$key" ""
+    val=$R
+    count "$val"
+    [ -z "$R" ] || settings="$settings, $key=$val"
   done
-  ! guard_off || own="$own, hooks.halt_guard=off"
-  ! friction_on || own="$own, hooks.friction=on"
-  [ -z "$own" ] || printf -- '- personal settings (.tientien/profile.local.yaml): %s\n' "${own#, }"
+  ! guard_off || settings="$settings, hooks.halt_guard=off"
+  ! friction_on || settings="$settings, hooks.friction=on"
+  [ -z "$settings" ] || printf -- '- personal settings (.tientien/profile.local.yaml): %s\n' "${settings#, }"
   if ! personal_reads; then
     printf -- '- .tientien/profile.local.yaml has a syntax slip, so a switch in it may not count; tt_check.sh names the line\n'
     return 0
   fi
-  case $(personal hooks friction) in
+  own hooks friction
+  case $R in
     '' | off | false | no) ;;
     on | true | yes) friction_on || printf -- '- friction log: `friction: on` has no effect: %s\n' "$WHY" ;;
     *) printf -- '- friction log: off, because `hooks.friction` is neither `on` nor `off`\n' ;;
@@ -474,24 +609,27 @@ friction_why() {
 session_state() {
   [ -d "$ROOT/.tientien" ] || exit 0
   hook_on session_state || exit 0
-  plans=$(profile_value plans)
-  plans=${plans:-docs/plans/active}
+  look plans ""
+  plans=${R:-docs/plans/active}
   case $plans in /* | ?:*) dir=$plans ;; *) dir="$ROOT/$plans" ;; esac
+  current_mode
   text="tientien-mode state at session start:
-- mode: $(current_mode)"
+- mode: $R"
   if [ -f "$PROFILE" ]; then
-    case $(profile_value done) in
+    look done ""
+    case $R in
       '' | '<'*) text="$text
 - no project check: the profile's \`done\` is empty; run what proves the task and say \`no project check\` in the report" ;;
     esac
   fi
-  own=$(personal_line)
-  [ -z "$own" ] || text="$text
-$own"
+  settings=''
+  [ ! -f "$ROOT/.tientien/profile.local.yaml" ] || settings=$(personal_line)
+  [ -z "$settings" ] || text="$text
+$settings"
   for plan in "$dir"/*.md; do
     [ -f "$plan" ] || continue
     name=${plan##*/}
-    case $(printf '%s' "$name" | tr 'A-Z' 'a-z') in readme.md) continue ;; esac
+    case $name in [Rr][Ee][Aa][Dd][Mm][Ee].[Mm][Dd]) continue ;; esac
     # A plan in the template's shape (every section one templates/plan.md
     # names) that lacks Spec, Plan or Tasks gets that W1 phase named, so a
     # resume runs it before any code (D18); a Progress line
@@ -562,17 +700,19 @@ context_tokens() {
 context_budget() {
   [ -f "$PROFILE" ] || exit 0
   hook_on context_budget || exit 0
-  transcript=$(event_field transcript_path)
+  field transcript_path
+  transcript=$R
   [ -n "$transcript" ] && [ -f "$transcript" ] || exit 0
   tokens=$(context_tokens "$transcript")
   [ -n "$tokens" ] || exit 0
 
-  window=$(count "$(personal context_window "")")
-  [ -n "$window" ] || window=$(count "$(profile_value context_window)")
-  [ -n "$window" ] || window=$(count "${CLAUDE_CODE_MAX_CONTEXT_TOKENS:-}")
-  [ -n "$window" ] || window=200000
-  limit=$(count "$(personal context_budget "")")
-  [ -n "$limit" ] || limit=$(count "$(profile_value context_budget)")
+  own context_window "" && count "$R"
+  [ -n "$R" ] || { look context_window "" && count "$R"; }
+  [ -n "$R" ] || count "${CLAUDE_CODE_MAX_CONTEXT_TOKENS:-}"
+  window=${R:-200000}
+  own context_budget "" && count "$R"
+  [ -n "$R" ] || { look context_budget "" && count "$R"; }
+  limit=$R
   if [ -n "$limit" ]; then
     why="profile context_budget"
   else
@@ -584,22 +724,24 @@ context_budget() {
   # remembered per session; under the limit (after /compact) resets it.
   band=$((tokens / limit))
   mark="$ROOT/.tientien/state/context-budget.last"
-  session=$(event_field session_id)
+  field session_id
+  session=$R
   last=0
   if [ -f "$mark" ]; then
     read -r s b <"$mark" || :
-    [ "$s" = "$session" ] && last=$(count "$b")
+    [ "$s" = "$session" ] && count "$b" && last=$R
   fi
   [ "$band" -le "${last:-0}" ] && [ "$band" -gt 0 ] && exit 0
   if [ "$band" -eq 0 ]; then
     [ "${last:-0}" -gt 0 ] && printf '%s 0\n' "$session" >"$mark"
     exit 0
   fi
-  mkdir -p "$ROOT/.tientien/state" && printf '%s %s\n' "$session" "$band" >"$mark"
+  { [ -d "$ROOT/.tientien/state" ] || mkdir -p "$ROOT/.tientien/state"; } && printf '%s %s\n' "$session" "$band" >"$mark"
 
   k=$((tokens / 1000))
   lk=$((limit / 1000))
-  if [ "$(event_field hook_event_name)" = "UserPromptSubmit" ]; then
+  field hook_event_name
+  if [ "$R" = "UserPromptSubmit" ]; then
     printf '{"systemMessage":"%s","hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' \
       "Context ${k}k tokens > ${lk}k (${why}): every turn re-reads all of it. /compact or /clear at the plan's next milestone." \
       "Context budget: ${k}k tokens > ${lk}k (${why}). Finish the current step, update the active plan, and suggest /clear or a new session at that milestone."
@@ -1019,10 +1161,11 @@ halt_kind() {
 }
 
 # What the prompt tells the user, in the profile's chat language (vi or
-# English), then the kind in brackets for tests and logs.
+# English), then the kind in brackets for tests and logs, in R.
 halt_reason() {
-  chat=$(personal language chat)
-  case ${chat:-$(profile_nested language chat)} in
+  own language chat
+  [ -n "$R" ] || look language chat
+  case $R in
     vi*)
       case $1 in
         push) m="Đẩy code lên remote (GitHub): người khác sẽ thấy, khó rút lại." ;;
@@ -1030,7 +1173,11 @@ halt_reason() {
         "pr merge") m="Merge pull request: code vào branch chính." ;;
         "release create") m="Tạo bản phát hành công khai." ;;
         tag) m="Tạo hoặc xoá tag phiên bản (đánh dấu bản phát hành)." ;;
-        *) m="Merge vào branch mặc định ${1#merge into }." ;;
+        *)
+          m="Merge vào branch mặc định ${1#merge into }."
+          [ -z "$UNKNOWN" ] || m="Merge vào ${1#merge into }. Không rõ branch mặc định của repo này, nên có thể chính là nó."
+          [ -z "$UNKNOWN" ] || [ ! -f "$PROFILE" ] || m="$m Ghi \`default_branch\` vào .tientien/profile.yaml để chỉ bị hỏi ở branch đó."
+          ;;
       esac
       m="$m Chỉ đồng ý nếu chính bạn đã yêu cầu việc này." ;;
     *)
@@ -1040,11 +1187,15 @@ halt_reason() {
         "pr merge") m="Merge a pull request into the main branch." ;;
         "release create") m="Publish a release." ;;
         tag) m="Create or delete a version tag." ;;
-        *) m="Merge into the default branch ${1#merge into }." ;;
+        *)
+          m="Merge into the default branch ${1#merge into }."
+          [ -z "$UNKNOWN" ] || m="Merge into ${1#merge into }. Neither git nor the profile names the default branch, so it may be this one."
+          [ -z "$UNKNOWN" ] || [ ! -f "$PROFILE" ] || m="$m Set \`default_branch\` in .tientien/profile.yaml to be asked only there."
+          ;;
       esac
       m="$m Approve only if you asked for this." ;;
   esac
-  printf '%s [HALT: %s]' "$m" "$1"
+  R="$m [HALT: $1]"
 }
 
 # The default branch of the repo at $1: git's, else the profile's
@@ -1053,7 +1204,7 @@ halt_reason() {
 default_branch() {
   db=$(git -C "$1" symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null)
   db=${db#origin/}
-  [ -n "$db" ] || db=$(profile_value default_branch)
+  [ -n "$db" ] || { look default_branch "" && db=$R; }
   case $db in *[!A-Za-z0-9._/-]*) ;; *) printf '%s' "$db" ;; esac
 }
 
@@ -1067,7 +1218,9 @@ is_branch() {
 }
 
 # Replays the switches and merges halt_kind printed ($1) from the branches
-# checked out now. True when a merge lands on a default branch, named in BASE.
+# checked out now. True when a merge lands on a default branch, named in BASE,
+# or on a branch (`here`) of a repo whose default one nobody knows (D36): no
+# name is assumed, so it may be that one. BASE is then empty.
 # A switch to a name git does not know as a branch (a file) moves nothing, and
 # a folder that cannot be found counts as the event's.
 lands_on_default() {
@@ -1094,7 +1247,7 @@ SEEN
       BASE=$(default_branch "$dir")
     fi
     if [ "$op" = merge ]; then
-      [ -n "$BASE" ] && [ "$here" = "$BASE" ] && return 0
+      [ "$here" = "${BASE:-$here}" ] && [ -n "$here" ] && return 0
       continue
     fi
     if [ "$name" = - ]; then
@@ -1119,24 +1272,28 @@ halt_guard() {
   kind=$(halt_kind)
   [ -n "$kind" ] || exit 0
   ! guard_off || exit 0
-  here=
+  here='' UNKNOWN=''
   case $kind in
     "merge	"* | "switch	"*)
       lands_on_default "$kind" || exit 0
-      kind="merge into $BASE"
+      kind="merge into ${BASE:-$(printf '%s' "$here" | tr -cd 'A-Za-z0-9._/-')}"
+      [ -n "$BASE" ] || UNKNOWN=1
       ;;
   esac
   # One line per ask (time, kind, branch; never the command, which may
   # hold a token), so how often the user is asked can be counted.
   # Without a profile nothing is written: a `.tientien/` folder would
   # switch the other hooks on.
-  branch=${here:-$(git -C "$CWD" symbolic-ref --short -q HEAD 2>/dev/null)}
-  branch=$(printf '%s' "$branch" | tr -d '|')
-  [ -f "$PROFILE" ] && mkdir -p "$ROOT/.tientien/state" &&
-    printf '%s | %s | %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$kind" "${branch:--}" \
-      >>"$ROOT/.tientien/state/halt-asks.log" || :
+  if [ -f "$PROFILE" ]; then
+    branch=${here:-$(git -C "$CWD" symbolic-ref --short -q HEAD 2>/dev/null)}
+    case $branch in *'|'*) branch=$(printf '%s' "$branch" | tr -d '|') ;; esac
+    { [ -d "$ROOT/.tientien/state" ] || mkdir -p "$ROOT/.tientien/state"; } &&
+      printf '%s | %s | %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$kind" "${branch:--}" \
+        >>"$ROOT/.tientien/state/halt-asks.log" || :
+  fi
+  halt_reason "$kind"
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' \
-    "$(halt_reason "$kind")"
+    "$R"
 }
 
 # Phrases that often open a correction of the agent (lower case, vi and en).
@@ -1148,7 +1305,8 @@ CORRECTIONS='ý tôi là|ý của tôi là|ý mình là|không phải vậy|khô
 # write (SPEC R24; plan v0.4.2 Q1 (c)). Registered in the project's
 # settings, not in the plugin's hooks.json (R53).
 log_check_failed() { # done command, exit code or ?, evidence
-  mkdir -p "$ROOT/.tientien/state"
+  [ -d "$ROOT/.tientien/state" ] || mkdir -p "$ROOT/.tientien/state"
+  today=$(date +%Y-%m-%d)
   [ -e "$file" ] || printf '# Friction log\n\nFormat: `- YYYY-MM-DD | signal | evidence | suspected rule (SPEC ID or file path)`\n\n' >"$file"
   printf '%s %s | check failed | `%s` exit %s: %s | -\n' - "$today" "$1" "$2" "$3" >>"$file"
 }
@@ -1157,8 +1315,8 @@ log_check_failed() { # done command, exit code or ?, evidence
 # after `&&`, `;`, `|` or a new line, not merely quoting it (a grep, a
 # probe of this hook: two false lines, measured 2026-12-21).
 runs_done() { # done command
-  rd_cmd=$(event_field command text)
-  case $rd_cmd in
+  field command text
+  case $R in
     "$1"* | *"&& $1"* | *"&&$1"* | *"; $1"* | *";$1"* | *"| $1"* | *"
 $1"*) return 0 ;;
   esac
@@ -1169,10 +1327,11 @@ friction() {
   [ -f "$PROFILE" ] || exit 0
   friction_wanted || exit 0
   file="$ROOT/.tientien/state/friction.md"
-  today=$(date +%Y-%m-%d)
-  case $(event_field hook_event_name) in
+  field hook_event_name
+  case $R in
     PostToolUseFailure)
-      done_cmd=$(profile_value done)
+      look done ""
+      done_cmd=$R
       [ -n "$done_cmd" ] || exit 0
       runs_done "$done_cmd" || exit 0
       error=$(event_field error text)
@@ -1193,7 +1352,8 @@ friction() {
       # errors", a line starting FAIL/FAILED/ERROR (upper case only: "Error:"
       # and "ERROR-free" are not failures). The markers are ASCII,
       # so awk tolower() on a copy is safe; the original line is printed.
-      done_cmd=$(profile_value done)
+      look done ""
+      done_cmd=$R
       [ -n "$done_cmd" ] || exit 0
       runs_done "$done_cmd" || exit 0
       found=$(printf '%s\n%s\n' "$(event_field stdout text)" "$(event_field stderr text)" | awk '
@@ -1210,19 +1370,21 @@ friction() {
       log_check_failed "$done_cmd" "${found%% *}" "$(printf '%s\n' "${found#* }" | one_line 200)"
       ;;
     UserPromptSubmit)
-      prompt=$(event_field prompt text)
+      field prompt text
+      prompt=$R
       # Agent reports and host notifications arrive as prompts too; they
       # quote other text, so they are never the user correcting the agent.
       case $prompt in "<agent-message"*|"<task-notification"*|"[SYSTEM NOTIFICATION"*) exit 0 ;; esac
       # `tr`, not awk tolower(): in a Latin-1 locale tolower() rewrites the
       # bytes of UTF-8 letters such as "ý" (0xC3 -> 0xE3).
-      hit=$(printf '%s\n' "$prompt" | tr 'A-Z' 'a-z' | sed 's/Ý/ý/g' | awk -v list="$CORRECTIONS" '
-        { text = text " " $0 }
+      hit=$(printf '%s\n' "$prompt" | tr 'A-Z' 'a-z' | awk -v list="$CORRECTIONS" '
+        { gsub(/Ý/, "ý"); text = text " " $0 }
         END {
           n = split(list, p, "|")
           for (i = 1; i <= n; i++) if (index(text, p[i])) { print p[i]; exit }
         }')
       [ -n "$hit" ] && friction_on || exit 0
+      today=$(date +%Y-%m-%d)
       quote=$(printf '%s' "$prompt" | one_line 100)
       msg="Friction check: this message may correct you (it says \"$hit\"). If it does, append this line to .tientien/state/friction.md in this turn, naming the rule or file that failed: - $today | user corrected the agent | \"$quote\" | <SPEC ID or file path>. If it does not, ignore this."
       printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' \
@@ -1235,8 +1397,9 @@ case ${1:-} in
   session-state) session_state ;;
   context-budget) context_budget ;;
   halt-guard) halt_guard ;;
-  guard-why) guard_why ;; # for tt_check.sh
-  friction-why) friction_why ;; # for tt_check.sh
+  guard-why) guard_why ;;
+  friction-why) friction_why ;;
+  why) friction_why && printf '@\n' && guard_why ;; # both, for tt_check.sh
   friction) friction ;;
 esac
 exit 0

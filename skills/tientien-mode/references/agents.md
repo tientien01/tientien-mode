@@ -164,7 +164,7 @@ Enforcing permissions (a role file is only an instruction):
   is stopped and its task reassigned.
 - One file, one writer. Parallel writers each get their own worktree
   (how: the host's adapter in `adapters/hosts/`).
-- Every kickoff follows the `worker.md` rule in `SKILL.md`: goal, scope
+- Every kickoff follows the `worker.md` rule in `core/principles.md`: goal, scope
   (file paths), success check. Ask for a summary, not raw output.
 - Cheaper models suit exploration and review; keep the main thread on
   the strongest model.

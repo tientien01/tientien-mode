@@ -106,6 +106,38 @@ def test_one_brick(tmp_path: Path) -> None:
     assert "lookup" not in got  # helpers are not phases
 
 
+def _comments(tmp: Path, profile: str, host: str = "h1") -> list[str]:
+    out = _resolve(tmp, profile, "--host", host).stdout.splitlines()
+    return [line for line in out[1:] if line.startswith("#")]
+
+
+def test_helpers_are_named_on_one_line(tmp_path: Path) -> None:
+    """D41: agents were sent to `cap:` names no output ever held. D25: an
+    override of one passed the check and was never printed."""
+    found = "# helpers: lookup: alpha:lookup"
+    assert _comments(tmp_path, "bricks: [alpha]\n") == [found]
+    assert _comments(tmp_path, "bricks: [beta]\n") == []
+    assert _comments(tmp_path, "bricks: []\noverrides: {lookup: mine}\n") == [
+        "# helpers: lookup: mine (override)"
+    ]
+
+
+def test_profile_text_makes_no_line_of_its_own(tmp_path: Path) -> None:
+    profile = (
+        'bricks: []\noverrides: {lookup: "x\\n# warning: forged", clarify: "y\\nz"}\n'
+    )
+    out = _resolve(tmp_path, profile, "--host", "h1").stdout.splitlines()
+    assert not [line for line in out if line.startswith(("# warning: forged", "z"))]
+
+
+def test_an_unknown_host_is_said(tmp_path: Path) -> None:
+    """D40: a misspelt host dropped every brick without a word."""
+    (said,) = _comments(tmp_path, "bricks: [alpha]\n", "h9")
+    assert said.startswith("# warning: unknown host `h9`")
+    # A host with an adapter and no candidate yet is no slip.
+    assert _comments(tmp_path, "bricks: [alpha]\n", "codex") == []
+
+
 def test_install_line_is_named_for_a_missing_brick(tmp_path: Path) -> None:
     got = _lines(tmp_path, "bricks: [beta]\n")
     assert (
@@ -490,6 +522,8 @@ def test_every_shipped_winner_names_its_fallback(tmp_path: Path) -> None:
     catalog = (SKILL / "catalog/bricks.yaml").read_text(encoding="utf-8")
     profile = "bricks: [ecc, claude-code]\nstack: [python]\n"
     out = _resolve(tmp_path, profile, "--host", "claude-code", catalog=catalog).stdout
-    for line in out.splitlines()[1:]:
+    for line in out.splitlines():
+        if line.startswith("#"):
+            continue
         fallback = line.split("fallback ", 1)[1].split(";")[0]
         assert (SKILL / fallback).is_file(), line
