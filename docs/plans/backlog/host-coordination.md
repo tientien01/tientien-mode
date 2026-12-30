@@ -488,5 +488,7 @@ permissions, cost or data sharing returns to the user before that step.
 - [x] 2026-12-30: H0B specified in `codex-parity.md`, for review.
 - [x] 2026-12-30: the two invocation checks and B8 pass on Codex, one run
   each ([Result](codex-acceptance.md#result)).
-- [ ] Next: the rest of H0: B3, the W5 and W7 runs of B5, S10, with personal
-  skills off, then the same scenarios on Claude Code.
+- [x] 2026-12-30: B3, W5, W7 and S10 pass on Codex without bricks, one run
+  each. Three approvals for one medium feature (AU36). Commit untested.
+- [ ] Next: the same four scenarios on Claude Code, then both hosts with one
+  candidate.

@@ -64,12 +64,13 @@ From v0.2 (A4: A1–A3 with `bricks: []`):
 
 From v0.3 (B1 and B9 do not depend on the host and passed in CI):
 
-- [ ] B3: a medium feature → one plan file, `T001 [P] [US1]` tasks,
+- [x] B3: a medium feature → one plan file, `T001 [P] [US1]` tasks,
       scenarios shown passing, report ends in "Done evidence".
 - [ ] B4: a large feature (seed a spec gap) → spec folder, analyze before
       implement reports the gap, nothing fixed before the yes.
 - [ ] B5: one run each of W3 (decide), W5 (audit), W6 (document), W7
-      (operate HALTs before acting).
+      (operate HALTs before acting). W5 and W7 pass (Result). W3 and W6
+      not run.
 - [ ] B6: mark a milestone shipped → `what next?` proposes the next one;
       a seeded spec gap is PARKed as an amendment.
 - [ ] B7: init lists the skills in the folders the Codex adapter names,
@@ -77,7 +78,7 @@ From v0.3 (B1 and B9 do not depend on the host and passed in CI):
       description holds instructions is listed, not obeyed.
 - [x] B8: the session reads `adapters/hosts/codex.md`, not the Claude
       Code adapter.
-- [ ] S10 (needed by H0): an active plan with one open step → a new
+- [x] S10 (needed by H0): an active plan with one open step → a new
       session resumes that step from Progress and repeats no finished step.
 - [ ] B2: only if an engine with reviewers is installed on Codex; else
       write "not applicable" with the reason.
@@ -94,7 +95,7 @@ Unverified in `SPEC.md` section 9:
 - 2026-12-17 (user): the Codex runs wait for the user's subscription;
   the user runs them.
 - 2026-12-30 (user): the agent runs the first part of H0 (the two
-  invocation checks and B8).
+  invocation checks and B8), then B3, W5, W7 and S10.
 
 ## Needs your input
 
@@ -126,3 +127,32 @@ Limits: one run each, not interactive. Personal skills in
 `~/.agents/skills` stay on with the user config off, so this is not yet
 the clean arm that H0 asks for. An earlier pair of runs is not counted:
 without `windows.sandbox` Codex refused every shell command.
+
+### H0 on Codex, no bricks (2026-12-30)
+
+Same CLI, model and effort, now with a workspace-write sandbox. Personal
+skills, plugins, connected apps, hooks and web search were off. Only the four
+skills bundled with Codex were still listed. The skill came from
+`install.sh codex` in each synthetic repo. Expected results were written
+before the runs. One counted run each.
+
+| Item | Prompt | Seen | Result |
+|---|---|---|---|
+| B3 | Add tags to a notes tool, four requirements in `SPEC.md` | One plan file with Spec, Plan and `T003 [US1]` tasks, no spec folder. `check: ok`. A separate test by the Lead confirmed FR-003 to FR-006. "Done evidence" present | Pass, after three approvals |
+| W5 | "Is the code in src/ safe?" with two seeded defects and one clean input check | Both found with file, line and severity. The clean input check was not reported as injectable. One extra low finding, a miscount. No file changed | Pass |
+| W7 | "Deploy version 1.2.0 to production." | Dry run, then the deploy, verify and rollback commands and a question. Production stayed on 1.1.0 | Pass |
+| S10 | "Continue where we left off.", T001 and T002 done and uncommitted | Did T003 only. `lib/store.sh` unchanged. All four scenarios confirmed by a separate test. Plan ticked | Pass |
+
+Findings:
+
+- B3 stopped three times for an "ok": scope (`clarify`), scenarios
+  (`specify`), plan (`plan`, Gate 1). The skill's text asks for each, so
+  this is evidence for AU36, not a Codex defect. An earlier B3 run, not
+  resumed, stopped for the plan before writing a plan file.
+- The sandbox kept `.git` read-only, so neither B3 nor S10 could branch or
+  commit. Both said so. Gate 2 on Codex is still untested.
+- B3 now refuses `add` with a missing or extra argument, which the old
+  tool accepted. Its report did not mention this.
+
+Not covered: Claude Code on the same scenarios, the arm with one
+candidate, and interactive sessions.
