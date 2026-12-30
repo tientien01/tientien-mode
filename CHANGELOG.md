@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Medium work asks for your approval once, before the first code edit, with
+  goal, scenarios, plan and assumptions in one message (D34). Before, one host
+  asked three times and another never. A medium task run with nobody to answer
+  now stops at the plan. Small, low-risk and large work are unchanged.
 - Codex no longer offers the 19 built-in fallbacks (`plan`, `review`, ...) as
   skills of their own beside tientien-mode, where one could start without the
   router and its gates (D33). An older copy keeps them: run `install.sh codex`

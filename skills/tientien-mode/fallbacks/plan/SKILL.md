@@ -1,11 +1,11 @@
 ---
 name: plan
-description: Turn an approved spec into a technical plan, checked against the project's SPEC.md Principles before and after design. Use for medium or large work after specify.
+description: Turn a spec into a technical plan, checked against the project's SPEC.md Principles before and after design. Use for medium or large work after specify.
 ---
 
 # Plan (SPEC R42)
 
-Input: the approved spec, the project `SPEC.md` Principles, the code the
+Input: the spec (approved when large), the project `SPEC.md` Principles, the code the
 change touches (read through `cap:explore` or a Scout for many files).
 
 1. Where it goes: add a `## Plan` section to the plan in the profile's
@@ -25,9 +25,12 @@ change touches (read through `cap:explore` or a Scout for many files).
 5. Principles check after design. A violation is removed, or justified in
    the complexity table (why needed, simpler option rejected because).
 6. Risks with rollback, and Unknowns with how each is found out.
-7. Gate 1 when the size tier is large, or authority or a
-   security-sensitive area is touched: show the plan, wait for the yes.
-   Otherwise proceed and log the choice.
+7. Gate 1 when the size tier is medium or large, a security-sensitive
+   area is touched, or an authority file changes: show the plan, wait for
+   the yes, edit no code before it. Medium: this is the only approval, so
+   one message holds goal, non-goals, acceptance scenarios, plan, the
+   choices the user would notice and the assumptions. Otherwise proceed
+   and log the choice.
 
 ## Done check
 

@@ -380,3 +380,9 @@ a requirement also changes `SPEC.md` in the same commit.
   after reading it and naming it, and asks first when it acts outside the
   repository or its mapping would be stored. R31 changes with Gate 1 of H0C
   in `docs/plans/backlog/host-coordination.md`. Answer: "tôi chọn là có".
+- 2026-12-30 (user): D34, Gate 1 of `docs/plans/active/one-approval.md`.
+  Medium work asks for approval once, before the first code edit; clarify and
+  specify no longer wait there. Building what an authority file already asks
+  for does not open Gate 1, editing the file does. `SPEC.md` P17, R29 and R30.
+  Large work keeps its three approvals. Answer: "đồng ý, sửa SPEC rồi chạy
+  thử trên cả hai bên".

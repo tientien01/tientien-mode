@@ -20,7 +20,10 @@ agent saw no candidate; `--root` is required now,
 `feat/au30-start-the-program` (the eval grader took a scratch file written
 outside the project for an edit, `tests/test_evals.py`, 2026-12-28); D33 on
 `fix/d33-codex-fallbacks` (Codex offered the 19 fallbacks as skills of their
-own, `tests/test_tt_doctor.py`, 2026-12-30).
+own, `tests/test_tt_doctor.py`, 2026-12-30); D34 on `feat/one-approval`
+(medium work asked for approval three times on Codex and never on Claude
+Code, `tests/test_one_approval.py` and [live runs](one-approval.md#validation),
+2026-12-30).
 
 | ID | Defect | Fixed by |
 |---|---|---|
@@ -32,5 +35,4 @@ own, `tests/test_tt_doctor.py`, 2026-12-30).
 | D28 | A quote inside a quoted profile value is not read as YAML reads it: `['Don''t use npm, use pnpm']` still splits at the comma, and `[Don't use npm] # rule` stops with a message about the closing bracket. Measured 2026-12-28 (review of AU27); older than AU27 | Open |
 | D29 | `tt_scaffold.sh` replaces whole marker lines, so text after a marker on its line, or a byte order mark before one, is lost at a refresh. Measured 2026-12-28 (review of AU27); older than AU27 | Open |
 | D31 | `tt_scaffold.sh` asks git from the project's folder (`git -C "$ROOT"`). When a project in a subfolder of a clone holds files that look like a bare repository, git could read that one and start the program its config names. Inferred 2026-12-28 from the same case measured in `tt_check.sh` (review of AU29); older than AU29 | Open |
-| D34 | The same medium feature stops for the user's "ok" three times on Codex (scope, spec, plan) and never on Claude Code, which opened the same three fallbacks and left no `skip:` line. The text can be read both ways: `clarify` and `specify` wait for an "ok" at medium, `core/autonomy.md` opens Gate 1 only for "authority-governed behavior", and it does not say whether building what `SPEC.md` already asks for counts. Measured 2026-12-30, one full run per host ([runs](../backlog/codex-acceptance.md#the-same-scenarios-on-claude-code-2026-12-30)); the cause is inferred | Open: [`one-approval.md`](one-approval.md) |
 | D30 | In this repo each push, PR or merge is logged twice in `halt-asks.log`: 17 of 40 asks (measured 2026-12-28), probably because the installed plugin and this repo's `.claude/settings.json` both run the guard (inferred) | Open: this repo only; the Q-E count uses the 40 |
