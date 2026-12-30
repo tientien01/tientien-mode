@@ -3,9 +3,11 @@
 # POSIX sh with git, awk and sed (SPEC R54). Works for any vendor, because it
 # looks at git, not at the agent:
 #
-#   sh tt_guard.sh [--cwd DIR] snapshot > before.txt     before the role
-#   sh tt_guard.sh [--cwd DIR] [--skill DIR] check <role> before.txt \
+#   sh tt_guard.sh [--cwd DIR] snapshot > ../before.txt  before the role
+#   sh tt_guard.sh [--cwd DIR] [--skill DIR] check <role> ../before.txt \
 #       [--allow GLOB]... [--protect GLOB]...            after it finishes
+#
+# Keep the snapshot outside the repo: inside, it is a changed file itself.
 #
 # Touched files = files whose content differs from the snapshot, plus files
 # changed by commits made since. Levels (roles/<role>.md `tools`): read-only
@@ -123,7 +125,8 @@ touched=$(
       if (side == "N") n[path] = sha; else o[path] = sha; all[path] = 1 }
     END { for (p in all) if (n[p] != o[p]) print p }'
   if [ "$old_head" != "$new_head" ] && [ "$old_head" != none ]; then
-    git -C "$TOP" -c core.quotepath=off diff --name-only "$old_head" HEAD
+    # --no-renames: a moved file counts under its old name too (D35)
+    git -C "$TOP" -c core.quotepath=off diff --no-renames --name-only "$old_head" HEAD
   fi
 )
 touched=$(printf '%s\n' "$touched" | sed '/^$/d' | sort -u)

@@ -220,12 +220,36 @@ def test_merge_on_a_feature_branch_is_silent(tmp_path: Path, run_hook: RunHook) 
     assert _guard(run_hook, root, "git merge trunk") == ""
 
 
-def test_merge_without_a_known_default_is_silent(
-    tmp_path: Path, run_hook: RunHook
+@pytest.mark.parametrize("branch", ["main", "feat/x", 'a"b'])
+def test_merge_without_a_known_default_is_asked(
+    tmp_path: Path, run_hook: RunHook, branch: str
 ) -> None:
+    """D36: no origin/HEAD and no `default_branch`. No name is assumed, so any
+    branch may be the default one; the question says so and how to end it."""
     root = _project(tmp_path)
-    _git(root, "init", "-q", "-b", "main")  # no origin/HEAD: no name is assumed
-    assert _guard(run_hook, root, "git merge feat/x") == ""
+    _git(root, "init", "-q")
+    head = root / ".git" / "HEAD"  # Windows refuses to create a file named a"b
+    head.write_text(f"ref: refs/heads/{branch}\n", "utf-8")
+    out = _guard(run_hook, root, "git merge topic")
+    assert _asked(out) == f"merge into {branch.replace(chr(34), '')}"
+    assert "`default_branch`" in _reason(out)
+    # Outside a repo there is nothing to merge into.
+    (tmp_path / "plain").mkdir()
+    event = _event(tmp_path / "plain", "git merge topic")
+    head.unlink()
+    assert run_hook("halt-guard", event) == ""
+
+
+@pytest.mark.parametrize("command", ["git push", "git merge feat/x"])
+def test_a_missing_temporary_folder_does_not_silence_the_guard(
+    tmp_path: Path, run_hook: RunHook, command: str
+) -> None:
+    """D43: the hook sent its errors to a file there and ended when it could
+    not, so the command ran without a question."""
+    root = _repo(tmp_path, "trunk")
+    (root / ".tientien" / "state").mkdir()
+    out = run_hook("halt-guard", _event(root, command), TMPDIR="/no/such/folder")
+    assert _asked(out) in ("push", "merge into trunk")
 
 
 # AF3: ordinary shapes of the listed commands. Each shape hides the command

@@ -114,6 +114,22 @@ def test_builder_commit_to_protected_tests_is_caught(tmp_path: Path) -> None:
     assert bad.returncode == 1
 
 
+def test_a_committed_move_of_a_protected_test_is_caught(tmp_path: Path) -> None:
+    """D35: git reported the move as one renamed file, by its new name only."""
+    root = _repo(tmp_path)
+    before = _snapshot(root)
+    (root / "lib").mkdir()
+    _git(root, "mv", "tests/test_app.py", "lib/moved.py")
+    _git(root, "commit", "-q", "-m", "move")
+
+    args = ["check", "builder", str(before), "--allow", "lib/*"]
+    bad = _script("tt_guard.sh", root, *args, "--protect", "tests/*")
+
+    assert bad.returncode == 1, bad.stdout
+    assert "tests/test_app.py: protected" in bad.stdout
+    assert "lib/moved.py" not in bad.stdout
+
+
 def _cmd(result: subprocess.CompletedProcess[str]) -> list[str]:
     assert result.returncode == 0, result.stderr
     return list(json.loads(result.stdout)["cmd"])

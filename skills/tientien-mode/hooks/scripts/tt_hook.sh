@@ -99,8 +99,14 @@ fi
 # Errors go to a temporary file, kept in hook.log only when there were any.
 if [ -d "$ROOT/.tientien/state" ]; then
   ERRTMP="${TMPDIR:-/tmp}/tt_hook.$$"
-  exec 2>"$ERRTMP"
-  trap '[ -s "$ERRTMP" ] && cat "$ERRTMP" >>"$ROOT/.tientien/state/hook.log"; rm -f "$ERRTMP"' EXIT
+  # Tried first: an `exec` that cannot write ends the script, and the halt
+  # guard with it, so the command would run without a question (D43).
+  if { true >"$ERRTMP"; } 2>/dev/null; then
+    exec 2>"$ERRTMP"
+    trap '[ -s "$ERRTMP" ] && cat "$ERRTMP" >>"$ROOT/.tientien/state/hook.log"; rm -f "$ERRTMP"' EXIT
+  else
+    exec 2>/dev/null
+  fi
 fi
 
 # awk: how a line of the profile is read.
@@ -1030,7 +1036,11 @@ halt_reason() {
         "pr merge") m="Merge pull request: code vào branch chính." ;;
         "release create") m="Tạo bản phát hành công khai." ;;
         tag) m="Tạo hoặc xoá tag phiên bản (đánh dấu bản phát hành)." ;;
-        *) m="Merge vào branch mặc định ${1#merge into }." ;;
+        *)
+          m="Merge vào branch mặc định ${1#merge into }."
+          [ -z "$UNKNOWN" ] || m="Merge vào ${1#merge into }. Không rõ branch mặc định của repo này, nên có thể chính là nó."
+          [ -z "$UNKNOWN" ] || [ ! -f "$PROFILE" ] || m="$m Ghi \`default_branch\` vào .tientien/profile.yaml để chỉ bị hỏi ở branch đó."
+          ;;
       esac
       m="$m Chỉ đồng ý nếu chính bạn đã yêu cầu việc này." ;;
     *)
@@ -1040,7 +1050,11 @@ halt_reason() {
         "pr merge") m="Merge a pull request into the main branch." ;;
         "release create") m="Publish a release." ;;
         tag) m="Create or delete a version tag." ;;
-        *) m="Merge into the default branch ${1#merge into }." ;;
+        *)
+          m="Merge into the default branch ${1#merge into }."
+          [ -z "$UNKNOWN" ] || m="Merge into ${1#merge into }. Neither git nor the profile names the default branch, so it may be this one."
+          [ -z "$UNKNOWN" ] || [ ! -f "$PROFILE" ] || m="$m Set \`default_branch\` in .tientien/profile.yaml to be asked only there."
+          ;;
       esac
       m="$m Approve only if you asked for this." ;;
   esac
@@ -1067,7 +1081,9 @@ is_branch() {
 }
 
 # Replays the switches and merges halt_kind printed ($1) from the branches
-# checked out now. True when a merge lands on a default branch, named in BASE.
+# checked out now. True when a merge lands on a default branch, named in BASE,
+# or on a branch (`here`) of a repo whose default one nobody knows (D36): no
+# name is assumed, so it may be that one. BASE is then empty.
 # A switch to a name git does not know as a branch (a file) moves nothing, and
 # a folder that cannot be found counts as the event's.
 lands_on_default() {
@@ -1094,7 +1110,7 @@ SEEN
       BASE=$(default_branch "$dir")
     fi
     if [ "$op" = merge ]; then
-      [ -n "$BASE" ] && [ "$here" = "$BASE" ] && return 0
+      [ "$here" = "${BASE:-$here}" ] && [ -n "$here" ] && return 0
       continue
     fi
     if [ "$name" = - ]; then
@@ -1119,11 +1135,12 @@ halt_guard() {
   kind=$(halt_kind)
   [ -n "$kind" ] || exit 0
   ! guard_off || exit 0
-  here=
+  here='' UNKNOWN=''
   case $kind in
     "merge	"* | "switch	"*)
       lands_on_default "$kind" || exit 0
-      kind="merge into $BASE"
+      kind="merge into ${BASE:-$(printf '%s' "$here" | tr -d '"|')}"
+      [ -n "$BASE" ] || UNKNOWN=1
       ;;
   esac
   # One line per ask (time, kind, branch; never the command, which may

@@ -604,7 +604,8 @@ fi
 # Hook commands in the project's Claude Code settings point at real files.
 SETTINGS="$ROOT/.claude/settings.json"
 if [ -f "$SETTINGS" ]; then
-  awk '
+  # No temporary file: where none can be written, the check said `ok` (D23).
+  refs=$(awk '
     { text = text $0 "\n" }
     END {
       while ((i = index(text, "CLAUDE_PROJECT_DIR")) > 0) {
@@ -625,9 +626,8 @@ if [ -f "$SETTINGS" ]; then
       }
     }' "$SETTINGS" | while IFS= read -r ref; do
     [ -f "$ROOT/$ref" ] || printf 'settings.json: hook script not found `%s`\n' "$ref"
-  done >"${TMPDIR:-/tmp}/tt_check.$$"
-  while IFS= read -r line; do problem "$line"; done <"${TMPDIR:-/tmp}/tt_check.$$"
-  rm -f "${TMPDIR:-/tmp}/tt_check.$$"
+  done)
+  [ -z "$refs" ] || problem "$refs"
 fi
 
 # SPEC R15: one TIENTIEN:BEGIN / TIENTIEN:END pair, in that order.
