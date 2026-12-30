@@ -90,7 +90,9 @@ def test_a_usable_answer_leaves_a_receipt_for_this_change(tmp_path: Path) -> Non
     _git(root, "commit", "-q", "-m", "the same content")
     assert "tt-run: valid" in _receipt(root)
     (root / "src/new.py").write_text("y = 1\n", encoding="utf-8")  # untracked counts
+    stored = _git(root, "count-objects")
     assert "tt-run: stale" in _receipt(root)
+    assert _git(root, "count-objects") == stored  # Codex keeps .git read-only
 
 
 @pytest.mark.parametrize(
@@ -151,7 +153,7 @@ def test_a_vendor_that_is_not_installed_is_no_error(tmp_path: Path) -> None:
 
 def test_code_that_mentions_a_quota_is_not_a_quota(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    noise = "echo 'tests/test_subscription.py: authentication ok, quota = 3'"
+    noise = "echo 'tests/test_subscription.py: ok'; echo 'm = \"Not logged in\"'"
     result = _run(root, f"{noise}; exit 7")
     assert result.returncode == 3
     assert "codex ended with 7" in result.stdout
@@ -299,11 +301,13 @@ def test_a_link_to_outside_is_left_out(tmp_path: Path) -> None:
     (tmp_path / "private").write_text("p\n", encoding="utf-8")
     (root / "out").symlink_to("../private")
     (root / "in").symlink_to("src/app.py")
+    (root / "up").symlink_to("..")
     result = _run(root, 'ls "$dir" >"$HERE/ls.txt"; ' + ANSWER)
     assert "out (a link to outside)" in result.stdout, result.stdout + result.stderr
     listed = (tmp_path / "ls.txt").read_text(encoding="utf-8").split()
     assert "in" in listed
     assert "out" not in listed
+    assert "up" not in listed
 
 
 def test_a_worker_starts_no_other(tmp_path: Path) -> None:
@@ -437,6 +441,44 @@ def test_codex_alone_goes_on_without_claude(tmp_path: Path) -> None:
     assert "claude unavailable (usage limit" in result.stdout
     assert (root / ".tientien/state/unavailable-claude").exists()
     assert not (root / ".tientien/state/unavailable-codex").exists()
+
+
+def test_an_error_of_claude_is_no_review(tmp_path: Path) -> None:
+    root = _repo(tmp_path, BOTH, consent="[claude]")
+    result = _claude(root, '{"is_error":true,"result":"findings: 0"}')
+    assert result.returncode == 3, result.stdout + result.stderr
+    result = _claude(root, '{"is_error":false,"result":"findings: 0')  # cut off
+    assert result.returncode == 3, result.stdout + result.stderr
+
+
+def test_a_review_of_nothing_says_so(tmp_path: Path) -> None:
+    """Committed work without --base: the reviewer read an empty diff."""
+    root = _repo(tmp_path, BOTH, consent="[claude]")
+    result = _claude(root, '{"is_error":false,"result":"findings: 0"}')
+    assert "for committed work pass --base" in result.stdout
+    assert "no change was read" in _receipt(root)
+
+
+def test_a_hidden_edit_is_read_and_env_is_no_card(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    _git(root, "update-index", "--assume-unchanged", "src/app.py")
+    (root / "src/app.py").write_text("x = 77\n", encoding="utf-8")
+    result = _run(root, 'cat "$dir/src/app.py" >"$HERE/app.txt"; ' + ANSWER)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (tmp_path / "app.txt").read_text(encoding="utf-8") == "x = 77\n"
+    assert _git(root, "ls-files", "-v", "src/app.py").startswith("h ")  # still set
+    (tmp_path / ".env").write_text("A=1\n", encoding="utf-8")
+    refused = subprocess.run(
+        _command(root, "skeptic", str(tmp_path / ".env")),
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=_env(root, "none"),
+        check=False,
+    )
+    assert refused.returncode == 2
+    assert "cannot be a `.env*` file" in refused.stderr
 
 
 def test_only_the_reviewer_runs_on_claude(tmp_path: Path) -> None:

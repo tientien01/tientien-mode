@@ -8,6 +8,12 @@
 - `tt_run.sh` no longer reports `ok` for a worker that answered nothing (D48). It has a
   time limit of 30 minutes, stops the worker's children when it is stopped (D51), and
   leaves a receipt; `tt_run.sh receipt` tells whether a review still fits the change.
+- With Codex as your host, `tt_run.sh reviewer <card> --on claude` lets Claude review:
+  it only reads files, and Codex asks you each time before it starts Claude.
+- A second vendor may question the plan of large or high-risk work, review a high-risk
+  change beside the host's own reviewer, and diagnose after two failed fixes. A
+  finding changes nothing until the Lead has proved it.
+- Your own host needs no `data_consent`: with `lead: codex`, roles on Codex pass the check.
 - Reviewers read a throwaway copy without files git ignores, without `.env*` and
   without links that leave it; what is left out is named (D52).
 - In solo mode `tt_run.sh` needs `--user-asked`, and it starts only roles the profile

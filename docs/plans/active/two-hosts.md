@@ -307,4 +307,24 @@ sandboxes. Not part of this plan: D19 (step E) and D30 (this repository's log on
   is better. By the table of 1c the default stays a fresh context on the host. The real
   change points to adding the other vendor on high risk, which the risk tiers already
   asked for. One run each, and the Claude reviewer there had a shell.
-- [ ] Next: live runs of 1b, of the plan question and of each host alone.
+- [x] 2026-12-31, live, one run each, synthetic code (Codex 0.180.0, Claude Code 2.1.358):
+
+  | Run | Seen |
+  |---|---|
+  | Codex leads, Claude reviews | One command approved, answer usable, receipt `valid`, the three seeded defects found and proved by the Lead, no file changed. The approval came from Codex's automatic reviewer, not a person |
+  | Codex alone, Claude missing | Exit 4 once, a fresh Codex reviewer instead, three of three defects, labelled "not cross-vendor checked" |
+  | Claude alone, Codex missing | The same: exit 4 once, a fresh subagent, three of three, the label |
+  | Codex questions a plan with two seeded gaps | Both found, and two more that hold (an unknown product, a weak test) |
+
+  "Missing" was a command that does not exist. A quota or login error was tested with
+  stand-ins only: their wording is taken from what is known, not from a real one.
+- [x] 2026-12-31: the first of these runs showed that `receipt` failed inside Codex's
+  sandbox, which keeps `.git` read-only; it writes nothing there now.
+- [x] 2026-12-31, second review, by Codex, of what came after f5cb093: 8 findings, all by
+  reading. Seven fixed, five of them ones that could give a false "ok" or send too much.
+  Kept: with `lead: [codex, claude]` the profile check asks for no consent, since each
+  is its own host; the launcher still does.
+- Not run: a real diff of this repository read by Claude through the launcher (the limit
+  of Claude sessions was reached), and a third review of these last fixes.
+- Sessions used: 12 of 18 on Codex, 10 of 10 on Claude.
+- [ ] Next: push and pull request when the user says so; then Gate 1 of wave 2.

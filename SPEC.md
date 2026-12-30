@@ -104,6 +104,7 @@ problem seen in real use (quoted, with its date) or the user asks for it.
 | None (fallbacks) | Full: every capability works with `bricks: []` |
 | ECC | Mapped in `catalog/bricks.yaml` |
 | Codex (as second model) | Mapped; starts only per mode rules and the profile's data consent (R35) |
+| Claude (as second model) | Reviews only, started from Codex through `tt_run.sh`; starts only per mode rules and the profile's data consent (R35) |
 | Spec Kit | Mapped (v0.4, `v1.5.1`): serves the spec-driven phases ([prior art 4.4](docs/research/prior-art.md)) when its skills are in the repo; its `specs/` and constitution are used where it serves. Accepted on Claude Code (C1); implement may still run by hand |
 | Superpowers | Mapped (v0.4, `22f0b46`): clarify, plan, implement, debug, verify, review; not finish (it merges or pushes itself). Accepted on Claude Code (C2, in v0.4.1, 2026-12-18) |
 | Others | A catalog entry each, no code change: one entry shape for every pack, checked by `doctor.py` ([how to map a pack](docs/map-a-pack.md)) |

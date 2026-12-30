@@ -70,6 +70,7 @@ BUDGET=2
 LIMIT=1800
 ASKED=""
 RETRY=""
+ONLY_LOOK=""
 NL='
 '
 while [ $# -gt 0 ]; do
@@ -131,16 +132,27 @@ tree_now() {
 $NESTED
 EOF
     export GIT_INDEX_FILE="$idx"
+    if [ -n "$ONLY_LOOK" ]; then # a host's sandbox may keep .git read-only
+      mkdir "$idx.objects"
+      export GIT_OBJECT_DIRECTORY="$idx.objects" GIT_ALTERNATE_OBJECT_DIRECTORIES="$common/objects"
+    fi
+    # Files git was told not to look at are looked at, where they are there.
+    git -C "$ROOT" -c core.quotepath=off ls-files -v | sed -n 's/^[a-zS] //p' |
+      while IFS= read -r path; do
+        [ ! -f "$ROOT/$path" ] || printf '%s\n' "$path"
+      done >"$idx.hidden"
+    [ ! -s "$idx.hidden" ] || git -C "$ROOT" update-index --no-assume-unchanged --stdin <"$idx.hidden"
+    [ ! -s "$idx.hidden" ] || git -C "$ROOT" update-index --no-skip-worktree --stdin <"$idx.hidden"
     git -C "$ROOT" -c core.safecrlf=false add -A -- "$@" &&
       git -C "$ROOT" rm -r -q -f --cached --ignore-unmatch -- ':(icase).env*' ':(icase)*/.env*' .tientien/state &&
       git -C "$ROOT" write-tree >"$idx.tree"
   ) >"$idx.err" 2>&1 || {
     why=$(grep -v '^warning: ' "$idx.err" | sed 1q)
-    rm -f "$idx" "$idx".*
+    rm -rf "$idx" "$idx".*
     die "cannot read the change as it is now: ${why:-git gives no reason}"
   }
   R=$(cat "$idx.tree")
-  rm -f "$idx" "$idx".*
+  rm -rf "$idx" "$idx".*
 }
 
 # A line `key: value` of the receipt $1, in R.
@@ -158,16 +170,20 @@ if [ "$ROLE" = receipt ]; then
   if [ "$R" = usable ]; then
     field "$receipt" tree
     was=$R
+    ONLY_LOOK=1
     tree_now
     if [ "$was" = "$R" ]; then R=valid; else R=stale; fi
   fi
   id=${receipt##*/}
+  grep -q '^result: .*(no change was read)$' "$receipt" && [ "$R" = valid ] && R="unchecked, no change was read"
   printf '%s: %s (%s)\n' "$ME" "$R" "${id%.receipt}"
   [ "$R" = valid ] || exit 1
   exit 0
 fi
 [ -n "$ROLE" ] && [ -n "$CARD" ] || die "usage: tt_run.sh <role> <task-card.md> [--cwd DIR] [--dry-run]"
 [ -f "$CARD" ] || die "no task card $CARD"
+[ ! -L "$CARD" ] || die "the task card is a link; give the file itself"
+case ${CARD##*[/\\]} in .[eE][nN][vV]*) die "the task card is sent out, so it cannot be a \`.env*\` file" ;; esac
 BASE=$(git -C "$ROOT" rev-parse -q --verify "$BASE^{commit}") || die "no commit to compare with"
 
 role_file="$SKILL/roles/$ROLE.md"
@@ -306,6 +322,11 @@ fi
 
 tree_now
 TREE=$R
+NOTHING=""
+if [ "$TREE" = "$(git -C "$ROOT" rev-parse "$BASE^{tree}")" ]; then
+  NOTHING=" (no change was read)"
+  printf '%s: note: nothing changed since %s; for committed work pass --base\n' "$ME" "$BASE"
+fi
 left_out=""
 if [ -n "$OWN_COPY" ]; then
   # The copy is written from the tree the receipt names, so the two cannot differ.
@@ -326,7 +347,7 @@ if [ -n "$OWN_COPY" ]; then
     top=$1 copy=$2 && shift 2
     for link; do
       to=$(readlink "$link")
-      case $to in /* | [A-Za-z]:*) at= ;; *) at=$(cd "$(dirname "$link")" && cd "$(dirname "$to")" 2>/dev/null && pwd -P) ;; esac
+      case $to in /* | [A-Za-z]:*) at= ;; *) at=$(cd "$(dirname "$link")" && { cd "$to" || cd "$(dirname "$to")"; } 2>/dev/null && pwd -P) ;; esac
       case $at/ in "$top"/*) continue ;; esac
       rm -f "$link"
       git -C "$copy" update-index --skip-worktree -- "${link#"$copy"/}" 2>/dev/null
@@ -429,13 +450,13 @@ IFS=$old_ifs
     if (!(i = index(text, "\"result\":\""))) exit
     for (i += 10; i <= length(text); i++) {
       c = substr(text, i, 1)
-      if (c == "\"") break
+      if (c == "\"") { printf "%s", out; exit }
       if (c == "\\") {
         c = substr(text, ++i, 1)
         if (c == "n") c = "\n"; else if (c == "t") c = "\t"; else if (c == "r") c = ""
         else if (c == "u") { c = "\\u" substr(text, i + 1, 4); i += 4 }
       }
-      printf "%s", c
+      out = out c
     }
   }' "$TEMP/log" >"$TEMP/answer"
 
@@ -445,6 +466,8 @@ case $ROLE in
   reviewer | skeptic) printf '%s\n' "$ending" | grep -qE '^findings: [0-9]+$' || ending= ;;
   *) printf '%s\n' "$ending" | grep -qE '^result: (done|blocked)$' || ending= ;;
 esac
+# Unescaped, so it is the program's word and not a quote in the answer.
+[ "$ON" = codex ] || ! grep -qE '"is_error": *true' "$TEMP/log" || ending=
 if [ -s "$TEMP/answer" ]; then
   cat "$TEMP/answer"
   echo
@@ -462,6 +485,7 @@ elif [ "$guard" -ne 0 ]; then
 elif [ -z "$ending" ]; then
   why="no usable answer"
 else
+  ending=$ending$NOTHING
   receipt usable "$ending"
   rm -f "$AWAY"
   printf '%s: ok (%s, receipt %s)\n' "$ME" "$ending" "$id"
@@ -474,7 +498,8 @@ if [ -f "$TEMP/late" ]; then
   gone="no answer within $LIMIT s"
 elif [ "$guard" -eq 0 ]; then
   # What the program said last, not the code it read: whole phrases only.
-  tail -n 20 "$TEMP/log" | cat - "$TEMP/answer" >"$TEMP/end" 2>/dev/null
+  # A quote or `=` before the phrase means code.
+  { tail -n 20 "$TEMP/log" && echo && cat "$TEMP/answer"; } 2>/dev/null | sed 's/["`=].*//' >"$TEMP/end"
   if grep -qiE "(hit|reached|exceeded) (your|the) ([a-z0-9-]+ )?(usage |rate |session |weekly |current )?(limit|quota)|usage limit (reached|exceeded)|rate limit (reached|exceeded)|insufficient_quota|429 too many requests|out of credits|credit balance is too low|(no|without an?) active subscription|subscription (has )?(expired|ended)" "$TEMP/end"; then
     gone="usage limit or no subscription"
   elif grep -qiE "not logged in|please (log|sign) in|run .?(codex|claude)( auth)? login|401 unauthorized|invalid api key|(token|session|login) (has )?expired" "$TEMP/end"; then

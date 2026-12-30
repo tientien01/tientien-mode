@@ -7,8 +7,8 @@ the Anthropic specifics. Claude Code as the host the user works in is
 
 - Data: the diff and the files Claude opens go to Anthropic (provider `anthropic`).
   `scripts/tt_run.sh` starts only when the profile's `data_consent` lists it.
-- Start: `sh scripts/tt_run.sh reviewer <card> --on claude`, never a bare
-  `claude -p`. The profile maps the role, for example
+- Start: `sh scripts/tt_run.sh reviewer <card> --on claude --base <commit>`, never a
+  bare `claude -p`. Without `--base` only uncommitted work is in the prompt. The profile maps the role, for example
   `reviewer: [codex, claude-opus-5-6]`.
 - Reviewer only. Claude gets `Read`, `Grep` and `Glob` in a throwaway copy: no shell,
   no edit, no plugins, no connected tools; the launcher puts the diff in the prompt.

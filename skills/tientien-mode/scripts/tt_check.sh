@@ -651,7 +651,8 @@ if [ -f "$CATALOG" ]; then
       *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml$(hint "$brick" "$KNOWN")" ;;
     esac
   done
-  # The host the user works in is no second provider: `lead` names it.
+  # The host the user works in is no second provider: `lead` names it, both when
+  # either may lead. tt_run.sh asks for the consent whatever this says.
   get roles.lead
   own=$R
   items roles.lead

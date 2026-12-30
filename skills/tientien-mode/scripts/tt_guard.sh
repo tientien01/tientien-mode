@@ -118,7 +118,7 @@ shared() {
     [ ! -f "$f" ] || printf '@git %s %s\n' "$(git hash-object --no-filters -- "$f")" "${f#"$common"/}"
   done
   # branch.* is written by git and editors for each new branch; a name harms no one
-  printf '@git %s config\n' "$(git -C "$TOP" config --local --list | grep -vE '^(branch|user)\.' | git hash-object --stdin)"
+  printf '@git %s config\n' "$(git -C "$TOP" config --local --list | grep -vE '^(branch\.|user\.(name|email)=)' | git hash-object --stdin)"
   main=$(git -C "$TOP" worktree list --porcelain | sed -n '1s/^worktree //p')
   # Git ignores these two, and they switch the guard and the mode.
   for f in .tientien/profile.local.yaml .tientien/state/mode; do
