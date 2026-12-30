@@ -7,38 +7,38 @@ argument-hint: "[solo|team] [task]"
 ---
 # tientien mode
 
-A working contract, not an engine: it decides who does what, when to stop
-for the human, and what evidence counts as done. How is delegated to
-whatever is installed. `AGENTS.md` and the profile's `authority` files win
-over anything here.
+A working contract, not an engine: it decides who does what, when to stop for the human, and
+what evidence counts as done. How is delegated to whatever is installed. `AGENTS.md` and the
+profile's `authority` files win over anything here.
 
 ## Start
 
-- Read `.tientien/profile.yaml` (repo root; the person's `profile.local.yaml` beside it wins
-  for what it may hold), then `core/principles.md` and `core/autonomy.md` (paths relative to
-  this folder). They hold for every route. No profile: empty repo `playbooks/start.md`;
-  code, no task `playbooks/adopt.md`; a task `playbooks/init.md`. A small, low-risk task (an
-  idea with "skip the questions" too) may run first: commit nothing, list the assumptions,
-  end with init's setup line and "ok?". Templates: profile's, else `templates/`.
-- Before resuming work, read the active plan for the task in the profile's
-  `plans` folder; session state names a missing Spec, Plan or Tasks. Resume
-  the chain at the first phase without its own artifact and start that
-  phase's resolved candidate; a plan file holding only a parked question
-  has done no phase.
-- First reply (SPEC R3), one short line each, then proceed: mode; goal;
-  smallest change that meets it; work type and route (table below); size tier
-  and risk tier (`references/agents.md`); intent check (ran, or why skipped);
-  what serves the route (the brick's skill, or `fallback` and what would serve
-  it better); what was read from the specs (R52). Small and low risk: one line
-  (route, tiers, what serves it). A one-step answer (one read or listing,
-  nothing changed): no header. `explain_level: junior`: plain words, no IDs.
+- Read `.tientien/profile.yaml` (repo root; the person's `profile.local.yaml` beside it wins for
+  what it may hold), then `core/principles.md` and `core/autonomy.md` (paths relative to this
+  folder). They hold for every route. No profile: empty repo `playbooks/start.md`; code, no task
+  `playbooks/adopt.md`; a task `playbooks/init.md`. A small, low-risk task (an idea with "skip
+  the questions" too) may run first: commit nothing, list the assumptions, end with init's setup
+  line and "ok?". Templates: profile's, else `templates/`.
+- Before resuming work, read the active plan for the task in the profile's `plans` folder;
+  session state names a missing Spec, Plan or Tasks. Resume the chain at the first phase without
+  its own artifact and start that phase's resolved candidate; a plan file holding only a parked
+  question has done no phase.
+- No line that starts with `tientien-mode state at session start` in a project with
+  `.tientien/`: on every route, open the reply with what the host's file in `adapters/hosts/`
+  says about the guard, or "guard not confirmed".
+- First reply (SPEC R3), one short line each, then proceed: mode; goal; smallest change that
+  meets it; work type and route (table below); size tier and risk tier (`references/agents.md`);
+  intent check (ran, or why skipped); what serves the route (the brick's skill, or `fallback`
+  and what would serve it better); what was read from the specs (R52). Small and low risk: one
+  line (route, tiers, what serves it). A one-step answer (one read or listing, nothing changed):
+  no header. `explain_level: junior`: plain words, no IDs.
 
 ## Mode
 
-Arguments: `$ARGUMENTS`. A first word `solo` or `team` writes that word to the
-`mode` file in `.tientien/state/` (personal, never committed); the rest is the
-task. A task after it is one-shot: run it in that mode, then restore the
-previous mode. No word: read that file, else the profile's `mode`, else `solo`.
+Arguments: `$ARGUMENTS`. A first word `solo` or `team` writes that word to the `mode` file in
+`.tientien/state/` (personal, never committed); the rest is the task. A task after it is
+one-shot: run it in that mode, then restore the previous mode. No word: read that file, else the
+profile's `mode`, else `solo`.
 
 - `solo`: you play every role (code, tests, checks); subagents only read:
   Scouts, and the review candidates that resolve. When a team trigger fires (large separable work, two
