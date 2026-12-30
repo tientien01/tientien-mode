@@ -8,10 +8,9 @@ Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
 one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** the user's remarks on reports
-[001](../../milestones/001-duyet-mot-lan.md) and
-[002](../../milestones/002-chot-chan-giu-duoc.md). Steps B, C and D are done; step E is
-the user's choice.
+**Next action:** none waiting. Steps A to D are done; step E is the user's choice.
+The user reads the reports in `docs/milestones/` when they want and says so if
+something is wrong; that is no step of this plan.
 
 ## Outcome
 
@@ -266,6 +265,10 @@ CV8 is part of H0B.
 - 2026-12-30 (auto): no rules file for Codex: since the guard refuses, nothing
   has to match Codex's prompt.
 
+- 2026-12-31 (user): reading the reports in `docs/milestones/` is not a required step
+  of a plan. The user reads them later and speaks up on a problem. This replaces the
+  second half of step A's exit.
+
 ## Needs your input
 
 - [x] 2026-12-30 — Q1: earlier today you put the Codex work first, with skill
@@ -305,7 +308,7 @@ The money for step E is asked when it is reached.
 - [x] 2026-12-30: step A, the report written; it is not accepted yet.
 - [x] 2026-12-30, step A: pull request 37 merged (c776566) on the user's word,
   after macOS CI failed once on `check_quick.sh` (413bbf4).
-- [ ] Step A: the user's remarks on the report recorded.
+- [x] 2026-12-31, step A: the user's remarks are no longer a step of the plan (user).
 - [x] 2026-12-30, step B: B2 and B3 (69cfaf9, e56816d, 288fa3d), then the fixes
   after two independent reviews (e273bfa). Team mode from here on (user).
 - [x] 2026-12-30, step B: B1. Full check here 2 min 6 s, from 4 min 47 s the
