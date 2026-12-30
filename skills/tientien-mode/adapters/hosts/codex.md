@@ -12,13 +12,19 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   skill to the repo's `.agents/skills/` and brings none.
 - Invocation: `$tientien-mode <task>`, or picked from `/skills`. The text after
   the name reaches the skill (seen 2026-12-30, 0.171.0).
-- Resolver key: `sh scripts/tt_resolve.sh --host codex --root <repo root>`; no catalog
-  candidate lists this host yet, so every phase resolves to its fallback.
-- Implicit invocation: the skill and every fallback ship
-  `agents/openai.yaml` with `policy: allow_implicit_invocation: false`.
-  Codex then leaves them out of the list it gives the model (seen with
-  `codex debug prompt-input`, 0.171.0) and starts the skill only when named
-  (seen in two sessions). The router reads the fallback files itself.
+- Resolver key: `sh scripts/tt_resolve.sh --host codex --root <repo root>`; two catalog
+  candidates list this host so far (`clarify`, `improve-metric`); the other phases
+  resolve to their fallback.
+- Implicit invocation: the skill ships `agents/openai.yaml` with `policy:
+  allow_implicit_invocation: false`. Codex then leaves it out of the list it gives the
+  model (seen with `codex debug prompt-input`, 0.171.0) and starts it only when named
+  (seen in two sessions). That setting does not hide a skill from the user's `$` menu,
+  and Codex takes every file named `SKILL.md` for a skill, so the fallbacks are named
+  `FALLBACK.md`: the menu shows `tientien-mode` alone (seen with `skills/list` of
+  `codex app-server`). The router reads them itself.
+- The list Codex gives the model has a size limit. With a pack of some 300 skills it
+  left 43 out, and a skill left out was not started although the resolver named it
+  (one run). Named by the user as `$<plugin>:<skill>` it is loaded all the same.
 - Skill folders Codex reads (for plugin discovery, SPEC R31): every
   `.agents/skills/` from the working folder up to the repository root,
   the user's `$HOME/.agents/skills/`, the admin `/etc/codex/skills/`, and

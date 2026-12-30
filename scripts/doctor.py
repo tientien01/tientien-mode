@@ -29,8 +29,8 @@ checks the shipped files themselves, run by scripts/check.sh and CI:
 6. SPEC R54: nothing shipped needs a language runtime (no `.py` files).
 7. SPEC R2, R47: `references/work-types.md` has a row for every situation
    S1-S21 and every work type W1-W8.
-8. When the router turns off implicit invocation (`agents/openai.yaml`),
-   every fallback does too, or the host offers it as a skill (D33).
+8. Only the router is named `SKILL.md`: a host offers every file of that name
+   as a skill, below the router too (D33, D46).
 
 Usage: doctor.py [repo_root] [--skill DIR]. Exit 1 and list problems on
 failure; exit 2 with one line when a file cannot be read.
@@ -70,7 +70,7 @@ def portable_files(skill: Path) -> list[Path]:
         skill / "SKILL.md",
         skill / "worker.md",
         *sorted((skill / "core").glob("*.md")),
-        *sorted((skill / "fallbacks").glob("*/SKILL.md")),
+        *sorted((skill / "fallbacks").glob("*/FALLBACK.md")),
         *sorted((skill / "roles").glob("*.md")),
         *sorted((skill / "references").glob("*.md")),
         *sorted((skill / "playbooks").glob("*.md")),
@@ -441,25 +441,15 @@ SITUATIONS = [f"S{n}" for n in range(1, 22)]
 WORK_TYPES = [f"W{n}" for n in range(1, 9)]
 
 
-def hidden_fallback_problems(skill: Path) -> list[str]:
-    """A host that scans nested folders lists each fallback as a skill, which
-    then starts without the router and its gates (D33)."""
-    if not (skill / "agents/openai.yaml").is_file():
-        return []
-    problems = []
-    for doc in sorted(skill.glob("fallbacks/*/SKILL.md")):
-        meta = doc.parent / "agents/openai.yaml"
-        data = load_yaml(meta) if meta.is_file() else None
-        policy = data.get("policy") if isinstance(data, dict) else None
-        if (
-            not isinstance(policy, dict)
-            or policy.get("allow_implicit_invocation") is not False
-        ):
-            problems.append(
-                f"fallbacks/{doc.parent.name}: offered as a skill of its own;"
-                " add agents/openai.yaml with `allow_implicit_invocation: false`"
-            )
-    return problems
+def nested_skill_problems(skill: Path) -> list[str]:
+    """A host that scans nested folders lists each `SKILL.md` as a skill, which
+    the user or the model then starts without the router and its gates (D33, D46)."""
+    return [
+        f"{doc.relative_to(skill).as_posix()}: offered as a skill of its own;"
+        " only the router is named SKILL.md (a fallback: FALLBACK.md)"
+        for doc in sorted(skill.rglob("SKILL.md"))
+        if doc.parent != skill
+    ]
 
 
 def work_type_problems(skill: Path) -> list[str]:
@@ -518,7 +508,7 @@ def check(root: Path, skill: Path) -> list[str]:
     problems += catalog_problems(skill, catalog)
     problems += leak_problems(skill)
     problems += work_type_problems(skill)
-    problems += hidden_fallback_problems(skill)
+    problems += nested_skill_problems(skill)
 
     if not has_profile:
         return problems

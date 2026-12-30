@@ -1,4 +1,0 @@
-# The router starts this fallback; it is not a skill of its own
-# (adapters/hosts/codex.md).
-policy:
-  allow_implicit_invocation: false

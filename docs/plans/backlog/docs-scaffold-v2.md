@@ -31,7 +31,7 @@ R30), and gains what the surveyed projects show it lacks:
   user-run scripts), R28 (a check before prose), P7, P13.
 - Files: `skills/tientien-mode/scaffold/manifest.txt` and its READMEs,
   `templates/decision.md`, `templates/profile.yaml`,
-  `fallbacks/operate/SKILL.md` (runbook with no default path),
+  `fallbacks/operate/FALLBACK.md` (runbook with no default path),
   `scaffold/stacks/*/check.sh`.
 - Survey, 2026-12-18 (read with `gh api` at the commit shown, or by web
   fetch). Goes into `docs/research/prior-art.md` when this plan opens:

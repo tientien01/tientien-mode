@@ -11,7 +11,7 @@ refactor, upgrade, migration).
 
 1. Medium or large: `## Decisions` holds the user's yes to the plan, or to a
    milestone contract that lists it (`core/autonomy.md`), or
-   stop and ask for it (`fallbacks/plan/SKILL.md` step 7); an `(auto)`
+   stop and ask for it (`fallbacks/plan/FALLBACK.md` step 7); an `(auto)`
    line is not a yes. Then the branch: on the default branch, create a
    feature branch first (`core/autonomy.md`, Gate 2).
 2. Baseline: run the done command before the first edit and keep its
@@ -26,7 +26,7 @@ refactor, upgrade, migration).
      data read by the new code) before switching.
 4. Mark the task `[X]` when its check passes.
 5. Fix loop: a failing check gets at most three attempts; after two
-   failed fixes that share an assumption, `fallbacks/root-cause/SKILL.md`.
+   failed fixes that share an assumption, `fallbacks/root-cause/FALLBACK.md`.
    Still red → stop the line, PARK or HALT with the evidence.
 6. Checkpoint (end of a story phase): the done command passes, the
    story's independent test passes; commit one logical step (Gate 2);

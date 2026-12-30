@@ -5,7 +5,7 @@ description: Write a feature's spec sized by its tier - user stories with priori
 
 # Specify (SPEC R41)
 
-Input: the clarified intent (`fallbacks/clarify/SKILL.md`), the project
+Input: the clarified intent (`fallbacks/clarify/FALLBACK.md`), the project
 `SPEC.md` Principles and the active milestone. Size tier from
 `references/agents.md`.
 
@@ -18,7 +18,7 @@ Input: the clarified intent (`fallbacks/clarify/SKILL.md`), the project
 2. User stories: each with a priority (P1 = the MVP, then P2 …), and an
    independent test that shows the story working on its own.
 3. Acceptance: Given / When / Then scenarios per story; each one must be
-   checkable by a test or by running the app (`fallbacks/verify/SKILL.md`).
+   checkable by a test or by running the app (`fallbacks/verify/FALLBACK.md`).
 4. Requirements `FR-001 …` with MUST; success criteria `SC-001 …`,
    measurable and technology-free; edge cases; key entities; assumptions.
 5. No implementation detail: no language, framework, file or API names.
@@ -28,7 +28,7 @@ Input: the clarified intent (`fallbacks/clarify/SKILL.md`), the project
    clarify, one question at a time; never guess scope (P17).
 7. Show the spec. Large: wait for the user's "ok" on goal, stories and
    acceptance before the plan. Medium: do not wait here; Gate 1 covers
-   it (`fallbacks/plan/SKILL.md` step 7).
+   it (`fallbacks/plan/FALLBACK.md` step 7).
 
 ## Done check
 

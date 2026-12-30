@@ -6,9 +6,9 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
 
 1. Plans: in every plan of the milestone, each Progress item checked or marked
    with a reason; draft `## Result` (verified outcome, limitations, follow-up). Each `Done when` scenario
-   of the milestone in `SPEC.md` is shown passing (`fallbacks/verify/SKILL.md`).
+   of the milestone in `SPEC.md` is shown passing (`fallbacks/verify/FALLBACK.md`).
 2. Review: `cap:branch-review` when a brick offers it; otherwise
-   `cap:review` on the branch diff (`fallbacks/review/SKILL.md`; it says
+   `cap:review` on the branch diff (`fallbacks/review/FALLBACK.md`; it says
    what runs in solo and in team). Act only on findings
    with evidence; stop per `references/agents.md` (Stopping a review loop).
 3. Checks: the profile's `done` command passes; paste the result lines. If the

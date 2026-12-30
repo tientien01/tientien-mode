@@ -130,3 +130,16 @@ def _git_cmd(git: str) -> str:
         if (parent / "cmd" / "git.exe").is_file():
             return str(parent / "cmd")
     pytest.skip("no Git for Windows `cmd` folder")
+
+
+def test_a_session_without_the_state_line_reports_the_guard_on_every_route() -> None:
+    # A live "what next?" with untrusted hooks said nothing: only the host's
+    # adapter asked for the line and that route never opened it (2026-12-30).
+    skill = ROOT / "skills" / "tientien-mode"
+    start = (skill / "SKILL.md").read_text("utf-8").split("## Start")[1]
+    start = " ".join(start.split("## Mode")[0].split())
+    state = "tientien-mode state at session start"
+    assert f"No line that starts with `{state}`" in start
+    assert "on every route" in start
+    assert "`adapters/hosts/`" in start
+    assert state in (ROOT / SCRIPT).read_text("utf-8")

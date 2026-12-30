@@ -173,31 +173,31 @@ hosts:
 
 capabilities:
   clarify:
-    fallback: fallbacks/clarify/SKILL.md
+    fallback: fallbacks/clarify/FALLBACK.md
     candidates:
-      - {brick: ecc, kind: skill, use: "ecc:intent-driven-development", start: model, hosts: [claude-code]}
+      - {brick: ecc, kind: skill, use: "ecc:intent-driven-development", start: model, hosts: [claude-code, codex]}
       - {brick: spec-kit, kind: skill, use: "speckit-clarify", start: model, hosts: [claude-code], after: specify, notes: "Clarifies a written spec."}
       - {brick: superpowers, kind: skill, use: "superpowers:brainstorming", start: model, hosts: [claude-code], covers: [specify], notes: "Its design-doc approval (HARD-GATE) is kept; commit the doc per Gate 2; its hand-off goes to cap:plan."}
   specify:
-    fallback: fallbacks/specify/SKILL.md
+    fallback: fallbacks/specify/FALLBACK.md
     candidates:
       - {brick: spec-kit, kind: skill, use: "speckit-specify", start: model, hosts: [claude-code], notes: "Feature folder in specs/; no branch unless its git extension is installed."}
   plan:
-    fallback: fallbacks/plan/SKILL.md
+    fallback: fallbacks/plan/FALLBACK.md
     candidates:
       - {brick: ecc, kind: command, use: "ecc:plan", start: model, hosts: [claude-code], notes: "Its wait-for-confirm is replaced by Gate 1 (core/autonomy.md)."}
       - {brick: spec-kit, kind: skill, use: "speckit-plan", start: model, hosts: [claude-code]}
       - {brick: superpowers, kind: skill, use: "superpowers:writing-plans", start: model, hosts: [claude-code], notes: "Its plan review is Gate 1; its execution choice is cap:implement."}
   tasks:
-    fallback: fallbacks/tasks/SKILL.md
+    fallback: fallbacks/tasks/FALLBACK.md
     candidates:
       - {brick: spec-kit, kind: skill, use: "speckit-tasks", start: model, hosts: [claude-code]}
   analyze:
-    fallback: fallbacks/analyze/SKILL.md
+    fallback: fallbacks/analyze/FALLBACK.md
     candidates:
       - {brick: spec-kit, kind: skill, use: "speckit-analyze", start: model, hosts: [claude-code], notes: "Constitution conflicts are critical, as in R44."}
   implement:
-    fallback: fallbacks/implement/SKILL.md
+    fallback: fallbacks/implement/FALLBACK.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:tdd-workflow", start: model, hosts: [claude-code], when: {flag: change}, notes: "Skip its checkpoint commits; commit per Gate 2 after the done command passes."}
       - {brick: ecc, kind: agent, use: "ecc:refactor-cleaner", start: model, hosts: [claude-code], when: {flag: preserving, mode: team}, notes: "Edits files: team only (R18)."}
@@ -205,16 +205,16 @@ capabilities:
       - {brick: superpowers, kind: skill, use: "superpowers:executing-plans", start: model, hosts: [claude-code], when: {mode: solo}, notes: "Loads its test-driven-development; skip its per-step commits, commit per Gate 2."}
       - {brick: superpowers, kind: skill, use: "superpowers:subagent-driven-development", start: model, hosts: [claude-code], when: {mode: team}, notes: "Its implementer subagents commit: team mode only (R18, R19)."}
   debug:
-    fallback: fallbacks/debug/SKILL.md
+    fallback: fallbacks/debug/FALLBACK.md
     candidates:
       - {brick: superpowers, kind: skill, use: "superpowers:systematic-debugging", start: model, hosts: [claude-code]}
   verify:
-    fallback: fallbacks/verify/SKILL.md
+    fallback: fallbacks/verify/FALLBACK.md
     candidates:
       - {brick: ecc, kind: skill, use: "ecc:verification-loop", start: model, hosts: [claude-code]}
       - {brick: superpowers, kind: skill, use: "superpowers:verification-before-completion", start: model, hosts: [claude-code]}
   review:
-    fallback: fallbacks/review/SKILL.md
+    fallback: fallbacks/review/FALLBACK.md
     runs: all
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:python-reviewer", start: model, hosts: [claude-code], when: {stack: python}}
@@ -228,46 +228,46 @@ capabilities:
       - {brick: superpowers, kind: skill, use: "superpowers:requesting-code-review", start: model, hosts: [claude-code]}
       - {brick: claude-code, kind: skill, use: "code-review", start: model, hosts: [claude-code], notes: "Default effort; max or ultra only when the user asks."}
   security-review:
-    fallback: fallbacks/review/SKILL.md
+    fallback: fallbacks/review/FALLBACK.md
     runs: all
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:security-reviewer", start: model, hosts: [claude-code]}
       - {brick: claude-code, kind: skill, use: "security-review", start: model, hosts: [claude-code]}
   finish:
-    fallback: fallbacks/finish/SKILL.md
+    fallback: fallbacks/finish/FALLBACK.md
     candidates: []
   explore:
-    fallback: fallbacks/explore/SKILL.md
+    fallback: fallbacks/explore/FALLBACK.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:code-explorer", start: model, hosts: [claude-code]}
       - {brick: claude-code, kind: agent, use: "Explore", start: model, hosts: [claude-code]}
   explain:
-    fallback: fallbacks/explain/SKILL.md
+    fallback: fallbacks/explain/FALLBACK.md
     candidates: []
   improve-metric:
-    fallback: fallbacks/measure/SKILL.md
+    fallback: fallbacks/measure/FALLBACK.md
     candidates:
-      - {brick: ecc, kind: skill, use: "ecc:benchmark-optimization-loop", start: model, hosts: [claude-code]}
+      - {brick: ecc, kind: skill, use: "ecc:benchmark-optimization-loop", start: model, hosts: [claude-code, codex]}
   session:
-    fallback: fallbacks/session/SKILL.md
+    fallback: fallbacks/session/FALLBACK.md
     # No ECC candidate (P7): ecc:save-session and ecc:resume-session write
     # and read ~/.claude/session-data/, outside the repo (read 2026-12-22
     # at 4adeee6). Re-add one only if it keeps state in the active plan.
     candidates: []
   decide:
-    fallback: fallbacks/decide/SKILL.md
+    fallback: fallbacks/decide/FALLBACK.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:architect", start: model, hosts: [claude-code], notes: "Read-only design input; the choice stays the user's (W3)."}
   audit:
-    fallback: fallbacks/audit/SKILL.md
+    fallback: fallbacks/audit/FALLBACK.md
     runs: all
     candidates: []
   document:
-    fallback: fallbacks/document/SKILL.md
+    fallback: fallbacks/document/FALLBACK.md
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:doc-updater", start: model, hosts: [claude-code], when: {mode: team}, notes: "Edits files: team only (R18)."}
   operate:
-    fallback: fallbacks/operate/SKILL.md
+    fallback: fallbacks/operate/FALLBACK.md
     candidates: []
 
 helpers:

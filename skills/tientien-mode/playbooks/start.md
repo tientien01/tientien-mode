@@ -7,7 +7,7 @@ steps into the todo list. Each "yes" is the user's; never assume one.
 1. Setup: no profile → `playbooks/init.md` step 1 only (detect, write
    nothing); its setup line and dry run join step 3's message. The done
    command stays empty until the stack's scaffold sets it.
-2. Interview: `cap:clarify`, else `fallbacks/clarify/SKILL.md`. It runs
+2. Interview: `cap:clarify`, else `fallbacks/clarify/FALLBACK.md`. It runs
    unless the idea is small and the user says to skip the questions
    (then "Skip" below). The stack is a choice in it (constraints and
    trade-offs), with a recommended answer that fits the goal; record it.

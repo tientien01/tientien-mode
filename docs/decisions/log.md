@@ -409,3 +409,7 @@ a requirement also changes `SPEC.md` in the same commit.
   which replaces the user's earlier answer to Q1 of
   `docs/plans/backlog/codex-parity.md`; R19, R26, R31, R34, P5, 5.1. Also the last
   eight runs of H0. Answer: "đồng ý, sửa SPEC rồi làm tiếp C và D".
+- 2026-12-30 (user): the fallback files are named `FALLBACK.md`, not `SKILL.md` (R33),
+  so that Codex's `$` menu shows the router alone (D46). R34 keeps its text: a
+  fallback is no skill there now, so nothing can start it by itself. Answer: "đồng ý
+  sửa".

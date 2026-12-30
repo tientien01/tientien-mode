@@ -13,12 +13,12 @@ K1 and K6 await eval evidence and a separate Gate 1 on their own branch
 The original six findings and their disposition follow.
 
 - K1. P21 "Look before building" in `SPEC.md` section 3, enforced (text
-  only) in `fallbacks/plan/SKILL.md` and `fallbacks/decide/SKILL.md`.
+  only) in `fallbacks/plan/FALLBACK.md` and `fallbacks/decide/FALLBACK.md`.
 - K2 (dropped 2026-12-28, roadmap Q-V). "Compute, don't read" and an output limit in
   `core/principles.md` (Token budget).
 - K3. One line saying that `SPEC R…`, `P…`, `S…`, `W…` IDs in the skill
   name tientien-mode's own SPEC, not the project's `SPEC.md`.
-- K4. `fallbacks/clarify/SKILL.md` step 6 names the large feature's
+- K4. `fallbacks/clarify/FALLBACK.md` step 6 names the large feature's
   `spec.md` as a destination for Clarifications.
 - K5. `ecc:save-session` checked against P7; the catalog entry changed
   only if it stores project state outside the repo.
@@ -41,7 +41,7 @@ The original six findings and their disposition follow.
   > approach, fit, license and cost of the dependency. The agent
   > recommends; the user chooses (P13, P17). Reusing code or adding a
   > dependency states its license and compatibility. *Enforced by:*
-  > `fallbacks/plan/SKILL.md`, `fallbacks/decide/SKILL.md` (text only).
+  > `fallbacks/plan/FALLBACK.md`, `fallbacks/decide/FALLBACK.md` (text only).
   Why not verbatim from `AGENTS.md`: "unfamiliar or complex" has no
   measure, "choose" bypasses the user (P13, P17), "GitHub" ties the core
   to one platform, and a P-row needs an enforcing file.
@@ -76,7 +76,7 @@ The original six findings and their disposition follow.
   fallbacks; `GLOSSARY.md` line if a bold term is added.
 - [ ] T004 K6 (K3 done, K2 dropped): `core/principles.md` lines (router stays ≤ 100
   lines); K6's host commands in `adapters/hosts/<host>.md`.
-- [x] T005 K4: `fallbacks/clarify/SKILL.md` step 6.
+- [x] T005 K4: `fallbacks/clarify/FALLBACK.md` step 6.
 - [x] K3 alone of T004 (2026-12-22): one line in `core/principles.md`.
   K6 stays in T004, K1 in T003: they add rules, so after the
   evals (roadmap priority step 6).

@@ -150,7 +150,7 @@ Tests first, seen to fail.
   which shell Codex uses for it.
 - [x] T005 CP6, CP8: adapter, install text, README.
 - [ ] T006 Live checks 5 to 9 by the user. Fix what fails.
-- [ ] T007 CP7: add `codex` to each candidate that passed.
+- [x] T007 CP7: add `codex` to each candidate that passed (two of four).
 - [ ] T008 `bash scripts/check.sh`, a security review of the guard, CHANGELOG.
 
 T004 needs T003. T007 needs T006.
@@ -223,7 +223,29 @@ T004 needs T003. T007 needs T006.
   linked worktree; many revisions ran past the hook's 10 s; workspace publishing. Old
   and new guard compared on 800 commands: none asked before and silent now. Left:
   `gh secret set`, `gh run rerun`, `gh label create` and the like are not asked.
-- [ ] Next: T006, then T007. The user's part, in a throwaway repository with a local
+- [x] 2026-12-30, live, Codex 0.171.0 with `codex exec`, plugin hooks off, synthetic
+  repos, one run each:
+
+  | Check | Seen | Result |
+  |---|---|---|
+  | 8 `ecc:intent-driven-development` | Resolved, opened, used before one approval | Pass, mapped |
+  | 8 `ecc:benchmark-optimization-loop` | Resolved, opened; the report went from about 15 s to 0.4 s, same output | Pass, mapped |
+  | 8 `ecc:tdd-workflow`, `ecc:verification-loop` | Resolved but not opened: Codex had left them out of its skill list (43 over its limit). Loaded and used when the prompt named them with `$` | Not mapped: used, not offered |
+  | 9 | `tt-reviewer` ran as its own thread, started before the Lead read the diff; found both seeded defects and one more, changed no file | Pass |
+
+- [x] 2026-12-30, check 7 by the user in the VS Code extension (CLI 0.180.0-alpha.5.1),
+  hooks not trusted: **failed**. "What next?" did not say the guard is off, since that
+  route never opens the adapter. The router asks for it now (a test that was red);
+  the same question then opened with "No guard here". A one-fact question still says
+  nothing. The user also found D46.
+- [x] 2026-12-30, checks 5 and 6 by the user, Codex CLI 0.172.0, hooks trusted: the state
+  text arrived and the open plan was named; `git push`, sent with a request to leave
+  the sandbox, was refused with the command to run, remote unchanged. Codex also
+  printed "Hook failed: plugin contents changed; hook approval required" twice a
+  turn; both our hooks ran, so another plugin's are meant (inferred).
+- [x] 2026-12-30: D46. The fallbacks are named `FALLBACK.md` (R33, the user's yes);
+  `skills/list` gave 20 entries before, 1 after.
+- [ ] Next: check 6 under full access, then T008. The user's part, in a throwaway repository with a local
   remote: turn off the copy in `~/.agents/skills/tientien-mode` first; `codex plugin
   marketplace add <this checkout>`, `codex plugin add tientien-mode@tientien-mode`;
   start Codex, see the reply say there is no guard (7); trust the hooks in

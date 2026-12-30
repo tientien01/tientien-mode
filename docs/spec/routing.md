@@ -81,7 +81,7 @@ they were before the split (R51 step 4).
   plugin adds (hooks, MCP servers, `npx` packages, network hosts) and the
   install command for the user to run. tientien-mode never installs a
   plugin (P12, HALT).
-- R33. **Every fallback is a file** (`fallbacks/<phase>/SKILL.md`) with
+- R33. **Every fallback is a file** (`fallbacks/<phase>/FALLBACK.md`) with
   steps and its own done check; no fallback is a one-line table cell. A
   fallback is the minimum floor, and the reply says when it runs (P18).
   Every work type (R47) has at least one fallback file. Every capability

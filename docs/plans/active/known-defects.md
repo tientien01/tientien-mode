@@ -30,7 +30,9 @@ hook before it could ask, so a push ran without a question; measured
 of the [plan](improvement-roadmap.md); after the independent review of that
 branch, D45 (the uninstall wrote and deleted through links that end outside
 the project, and setup through a linked `.tientien/`); D36 on
-`feat/codex-parity` (`tests/test_halt_guard_outward.py`, 2026-12-30).
+`feat/codex-parity` (`tests/test_halt_guard_outward.py`, 2026-12-30); D46 on
+`fix/codex-live-checks` (Codex's `$` menu listed the 19 fallbacks beside the router;
+seen by the user, `tests/test_tt_doctor.py`, 2026-12-30).
 
 | ID | Defect | Fixed by |
 |---|---|---|

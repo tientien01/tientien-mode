@@ -94,7 +94,7 @@ Principles check before design: P7 kept (what resume and undo read stays). P9
 kept (less to write). P16 kept (the enforcer is `doctor.py`). R33 gains a
 sentence, so Gate 1.
 
-- `fallbacks/{clarify,implement,measure,session,plan,verify}/SKILL.md`, wording
+- `fallbacks/{clarify,implement,measure,session,plan,verify}/FALLBACK.md`, wording
   below; `templates/plan.md`.
 - `scripts/doctor.py`: DC4, beside the check that the heading exists;
   `tests/test_tt_doctor.py`. `tests/test_size_tier.py` lists the template's

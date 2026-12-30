@@ -189,7 +189,7 @@ def test_the_files_agree_on_who_reviews_in_solo() -> None:
         return " ".join((skill / rel).read_text(encoding="utf-8").split())
 
     assert "Scouts, and the review candidates that resolve" in text("SKILL.md")
-    review = text("fallbacks/review/SKILL.md")
+    review = text("fallbacks/review/FALLBACK.md")
     assert "Solo: no role of its own runs" in review
     assert "high: all, medium: the first, low: none" in review
     ship = text("playbooks/milestone-ship.md")
