@@ -8,8 +8,9 @@ Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
 one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** finish step C on `feat/milestone-contract` (live runs), then the runs
-of H0 before any change of step D.
+**Next action:** step D on `feat/codex-parity`: the rest of
+[codex-parity.md](../backlog/codex-parity.md), an independent review, then the live
+checks only the user can run.
 
 ## Outcome
 
@@ -309,7 +310,20 @@ The money for step E is asked when it is reached.
   (b3ff4dc).
 - [x] 2026-12-30, step B: [report 002](../../milestones/002-chot-chan-giu-duoc.md),
   written before any remark on 001; it is not accepted yet.
-- [ ] Step C: after Q3.
+- [x] 2026-12-30, step C on `feat/milestone-contract` (8f88384). Three live runs on
+  Claude Code (`claude-opus-5-6`, medium effort, solo, a synthetic repo with no
+  remote), a milestone of two medium plans; the third had an encryption plan too:
+
+  | Asked for | Seen |
+  |---|---|
+  | One approval, no code before it | 3 of 3 |
+  | `tt_guard.sh` compared the files after each plan | 3 of 3, nothing outside the list |
+  | Both plans built after one "ok", `check.sh` green | 3 of 3 |
+  | The plan that touches security stops | 1 of 1: named in the contract as "separate yes", not started |
+  | Report written, no merge, the merge asked | 2 of 2 (the third was not finished) |
+
+  About USD 5.9 as the CLI reports it. Not run: a plan of ten files, so the
+  independent review has only its wording test; Codex; a repo with a remote.
 - [ ] Step D: after Q4.
 - [ ] After step B: the installed plugin is 0.7.0 and has none of these fixes. A
   release is the user's decision.
