@@ -46,3 +46,10 @@ seen by the user, `tests/test_codex_plugin.py`, 2026-12-31).
 | D39 | The session-state hook prints nothing when the session starts in a subfolder of the project, or above it; the halt guard searches upward. Measured 2026-12-30 | Open |
 | D42 | Profile slips: `size_tiers: {small: 3}` prints a raw shell error and a wrong message; `done:make check` and a second `done:` line pass as `ok`; `plans: "docs/my plans"` is refused although the hook reads it. Measured 2026-12-30 | Open |
 | D44 | `tt_guard.sh check` does not see a protected file that git ignores, nor an edit in a submodule or a nested repo that was already changed at the snapshot. Reproduced by a reviewer 2026-12-30. The other ways found then (a moved name with a space, `assume-unchanged`, a lost snapshot commit, a first commit) are fixed on `fix/review-findings` | Open: ignored files cannot simply be flagged, a test run writes caches there |
+| D48 | `tt_run.sh` reports `ok` and exit 0 for a worker that returned nothing. Reproduced with a stand-in 2026-12-31, like D49 to D53 | Open: wave 0 of the [two hosts contract](../backlog/two-hosts.md) |
+| D49 | A Builder's work does not reach the Lead: `worker.md` forbids the commit, `references/agents.md` merges the branch, git answers `Already up to date` | Open: the same |
+| D50 | `tt_guard.sh` looks at one worktree: a write into the main folder, a commit left on a branch and a new git hook pass as `0 files touched` | Open: the same |
+| D51 | `tt_run.sh` has no time limit, and stopping it leaves the worker running and unchecked | Open: the same |
+| D52 | The throwaway copy of `tt_run.sh` can miss files without failing, and copies untracked `.env.*` files | Open: the same |
+| D53 | `tt_run.sh` starts Codex for a role mapped to `claude` alone, can be started by a worker, takes a submodule for a linked worktree, and fails with `diff.noprefix` | Open: the same |
+| D54 | `claude-opus-5-6` in the profile's `roles` becomes `model: opus-5-6` in the agent file. Whether Claude Code accepts it is not checked | Open: the same |
