@@ -100,7 +100,8 @@ from 2.1.277. On an older version, add a `CLAUDE.md` holding `@AGENTS.md`.
 
 ```
 uv sync
-bash scripts/check.sh   # ruff, mypy, pytest, tt-doctor, tt-check, plugin validation
+sh scripts/check_quick.sh   # while editing: lint, types, the tests that go with the change
+bash scripts/check.sh   # before a commit: ruff, mypy, pytest, tt-doctor, tt-check, plugin validation
 ```
 
 Specification (product authority): [`SPEC.md`](SPEC.md), with its

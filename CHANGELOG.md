@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- For work on this repository: `scripts/check_quick.sh` runs lint, types and
+  the tests that go with the changed files. `scripts/check.sh` stays the check
+  before a commit.
 - `tt_check.sh` is about three times faster on Windows (4.2 to 1.2 seconds on
   this repository) and says the same: its lookups no longer start a process
   each. `tt_resolve.sh` and the scaffold call it, so they gain too.
