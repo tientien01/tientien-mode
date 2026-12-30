@@ -375,3 +375,8 @@ a requirement also changes `SPEC.md` in the same commit.
   `docs/plans/completed/start-the-program.md`): no failure in six runs, so
   `SPEC.md` R46 and the W1 row stay as they are. D32 is fixed on the same
   branch. Answer: "đóng AU30 theo khuyến nghị, sửa luôn D32".
+- 2026-12-30 (user): the host work goes ahead of AU31, and Q-O of the
+  roadmap is yes: the agent may use an installed skill that is not mapped,
+  after reading it and naming it, and asks first when it acts outside the
+  repository or its mapping would be stored. R31 changes with Gate 1 of H0C
+  in `docs/plans/backlog/host-coordination.md`. Answer: "tôi chọn là có".

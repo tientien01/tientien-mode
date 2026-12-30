@@ -21,7 +21,7 @@ acceptance cases. Scheduling grants no runtime, data or spending permission.
 | Order | Owner and next action | Exit or hold |
 |---|---|---|
 | 1 | H0, then H0B | Reuse [Codex acceptance](../backlog/codex-acceptance.md) for the baseline. Then equip Codex: D33, hooks with a guard that stops, first skill mappings. Gate 1. |
-| 2 | H0C, with AU32 | Choose skills per role, phase and host before the work. Q-O and Gate 1 first. |
+| 2 | H0C, with AU32 | Choose skills per role, phase and host before the work, from a keyword index. Q-O answered. Gate 1 first. |
 | 3 | H1A, then Early Access 1 and 2 | Prove read-only scope, consent and refusal. Claude Code leads with a Codex Reviewer, then reverse the roles. No delegated writes. |
 | 4 | [AU31](done-checks.md), then AU36 → AU35 → H1B | Trim the router using AU31. Check HALT coverage on both hosts, including D30. Preserve every prompt (Q-E). Complete role contracts, especially Sub-lead and Verifier. AU31 still waits for the R33 wording. |
 | 5 | AU33 → H2 | Use the branch and phase records to hand over Root Lead in either direction. Require a single active coordinator for the run. |
@@ -494,11 +494,11 @@ check supported.
   READMEs (DS3). Recommend yes: `.env.*` hides files Symfony says to
   commit. Against: a safety default gets weaker. Blocks: AU26.
   Answered 2026-12-28 (user): yes.
-- [ ] 2026-12-27 — Q-O: may the agent use an installed but unmapped skill
+- [x] 2026-12-27 — Q-O: may the agent use an installed but unmapped skill
   without asking first? Recommend yes, after reading it and saying so;
   ask before storing it, or when it acts outside the repo. Against:
   reading can miss an outward step, and R31 puts the yes first. Blocks:
-  AU32.
+  AU32. Answered 2026-12-30 (user): yes. Built in H0C.
 - [ ] 2026-12-27 — Q-P: no second skill for a gap until AU40 and AU41; the
   agent does the missing item itself? Recommend yes. Against: combining is
   a stated purpose, and waiting for evals has stalled it. Blocks: AU41.

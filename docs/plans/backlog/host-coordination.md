@@ -133,9 +133,11 @@ The Lead does this for each assignment, for the host that will run it:
    2. mapped for the phase in the catalog, on that host.
    3. other installed skills that match the need.
    4. the fallback.
-4. **Read** at most three finalists in full. Drop one that breaks the
-   role's permission, needs a missing tool, acts outside the repository
-   or duplicates a better match.
+4. **Read** the first choice in full when it is not mapped or required.
+   Read a second or third only when two look alike or the first does not
+   fit. Drop one that breaks the role's permission, needs a missing tool
+   or duplicates a better match. Ask the user first when it acts outside
+   the repository, or before its mapping is stored (Q-O).
 5. **Choose** one process skill, and up to two domain skills when the
    files call for them. "None fits" is a valid answer.
 6. **Record** on the card: need, required, chosen (name, path, host), and
@@ -146,12 +148,49 @@ The Lead does this for each assignment, for the host that will run it:
    A skill's own output never replaces the phase's done check.
 8. **Recheck** when the phase, the stack or the touched files change.
 
+Keep it cheap. Sizes below are characters divided by four, from the 411
+skills in the user's Codex folders (measured). The savings are inferred.
+
+| Case | What the Lead does | Extra tokens |
+|---|---|---|
+| Small and low risk, nothing required | Skip the choice, as today | about 0 |
+| Required or mapped | Use it. The worker reads it. | about 0 |
+| Same role, phase, host and file types as before in this task | Reuse the choice | about 0 |
+| New need | Read 5 lines from the index, up to 12 if unsure, then one skill | about 400 to 900, plus the skill (median 1,850, large ones 5,000) |
+| Not done | Put every description in context | about 32,000 |
+
+**The index.** One text file per host, one line per skill: name, path,
+description, start of the body, content hash. A POSIX `sh` and `awk`
+script builds and searches it by keyword (BM25). Only changed skills are
+read again. No database, server or model (R54). The need is written in
+English, like most skills.
+
+Tried 2026-12-30 in a temporary folder, 24 requests with answers labelled
+beforehand by the same agent, so a feasibility check only:
+
+| Searched text | Right skill first | In the first 5 | In the first 12 | Time per search |
+|---|---|---|---|---|
+| Name and description | 20 of 24 | 21 | 22 | 13 ms |
+| With the start of the body | 17 of 24 | 23 | 24 | 260 ms |
+
+Building the index took 0.9 s. So the script proposes and the Lead
+decides: the first hit alone is wrong too often.
+
+**A graph, only a small one now.** The catalog already holds relations:
+`after`, `covers`, `chain`. Add "does the same job as" and "conflicts
+with" when a trial needs them, as data in the same place. A full graph
+waits for measured misses: in the Graph of Skills results it gave nothing
+at 200 skills (32.1 against 32.5) and 5.4 points at 500, on one model, and
+it needs Python and an embedding service. Skills used together that the index misses would
+be the reason to reopen this.
+
 Exit, on both hosts, with a fixed set of labelled tasks:
 
 - a project-required skill is used or the assignment stops, every time;
 - count relevant skills missed, wrong skills used, and skills used where
   none was needed. Compare with the host choosing alone;
-- repeat with the full installed set and with a small set;
+- report tokens per choice, and repeat with the full installed set and with
+  a small set;
 - a planted description holding instructions is not obeyed;
 - check the task result too. Opening a skill does not prove it helped.
 
@@ -378,6 +417,10 @@ No hook beyond those H0B brings to Codex. Test user-run shell changes on Git Bas
 - 2026-12-30 (auto): choose skills in a separate step before the work and
   write them on the card. Host lists are shortened, and the study in
   prior art section 4.15 kept recall this way.
+- 2026-12-30 (user): an installed skill that is not mapped may be used
+  after reading it and naming it (Q-O).
+- 2026-12-30 (auto): a keyword index in a text file before a database or a
+  graph. It found every labelled skill in the trial and adds no runtime.
 - 2026-12-30 (auto): one agent stays the default. Published comparisons
   found small or no gains from more agents on current models.
 - 2026-12-29 (user): prioritize read-only cross-host reviews, standardize
@@ -387,11 +430,12 @@ No hook beyond those H0B brings to Codex. Test user-run shell changes on Git Bas
 
 ## Needs your input
 
-- [ ] 2026-12-30 — Roadmap Q-O, now blocking H0C: may the agent use an
+- [x] 2026-12-30 — Roadmap Q-O, now blocking H0C: may the agent use an
   installed skill that is not mapped, after reading it and saying so?
   Recommend yes, with a question first when the skill acts outside the
   repository or its mapping would be stored. Against: reading can miss an
   outward step, and R31 puts the yes first.
+  Answered 2026-12-30 (user): yes. R31 changes with H0C's Gate 1.
 - [ ] 2026-12-30 — Gate 1 for H0B and for H0C, each with its SPEC wording.
 
 Scheduling was settled in roadmap Q-W and Q-X. Any change to authority,

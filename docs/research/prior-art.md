@@ -740,3 +740,15 @@ documentation. Feeds H0B and H0C of the
 | [What Do Additional Agents Buy?](https://arxiv.org/abs/2612.28759), [When Are Parallel Subagents Effective](https://arxiv.org/abs/2611.33893) | A tuned single agent matched or beat teams on the newest models tested. Parallel subagents added about 1 to 5 points at up to 3.8 times the cost. | One agent by default. |
 | [Codex hooks](https://learn.chatgpt.com/docs/hooks), [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) | Plugin hooks, subagent start and stop hooks. `ask` is not supported before a tool call. | H0B. |
 | [Claude skills](https://code.claude.com/docs/en/skills), [Claude subagents](https://code.claude.com/docs/en/sub-agents) | Descriptions share 1% of the context window. A subagent without `Skill` in its tools cannot invoke skills. | H0C and the Claude routes. |
+
+Index and graph, read the same day (README or abstract only):
+
+| Source | How it saves tokens or finds the skill | Use here |
+|---|---|---|
+| [graph-of-skills](https://github.com/davidliuk/graph-of-skills), MIT | Search by meaning and words, then follow dependencies backwards. Removing the graph cost 5.1 points at 1,000 skills. Python and an embedding service. | Graph later, if misses are measured. |
+| [SkillDAG](https://github.com/Ericbai06/SkillDAG), MIT | Typed relations: depends on, conflicts, specializes, duplicates. The agent can propose new ones. | Names for the small set of relations. |
+| [skill-depot](https://github.com/Ruhal-Doshi/skill-depot), MIT | SQLite with vectors. Returns a snippet, then an outline, then the full text. | Read in steps. |
+| [skill-issue](https://github.com/SahilBachu/skill-issue), Apache-2.0 | Keyword and vector search, then a small model says yes or no for each. Three at most. Its own test: 77% to 93% right at 1,000 skills, no clear gain at 100. | "None" is a normal answer. Search the body too. |
+| [hussi9/skill-router](https://github.com/hussi9/skill-router), MIT | Index cached by file hash. The project's route wins. The choice follows each subagent. | Same order of priority. |
+| [skills-at-scale report](https://github.com/garrytan/g-harness-evals/blob/main/docs/benchmarks/2026-11-skills-at-scale/report.md) | A resolver raised opens of the right skill by 12 to 16 points at 1,500 skills, opened unneeded ones too, and changed no task result it could measure. | Count wrong and unneeded skills as well. |
+| [SkillSeek](https://arxiv.org/abs/2609.38822) | Standard search matched a model-driven search loop at almost no extra cost. | Keyword search first. |
