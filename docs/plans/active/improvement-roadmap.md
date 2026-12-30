@@ -8,9 +8,10 @@ Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
 one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** the live checks of [codex-parity.md](../backlog/codex-parity.md)
-(T006, steps in its Progress). Check 6 under full access needs the user in
-Codex. Then T008 closes step D.
+**Next action:** the user's remarks on reports
+[001](../../milestones/001-duyet-mot-lan.md) and
+[002](../../milestones/002-chot-chan-giu-duoc.md). Steps B, C and D are done; step E is
+the user's choice.
 
 ## Outcome
 
@@ -334,10 +335,10 @@ The money for step E is asked when it is reached.
   plugin and the skill on the task card built and reviewed. Pull request 39 holds
   step B's report, C and D; merged (a254db1) on the user's word, CI green on all
   three systems.
-- [ ] Step D: checks 5 and 7 to 9 run on Codex, check 6 in the default mode, two
-  skills mapped (T007), D46 fixed. Check 6 under full access is left.
-- [ ] After step B: the installed plugin is 0.7.0 and has none of these fixes. A
-  release is the user's decision.
+- [x] 2026-12-31, step D: checks 5 and 7 to 9 run on Codex, check 6 in the default mode, two
+  skills mapped (T007), D46 fixed. Check 6 under full access failed on 2026-12-31
+  (the guard was off, D47); fixed, and passed on the rerun the same day.
+- [x] 2026-12-31: release 0.8.0 on the user's word (steps B, C, D and D47).
 
 ## Result
 

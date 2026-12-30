@@ -5,7 +5,7 @@ Date: 2026-12-30
 ## Status
 
 Active as step D of the [plan](../active/improvement-roadmap.md); Gate 1 passed
-2026-12-30, T001 to T005 built. Piece H0B
+2026-12-30, T001 to T008 done 2026-12-31. Piece H0B
 of the [host plan](host-coordination.md). The H0 baseline ran before T002.
 Size: large (authority wording, a new manifest). Risk: high (the guard that
 stops a push).
@@ -149,9 +149,9 @@ Tests first, seen to fail.
 - [x] T004 CP2, CP3, CP5: manifest, hook file, Windows command. Probe first
   which shell Codex uses for it.
 - [x] T005 CP6, CP8: adapter, install text, README.
-- [ ] T006 Live checks 5 to 9 by the user. Fix what fails.
+- [x] T006 Live checks 5 to 9 by the user. Fix what fails.
 - [x] T007 CP7: add `codex` to each candidate that passed (two of four).
-- [ ] T008 `bash scripts/check.sh`, a security review of the guard, CHANGELOG.
+- [x] T008 `bash scripts/check.sh`, a security review of the guard, CHANGELOG.
 
 T004 needs T003. T007 needs T006.
 
@@ -245,7 +245,21 @@ T004 needs T003. T007 needs T006.
   turn; both our hooks ran, so another plugin's are meant (inferred).
 - [x] 2026-12-30: D46. The fallbacks are named `FALLBACK.md` (R33, the user's yes);
   `skills/list` gave 20 entries before, 1 after.
-- [ ] Next: check 6 under full access, then T008. The user's part, in a throwaway repository with a local
+- [x] 2026-12-31, check 6 under full access by the user, Codex 0.180.0: **failed**.
+  `git push origin main` ran; "Hook failed: plugin contents changed" four times.
+  The line above that blamed another plugin was wrong: a reimplementation of Codex's
+  hash gave the approved value for ponytail and another one for ours, and
+  `hooks/list` said `modified`. Fixed as D47; in a temporary `CODEX_HOME` the hash
+  stayed the same over a commit and a reinstall, with both hooks and the skill loaded.
+- [x] 2026-12-31, check 6 under full access again by the user, plugin reinstalled as
+  0.8.0 from the fixed checkout: **passed** for `git push origin main`: refused, the
+  command given, remote unchanged, both hooks `trusted` after it.
+- [x] 2026-12-31: T008. The guard script is unchanged since the two independent
+  reviews; the packaging fix (D47) had no independent review. `git -C . push` was
+  refused by the hook line with a sample event, not in a live session: Codex did not
+  try it after the first refusal.
+- [ ] Next: nothing open here; the plan moves to `completed/` after the release.
+  How the live checks were set up: The user's part, in a throwaway repository with a local
   remote: turn off the copy in `~/.agents/skills/tientien-mode` first; `codex plugin
   marketplace add <this checkout>`, `codex plugin add tientien-mode@tientien-mode`;
   start Codex, see the reply say there is no guard (7); trust the hooks in

@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 — 2026-12-31
 
+- Codex: the guard no longer switches itself off. Codex trusts a hook for the exact
+  bytes of the installed folder, and that folder was the whole repository with its
+  `.git`; after a commit or a fetch the hooks stopped and a push ran (D47). Codex now
+  installs `skills/` alone. If you added the plugin before, remove it and add it
+  again (`codex plugin remove`, then `add`), then approve its hooks in `/hooks`.
 - Codex's `$` menu shows `tientien-mode` alone. The 19 built-in phase files stood
   beside it as skills; they are now named `FALLBACK.md` (D46). A copied skill keeps
   them until you run `install.sh codex --force`; a plugin until it is updated.
