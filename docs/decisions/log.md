@@ -420,3 +420,8 @@ a requirement also changes `SPEC.md` in the same commit.
   unchanged. Rejected: wait for Codex to skip `.git` (openai/codex 56793), because
   until then a push runs. The same answer covers the release of 0.8.0: push, pull
   request, and merge when CI is green. Answer: "làm như bạn đề xuất".
+- 2026-12-31 (user): Gate 1 of waves 0 and 1 of `docs/plans/active/two-hosts.md`, with
+  the text written there: `SPEC.md` R19 and R35 (5.2 only after live runs), consent for
+  `openai` and `anthropic` in this repository, at most 18 Codex and 10 Claude sessions.
+  Added by the user: one host alone must run smoothly when the other has no
+  subscription. Answer: "duyệt đợt 0 và đợt 1, bắt đầu làm đi".

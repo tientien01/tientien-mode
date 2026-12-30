@@ -87,6 +87,7 @@ exist. Add the line in the same commit as the term.
 | **personal file** | `.tientien/profile.local.yaml`: one person's chat language, explain level, context limits, push guard switch and friction log switch; never committed. | `SPEC.md` R26, R37, `S/references/profile.md` |
 | **mode** (also: solo, team) | Who plays the roles; a personal file under `.tientien/state/`, never changed by the agent. | `SPEC.md` R18–R20, `S/SKILL.md` |
 | **role** (also: Builder, Test-author, Reviewer, Skeptic, Scout) | A contract for one part of the work, mapped to a vendor by the profile. | `SPEC.md` P8, `S/roles/builder.md` |
+| **receipt** (of an outside run) | What `tt_run.sh` notes about one run: role, model, base commit, a hash of the change it read, and whether the answer counts; `valid`, `stale` or `unchecked`. | `SPEC.md` R19 |
 | **Lead** | The session that assigns roles, merges workers' worktrees and commits. | `S/core/autonomy.md`, `SPEC.md` R19 |
 | **init** | Detect setup values, confirm them in one "ok?" line, write the profile. | `S/playbooks/init.md`, `SPEC.md` R5 |
 | **intent interview** (also: interview) | One question at a time over a coverage list until the user or the agent says enough. | `SPEC.md` R29 |

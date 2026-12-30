@@ -130,18 +130,19 @@ Enforcing permissions (a role file is only an instruction):
   worktree; writers only in a linked worktree) and the model and effort
   from the profile.
 - Every role on any vendor ends with `scripts/tt_guard.sh`: take
-  `snapshot` before the kickoff, run `check <role> <snapshot>` after
+  `--worker snapshot` before the kickoff, run `check <role> <snapshot>` after
   (`--allow` the card's scope, `--protect` the Test-author's tests). A
   violation discards the result; the guard only reports, the Lead reverts.
 - Writers (Test-author, Builder) work in their own worktree
   (`git worktree add <dir> -b <branch>`). Merge rule, one for all files:
-  the Lead reads the worker's diff and merges its branch into the feature
-  branch after the guard and the done command pass; merging into the
+  the guard passes, the Lead reads the worker's diff, commits it in that
+  worktree and merges its branch into the feature branch, and the done
+  command passes there; merging into the
   default branch is always HALT (`core/autonomy.md`).
 - Read-only roles (Scout, Reviewer) may run read-only commands such as
   `git diff`; the Reviewer and Skeptic review the working-tree diff,
-  uncommitted changes included. A run-only role's throwaway worktree gets
-  those changes copied in by the launcher.
+  uncommitted changes included. The launcher gives both a throwaway copy
+  without files git ignores and without `.env*`, and names what it left out.
 
 ## By phase
 
@@ -203,12 +204,17 @@ user starts it.
   "<vendor>: X (verified | not verified)".
 - Integration: the merge rule in Enforcing permissions holds for every
   vendor; push, PR and any merge into the default branch are HALT.
-- Quota: there is no quota query on either vendor. On a usage-limit or
-  rate-limit error, treat that vendor as exhausted for the session, do not
-  retry, and tell the user in one line. Its roles move to the other
-  vendor; Test-author, Reviewer and Skeptic then run in a fresh-context
-  subagent of a different model, labelled "not cross-vendor checked", with
-  a cross check parked under the plan's `## Needs your input`.
+- One host is enough. The other vendor missing (not installed, not logged in,
+  out of quota, no consent, a role not mapped to it) is an ordinary state, not
+  an error: `tt_run.sh` says so (exit 4, or 2 for consent and roles) and
+  leaves that vendor alone for an hour. Say it once in one line. Its roles
+  run on the host in a fresh-context subagent, on a different model where the
+  host has one, labelled "not cross-vendor checked". No gate, plan or done
+  command waits for the other vendor, and no question is parked for it.
+- An answer counts only with exit 0. Exit 3 (nothing usable came back) is
+  handled like 4 for that task. `tt_run.sh receipt` tells whether a review
+  still fits the change (`valid`, `stale`, `unchecked`); a stale one is not
+  quoted as a check.
 - Lead out of quota: keep the active plan's Progress current after every
   step, so the user can resume with the other vendor as Lead (its
   adapter). Both out → HALT; state is already in files and git.

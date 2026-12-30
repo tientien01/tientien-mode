@@ -755,7 +755,7 @@ Index and graph, read the same day (README or abstract only):
 
 ## 4.16 Two vendors together
 
-2026-12-31. Feeds the [contract](../plans/backlog/two-hosts.md). Read: the first study
+2026-12-31. Feeds the [contract](../plans/active/two-hosts.md). Read: the first study
 (method, results, limits), both company posts and the JetBrains post in full; abstracts or
 READMEs for the rest. Nothing installed or run.
 

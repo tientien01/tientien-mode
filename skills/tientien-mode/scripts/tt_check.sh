@@ -58,43 +58,63 @@ NL='
 '
 R= # where the lookups below leave their answer
 
-# The file $1, YAML subset -> normalized lines; "!<line>: <why>" on failure.
+# The file $1, YAML subset -> normalized lines; "!<line>: <why>" on failure. $2: a
+# key given twice is one (in the personal file it is a warning, below).
 read_profile() {
-  awk '
+  awk -v strict="${2:-}" '
     function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+    # The quoted text at the start of s, its quotes included, as YAML ends it:
+    # \047\047 inside single quotes and \\" inside double ones are letters.
+    function quoted(s, i, c, q) {
+      q = substr(s, 1, 1)
+      for (i = 2; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q == "\"" && c == "\\") i++
+        else if (c == q && q == "\047" && substr(s, i + 1, 1) == q) i++
+        else if (c == q) return substr(s, 1, i)
+      }
+      return ""
+    }
     function unq(s, q) {
       s = trim(s)
       q = substr(s, 1, 1)
-      if ((q == "\"" || q == "\047") && length(s) >= 2 && substr(s, length(s), 1) == q)
+      if ((q == "\"" || q == "\047") && length(s) >= 2 && quoted(s) == s) {
         s = substr(s, 2, length(s) - 2)
+        if (q == "\047") gsub(/\047\047/, "\047", s)
+        else gsub(/\\"/, "\"", s)
+      }
       return s
     }
+    # A quote after a letter, as in `Don\047t`, is a letter; one that never closes too.
     function nocomment(s, i, c, q, out) {
-      q = ""; out = ""
+      out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (q == "" && (c == "\"" || c == "\047")) q = c
-        else if (q != "" && c == q) q = ""
-        else if (q == "" && c == "#" && (i == 1 || substr(s, i - 1, 1) ~ /[ \t]/)) break
+        if ((c == "\"" || c == "\047") && (i == 1 || substr(s, i - 1, 1) !~ /[A-Za-z0-9]/) && (q = quoted(substr(s, i))) != "") {
+          out = out q; i += length(q) - 1
+          continue
+        }
+        if (c == "#" && (i == 1 || substr(s, i - 1, 1) ~ /[ \t]/)) break
         out = out c
       }
       return out
     }
     function bad(why) { print "!" FNR ": " why; failed = 1; exit }
     function cut(s, parts, i, c, q, n, fresh) {
-      # split at the commas outside quotes; a quote opens only where an item
-      # or a map value starts, so the one in `Don\047t` is a letter
-      split("", parts); n = 1; q = ""; fresh = 1
+      # split at the commas outside quotes
+      split("", parts); n = 1; fresh = 1
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (q != "") { if (c == q) q = "" }
-        else if (c == ",") { n++; fresh = 1; continue }
-        else if (fresh && (c == "\"" || c == "\047")) { q = c; fresh = 0 }
-        else if (c == ":") fresh = 1
+        if (c == ",") { n++; fresh = 1; continue }
+        if (fresh && (c == "\"" || c == "\047")) {
+          if ((q = quoted(substr(s, i))) == "") bad("a quote is not closed")
+          parts[n] = parts[n] q; i += length(q) - 1; fresh = 0
+          continue
+        }
+        if (c == ":") fresh = 1
         else if (c !~ /[ \t]/) fresh = 0
         parts[n] = parts[n] c
       }
-      if (q != "") bad("a quote is not closed")
       return n
     }
     function flow(key, body, kind, n, parts, i, item, k) {
@@ -129,6 +149,9 @@ read_profile() {
       close_parent()
       if (!match(line, /^[A-Za-z_][A-Za-z0-9_-]*:/)) bad("expected `key: value`")
       key = substr(line, 1, RLENGTH - 1)
+      if (substr(line, RLENGTH + 1) ~ /^[^ \t]/) bad("`" key ":` needs a space after the colon")
+      if (strict && key in seen) bad("`" key "` is there twice")
+      seen[key] = 1
       rest = trim(substr(line, RLENGTH + 1))
       if (rest == "") { parent = key; ptype = "empty"; next }
       type = value(key, rest)
@@ -150,6 +173,9 @@ read_profile() {
         if (ptype == "list") bad("`" parent "` mixes list items and keys")
         ptype = "map"
         k = substr(item, 1, RLENGTH - 1)
+        if (substr(item, RLENGTH + 1) ~ /^[^ \t]/) bad("`" k ":` needs a space after the colon")
+        if (strict && (parent "." k) in seen) bad("`" parent "." k "` is there twice")
+        seen[parent "." k] = 1
         rest = trim(substr(item, RLENGTH + 1))
         if (rest == "") bad("nesting deeper than one level is outside the supported subset")
         value(parent "." k, rest)
@@ -178,7 +204,7 @@ slip_in() {
 
 load_profile() {
   [ -f "$PROFILE" ] || return 1
-  P=$(read_profile "$PROFILE") || die "cannot read $PROFILE"
+  P=$(read_profile "$PROFILE" 1) || die "cannot read $PROFILE"
   # The error is the last line, after whatever was read before the slip.
   slip_in "$P"
   [ -z "$R" ] || die ".tientien/profile.yaml line $R"
@@ -482,7 +508,7 @@ fi
 get plans
 plans=$R
 case $plans in
-  *[[:space:]\#\"\']*) problem "profile: session hook cannot read \`plans: $plans\`" ;;
+  *[\#\"\']*) problem "profile: session hook cannot read \`plans: $plans\`" ;;
   *) [ -n "$plans" ] && [ -f "$ROOT/$plans" ] && problem "profile: \`plans\` must be a directory" ;;
 esac
 
@@ -541,6 +567,9 @@ if [ "$R" = map ]; then
   small=$R
   get size_tiers.large
   large=$R
+  # one alone: the default of the other
+  [ -n "$small" ] || small=3
+  [ -n "$large" ] || large=10
   subkeys size_tiers
   for k in $R; do
     case $k in small | large) ;; *) problem "profile: unknown size tier \`$k\` (known: small, large)$(hint "$k" "small large")" ;; esac

@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- One host is enough. When Codex is not installed, not logged in or out of quota,
+  `tt_run.sh` says so in one line and ends with 4; the role runs on your own host, no
+  gate waits, and Codex is left alone for an hour (`--retry` asks again).
+- `tt_run.sh` no longer reports `ok` for a worker that answered nothing (D48). It has a
+  time limit of 30 minutes, stops the worker's children when it is stopped (D51), and
+  leaves a receipt; `tt_run.sh receipt` tells whether a review still fits the change.
+- Reviewers read a throwaway copy without files git ignores, without `.env*` and
+  without links that leave it; what is left out is named (D52).
+- In solo mode `tt_run.sh` needs `--user-asked`, and it starts only roles the profile
+  maps to Codex (D53). A script of yours that calls it in solo has to add the flag.
+- `tt_guard.sh --worker snapshot` also sees branches, tags, git hooks, git config and
+  commits left behind, and protects the plans, decisions, profile and authority files
+  (D50). The Lead commits a worker's change (D49).
+- The profile: `''` and `\"` inside quotes, an apostrophe in a list, a missing space
+  after a colon, a key given twice, one size tier alone, and a plans folder with a
+  space are read right or named (D28, D42). `claude-opus-5-6` in `roles` keeps its
+  full name (D54).
+
 ## 0.8.0 — 2026-12-31
 
 - Codex: the guard no longer switches itself off. Codex trusts a hook for the exact

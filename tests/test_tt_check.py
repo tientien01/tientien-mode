@@ -173,7 +173,6 @@ def test_profile_subcommand_normalizes(tmp_path: Path) -> None:
             lambda r: _profile(r, "plans: plans", "plans: AGENTS.md"),
             "`plans` must be a directory",
         ),
-        (_spaced_plans, "session hook cannot read"),
         (
             lambda r: (r / ".claude/settings.json").write_text(
                 SETTINGS.replace(
@@ -478,4 +477,74 @@ def test_a_missing_temporary_folder_hides_no_problem(tmp_path: Path) -> None:
     result = _run(root, TMPDIR="/no/such/folder")
     assert result.returncode == 1, result.stdout
     assert "settings.json: hook script not found `h.sh`" in result.stdout
+    assert result.stderr == ""
+
+
+def _read(root: Path, line: str) -> subprocess.CompletedProcess[str]:
+    (root / ".tientien").mkdir(exist_ok=True)
+    text = f"authority: []\n{line}\n"
+    (root / ".tientien/profile.yaml").write_text(text, encoding="utf-8")
+    return _run(root, "profile")
+
+
+# D28: read as YAML reads them.
+@pytest.mark.parametrize(
+    ("line", "items"),
+    [
+        ("tooling: ['Don''t use npm, use pnpm']", ["Don't use npm, use pnpm"]),
+        ("tooling: [Don't use npm] # rule", ["Don't use npm"]),
+        ('tooling: ["say \\"a, b\\"", c]', ['say "a, b"', "c"]),
+        ("tooling: ['a # b'] # c", ["a # b"]),
+    ],
+)
+def test_quotes_are_read_as_yaml_reads_them(
+    tmp_path: Path, line: str, items: list[str]
+) -> None:
+    lines = _read(tmp_path, line).stdout.splitlines()
+    assert [
+        x[len("tooling[]=") :] for x in lines if x.startswith("tooling[]=")
+    ] == items
+
+
+# D42: each of these passed, or stopped with a shell error.
+@pytest.mark.parametrize(
+    ("line", "says"),
+    [
+        ("done:make check", "`done:` needs a space after the colon"),
+        ("done: a\ndone: b", "`done` is there twice"),
+        ("roles:\n  lead: claude\n  lead: codex", "`roles.lead` is there twice"),
+        ("tooling: ['open, x]", "a quote is not closed"),
+    ],
+)
+def test_a_slip_in_the_profile_is_named(tmp_path: Path, line: str, says: str) -> None:
+    result = _read(tmp_path, line)
+    assert result.returncode == 2
+    assert says in result.stderr
+
+
+def test_a_plans_folder_with_a_space_is_read(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    _spaced_plans(root)
+    (root / "my plans/p.md").write_text(
+        "# Execution Plan: spaced\n\n## Progress\n\n- [ ] one\n", encoding="utf-8"
+    )
+    assert _run(root).returncode == 0
+    hook = subprocess.run(
+        [find_sh(), str(SKILL / "hooks/scripts/tt_hook.sh"), "session-state"],
+        cwd=root,
+        input="{}",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env={**os.environ, "CLAUDE_PROJECT_DIR": str(root)},
+        check=False,
+    )
+    assert "my plans/p.md" in hook.stdout, hook.stdout + hook.stderr
+
+
+def test_one_size_tier_alone_keeps_the_default_of_the_other(tmp_path: Path) -> None:
+    root = _fixture(tmp_path)
+    _profile(root, "bricks: []", "bricks: []\nsize_tiers: {small: 4}")
+    result = _run(root)
+    assert result.returncode == 0, result.stdout + result.stderr
     assert result.stderr == ""

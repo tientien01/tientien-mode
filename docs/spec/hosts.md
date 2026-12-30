@@ -18,7 +18,9 @@ they were before the split (R51 step 4).
 - R35. **Data consent lives in the profile**: `data_consent` lists the
   providers the user allows to receive diffs; default empty. A second
   model runs only for a provider listed there. No portable file states a
-  consent.
+  consent. A role sent to a second provider reads a copy that holds no file
+  git ignores and no `.env*` file. This keeps such files out of the copy; it
+  is no wall against an absolute path.
 - R37. **Profile, uninstall and upgrade**: only `done` and `authority` are
   required, and `done` may be empty; every other key has a documented
   default. An unknown key or value is a warning with the closest known

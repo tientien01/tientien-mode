@@ -4,8 +4,8 @@ Date: 2026-12-31
 
 ## Status
 
-Waiting for the user's yes (Q1). Then this file moves to `../active/`. It turns
-the [host coordination study](host-coordination.md) into work; the study keeps
+Active: waves 0 and 1, approved by the user on 2026-12-31 (Q1). It turns
+the [host coordination study](../backlog/host-coordination.md) into work; the study keeps
 the reasons and the detailed cases. Size: large. Risk: high (code goes to a
 second provider, sandboxes, the guard, authority text). Second version, after an
 independent review and a look at how others do it.
@@ -34,9 +34,13 @@ one; full access for any agent; a release (asked separately).
 4. One part built by an outside worker is in the feature branch and passes the check.
 5. Work stopped on one host is finished on the other from the files alone, both ways;
    with both sessions open, the second one asks before it takes over.
-6. Parallel writers, the skill index, sub-leads and messages each have a decision
+6. With one host alone (the other not installed, not logged in, without a subscription
+   or out of quota) every route still ends: no error, one line that says it, the role
+   done by the host, no gate waiting. Shown by tests in both directions and by one live
+   run on each host with the other one made unavailable.
+7. Parallel writers, the skill index, sub-leads and messages each have a decision
    with a number.
-7. `bash scripts/check.sh` passes, CI is green after a push the user allowed, and
+8. `bash scripts/check.sh` passes, CI is green after a push the user allowed, and
    `docs/milestones/003-*.md` is written.
 
 ## What the review found
@@ -100,6 +104,8 @@ limit, once the wave before it has given numbers. (`S/` is `skills/tientien-mode
 - After the guard passes, the Lead commits the writer's change in its worktree and then
   merges. `worker.md` and `agents.md` say the same thing.
 - A launcher started by a worker refuses. A role not mapped to the vendor refuses.
+- The other vendor missing is an ordinary end, not an error: one line, then the host
+  does the role in a fresh context. It is not tried again for an hour.
 - In solo it refuses without `--user-asked`. An agent could still pass that flag or call
   the other program directly: the flag leaves a trace, it is no wall.
 
@@ -266,15 +272,17 @@ sandboxes. Not part of this plan: D19 (step E) and D30 (this repository's log on
 
 ## Needs your input
 
-- [ ] 2026-12-31 — Q1 (Gate 1 of waves 0 and 1): this contract, with the text above,
+- [x] 2026-12-31 — Q1 (Gate 1 of waves 0 and 1): this contract, with the text above,
   consent for `openai` and `anthropic`, and the run limit of wave 1. Options: (a) both
   waves; (b) wave 0 only: no code leaves the machine; (c) no. Recommend (a): wave 0
   comes first in any case, and synthetic code goes before real code. Against: 1b may turn
   out impossible, and consent covers uncommitted work too. Blocks: everything.
+  Answered 2026-12-31 (user): (a), and one host alone must run smoothly when the other
+  has no subscription (Done when 6). "duyệt đợt 0 và đợt 1, bắt đầu làm đi".
 
 ## Progress
 
 - [x] 2026-12-31: first version (7a37f5e).
 - [x] 2026-12-31: outside sources read, independent review, main defects reproduced,
   second version.
-- [ ] Next: Q1.
+- [ ] Next: wave 0 on `feat/two-hosts`.
