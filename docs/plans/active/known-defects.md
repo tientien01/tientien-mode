@@ -22,7 +22,7 @@ outside the project for an edit, `tests/test_evals.py`, 2026-12-28); D33 on
 `fix/d33-codex-fallbacks` (Codex offered the 19 fallbacks as skills of their
 own, `tests/test_tt_doctor.py`, 2026-12-30); D34 on `feat/one-approval`
 (medium work asked for approval three times on Codex and never on Claude
-Code, `tests/test_one_approval.py` and [live runs](one-approval.md#validation),
+Code, `tests/test_one_approval.py` and [live runs](../completed/one-approval.md#validation),
 2026-12-30).
 
 | ID | Defect | Fixed by |

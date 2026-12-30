@@ -493,5 +493,5 @@ permissions, cost or data sharing returns to the user before that step.
 - [x] 2026-12-30: the same four on Claude Code, one run each. Results match,
   the approval gates do not (D34), so H0 has not passed.
 - [x] 2026-12-30: D34 fixed. Both hosts ask once for medium work, three runs
-  of three each ([runs](../active/one-approval.md#validation)).
+  of three each ([runs](../completed/one-approval.md#validation)).
 - [ ] Next: both hosts with one candidate.

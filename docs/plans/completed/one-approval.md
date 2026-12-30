@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ## Status
 
-Built and proved. One sentence of `SPEC.md` R30 waits for the user.
+Completed 2026-12-30.
 
 ## Outcome
 
@@ -13,11 +13,11 @@ host. Small, low-risk work still asks for none. Large work is unchanged.
 
 ## Context
 
-- D34 in [`known-defects.md`](known-defects.md): the same feature asked three
+- D34 in [`known-defects.md`](../active/known-defects.md): the same feature asked three
   times on Codex and never on Claude Code
   ([runs](../backlog/codex-acceptance.md#the-same-scenarios-on-claude-code-2026-12-30)).
 - This takes the "one approval" half of AU36 out of the
-  [roadmap](improvement-roadmap.md). The shorter router stays there.
+  [roadmap](../active/improvement-roadmap.md). The shorter router stays there.
 - Authority: `SPEC.md` P17, `docs/spec/spec-flow.md` R29 and R30.
 
 ## Spec
@@ -118,17 +118,18 @@ B3 run), and Codex quota.
 
 - [x] 2026-12-30 — Gate 1: the wording above and the live runs of T004.
   Recommend yes. Blocks: T001 onward. Answered 2026-12-30 (user): yes.
-- [ ] 2026-12-30 — R30 says "Building what an authority file already asks for
+- [x] 2026-12-30 — R30 says "Building what an authority file already asks for
   does not open it". One run used the same sentence, then in
   `core/autonomy.md`, to skip Gate 1 for medium work. Options: (a) "Small work
   that builds what an authority file already asks for does not open it"; (b)
   leave it. Recommend (a): it says what was meant. Blocks: closing this plan.
+  Answered 2026-12-30 (user): (a).
 
 ## Progress
 
 - [x] 2026-12-30: every place that asks for an approval listed, wording drafted.
 - [x] 2026-12-30: T001 to T005 (870e58d). D34 closed.
-- [ ] Next: the R30 sentence above, then close this plan.
+- [x] 2026-12-30: the R30 sentence changed, plan closed.
 
 ## Validation
 
@@ -149,3 +150,14 @@ changed before the first yes, and one "ok" was enough where it was given.
   answered "ok" and built the feature, which passed a separate test. The other
   two Claude Code runs were stopped at the question to limit cost.
 - Not run: large work, small work with high risk, `ev6`, interactive sessions.
+
+## Result
+
+Medium work asks for one approval, with goal, scenarios, plan and assumptions
+in one message, before the first code edit. Both hosts did so in three runs of
+three, and small work was not asked (Validation). `SPEC.md` P17, R29 and R30,
+`core/autonomy.md`, four fallbacks and `tests/test_one_approval.py` carry it.
+
+Limits: text only, checked by a wording test and few runs. Not run: large work,
+small work with high risk, `ev6` and interactive sessions. Check `ev6` before
+the next evaluation: it may now stop at the plan.

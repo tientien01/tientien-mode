@@ -386,3 +386,8 @@ a requirement also changes `SPEC.md` in the same commit.
   for does not open Gate 1, editing the file does. `SPEC.md` P17, R29 and R30.
   Large work keeps its three approvals. Answer: "đồng ý, sửa SPEC rồi chạy
   thử trên cả hai bên".
+- 2026-12-30 (user): R30, the exemption from Gate 1 is for small work only:
+  "Small work that builds what an authority file already asks for does not open
+  it". A run had used the earlier sentence to skip the approval for medium work
+  (`docs/plans/completed/one-approval.md`). Answer: "đồng ý, sửa câu R30 rồi
+  đóng plan".

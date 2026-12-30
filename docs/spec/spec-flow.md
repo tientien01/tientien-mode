@@ -38,8 +38,8 @@ they were before the split (R51 step 4).
   and old data working is not breaking. `medium`: everything else.
   Authority files and security-sensitive areas are not size signals:
   they open Gate 1 and make the risk tier high. Gate 1 also opens for
-  medium and large work. Building what an authority file already asks
-  for does not open it; editing that file does. A milestone's `Size` in
+  medium and large work. Small work that builds what an authority file
+  already asks for does not open it; editing that file does. A milestone's `Size` in
   the project `SPEC.md` is the starting tier: the agent raises it only
   for a large signal it names, never lowers it. The profile may override
   the thresholds (`size_tiers`). Gate 1, R41 and the bricks started for
