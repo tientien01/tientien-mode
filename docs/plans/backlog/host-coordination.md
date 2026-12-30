@@ -1,0 +1,408 @@
+# Host coordination study
+
+Date: 2026-12-29
+
+## Status
+
+First in the [roadmap queue](../active/improvement-roadmap.md#current-queue-2026-12-30),
+ahead of AU31 (user, 2026-12-30). No implementation started. H0B and H0C
+change the authority, so each passes its own Gate 1. Open one piece at a
+time, with its own size check.
+
+## Outcome
+
+**Claude Code and Codex can use different tools while following the same
+working contract and meeting the same quality standard.**
+
+1. Alone, each host reaches the same acceptance result on the same task.
+   What remains is the difference between the models.
+2. Together, in either direction, each worker uses the skills that fit its
+   role, its phase and its own host. The project can require a skill. No
+   skill name is fixed in a role.
+
+A developer can start on either host, finish with that host alone, or
+resume on the other without retelling the task. For separable work the
+developer can choose a team. Every result traces back to the assignment,
+the exact change checked and an independent acceptance check. Stop adding
+coordination when the simpler workflow already meets the target.
+
+## Context
+
+- [Purpose and principles](../../../SPEC.md#1-purpose), [modes](../../spec/autonomy.md),
+  [host consent](../../spec/hosts.md), [work types](../../../skills/tientien-mode/references/work-types.md)
+  and [role limits](../../../skills/tientien-mode/references/agents.md#rules).
+- Measured on Windows at `ba67207` with the same solo profile and ECC.
+  For each host key (`claude-code`, `codex`) run
+  `sh skills/tientien-mode/scripts/tt_resolve.sh --host <key> --root .`.
+  Claude Code had candidates for 9/19 phases, Codex for 0/19. This measures
+  routing only. A candidate still needs to be available and invoked.
+  `uv run --no-sync pytest -q -p no:cacheprovider tests/test_tt_guard.py`
+  passed 13 tests locally. The launcher tests use a stand-in or dry run.
+- Measured 2026-12-30 on the user's machine, Codex CLI 0.171.0, with
+  `codex debug prompt-input` in an empty repository (no model call):
+  - Codex offers the model 424 skills, 360 of them from ECC. Every
+    description is cut to at most 98 characters.
+  - The 19 fallbacks of this skill are in that list as separate skills
+    (`plan`, `debug`, `review`, ...). The router is not. This is D33.
+  - ECC 2.2.3 is enabled. Its skills `intent-driven-development`,
+    `tdd-workflow`, `verification-loop` and `benchmark-optimization-loop`
+    exist there. Its agents and `ecc:plan` do not.
+- Measured by reading: `tt_run.sh` sends the role text and the task card,
+  and names no skill. `gen_roles.sh` gives a Claude role
+  `Read, Grep, Glob, Bash` (plus `Edit, Write`). Without `Skill` in that
+  list the host's documentation says a subagent cannot invoke a skill.
+- Measured with a sample event: the halt guard answers `ask`. Codex's hook
+  documentation says it does not support `ask` and continues the call.
+- [Source comparisons](../../research/prior-art.md#414-host-coordination).
+  [Skill choice sources](../../research/prior-art.md#415-skill-choice).
+  Inferred: try the existing plan, role and guard mechanisms first.
+  A message transport can wait until a missed handoff is reproduced.
+
+## Plan
+
+Before design (P1–P8, P12, P18–P20): keep one entry point, solo by
+default, the project's authority, its done command and native domain
+skills. Keep every HALT decision with the user. A worker's message cannot
+grant permission. Use the installed tools only within their proven limits.
+
+### H0 — Can each host finish alone? (medium, first)
+
+Use the [existing A/B checklist](codex-acceptance.md) once. Record results
+there. Required here: the two invocation checks, B8, B3 (W1), the W5 and W7
+runs of B5, and one S10 resume of an active plan. The other items stay
+open for SPEC section 5.1 and do not block H0B.
+
+Keep the comparison clean. `bricks: []` stops this mode's routing only, so
+turn the other plugins and personal skills off for the arm without bricks
+and record what `codex debug prompt-input` still lists. Do not install a
+second copy where a personal one exists. Keep one Codex version for the
+whole comparison: from 0.176.0 the list has no descriptions by default.
+For the arm with one candidate, a profile `overrides` entry
+(`verify: "ecc:verification-loop"`) resolves on Codex without a catalog
+change (measured with `tt_resolve.sh`).
+
+Compare the same synthetic scenarios on Claude Code and Codex, first
+without bricks, then with one reviewed, available candidate. Freeze the
+fixture, revision and expected results before comparing. On each host
+record CLI version, invocation, effective mode, offered and actually used
+skill, fallback reason, observed files, gate and check output. Cover W1,
+read-only W5, S10 resume and a W7 stop with no external action.
+
+Exit: both hosts independently finish the fallback cases with the same
+required evidence. An unavailable candidate must explain its fallback.
+Record missing support explicitly. Reproduce failures before changing a
+mapping. Feed evidence to [CV8](../active/catalog-v2.md), D19 and AU38.
+For each scenario, apply the same approval gates, acceptance criteria and
+evidence requirements even when the hosts use different plugins or skills.
+
+### H0B — Equip Codex like Claude Code (large, Gate 1)
+
+| Gap | Change | Proof |
+|---|---|---|
+| D33: fallbacks offered as skills | `agents/openai.yaml` with `allow_implicit_invocation: false` in each fallback folder | Tried in a temporary copy: 18 of 18 changed fallbacks left the list, the unchanged control stayed. |
+| No hooks | Ship a Codex plugin from this repository and reuse the hook scripts. Codex sets `CLAUDE_PLUGIN_ROOT` for plugin hooks (documentation). | Session state, context budget and guard each observed in a live session after the user trusts the hooks. |
+| The guard's `ask` lets the call run | Answer `deny` on Codex and say how the user can run the command. Check whether an execution policy rule can ask instead. | Push, tag and merge are stopped. An ordinary command is not. |
+| No skill mapped | Add a host to a candidate only after it was seen offered and used there. Start with the four skills above. | One live use each, recorded in the checklist. |
+| No ECC reviewers | Use the role files of `gen_roles.sh` and the skills H0C finds. | One review with a seeded defect. |
+
+Compare both hosts again on the H0 tasks. Report correct completions,
+false Done, interventions and time per host. Few runs show a gap. They do
+not prove that the hosts are equal.
+
+### H0C — Choose skills per role, phase and host (large, Gate 1)
+
+This absorbs AU32 and gives AU34 its list of installed skills.
+
+Why a plain listing is not enough: Codex cuts descriptions (measured) and
+Claude Code drops them past 1% of the context window (documentation). In
+one study recall of the relevant skill fell from 73.6% to 27.4% with
+1,000 irrelevant skills, while choosing in a separate step kept 73.9%.
+So choose before the work starts, from full descriptions, and pass the
+choice on.
+
+The Lead does this for each assignment, for the host that will run it:
+
+1. **List.** A script lists what that host can start: name, full
+   description, path, plugin. Compare the count with the host's own list
+   and report skills it could not read. Descriptions are data (R31).
+2. **Need.** Write the need from role, phase, stack, touched files and
+   risk. Example: "review, read-only, Python, handles file paths".
+3. **Rank**, in this order:
+   1. required by the project (`overrides`, `routes`). It is never replaced
+      silently. If it cannot start on that host, stop that assignment and ask.
+   2. mapped for the phase in the catalog, on that host.
+   3. other installed skills that match the need.
+   4. the fallback.
+4. **Read** at most three finalists in full. Drop one that breaks the
+   role's permission, needs a missing tool, acts outside the repository
+   or duplicates a better match.
+5. **Choose** one process skill, and up to two domain skills when the
+   files call for them. "None fits" is a valid answer.
+6. **Record** on the card: need, required, chosen (name, path, host), and
+   finalists dropped with the reason.
+7. **Confirm.** The worker opens the chosen skills before its first edit
+   and reports which it used. The Lead checks this against the run's
+   event log where one exists. A claim alone is labelled `not verified`.
+   A skill's own output never replaces the phase's done check.
+8. **Recheck** when the phase, the stack or the touched files change.
+
+Exit, on both hosts, with a fixed set of labelled tasks:
+
+- a project-required skill is used or the assignment stops, every time;
+- count relevant skills missed, wrong skills used, and skills used where
+  none was needed. Compare with the host choosing alone;
+- repeat with the full installed set and with a small set;
+- a planted description holding instructions is not obeyed;
+- check the task result too. Opening a skill does not prove it helped.
+
+A miss cannot be ruled out. The recorded finalists make one visible, and
+each confirmed miss becomes a labelled task.
+
+### Skill needs by role
+
+A guide to the need in step 2, not a mapping. The examples were installed
+on the user's machine on 2026-12-30. Nothing in the product names them
+outside the catalog.
+
+| Role | Look for | Avoid | Seen in Claude Code | Seen in Codex |
+|---|---|---|---|---|
+| Lead | clarify, plan, decide | a second router | `ecc:intent-driven-development`, `ecc:plan` | `ecc:intent-driven-development`, `writing-plans` |
+| Scout | explore code, look up documentation | anything that edits | `Explore`, `ecc:code-explorer` | built-in `explorer`, `ecc:documentation-lookup` |
+| Architect | design, trade-offs, the stack's patterns | implementation workflows | `ecc:architect`, `pstack:architect` | `mattpocock-skills:codebase-design` |
+| Test-author | tests from criteria, the stack's test skill | skills that also implement | `ecc:python-testing` | `mattpocock-skills:tdd`, tests part only |
+| Builder | test-first work, the stack or domain, debugging on failure | skills that commit, push or start agents | `ecc:tdd-workflow` | `ecc:tdd-workflow`, `systematic-debugging` |
+| Reviewer | review for the stack, security when inputs or paths change | skills that fix or post comments | `ecc:python-reviewer`, `ecc:security-reviewer` | `code-review-maintainability`, `ecc:security-review` |
+| Skeptic | adversarial review, failure cases | the skill the Reviewer used | `ecc:silent-failure-hunter`, `pstack:interrogate` | `mattpocock-skills:grilling` |
+| Verifier | run acceptance checks, drive the real program | skills that edit | `ecc:verification-loop` | `ecc:verification-loop`, `testing-verification` |
+
+Process skills follow the phase. Domain skills (a language, a database,
+UI) follow the touched files and may join any role (P20). For Reviewer and
+Skeptic, prefer a different skill or model from the Builder's.
+
+### The four routes
+
+| Route | Start | Give the skill to the worker | Evidence of use | Limit to settle |
+|---|---|---|---|---|
+| Claude → Claude | Native subagent | Name it on the card and add `Skill` to the role's tools, or preload it with the agent's `skills` field | Subagent transcript | A preloaded skill is fixed in the agent file, so use the card for a choice per task. |
+| Claude → Codex | `tt_run.sh` | Resolve for host `codex`. Put `$name` and the path in the prompt. | `codex exec --json` shows the skill file being read | Needs consent for `openai`. The sandbox is described for shell commands, so test connected plugins separately. |
+| Codex → Codex | Native subagent | Subagents inherit the parent's skills. Name `$name` and the path on the card. | Subagent transcript, where available | An agent file cannot set its own sandbox. A strict read-only review uses `tt_run.sh`. |
+| Codex → Claude | New launcher around `claude -p` | Resolve for host `claude-code`. Name the skill and allow `Skill`. | `--output-format stream-json` shows the skill call | `--safe-mode` also turns skills off. Compare a limited tool list with skills on against safe mode with the skill text in the prompt. `--bare` cannot use the subscription. |
+
+All four use one task card and one result: changed files, evidence,
+skills used, skills missing, what was not checked. Both CLIs accept a JSON
+schema for the last message. Same-host work stays native. Use the other
+host for an independent opinion, a skill only it has, or lost quota.
+
+### H1A — Can either host enforce a read-only review? (after H0C)
+
+Use synthetic changes and fake launchers first. Bind a Reviewer to the
+task, allowed files, base and exact diff, including uncommitted changes.
+Check mode, explicit initiation in solo, provider consent, model identity
+and effective read-only restrictions. Do not send data if a prerequisite
+is missing. A post-run guard alone cannot prevent a write.
+
+Exit: a permitted review returns evidence. Missing consent or scope,
+unsupported isolation and a worker's claim of human approval each stop
+the affected launch. A changed diff invalidates the earlier review.
+
+### Early Access — Review in both directions (after H1A)
+
+1. Claude Code leads and sends a scoped review to Codex through
+   `tt_run.sh`, which checks consent and sets the read-only sandbox.
+   Verify that the selected review path actually runs.
+2. Codex leads and requests the equivalent Claude Code review. Establish
+   and verify the reverse adapter before claiming this direction works.
+
+For each direction use a seeded defect and a clean control. The Reviewer
+gets its skill through H0C. Record the skill chosen and used, the host,
+provider, model, reviewed revision, findings with locations, what the Lead reproduced and any unavailable checks. The Reviewer returns
+findings only. The Lead retains all edits and decisions. Verify no writes
+and no further delegation. On refusal or quota loss continue locally
+where permitted and report the missing independent check. Neither a
+fallback nor success in one direction passes the other direction.
+
+### H1B — Role contracts and enforcement (large, after AU36 and AU35)
+
+Use one format for purpose, activation, inputs, responsibility, limits,
+permissions, owned paths and resources, delegation, evidence, output,
+stop conditions and escalation. Keep common rules in `worker.md`.
+Apply it to existing roles and define two missing contracts first.
+
+| Role | Owns | Stops and reports |
+|---|---|---|
+| Root Lead on either host | User contact, gates, assignments, plan updates and integration | Escalates scope, consent, cost and authority to the user. |
+| Sub-lead | A bounded task group, child scopes and remaining slots | Reports errors and conflicts to the Root Lead. Cannot widen permission, allocate beyond the shared limit or create another lead. |
+| Verifier | Reproduce acceptance checks on the assigned revision in isolation | Returns pass, fail or partial per claim with commands and gaps. Cannot edit the deliverable or certify its own implementation. |
+
+Keep review findings separate from verification runs. The project checks
+decide completion. Exercise a valid and a refused assignment per role
+on both hosts. The Lead keeps integration and record keeping for now.
+
+Trace `worker.md` → `scripts/gen_roles.sh` → host adapter or
+`scripts/tt_run.sh` → `scripts/tt_guard.sh` under `skills/tientien-mode/`.
+Today a Builder without `--allow` skips the path restriction, and the
+guard reports changes after execution. Test proposed restrictions with
+fake launchers before using live workers. Compare the permission actually
+enforced with what the role requested. Treat any unsupported isolation as
+a reason to keep work local or stop the affected assignment.
+
+Exit: an in-scope change succeeds. Missing scope, protected tests, missing
+provider consent, a stale base or a worker claiming human approval cannot
+produce an accepted result. Refuse missing prerequisites before launch.
+Verify no external action occurred. Distinguish a prevented write from a
+detected write. Keep AU35 responsible for the host's HALT guard.
+
+### H2 — Root Lead handover (after H1B and AU33)
+
+Try a manual handoff in both directions before building a shared store.
+One Lead updates the active plan's Progress, decisions, open questions and
+Next. Reference the task card, branch, base, worktree and the exact
+committed and uncommitted changes under review. Reviewers get the relevant
+diff. Test-author gets the pre-implementation contract and acceptance
+criteria. Keep private chat and unrelated workspace files out of the handoff.
+
+Transfer the goal, constraints, accepted decisions with brief reasons,
+open risks, outstanding owners and test evidence. Never depend on access
+to a model's private reasoning. Pause dispatch, account for active writers
+and release the old Lead's authority before the new Lead accepts it.
+If the old session disappears, verify outstanding work and ownership
+before resuming. When uncertain, pause writes and ask the user.
+
+Exit: interrupt before and after a check. A fresh session on either host
+finds the right plan, preserves uncommitted work, reports missing proof
+and resumes the correct step. Change the diff without moving HEAD and
+verify that earlier review results cannot close the task. No duplicate
+writer. Simulate both sessions attempting to dispatch after transfer.
+Only the current Lead can assign work or update Progress. Reject late
+updates from the old Lead. If the existing session fallback passes, keep it.
+
+### H2B — Concurrent work and integration (after H2, before live writers)
+
+Use disposable worktrees and simulated workers. Capture existing staged,
+unstaged and relevant untracked user changes before assigning work.
+Reserve one writer per file across the run, including new paths and
+renames. Check proposed overlaps before dispatch and actual diffs after.
+Separate worktrees isolate edits but do not settle ownership.
+
+| Test | Required outcome |
+|---|---|
+| Two tasks need the same file | The Lead applies both proposals, or hands off ownership sequentially after refreshing the base. Test that both edits survive. |
+| Shared manifest, lockfile, entry point or plan | One owner integrates. Workers return separate results. Only the Lead writes Progress. |
+| An edit arrives from the user during work | Preserve the edit and worker changes. Pause overlapping writes for reconciliation. No blanket rollback. |
+| A worker crashes or its scope changes | Confirm the writer has stopped before reassigning. Reject results for a superseded assignment. |
+| Clean Git integration but incompatible API or dependencies | Run the combined acceptance checks. Keep the task open on failure. |
+| Tests share a port, database or output path | Isolate the resource or serialize the runs. |
+
+Exit: a disjoint pair succeeds. Each conflict case preserves all work
+and either passes after reconciliation or remains explicitly blocked.
+No approval for a merge follows from a successful fixture.
+
+### H3 — Delegate to isolated writers (large, after H2B)
+
+With approved team testing, rerun the Early Access controls and exercise
+Test-author before Builder in separate worktrees. Reuse the role
+generator, catalog and host adapters. Compare native delegation with a
+role launcher. Verify model identity before claiming an independent check.
+Keep provider-specific behavior in adapters and catalog. No commands that
+bypass permissions, no automatic provider switch and no new profile keys
+by default.
+
+Exit: all four routes return a scoped result with files, proof, skills
+used and remaining gaps.
+Solo never starts a second model on its own. On quota loss preserve the
+checkpoint, apply existing consent and report missing independent review.
+Repeat H0 to detect regressions.
+
+### H4 — Do two levels help? (large, after H3 and evidence of separable work)
+
+Repeat with Claude Code and Codex each as Root Lead. Compare a flat
+team with Lead → sub-lead → specialist. Use the existing
+3–5 concurrent agent guidance across both hosts together. Test a fixed
+cap of three including the Lead first. Count descendants even if the
+host starts a separate CLI. If ancestry or remaining capacity cannot be
+verified, serialize at the Lead. One writer per file and one worktree
+per writer. Keep the two review-fix rounds and three stuck rounds distinct.
+
+Try duplicate assignments, overlapping paths, stale ownership and a
+crashed worker. Only if needed, prototype a shared local claim per task
+with a version, owner and scope. Verify that linked worktrees see the
+same claim and unrelated repositories cannot. A new owner invalidates
+old results. A timeout alone cannot prove a writer has stopped.
+
+Exit: a valid pair can finish, racing claims have one winner, no stale
+result is accepted, over-depth and over-cap requests stop, and a failing
+combined check keeps the work open even if every worker passed. The Lead
+checks the combined change under the project's merge and approval rules.
+
+### H5 — Would messaging help? (optional W3, after H4)
+
+Only reopen for a measured coordination failure. Compare the file-based
+handoff with an optional transport such as hcom. Inspect installation,
+hooks, data flow, identity, shutdown, license and Windows support first.
+Exit: loss, duplication or reordering of messages cannot change authority,
+lose a task or mark it Done. Removing the transport still passes H2.
+Keep the simpler option if no benefit is observed.
+
+### Evidence and stop rules
+
+1. For every comparison pin the code, task, harness, tools, model and
+   effort where supported. Keep host-specific results separate. Compare
+   with and without the contract, then change one variable at a time.
+   AU40 tests fallback value and AU41 tests pack combinations. Reuse
+   matching controls only. Distinguish pack effects from team effects.
+2. Use cheap deterministic fixtures for both success and refusal first.
+   For live trials propose the run count and a spending or usage limit
+   before starting. Track correct completions, false Done, missed defects,
+   intervention count, elapsed time and reported usage. Mark unavailable
+   metrics unknown. Never infer a provider's price from a subscription.
+3. Any gate violation, false Done or lost edit stops promotion. For an
+   optional layer require a reproducible improvement on the named failure
+   within the approved budget and no single-host regression. One run
+   establishes feasibility only. Retain negative results.
+4. For each implementation use R41–R46, including the separate spec and
+   tasks for large changes and read-only analysis before coding. Capture
+   local `bash scripts/check.sh` output, OS-specific evidence and live
+   host results separately. A failed trial leaves the last working route
+   available. Keep worker changes for inspection until the user decides.
+
+After design (P7, P9, P11, P19, R54): the active plan remains the durable
+record. No server, dashboard, mandatory runtime or duplicate plan index.
+No hook beyond those H0B brings to Codex. Test user-run shell changes on Git Bash, macOS and Linux.
+
+## Decisions
+
+- 2026-12-30 (user): the goal is equal effect on either host alone, and
+  the right skills for each worker in both directions. This work goes
+  ahead of AU31. Skills are not fixed per role: the host finds the
+  fitting one, or the project requires it.
+- 2026-12-30 (auto): choose skills in a separate step before the work and
+  write them on the card. Host lists are shortened, and the study in
+  prior art section 4.15 kept recall this way.
+- 2026-12-30 (auto): one agent stays the default. Published comparisons
+  found small or no gains from more agents on current models.
+- 2026-12-29 (user): prioritize read-only cross-host reviews, standardize
+  roles, add Root Lead handover and require H2B before live writer trials.
+- 2026-12-29 (auto): separate fallback acceptance, skill mapping, handoff,
+  delegation and messaging so each can fail or stop independently.
+
+## Needs your input
+
+- [ ] 2026-12-30 — Roadmap Q-O, now blocking H0C: may the agent use an
+  installed skill that is not mapped, after reading it and saying so?
+  Recommend yes, with a question first when the skill acts outside the
+  repository or its mapping would be stored. Against: reading can miss an
+  outward step, and R31 puts the yes first.
+- [ ] 2026-12-30 — Gate 1 for H0B and for H0C, each with its SPEC wording.
+
+Scheduling was settled in roadmap Q-W and Q-X. Any change to authority,
+permissions, cost or data sharing returns to the user before that step.
+
+## Progress
+
+- [x] 2026-12-29: source comparison and local routing baseline recorded.
+- [x] 2026-12-29: Early Access sequence and safeguards approved for planning.
+- [x] 2026-12-30: goal restated. Skill visibility on Codex measured, D33
+  found and its fix tried in a temporary copy. H0B, H0C, the role needs and
+  the four routes added.
+- [ ] Next: the user runs the two invocation checks and B8 on Codex, then
+  the rest of H0. No live result has been collected for this study.

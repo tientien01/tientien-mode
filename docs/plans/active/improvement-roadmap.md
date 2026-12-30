@@ -4,11 +4,39 @@ Date: 2026-12-19
 
 ## Status
 
-Active — the order of work for the audit findings; nothing built yet.
+Active — wave 6 shipped, AU39 shipped early, AU30 closed. The host work
+goes first (user, 2026-12-30). AU31 waits after it, pending Gate 1. Use the queue below and
+Progress when resuming. The numbered waves group findings by audit date.
 Each item lands through the plan named in its row, one branch and one
 PR at a time; an item that touches `SPEC.md` passes Gate 1 in that plan.
 After wave 1, the eval results decide whether each later item still
 earns its place (an item may be dropped).
+
+## Current queue (2026-12-30)
+
+One implementation at a time (R50). Q-X puts the host work before AU31.
+The [host coordination plan](../backlog/host-coordination.md) holds the
+acceptance cases. Scheduling grants no runtime, data or spending permission.
+
+| Order | Owner and next action | Exit or hold |
+|---|---|---|
+| 1 | H0, then H0B | Reuse [Codex acceptance](../backlog/codex-acceptance.md) for the baseline. Then equip Codex: D33, hooks with a guard that stops, first skill mappings. Gate 1. |
+| 2 | H0C, with AU32 | Choose skills per role, phase and host before the work. Q-O and Gate 1 first. |
+| 3 | H1A, then Early Access 1 and 2 | Prove read-only scope, consent and refusal. Claude Code leads with a Codex Reviewer, then reverse the roles. No delegated writes. |
+| 4 | [AU31](done-checks.md), then AU36 → AU35 → H1B | Trim the router using AU31. Check HALT coverage on both hosts, including D30. Preserve every prompt (Q-E). Complete role contracts, especially Sub-lead and Verifier. AU31 still waits for the R33 wording. |
+| 5 | AU33 → H2 | Use the branch and phase records to hand over Root Lead in either direction. Require a single active coordinator for the run. |
+| 6 | H2B → H3 | Prove file ownership, recovery and combined checks in fixtures before delegating to live writers in either direction. |
+| 7 | H4, then optional H5 | Compare flat and two-level teams with either Root Lead. Consider messaging only for a measured gap. |
+| Other routing work | AU34 (Q-R), AU37 (Q-L) and AU38 | Schedule as decisions clear, one at a time. AU38 needs live host evidence. Recheck affected host routes after changes. |
+| Evidence | AU40 at the next approved evaluation slot, then AU41 only for a measured gap | Q-S and an updated cost estimate first. Freeze the baseline revision before changes. AU41 also needs Q-P. Neither arm proves a benefit from extra agents. |
+| Held | [Catalog second half](catalog-v2.md) and [core text](core-text-fixes.md) | A real brick arm and the relevant decisions for the catalog. Relevant eval evidence and separate Gate 1 for K1/K6. No model tiers before X3. |
+
+[Defect register](known-defects.md) owns open IDs. Check D23/D28/D31
+before trusting profile or root detection in fixtures, D19/D25 when
+checking review routes, D30 before counting prompts, and D22/D26/D29
+before testing install/refresh on existing projects. Reproduce a relevant
+failure in isolation and fix it separately before relying on that result.
+Unrelated defects do not block a synthetic baseline.
 
 ## Outcome
 
@@ -82,12 +110,11 @@ Wave 2 — less ceremony per task:
   a per-session mark in `.tientien/state/context-budget.last`.
 - [x] AU10 Solo forbids the review subagent medium risk needs; writer
   agents in the catalog have no `mode: team`. Plan: `modes-v2.md`.
-- [ ] AU11 Small work has no place for auto decisions, so undo finds
-  nothing: commit message or the `decisions` log.
-- [ ] AU12 No outcome for "no" at a gate; no pointer to the current
-  plan among many: gate outcomes (approved, changes requested,
-  rejected, withdrawn) and `.tientien/state/current`. Prior art: GSD
-  `STATE.md`; KEP status field (guess).
+- [ ] AU11 Small work has no place for auto decisions. Track the
+  commit-message proposal under AU38.
+- [ ] AU12 Track gate outcomes (approved, changes requested, rejected,
+  withdrawn). AU33 owns selection among plans. Test branch selection
+  and ambiguous matches there before proposing a separate current pointer.
 - [x] AU19 ECC resume reads state outside the repo (P7): resume reads
   the plan's Progress only. Plan: `core-text-fixes.md` K5, widened.
   Done 2026-12-22: ECC `session` candidates removed, `doctor.py` check.
@@ -133,7 +160,8 @@ Wave 5 — after the wave 1 evals:
   on ev18 (equal score, built-in started 0 of 3); `dependencies` not
   used (R32), `relevance` not now; Codex acceptance stays in
   `backlog/codex-acceptance.md`.
-- [ ] X1 merged into AU41 (Q-V, 2026-12-28). X2 result decides the lean medium fallback.
+- [x] X1 merged into AU41 (Q-V, 2026-12-28).
+- [ ] X2 result decides the lean medium fallback.
 - [x] (closed 2026-12-28, Q-V: slice 2 ran these arms) Next eval slice (left open by `v0.5-evals.md`, each arm its own
   cost question): the scaffold arm (fixture with init's `AGENTS.md`
   and `CLAUDE.md` blocks, a1 against a0: does that line start the
@@ -188,10 +216,8 @@ unless labelled.
 
 ## Priority of the open plans (2026-12-19)
 
-Order of work across every file in this folder. Criteria: protects a
-core promise, produces the evidence later items need, cost, and what it
-blocks. One plan open at a time; the evals measure the current version
-before rules change, so their baseline is not mixed.
+Historical sequence for interpreting the step numbers in Progress.
+The current queue above supersedes these scheduling notes.
 
 0. Merge `chore/scaffold-self` (push and PR: the user's HALT). Blocks:
    `v0.4.2-friction-capture.md` T001 branches after this merge.
@@ -210,19 +236,17 @@ before rules change, so their baseline is not mixed.
    CV3–CV8 and CV11 wait for the eval results (CV5 needs at least 5 runs a
    side on one machine: check it can reach that before building it).
 6. `core-text-fixes.md`, fixes only: K3, K4, K5 widened to AU19. K1
-   (new principle P21), K2 and K6 add rules: after the evals.
+   (new principle P21) and K6 wait for evals. K2 closed under Q-V.
 7. Done 2026-12-22: `modes-v2.md` (completed): M1 (AU10) and M3; M2, M4–M6 after the evals.
 8. Wave 3 onboarding (AU13, AU14, rest of AU16) with
-   `docs-scaffold-v2.md` DS3; DS1, DS2, DS4, DS5 later (now in `backlog/`).
+   `docs-scaffold-v2.md` DS3 (superseded by AU26). DS1, DS2, DS4 paths
+   and DS5 remain in the [scaffold backlog](../backlog/docs-scaffold-v2.md).
 9. Done 2026-12-22: wave 4 subtraction (AU20–AU23) and PV1, PV5, PV7,
-   `completed/wave4-subtraction.md`; PV2–PV4 and PV6 after the evals
-   (`backlog/profile-v2.md`).
+   `completed/wave4-subtraction.md`. AU28 shipped the narrower PV2.
+   AU25 dropped PV3, PV4 and PV6.
 10. Done 2026-12-23: `completed/harness-improvement-v2.md`, HI1–HI5 and
     HI7; HI8 and `evals/ev12` dropped for now (Q5 (b)), revisit by
     2027-01-23 from `scripts/tool_metrics.py`.
-- Blocked outside the repo: `backlog/codex-acceptance.md` (the user's Codex
-  subscription). `known-defects.md`: none open (D18 fixed 2026-12-22 on
-  `fix/d18-next-phase`, proved by `evals/ev6`).
 
 ## Waves from the 2026-12-27 audit
 
@@ -288,12 +312,14 @@ Wave 7 — keep the promise:
   that file. Check whether the host's own verify command can serve
   `cap:verify`. No new profile key. Plan:
   [`start-the-program.md`](../completed/start-the-program.md).
-- [ ] AU31 Each `## Done check` split into Result and Record, and any
-  skill's output compared with Result. Today the checks mix quality with
-  this mode's own bookkeeping. A Record line stays only if resume, undo or a
-  gate reads it. Plan: [`done-checks.md`](done-checks.md).
-- [ ] AU32 Before a fallback runs, look at the installed skills by name,
-  open at most three, use one and say why (Q-O; R10, R31).
+- [ ] AU31 Keep results in each `## Done check`. Only six checks mix
+  results and bookkeeping. Keep a Record line only where resume, undo
+  or a gate reads it. Q2 drops duplicate Validation from new plans.
+  Plan: [`done-checks.md`](done-checks.md).
+- [ ] AU32 (now H0C of the [host plan](../backlog/host-coordination.md))
+  Before a fallback runs, look at the installed skills by name,
+  open at most three, use one and say why (Q-O, R10, R31). Measure
+  comparing skill output with the phase result here (AU31 Q1).
 - [ ] AU33 One line in Progress for every pack-served phase: which skill,
   which file. The branch picks the plan to resume (rest of AU12).
 - [ ] AU34 Find plugins on request: installed first, then the host's own
@@ -305,7 +331,8 @@ Wave 7 — keep the promise:
   2026-12-28), and that a session without the plugin, such as a cloud one,
   has no guard, only the block's text.
 - [ ] AU36 Shorter router and one approval for medium work (closes AU17).
-  After AU31: it cuts only what AU31 marked Record and nothing reads.
+  After AU31: retain every Record line with a reader. Check the short
+  tiers reference against D19 before removing any repeated guidance.
 - [ ] AU37 README: the benefit first, when to skip it, how to remove it.
 - [ ] AU38 An auto decision with no plan goes in the commit message
   (closes AU11); SPEC's host claims and the AU24 note corrected (the
@@ -379,7 +406,7 @@ prompt; no block for a suite that was red before the task; let an honest
 doctor and the doc tests, which leaves out the shell script tests), never
 `check.sh`. It starts in this repo only (R53).
 
-Order from here (Q-U, answered 2026-12-28): AU28, AU39, AU29, AU40 (once Q-S is answered), AU30,
+Approved order at the audit (Q-U, answered 2026-12-28): AU28, AU39, AU29, AU40 (once Q-S is answered), AU30,
 AU31, AU36, AU35; the others as they stand. AU39 moves up because no wave 7
 change can be proved before it. AU30 leads wave 7: the one tip that every
 check supported.
@@ -405,6 +432,15 @@ check supported.
 
 ## Decisions
 
+- 2026-12-30 (user): the host work goes ahead of AU31, with skill choice
+  per role and host as its core. AU32 moves into H0C. AU36 waits longer.
+- 2026-12-29 (user): prioritize two-way read-only review after AU31 and
+  the minimum host checks. Add role contracts, single-Lead handover and
+  H2B file ownership and integration. Q-W revises Q-U after AU31.
+- 2026-12-29 (auto): reconcile the queue with Q-U, Q-V, AU31 Q1/Q2
+  and shipped AU25–AU30. Keep the Codex checklist at the path cited
+  by SPEC. Reuse its results for CV8 and the proposed host study.
+
 - 2026-12-19 (user): every audit finding and the Lead's proposals are
   accepted, to be done gradually in the waves above.
 - 2026-12-19 (auto): where two proposals clashed, the Lead's
@@ -419,6 +455,17 @@ check supported.
   X3, parked until the eval numbers; prior art in `prior-art.md` 4.7.
 
 ## Needs your input
+
+- [x] 2026-12-30 — Q-X: host work before AU31? Recommended yes: the AU31
+  plan says it saves little by itself. Answered 2026-12-30 (user): revise
+  the plan as proposed.
+- [x] 2026-12-29 — Q-W: reserve the next study after AU35 for H0
+  (two-host baseline) and H1 (permission checks), or defer until after
+  AU32–AU34? Recommend the first so routing changes have a baseline.
+  Blocks scheduling only. AU31 Gate 1, Q-S, new authority wording,
+  delegation and any live evaluation budget stay separate.
+  Answered 2026-12-29 (user): start earlier than either option. Use the
+  current queue above, with both Early Access reviews before AU36 and AU35.
 
 - [x] 2026-12-28 — Q-U: take the new order AU28, AU39, AU29, AU40, AU30, AU31,
   AU36, AU35? Options: (a) yes; (b) keep the wave order, AU39 after wave 7.
@@ -595,8 +642,13 @@ check supported.
   before it do not compare with later ones.
 - [x] AU29 merged 2026-12-28 (PR #34, CI on `main` green).
 - [x] AU30 closed 2026-12-28 after six runs of `ev19`; D32 fixed.
-- [ ] Next: AU31 ([`done-checks.md`](done-checks.md), waits for Gate 1);
-  AU40 waits for its cost (Q-S). Later:
+- [x] 2026-12-29: reconciled open plans and research in the
+  [host study](../backlog/host-coordination.md). Q-W answered and the
+  four additions scheduled. No live runs.
+- [x] 2026-12-30: host plan revised (H0B, H0C, four routes), D33 opened.
+- [ ] Next: H0 in the [host plan](../backlog/host-coordination.md), run by
+  the user on Codex. AU31 ([`done-checks.md`](done-checks.md)) follows Early
+  Access and waits for Gate 1. AU40 waits for its cost (Q-S). Later:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm
   catalog-v2 waits for); AU17's short tiers reference; HI8 revisit

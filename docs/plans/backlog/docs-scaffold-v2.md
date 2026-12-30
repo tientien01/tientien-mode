@@ -5,7 +5,7 @@ Date: 2026-12-18
 ## Status
 
 Backlog — not started; the user starts it (move to `../active/`). Touches the scaffold
-(`SPEC.md` R15), templates and the profile, so Gate 1 when it opens.
+(`SPEC.md` R15) and templates, so Gate 1 when it opens.
 Size: large (authority file, scaffold behaviour under test). DS5 is a W3
 choice on its own.
 
@@ -18,9 +18,8 @@ R30), and gains what the surveyed projects show it lacks:
   `docs/`, `README.md` and `AGENTS.md` resolve.
 - DS2. The decision template records drivers, how the decision is
   confirmed, who approved it, and a `superseded by NNNN` status (S14).
-- DS3. The decisions and plans READMEs state the naming rule and hold an
-  index table, so an agent reads one file instead of every record.
-- DS4. The profile names a default place for runbooks, the architecture
+- DS3. Superseded by AU26. No folder index to maintain.
+- DS4. Fixed defaults give a place for runbooks, the architecture
   document and a debt list; nothing is created until it is needed.
 - DS5 (backlog, W3). Whether large-feature specs merge into a living spec
   of current behaviour when they ship.
@@ -94,25 +93,14 @@ R30), and gains what the surveyed projects show it lacks:
 - **DS3 — README index and naming.** Replaced 2026-12-28 by AU26
   ([`setup-three-files.md`](../completed/setup-three-files.md)): setup writes no
   folder READMEs; the naming rule is in `templates/decision.md`.
-  - `decisions/README.md`: naming `NNNN-short-title.md`, and a table
-    `| NNNN | Title | Status | Date |`, one row per record, written by
-    whoever adds a record.
-  - `plans/active/README.md`: naming rule and a table `| Plan | Status |
-    Next |`; the completed README keeps its "read only when" line.
-  - Index rows are checked against the files by DS1's script (a row
-    without a file, or a file without a row, fails).
-  - Learned from: OpenAI `index.md` files, Agent OS `index.yml`; R52.
 - **DS4 — fixed default paths, created on demand.** 2026-12-28 (user): no new
   profile keys; the paths below are conventions
   ([`profile-minimal.md`](../completed/profile-minimal.md) Q2).
-  - New keys: `runbooks` (default `docs/runbooks/`), `architecture`
-    (default `ARCHITECTURE.md`), `debt` (default `docs/debt.md`).
+  - Defaults are `docs/runbooks/`, `ARCHITECTURE.md` and `docs/debt.md`.
   - `fallbacks/operate` writes runbooks there; S18 "draw the
     architecture" writes `architecture`; a known defect or deferred fix
     found in W4, W5 goes to `debt`.
   - Nothing is scaffolded for them (R30).
-  - Same profile schema change as `docs/plans/backlog/profile-v2.md`;
-    land both in one bump if they open together.
   - Learned from: OpenAI `ARCHITECTURE.md` and `tech-debt-tracker.md`;
     the runbook gap found 2026-12-18.
 - **DS5 — backlog: living spec.** OpenSpec merges each change's delta into
@@ -132,8 +120,8 @@ Rejected:
 ## Plan
 
 - Principles check before design: R30, R41 kept (DS4 creates nothing up
-  front). R54 kept (DS1 is `sh`). R28 kept (DS1 and the DS3 index check
-  come before any prose rule). P13 kept (DS2 records the user's
+  front). R54 kept (DS1 is `sh`). R28 kept (DS1 tests come before
+  any prose rule). P13 kept (DS2 records the user's
   approval). R11, R40: profile keys and templates name no engine or host.
 - Design: scaffold files and `manifest.txt`; `templates/decision.md`,
   `templates/profile.yaml`; `playbooks/undo.md`; `fallbacks/operate`;
@@ -148,12 +136,10 @@ Rejected:
 - [ ] T002 DS1: tests first (a broken link fails, a good one passes, a
   URL is skipped; BSD and Git Bash behaviour), then the script and the
   stack wiring.
-- [ ] T003 DS3: README tables and naming; index check in DS1's script with
-  a positive and a negative case. Tables and naming done 2026-12-22
-  (`onboarding-v2.md`, completed); the index check waits for DS1.
+- [x] T003 DS3 superseded by AU26 (2026-12-28). Drop the index check.
 - [ ] T004 DS2: decision template, `playbooks/undo.md`; SPEC and decision
   log entry if a requirement changes.
-- [ ] T005 DS4: profile keys, operate fallback, S18 route; `GLOSSARY.md`
+- [ ] T005 DS4: fixed paths, operate fallback, S18 route; `GLOSSARY.md`
   lines for new terms.
 - [ ] T006 `bash scripts/check.sh`; CHANGELOG line.
 
@@ -162,10 +148,6 @@ Rejected:
 - DS1 false failures (paths in code blocks, placeholders like
   `{{plans}}`): skip fenced blocks and `<...>`, `{{...}}` patterns; tests
   carry each case.
-- Index tables drift when an agent forgets a row: DS3's check makes the
-  drift a red done command, not a silent gap.
-- Existing users' READMEs: `create` rows never overwrite; the new tables
-  reach only new projects unless a `block` row is used. Decide in T003.
 
 ## Unknowns
 
@@ -191,7 +173,7 @@ Rejected:
   Recommend new ones only, with the `adopt` playbook offering it.
   Blocks: T003.
   Answered 2026-12-22 (user): new projects only; `adopt` offers the
-  tables to existing ones.
+  tables to existing ones. Superseded by AU26 on 2026-12-28.
 
 ## Progress
 

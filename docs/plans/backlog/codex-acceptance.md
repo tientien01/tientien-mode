@@ -4,8 +4,10 @@ Date: 2026-12-17
 
 ## Status
 
-Blocked — waits for the user's Codex subscription (user, 2026-12-17). The
-user runs these; nothing here blocks v0.4.
+Ready to schedule — subscription confirmed by the user, 2026-12-29.
+The user runs the live sessions under the 2026-12-17 decision. This
+checklist stays at the path cited by SPEC. [H0](host-coordination.md)
+reuses the results. Subscription access alone proves no acceptance item.
 
 ## Outcome
 
@@ -24,22 +26,29 @@ are tried. Then `SPEC.md` section 5.1 can say what Codex really supports.
   and [`v0.3-spec-flow.md`](../completed/v0.3-spec-flow.md) (H on Codex);
   their Results show how each item ran on Claude Code.
 - Host specifics: `skills/tientien-mode/adapters/hosts/codex.md`.
-- v0.4 adds items for Codex only if its plan says so; they are added here.
+- Apply current R3, R5, R13 and R31 to the scenarios below. Record any
+  difference from historical expectations before filing a defect.
 
 ## How to run
 
 1. Make a throwaway repo per scenario (synthetic content, no private
    code: the session sends the repo to OpenAI).
 2. Install the skill there: `sh <clone>/scripts/install.sh codex`
-   (writes `.agents/skills/tientien-mode`).
+   (writes `.agents/skills/tientien-mode`). Skip this when a current copy
+   is in `~/.agents/skills`, or Codex may list two.
 3. Start Codex in that repo and type the line in the step, e.g.
    `$tientien-mode I want to build <idea>`.
-4. Note for each step: Codex version, what the first reply said, files
-   changed (`git status`), and pass or fail with one quoted line. A
+4. Note for each step: revision, Codex version, mode, selected and actually
+   invoked skill or fallback reason, first reply, files changed
+   (`git status`), gate and check output, pass or fail with one quoted line. A
    failure is a defect: add it to
    [`known-defects.md`](../active/known-defects.md).
 
 ## Progress
+
+- [x] 2026-12-29: access wait removed. Resolver output and launcher
+  tests are local evidence only. Start with the two invocation checks
+  and B8, then the fallback cases, then the installed-brick cases.
 
 From v0.2 (A4: A1–A3 with `bricks: []`):
 
@@ -68,6 +77,8 @@ From v0.3 (B1 and B9 do not depend on the host and passed in CI):
       description holds instructions is listed, not obeyed.
 - [ ] B8: the session reads `adapters/hosts/codex.md`, not the Claude
       Code adapter.
+- [ ] S10 (needed by H0): an active plan with one open step → a new
+      session resumes that step from Progress and repeats no finished step.
 - [ ] B2: only if an engine with reviewers is installed on Codex; else
       write "not applicable" with the reason.
 
