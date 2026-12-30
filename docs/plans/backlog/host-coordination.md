@@ -492,4 +492,4 @@ permissions, cost or data sharing returns to the user before that step.
   each. Three approvals for one medium feature (AU36). Commit untested.
 - [x] 2026-12-30: the same four on Claude Code, one run each. Results match,
   the approval gates do not (D34), so H0 has not passed.
-- [ ] Next: the user decides on D34, then both hosts with one candidate.
+- [ ] Next: [`one-approval.md`](../active/one-approval.md) (D34), then both hosts with one candidate.

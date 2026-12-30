@@ -330,7 +330,8 @@ Wave 7 — keep the promise:
   the guard's question still reaches the user in auto mode (host docs, read
   2026-12-28), and that a session without the plugin, such as a cloud one,
   has no guard, only the block's text.
-- [ ] AU36 Shorter router and one approval for medium work (closes AU17).
+- [ ] AU36 Shorter router (closes AU17). The one approval for medium work
+  moved to [`one-approval.md`](one-approval.md) (D34).
   After AU31: retain every Record line with a reader. Check the short
   tiers reference against D19 before removing any repeated guidance.
 - [ ] AU37 README: the benefit first, when to skip it, how to remove it.
