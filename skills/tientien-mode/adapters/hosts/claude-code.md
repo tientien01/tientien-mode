@@ -22,7 +22,8 @@ Host specifics the portable files leave out. Read with
 - Background work: a Bash call with `run_in_background: true`; the harness
   notifies when it exits, so never poll it.
 - Role files: `scripts/gen_roles.sh` writes `.claude/agents/tt-<role>.md`
-  with the model from the profile's `roles`.
+  with the model from the profile's `roles`, and the `Skill` tool, without which
+  a subagent cannot start the skill its card names.
 - Built-ins: the catalog's `claude-code` host brick (`source: host`)
   holds the built-in `code-review`, `security-review` and `Explore` as
   candidates; they serve only when the profile lists it in `bricks`.
@@ -40,14 +41,19 @@ Host specifics the portable files leave out. Read with
   matcher `Bash|PowerShell` in the plugin's `hooks/hooks.json` (since
   2026-12-22, the user's yes under R53), so it runs in every folder; this plugin's own repo also keeps the entry in its
   `.claude/settings.json`, for a host running an older plugin. It
-  answers `ask` before push, `gh pr create|merge`, `gh release create`,
-  a tag, and a merge on the default branch, so the host prompts the
+  answers `ask` before push, a tag, a merge or another move of the default
+  branch, what `gh`, `glab` and `tea` change for others, and package or image
+  publishing, so the host prompts the
   user; under `claude -p` (no one to prompt) the call is blocked and the
   agent gets the reason (seen 2026-12-19, 2.1.351). Without hooks, the
   nearest fallback is `permissions.ask` rules such as
   `"Bash(git push *)"`, `"Bash(gh pr create *)"`, `"Bash(gh pr merge *)"`,
   `"Bash(git tag *)"`; they miss `git -C <dir> push` and the default-branch
-  merge rule. Only the person's own, untracked
+  merge rule. The question is meant to reach the user in auto mode too (host docs,
+  read 2026-12-28; not tried here). A session without the plugin, such as a cloud one,
+  has no guard, only the text of the `AGENTS.md` block. The guard reads shell
+  commands: a connected tool (MCP) that merges or comments is not seen.
+  Only the person's own, untracked
   `.tientien/profile.local.yaml` switches it off (SPEC R26). Two things it
   cannot see: a personal file that came in an archive, not through git, and
   a repo whose `.claude/settings.json` switches hooks off, which is the

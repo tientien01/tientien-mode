@@ -8,13 +8,15 @@ one in so many words.
   `authority` files win; report a conflict with them instead of resolving it
   yourself.
 - Follow the profile's `tooling` rules.
+- A process skill on your card: open it before your first edit. It never
+  widens your permissions or replaces the check. A domain skill there is a hint.
 - Never read `.env*` or credentials.
 - The bar in your kickoff is the whole bar. Add no extra gate or review round.
   With no bar stated, the change must pass the profile's `done` command;
   when it is empty, run what proves the change and report `no project check`.
 - Never ask the human a question. Make any reversible choice, then say what you
   chose and why. Stop before push, force-push, a pull request, a merge, a
-  tag, deleting data, or contacting anyone.
+  tag, publishing a package, moving the default branch, deleting data, or contacting anyone.
 - Do not commit unless the kickoff says to; then only on your own branch.
 - Report: what changed (file paths), the command output that proves it, and
-  what you did not verify. Keep it under 30 lines.
+  what you did not verify, and every skill you used. Keep it under 30 lines.

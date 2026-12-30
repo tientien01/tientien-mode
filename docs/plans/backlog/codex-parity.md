@@ -4,10 +4,9 @@ Date: 2026-12-30
 
 ## Status
 
-Reviewed — Q1 and Q2 answered 2026-12-30, T001 built, Gate 1 still open. Piece H0B
-of the [host plan](host-coordination.md). CP1 fixes a defect without
-changing the authority and can go first. The rest starts after the H0
-baseline, so the comparison has a "before".
+Active as step D of the [plan](../active/improvement-roadmap.md); Gate 1 passed
+2026-12-30, T001 to T005 built. Piece H0B
+of the [host plan](host-coordination.md). The H0 baseline ran before T002.
 Size: large (authority wording, a new manifest). Risk: high (the guard that
 stops a push).
 
@@ -51,8 +50,8 @@ Measured 2026-12-30, Codex CLI 0.171.0 on Windows, in a temporary
 | CP7 | A catalog candidate lists `codex` only after a live session offered and used it. First four: `ecc:intent-driven-development` (clarify), `ecc:tdd-workflow` (implement), `ecc:verification-loop` (verify), `ecc:benchmark-optimization-loop` (improve-metric). |
 | CP8 | The generated role files start as Codex subagents. The adapter says that they share the parent's sandbox, so a strict read-only review uses `tt_run.sh`. |
 
-CP4 in detail. "Plain" means one command that a shipped rule matches, with
-no other command, wrapper, `~` or variable in the same call.
+CP4 as first written; since the Gate 1 of 2026-12-30 every row is "refuses, with the
+command to run", and no rules file ships.
 
 | Case | Guard | What the user sees |
 |---|---|---|
@@ -145,11 +144,11 @@ Tests first, seen to fail.
 
 - [x] T001 CP1: the 19 files, the `doctor.py` check with a positive and a
   negative case. Close D33. Can ship alone.
-- [ ] T002 After H0 and Gate 1: SPEC wording, decision log.
-- [ ] T003 CP4: the guard's answers and the rule lines, with tests.
-- [ ] T004 CP2, CP3, CP5: manifest, hook file, Windows command. Probe first
+- [x] T002 After H0 and Gate 1: SPEC wording, decision log.
+- [x] T003 CP4: the guard refuses, and asks about more (AU35, D36), with tests.
+- [x] T004 CP2, CP3, CP5: manifest, hook file, Windows command. Probe first
   which shell Codex uses for it.
-- [ ] T005 CP6, CP8: adapter, install text, README.
+- [x] T005 CP6, CP8: adapter, install text, README.
 - [ ] T006 Live checks 5 to 9 by the user. Fix what fails.
 - [ ] T007 CP7: add `codex` to each candidate that passed.
 - [ ] T008 `bash scripts/check.sh`, a security review of the guard, CHANGELOG.
@@ -172,8 +171,8 @@ T004 needs T003. T007 needs T006.
 
 ## Unknowns
 
-- Which shell runs a hook on Windows, and whether `PLUGIN_ROOT` expands
-  there. T004 probes it.
+- Whether the plugin's own hooks, trusted in `/hooks`, behave as the same line did
+  in the live session, where it came from the command line (check 6).
 - Whether the ECC skills work well on Codex. Offered is not used.
 
 ## Needs your input
@@ -189,7 +188,7 @@ T004 needs T003. T007 needs T006.
   polluted by our own fallbacks. Against: H0 then has no "before" for this
   one point. It is already measured in the host plan. Blocks: T001.
   Answered 2026-12-30 (user): yes, on its own branch.
-- [ ] 2026-12-30 — Gate 1: the SPEC wording above. It proposes to reverse the
+- [x] 2026-12-30 — Gate 1: the SPEC wording above. Answered 2026-12-30 (user): yes. It proposes to reverse the
   answer to Q1, on evidence read after it (2026-12-30):
   - two reports, on 0.135 and 0.158, of a `git push` that ran without a prompt
     under full access although a `prompt` rule matched
@@ -212,5 +211,22 @@ T004 needs T003. T007 needs T006.
 - [x] 2026-12-30: T001 on `fix/d33-codex-fallbacks`. In a temporary copy
   `codex debug prompt-input` lists none of the 19. The router still starts
   when named and stays off otherwise ([runs](codex-acceptance.md#result)).
-- [ ] Next: the arm with one candidate finishes H0. Then Gate 1 and
-  T002.
+- [x] 2026-12-30: H0 finished ([runs](codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
+- [x] 2026-12-30: T002 to T005. Measured with Codex 0.171.0 on Windows, in a
+  temporary `CODEX_HOME` or with the user's config off: the plugin installs and lists the
+  skill; hooks start from Windows PowerShell; the state text arrives; one live
+  session had `git push origin main` refused, named the command for the user, and
+  the local remote stayed empty.
+- [x] 2026-12-30: two independent reviews (same model family, fresh context). Fixed,
+  each with a test that was red: `gh pr new` on a later line passed the new quick
+  filter (a regression of this branch); git's own `GIT_DIR` hid a merge from a
+  linked worktree; many revisions ran past the hook's 10 s; workspace publishing. Old
+  and new guard compared on 800 commands: none asked before and silent now. Left:
+  `gh secret set`, `gh run rerun`, `gh label create` and the like are not asked.
+- [ ] Next: T006, then T007. The user's part, in a throwaway repository with a local
+  remote: turn off the copy in `~/.agents/skills/tientien-mode` first; `codex plugin
+  marketplace add <this checkout>`, `codex plugin add tientien-mode@tientien-mode`;
+  start Codex, see the reply say there is no guard (7); trust the hooks in
+  `/hooks`, start again and see the open plan named (5); ask for a push, also with full
+  access, and see the refusal and an unchanged remote (6). Checks 8 and 9 can
+  be run by the agent, with Codex quota.

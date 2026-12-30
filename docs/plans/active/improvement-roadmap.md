@@ -8,9 +8,9 @@ Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
 one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** step D on `feat/codex-parity`: the rest of
-[codex-parity.md](../backlog/codex-parity.md), an independent review, then the live
-checks only the user can run.
+**Next action:** the user's word on a push and a pull request for
+`feat/codex-parity` (it holds steps B's report, C and D), then the live checks of
+[codex-parity.md](../backlog/codex-parity.md) (T006), some of which only the user can run.
 
 ## Outcome
 
@@ -259,6 +259,12 @@ CV8 is part of H0B.
   gate and was not named in the message the user answered, so it is parked as
   Q2. Push, pull request and merge are still asked.
 
+- 2026-12-30 (auto): the guard asks about a `rebase`, `pull`, `reset` or
+  `cherry-pick` only where the default branch is known. Unknown, a rebase onto the
+  trunk is daily work on every feature branch; a `merge` is still asked there (D36).
+- 2026-12-30 (auto): no rules file for Codex: since the guard refuses, nothing
+  has to match Codex's prompt.
+
 ## Needs your input
 
 - [x] 2026-12-30 — Q1: earlier today you put the Codex work first, with skill
@@ -324,7 +330,9 @@ The money for step E is asked when it is reached.
 
   About USD 5.9 as the CLI reports it. Not run: a plan of ten files, so the
   independent review has only its wording test; Codex; a repo with a remote.
-- [ ] Step D: after Q4.
+- [x] 2026-12-30, step D on `feat/codex-parity`: H0 finished, the guard, the Codex
+  plugin and the skill on the task card built and reviewed. CI has not run on it.
+- [ ] Step D: live checks on Codex (T006), then the skills mapped for it (T007).
 - [ ] After step B: the installed plugin is 0.7.0 and has none of these fixes. A
   release is the user's decision.
 

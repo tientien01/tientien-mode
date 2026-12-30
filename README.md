@@ -32,7 +32,15 @@ else breaks.
 
 Start it with `/tientien-mode:tientien-mode [solo|team] [task]`.
 
-**Codex** (Agent Skill, repo-level):
+**Codex**, as a plugin (session state and a guard that refuses a push; new, tried
+in one live session on Windows):
+
+```sh
+codex plugin marketplace add tientien01/tientien-mode
+codex plugin add tientien-mode@tientien-mode   # then open /hooks in Codex and trust its hooks
+```
+
+or, instead of the plugin and without hooks, as a skill in one repository:
 
 ```
 git clone https://github.com/tientien01/tientien-mode

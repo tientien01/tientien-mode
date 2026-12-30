@@ -12,8 +12,8 @@ they were before the split (R51 step 4).
   host's adapter only. "codex" stops meaning three things: the Claude Code
   review plugin, the role runtime and the host get separate names. Skill
   copies for Codex, Cursor and Gemini install to `.agents/skills/` by
-  default; the Codex copy turns off implicit invocation if Codex supports
-  it (unverified, section 9). Bricks are identified by skill name or
+  default; the Codex copy turns off implicit invocation for the router and
+  for every fallback. Bricks are identified by skill name or
   manifest, never by a folder prefix.
 - R35. **Data consent lives in the profile**: `data_consent` lists the
   providers the user allows to receive diffs; default empty. A second

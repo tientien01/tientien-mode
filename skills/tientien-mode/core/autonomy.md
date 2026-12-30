@@ -32,9 +32,10 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   number of files; for this milestone only. It never covers push, PR, merge or a tag.
   A plan opens Gate 1 again when it leaves the contract, breaks an interface or
   stored data, adds a dependency, or touches an authority file or a
-  security-sensitive area. Before each plan take `tt_guard.sh snapshot`; after
-  it, `check builder <snapshot>` with one `--allow` per path of the contract
-  (and the plan file) compares what changed. A large plan also gets an independent review
+  security-sensitive area. Before each plan run `tt_guard.sh snapshot`, kept outside the
+  repo; after it, `tt_guard.sh check builder <snapshot>` compares what changed: one
+  `--allow` per path of the contract and for the plan file (a folder as
+  `'<folder>/*'`), one `--protect` per authority file. A large plan also gets an independent review
   (`references/agents.md`). The next plan starts after both; a path
   outside the list is asked about, never added to the list by you.
 - **Gate 2 (commit)**, the one commit rule for every route, playbook and
@@ -68,10 +69,14 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   the plan phase opens the plan file with only Status and the question:
   its spec and tasks come later from the phase that serves them, a
   brick's skill when one resolves, not from the template now.
-- **HALT** (stop and wait): push, PR, merge into the default branch,
-  force-push, tags, messages to anyone outside the session, irreversible
+- **HALT** (stop and wait): push, PR, merge into the default branch or any
+  other move of it, force-push, tags, publishing a package, messages to anyone
+  outside the session (a comment, review or issue too), irreversible
   actions without a git safety net, failing checks you cannot fix within the
   bounded loop, or nothing independent left to do.
+- **Refused by the guard**: on a host that cannot ask, a HALT command comes
+  back refused. Give the user the command to run themselves; never send it in
+  another form.
 - A change that grants the agent more autonomy (invoking tools unasked,
   sending data out, skipping a gate) is not self-applied: print the exact
   text for the user to paste.

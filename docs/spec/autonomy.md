@@ -45,6 +45,11 @@ they were before the split (R51 step 4).
   and Skeptic see the working-tree diff, including uncommitted changes.
   Merge rule, one for all files: the Lead merges a worker's worktree into
   the feature branch; merging into the default branch is always HALT.
+  The Lead names on the task card the process skill that fits the role,
+  phase and host, with the reason, or "none fits". The worker opens it
+  before its first edit and reports the skills it used. A domain skill on
+  the card is a hint. A role on a host that needs a tool to start skills is
+  given it; its other permissions do not change.
 - R20. The agent never changes mode itself; in solo it may suggest, in
   one line, `team` when a team trigger fires, or a second-model review
   the user starts when the risk tier is high.

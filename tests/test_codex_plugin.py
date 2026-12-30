@@ -1,0 +1,132 @@
+"""The same repository is a plugin for Codex (SPEC R26, R34, R36).
+
+Codex drops an `ask` from a hook and runs the command, so its guard line must
+say `refuse`; and on Windows it starts hooks from PowerShell, where `sh` is
+not on PATH, so that line goes through the `sh` that git brings."""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / ".codex-plugin" / "plugin.json"
+HOOKS = ROOT / "hooks" / "codex-hooks.json"
+SCRIPT = "skills/tientien-mode/hooks/scripts/tt_hook.sh"
+
+
+def _load(path: Path) -> dict[str, object]:
+    return dict(json.loads(path.read_text("utf-8")))
+
+
+def _lines() -> list[tuple[str, dict[str, str]]]:
+    config = json.loads(HOOKS.read_text("utf-8"))["hooks"]
+    return [(e, h) for e, groups in config.items() for g in groups for h in g["hooks"]]
+
+
+def test_the_manifests_agree() -> None:
+    claude = _load(ROOT / ".claude-plugin" / "plugin.json")
+    codex = _load(MANIFEST)
+    for key in ("name", "version", "description", "license", "repository"):
+        assert codex[key] == claude[key], key
+
+
+def test_the_manifest_names_files_that_exist() -> None:
+    codex = _load(MANIFEST)
+    assert (ROOT / str(codex["hooks"])).resolve() == HOOKS
+    assert (ROOT / str(codex["skills"]) / "tientien-mode" / "SKILL.md").is_file()
+
+
+def test_both_command_lines_run_the_same_hook() -> None:
+    assert (ROOT / SCRIPT).is_file()
+    for event, hook in _lines():
+        posix = re.fullmatch(
+            rf'sh "\$\{{PLUGIN_ROOT\}}/{re.escape(SCRIPT)}" (.+)', hook["command"]
+        )
+        windows = re.search(rf"{re.escape(SCRIPT)} (.+)' tt$", hook["commandWindows"])
+        assert posix, event
+        assert windows, event
+        assert posix[1] == windows[1], event
+
+
+def test_the_guard_refuses_on_codex() -> None:
+    groups = json.loads(HOOKS.read_text("utf-8"))["hooks"]["PreToolUse"]
+    shell = [h for g in groups if g["matcher"] == "Bash" for h in g["hooks"]]
+    assert [h["command"].split('" ')[1] for h in shell] == ["halt-guard refuse"]
+
+
+def test_the_session_state_is_shown_on_codex() -> None:
+    state = [h["command"] for e, h in _lines() if e == "SessionStart"]
+    assert [s.split('" ')[1] for s in state] == ["session-state"]
+
+
+def _event(root: Path, command: str) -> str:
+    return json.dumps(
+        {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {"command": command},
+            "cwd": str(root),
+        }
+    )
+
+
+@pytest.mark.skipif(os.name != "nt", reason="PowerShell starts it only on Windows")
+@pytest.mark.parametrize("where", ["repo", "worktree", "plain"])
+def test_the_windows_line_works_without_sh_on_path(tmp_path: Path, where: str) -> None:
+    """From a folder with a space, in a repo, a linked worktree and no repo."""
+    plugin = tmp_path / "plug in"
+    shutil.copytree(
+        ROOT / "skills/tientien-mode/hooks", plugin / Path(SCRIPT).parents[1]
+    )
+    repo = tmp_path / "repo"
+    git = shutil.which("git")
+    assert git
+    who = ("-c", "user.name=t", "-c", "user.email=t@example.com")
+    for args in (
+        ("init", "-q", str(repo)),
+        ("-C", str(repo), *who, "commit", "-q", "--allow-empty", "-m", "a"),
+        ("-C", str(repo), "worktree", "add", "-q", str(tmp_path / "worktree")),
+    ):
+        subprocess.run([git, *args], check=True, capture_output=True)
+    (tmp_path / "plain").mkdir()
+    cwd = tmp_path / where
+    line = next(h["commandWindows"] for e, h in _lines() if e == "PreToolUse")
+    windows = os.environ["SystemRoot"]
+    only_git = (
+        str(Path(git).parent) if Path(git).parent.name == "cmd" else _git_cmd(git)
+    )
+    env = {
+        **os.environ,
+        "PLUGIN_ROOT": str(plugin),
+        "PATH": f"{only_git};{windows}\\System32;{windows}\\System32\\WindowsPowerShell\\v1.0",
+    }
+
+    def run(command: str) -> str:
+        return subprocess.run(
+            ["powershell", "-NoProfile", "-Command", line],
+            input=_event(cwd, command),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            cwd=cwd,
+            env=env,
+            check=True,
+        ).stdout
+
+    answer = json.loads(run("git push"))["hookSpecificOutput"]
+    assert answer["permissionDecision"] == "deny"
+    assert answer["permissionDecisionReason"]
+    assert run("git status").strip() == ""
+
+
+def _git_cmd(git: str) -> str:
+    """The `cmd` folder of Git for Windows, which holds git but no sh."""
+    for parent in Path(git).parents:
+        if (parent / "cmd" / "git.exe").is_file():
+            return str(parent / "cmd")
+    pytest.skip("no Git for Windows `cmd` folder")

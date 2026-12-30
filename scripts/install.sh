@@ -49,3 +49,5 @@ cp -Rp "$SKILL/." "$TARGET" || die "copy failed into $TARGET"
 find "$TARGET" -type d -name __pycache__ -prune -exec rm -rf {} + || die "cannot clean $TARGET"
 find "$TARGET" -type f -name '*.pyc' -exec rm -f {} + || die "cannot clean $TARGET"
 printf '%s: tientien-mode -> %s\n' "$ME" "$TARGET"
+[ "$HOST" != codex ] ||
+  printf '%s: no hooks this way, so nothing stops a push; the Codex plugin has them (README). Use one of the two, not both.\n' "$ME"

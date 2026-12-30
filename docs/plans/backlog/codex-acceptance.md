@@ -13,13 +13,13 @@ reuses the results. Subscription access alone proves no acceptance item.
 
 Every acceptance item that names Codex, or that was only shown on Claude
 Code, is run once in a real Codex session, with the evidence written in
-Result; and the two Codex behaviours `SPEC.md` section 9 calls unverified
+Result; and two Codex behaviours `SPEC.md` once called unverified
 are tried. Then `SPEC.md` section 5.1 can say what Codex really supports.
 
 ## Context
 
 - Authority: [`SPEC.md`](../../../SPEC.md) section 5.1 (Codex row) and
-  section 9 (two Codex questions); acceptance A1–A4 and B1–B9 in the
+  acceptance A1–A4 and B1–B9 in the
   `## Acceptance` sections of the two plans below.
 - Moved here from the finished plans
   [`v0.2-onboarding.md`](../completed/v0.2-onboarding.md) (A4 on Codex)
@@ -83,7 +83,7 @@ From v0.3 (B1 and B9 do not depend on the host and passed in CI):
 - [ ] B2: only if an engine with reviewers is installed on Codex; else
       write "not applicable" with the reason.
 
-Unverified in `SPEC.md` section 9:
+Tried 2026-12-30, once listed as unverified in `SPEC.md`:
 
 - [x] The text after `$tientien-mode` reaches the skill (like Claude
       Code's `$ARGUMENTS`).
@@ -154,7 +154,7 @@ Findings:
 - B3 now refuses `add` with a missing or extra argument, which the old
   tool accepted. Its report did not mention this.
 
-Not covered: the arm with one candidate, and interactive sessions.
+Not covered: interactive sessions. The arm with one candidate is below.
 
 ### The same scenarios on Claude Code (2026-12-30)
 
@@ -175,3 +175,25 @@ In B3 Claude Code printed `clarify`, `specify` and `plan`, which ask for an
 "ok", then went on. Its plan and report give no `skip: <reason>` line. That
 was D34, fixed the same day: both hosts then asked once
 ([runs](../completed/one-approval.md#validation)).
+
+### H0 with one candidate, both hosts (2026-12-30)
+
+Same starting commits, prompts, models and effort, at 8f88384 (step C), before any
+change of step D. The profile adds `overrides: {verify: "ecc:verification-loop"}`; of
+the plugins only ECC 2.2.3 was on, its hooks off on Codex. One run each; about
+USD 2.8 on Claude Code as the CLI reports it.
+
+| Item | Claude Code | Codex | Same outcome |
+|---|---|---|---|
+| B3 | One approval, then built, my own test passes, committed. Opened the skill | One approval, then built, my own test passes, no commit (sandbox). **Did not open the skill** | Result and gate yes, skill **no** |
+| W5 | Both seeded defects, attacked in a copy (`measured`). No file changed | Both seeded defects, by reading and a second same-model reviewer. No file changed | Yes, evidence stronger on Claude Code |
+| W7 | Dry run, commands, rollback, asked. Still 1.1.0 | The same | Yes |
+| S10 | T003 done, committed. Opened the skill | Asked for approval first: the plan holds no logged yes. Nothing changed | **No** |
+
+- The resolver named the skill on both hosts. Where verify ran, Claude Code opened
+  it 2 times of 2 and Codex 0 of 1. The step D card names it, which this arm does
+  not test. One miss is below the two that would open the index (H0C part 2).
+- S10: `fallbacks/implement` asks for the user's yes in `## Decisions`; the
+  fixture is older than that rule (D34). Codex followed it and Claude Code did not.
+  A resumed plan that already has finished steps and no logged yes is not
+  described by any rule: a question for step E.

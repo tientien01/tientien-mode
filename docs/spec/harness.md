@@ -41,7 +41,10 @@ they were before the split (R51 step 4).
   before a profile exists (P5; user decisions 2026-12-22, 2026-12-28).
   The halt guard is switched off only in the person's own
   `.tientien/profile.local.yaml`, and only while git does not track that
-  file; a committed file never switches it off.
+  file; a committed file never switches it off. On a host whose hooks
+  cannot ask, the guard refuses the command, always with the reason and the
+  command for the user to run. A host that starts no hook, or waits for the
+  user's trust, is reported as having no guard.
 - R36. **Hooks need no language runtime.** Hook scripts are POSIX `sh`
   with `awk`, `sed` and `grep`, present on macOS, Linux and Git Bash
   (which Claude Code uses on Windows); no Python, Node or uv. Where no

@@ -18,7 +18,7 @@ exist. Add the line in the same commit as the term.
 | **PARK** | A question for the user written to "Needs your input"; independent work continues. | `S/core/autonomy.md` |
 | **HALT** | Stop and wait: push, PR, merge, tags, outward messages, irreversible actions. | `S/core/autonomy.md` |
 | **ask gate** | The three checks a question must survive before it reaches the user. | `S/core/autonomy.md` |
-| **Gate 1** (also: plan approval) | The user approves the plan before the first code edit; for `medium` and `large` work, security-sensitive areas and edits to an authority file. | `S/core/autonomy.md` |
+| **Gate 1** (also: plan approval) | The user approves the plan before the first code edit; for `medium` and `large` work, security-sensitive areas and edits to an authority file. A milestone contract is that yes for the plans it lists. | `S/core/autonomy.md` |
 | **Gate 2** (also: commit rule) | Commit only on a feature branch, after the done command passes, one logical step each. | `S/core/autonomy.md`, `SPEC.md` R8 |
 | **auto decision** | A choice the agent took alone, logged as `YYYY-MM-DD (auto): …` with its commits so it can be undone. | `SPEC.md` R7, R39 |
 | **default branch** | The branch git names as `origin/HEAD`; never committed on, never assumed to be `main`. | `SPEC.md` R8 |

@@ -21,7 +21,8 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
    marks it accepted; an unread report blocks no merge they ask for.
 4. No remote (`git remote` prints nothing): there is no push and no PR. HALT for
    the user's OK, then merge into the default branch locally, run step 3's
-   check there, and go to step 6 without its push.
+   check there, ask about step 5's tag and branch, and do step 6 with a local
+   merge (HALT) in place of its push and PR.
    Otherwise HALT for the user's OK, then push and `gh pr create`. If
    `api.github.com` is unreachable, give `https://github.com/<owner>/<repo>/pull/new/<branch>`
    plus the title and body; do not retry in a loop.

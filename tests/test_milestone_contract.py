@@ -4,7 +4,10 @@ Every file that says where the user is asked must agree on what a milestone
 contract covers, what ends its cover, and what checks each plan.
 """
 
+import subprocess
 from pathlib import Path
+
+from conftest import find_sh
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "tientien-mode"
@@ -59,10 +62,29 @@ def test_contract_covers_no_outward_action() -> None:
 def test_each_plan_is_checked_by_a_script_and_a_large_one_reviewed() -> None:
     for where in (requirement("R30"), contract_rule()):
         assert lacks(where, ["compare", "independent review", "next plan"]) == []
-    # The command the rule names has to exist with that option.
-    assert "tt_guard.sh" in contract_rule()
-    guard = (SKILL / "scripts" / "tt_guard.sh").read_text(encoding="utf-8")
-    assert "--allow)" in guard
+
+
+def test_the_command_in_the_rule_compares_folders(tmp_path: Path) -> None:
+    """The rule tells the agent how to write a folder; `src` alone would
+    refuse every file in it, `src/*` lets them pass and nothing else."""
+    rule = contract_rule()
+    assert "`tt_guard.sh check builder <snapshot>`" in rule
+    assert "`'<folder>/*'`" in rule
+    repo, before = tmp_path / "repo", tmp_path / "before.txt"
+    (repo / "src" / "in").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    script = str(SKILL / "scripts" / "tt_guard.sh")
+
+    def guard(*args: str) -> subprocess.CompletedProcess[str]:
+        command = [find_sh(), script, "--cwd", str(repo), *args]
+        return subprocess.run(command, capture_output=True, text=True, check=False)
+
+    before.write_text(guard("snapshot").stdout, "utf-8")
+    (repo / "src" / "in" / "a.py").write_text("x\n", "utf-8")
+    allow = ("check", "builder", str(before), "--allow", "src/*")
+    assert guard(*allow).returncode == 0
+    (repo / "other.py").write_text("x\n", "utf-8")
+    assert guard(*allow).returncode == 1
 
 
 def test_implement_and_plan_accept_the_contract_as_the_yes() -> None:

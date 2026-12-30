@@ -29,14 +29,14 @@ hook before it could ask, so a push ran without a question; measured
 2026-12-30) in step B2; D22, D26, D29, D31, D37, D25, D40 and D41 in step B3
 of the [plan](improvement-roadmap.md); after the independent review of that
 branch, D45 (the uninstall wrote and deleted through links that end outside
-the project, and setup through a linked `.tientien/`).
+the project, and setup through a linked `.tientien/`); D36 on
+`feat/codex-parity` (`tests/test_halt_guard_outward.py`, 2026-12-30).
 
 | ID | Defect | Fixed by |
 |---|---|---|
 | D19 | modes-v2 M1 does not reach the agent: the solo review lines live only in `references/agents.md`, which 0 of 2 dogfood runs opened (`core/triggers.md` 2 of 2). `evals/ev7` (high risk, security) gave no second-model suggestion; `evals/ev8` (medium) had no `no independent review (solo)` label and was tiered low. Measured 2026-12-22, k = 1 each, a1s | Partly: rows in `core/triggers.md` (Q4) and the router's solo bullet (Q5); rerun k = 3: ev7 2 of 3, ev8 1–2 of 3. Accepted 2026-12-22 (Q6 a, [plan](../completed/modes-v2.md)); open for AU15/AU17 (what is read before the first reply) and the next eval slice |
 | D28 | A quote inside a quoted profile value is not read as YAML reads it: `['Don''t use npm, use pnpm']` still splits at the comma, and `[Don't use npm] # rule` stops with a message about the closing bracket. Measured 2026-12-28 (review of AU27); older than AU27 | Open |
 | D30 | In this repo each push, PR or merge is logged twice in `halt-asks.log`: 17 of 40 asks (measured 2026-12-28), probably because the installed plugin and this repo's `.claude/settings.json` both run the guard (inferred) | Open: this repo only; the Q-E count uses the 40 |
-| D36 | With the default branch known, `git pull origin feat`, `git fetch . feat:main`, `git branch -f main feat`, `git reset --hard feat` and `git rebase feat` pass the halt guard without a question. Measured 2026-12-30. Its first case, a merge where nobody names the default branch, is asked since step B2 | Open: step D of the [plan](improvement-roadmap.md) |
 | D39 | The session-state hook prints nothing when the session starts in a subfolder of the project, or above it; the halt guard searches upward. Measured 2026-12-30 | Open |
 | D42 | Profile slips: `size_tiers: {small: 3}` prints a raw shell error and a wrong message; `done:make check` and a second `done:` line pass as `ok`; `plans: "docs/my plans"` is refused although the hook reads it. Measured 2026-12-30 | Open |
 | D44 | `tt_guard.sh check` does not see a protected file that git ignores, nor an edit in a submodule or a nested repo that was already changed at the snapshot. Reproduced by a reviewer 2026-12-30. The other ways found then (a moved name with a space, `assume-unchanged`, a lost snapshot commit, a first commit) are fixed on `fix/review-findings` | Open: ignored files cannot simply be flagged, a test run writes caches there |

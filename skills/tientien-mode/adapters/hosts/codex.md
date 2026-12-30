@@ -5,20 +5,20 @@ another host as a second model is `adapters/second-model/openai.md`.
 Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
 "unverified" have not been tried in a Codex session.
 
-- Invocation: the skill is copied to the repo's `.agents/skills/` by
-  `sh install.sh codex` (from the
-  tientien-mode repository) and started as `$tientien-mode <task>` (or
-  picked from `/skills`). Whether the text after `$tientien-mode` reaches
-  the skill like `$ARGUMENTS`: unverified; when it does not, take the task
-  from the user's message.
+- Install, one of two, never both (Codex would list every skill twice): the
+  plugin (`codex plugin marketplace add tientien01/tientien-mode`, then `codex
+  plugin add tientien-mode@tientien-mode`), which brings the hooks; or
+  `sh install.sh codex` from the tientien-mode repository, which copies the
+  skill to the repo's `.agents/skills/` and brings none.
+- Invocation: `$tientien-mode <task>`, or picked from `/skills`. The text after
+  the name reaches the skill (seen 2026-12-30, 0.171.0).
 - Resolver key: `sh scripts/tt_resolve.sh --host codex --root <repo root>`; no catalog
   candidate lists this host yet, so every phase resolves to its fallback.
 - Implicit invocation: the skill and every fallback ship
   `agents/openai.yaml` with `policy: allow_implicit_invocation: false`.
   Codex then leaves them out of the list it gives the model (seen with
   `codex debug prompt-input`, 0.171.0) and starts the skill only when named
-  (from the docs; unverified in a session). The router reads the fallback
-  files itself.
+  (seen in two sessions). The router reads the fallback files itself.
 - Skill folders Codex reads (for plugin discovery, SPEC R31): every
   `.agents/skills/` from the working folder up to the repository root,
   the user's `$HOME/.agents/skills/`, the admin `/etc/codex/skills/`, and
@@ -29,11 +29,27 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   `.codex/agents/tt-<role>.toml`. A Codex agent file cannot set a sandbox;
   a writer role works in its own worktree (`git worktree add <dir> -b
   <branch>`) and ends with `scripts/tt_guard.sh` like on every host.
-- Hooks: the Codex install adds none on this host; read the
-  session state the hooks would inject (mode, active plans and the
-  first missing Spec, Plan or Tasks section of each; the friction count
-  when that log is on)
-  from the profile's `plans` folder and `.tientien/state/` at start.
+- Hooks: the plugin's `hooks/codex-hooks.json` runs `tt_hook.sh` for the
+  session state and the HALT guard; no context budget, since Codex says its
+  transcript format may change. Codex skips them until the user opens `/hooks`
+  and trusts them, and again after each update. On Windows Codex starts hooks from
+  PowerShell, so that line goes through the `sh` of Git.
+- No line that starts with `tientien-mode state at session start`: take it that no
+  hook runs and say in the first reply "no guard here", with `/hooks` as the way to
+  turn it on. Two cases show no line while the guard may run: a folder without
+  `.tientien/`, and `hooks.session_state: off`; say "guard not confirmed" there. In a
+  project read the state
+  yourself: mode, active plans and the first missing Spec, Plan or Tasks
+  section of each, from the profile's `plans` folder and `.tientien/state/`.
+- HALT guard: Codex cannot ask from a hook (`ask` is reported as an error and the
+  command runs), so the guard refuses with the reason and the command (seen in one
+  live session, with the hook passed on the command line). Give the
+  user that command for their own terminal. It is a guardrail, not a wall: it
+  reads shell commands, not connected tools, and Codex goes on when a hook
+  fails (its hooks page, read 2026-12-30).
+- Skills on a task card: name it as `$<plugin>:<skill>` with its path (not tried
+  yet). An override in the profile alone was not enough: one run resolved `verify` to a skill and never
+  opened it (2026-12-30).
 - Disable without deleting: `[[skills.config]]` with `enabled = false` in
   the user's `.codex/config.toml` (the user's file; never edited by the
   agent).
