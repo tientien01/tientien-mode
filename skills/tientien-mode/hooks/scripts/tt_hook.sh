@@ -7,6 +7,7 @@
 #   sh tt_hook.sh context-budget   UserPromptSubmit: context too large, once
 #                                  per crossing (Stop still answers)
 #   sh tt_hook.sh halt-guard       PreToolUse on shell tools: ask before HALT
+#                 halt-guard refuse  the same on a host that cannot ask
 #   sh tt_hook.sh friction         PostToolUse(Failure), UserPromptSubmit:
 #                                  record a failing done command, flag a
 #                                  correction (project hook, SPEC R24, R53)
@@ -24,9 +25,10 @@ case ${1:-} in why | *-why) EVENT= ;; *) EVENT=$(cat) ;; esac
 # commands end here, before any other process starts. Quotes, backslashes
 # and backticks go first (`git pu""sh` is a push): the split removes them
 # without a process. A line join or a carriage return, which the guard also
-# reads through, always counts as a hit.
+# reads through, always counts as a hit, and so does a tab. A new line before
+# a word leaves an `n` in front of it (`\ngh`), so only its end is looked at.
 may_halt() {
-  case $EVENT in *'\\\n'* | *'`\n'* | *'\r'*) return 0 ;; esac
+  case $EVENT in *'\\\n'* | *'`\n'* | *'\r'* | *'\t'*) return 0 ;; esac
   set -f
   IFS='\"'"'"'`'
   set -- $EVENT
@@ -34,10 +36,21 @@ may_halt() {
   words="$*"
   unset IFS
   set +f
-  case $words in *push* | *tag* | *merge* | *create* | *gh*new*) return 0 ;; esac
+  case $words in
+    *push* | *tag* | *merge* | *create* | *publish* | *upload*) return 0 ;;
+    *pull* | *fetch* | *rebase* | *reset* | *cherry-pick* | *branch* | *update-ref* | *checkout*-*B* | *switch*-*C*) return 0 ;;
+    *gh[!A-Za-z]* | *glab[!A-Za-z]* | *tea[!A-Za-z]*) return 0 ;;
+  esac
   return 1
 }
-if [ "${1:-}" = halt-guard ]; then may_halt || exit 0; fi
+# git sets these for an alias in a linked worktree; they would win over `git -C`.
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_PREFIX
+
+REFUSE=''
+if [ "${1:-}" = halt-guard ]; then
+  [ "${2:-}" != refuse ] || REFUSE=1
+  may_halt || exit 0
+fi
 
 # First string value of "key" in the event JSON. Default: `\\` becomes `/`
 # (paths). With a second argument `text`: `\n` is a new line, `\t` a space.
@@ -771,7 +784,7 @@ context_budget() {
 # pipe or background job (`cd x | true`).
 halt_kind() {
   # The C locale: bytes, so substr() does not walk multibyte text.
-  printf '%s' "$EVENT" | LC_ALL=C awk -v q="'" '
+  printf '%s' "$EVENT" | LC_ALL=C awk -v q="'" -v both="$REFUSE" '
     # Which shell reads the text: its escape character differs.
     function set_shell(ps) { powershell = ps; ESC = ps ? "`" : "\\" }
 
@@ -884,19 +897,158 @@ halt_kind() {
 
     # The branch `git switch` or `git checkout` (at t[j]) moves to, logged.
     # A detached HEAD is on no branch: the name cannot be one.
-    function log_switch(t, nt, j, dir,   a, name, fresh, words, track) {
+    function log_switch(t, nt, j, dir,   a, name, fresh, words, track, reset) {
       for (a = j + 1; a <= nt; a++) {
         if (t[a] == "--") return # files follow
         if (t[a] ~ /^(-d|--detach)$/) { fresh = 1; name = "(detached)"; break }
-        if (t[a] ~ /^(-[a-zA-Z]*[bBcC]|--create|--force-create|--orphan)$/) { fresh = 1; name = t[++a]; break }
-        if (t[a] ~ /^-[bBcC]./) { fresh = 1; name = substr(t[a], 3); break }
+        if (t[a] ~ /^(-[a-zA-Z]*[bBcC]|--create|--force-create|--orphan)$/) { fresh = 1; reset = (t[a] ~ /[BC]$|force/); name = t[++a]; break }
+        if (t[a] ~ /^-[bBcC]./) { fresh = 1; reset = (t[a] ~ /^-[BC]/); name = substr(t[a], 3); break }
         if (t[a] ~ /^(-t|--track)/) track = 1
         if (t[a] ~ /^-./) continue
         name = t[a]; words++
       }
       if (name == "" || (!fresh && words != 1)) return # `checkout <branch> <file>`
+      if (reset) log_set(name, (a < nt && t[a + 1] !~ /^-/) ? t[a + 1] : "", dir)
       if (track && !fresh) { fresh = 1; sub(/^[^\/]*\//, "", name) }
       LOG = LOG "switch\t" (fresh + 0) "\t" name "\t" dir "\n"
+    }
+
+    # Logs that the branch checked out takes commits of rev (op take or pull;
+    # sure: ask also when git cannot find rev, else it may be a file), and
+    # that branch dst is set to rev. The shell part looks both up.
+    function log_take(op, rev, sure, dir) { MOVES = 1; LOG = LOG op "\t" (sure + 0) "\t" rev "\t" dir "\n" }
+    function log_set(dst, rev, dir) {
+      sub(/^\+/, "", dst); sub(/^refs\/heads\//, "", dst)
+      if (dst != "") { MOVES = 1; LOG = LOG "set\t1\t" dst "|" (rev == "" ? "HEAD" : rev) "\t" dir "\n" }
+    }
+
+    # The words of t from j on that are no option into A[1..], returns how
+    # many. `valued`: options, between spaces, whose value is the next word.
+    function plain(t, nt, j, valued, A,   a, n) {
+      n = 0
+      for (a = j; a <= nt; a++) {
+        if (t[a] == "--") { while (++a <= nt) A[++n] = t[a]; break }
+        if (index(valued, " " t[a] " ")) { a++; continue }
+        if (t[a] ~ /^-./) continue
+        A[++n] = t[a]
+      }
+      return n
+    }
+
+    # git commands besides merge that can bring commits of another branch onto
+    # the default one (D36), sc at t[j].
+    function log_moves(t, nt, j, sc, dir,   a, n, A, p, remote, src, onto, force, mode) {
+      for (a = j + 1; a <= nt; a++)
+        if (t[a] ~ /^--(abort|continue|quit|skip|edit-todo|show-current-patch)$/) return
+      if (sc == "pull" || sc == "fetch") {
+        n = plain(t, nt, j + 1, " -s --strategy -X --strategy-option --depth --deepen -o --server-option -j --jobs ", A)
+        remote = (A[1] == ".") ? "" : A[1] "/"
+        for (a = 2; a <= n; a++) {
+          p = index(A[a], ":")
+          src = p ? substr(A[a], 1, p - 1) : A[a]
+          sub(/^\+/, "", src); sub(/^refs\/heads\//, "", src)
+          if (p && !(remote != "" && src == substr(A[a], p + 1))) log_set(substr(A[a], p + 1), remote src, dir)
+          if (sc == "pull") log_take("pull", remote src, 1, dir)
+        }
+      } else if (sc == "rebase") {
+        onto = ""
+        for (a = j + 1; a <= nt; a++) {
+          if (t[a] == "--onto") onto = t[a + 1]
+          if (t[a] ~ /^--onto=/) onto = substr(t[a], 8)
+        }
+        n = plain(t, nt, j + 1, " --onto -x --exec -s --strategy -X --strategy-option -C ", A)
+        if (n > 1) LOG = LOG "switch\t0\t" A[2] "\t" dir "\n"
+        if (onto == "" && n) onto = A[1]
+        if (onto != "") log_take("take", onto, 1, dir)
+      } else if (sc == "reset") {
+        mode = 0
+        for (a = j + 1; a <= nt; a++) {
+          if ((t[a] == "--" && a < nt) || t[a] ~ /^(-p|--patch|--pathspec-from-file)/) return
+          if (t[a] ~ /^--(hard|soft|mixed|keep|merge)$/) mode = 1
+        }
+        if (plain(t, nt, j + 1, " ", A) == 1) log_take("take", A[1], mode, dir)
+      } else if (sc == "cherry-pick") {
+        for (a = j + 1; a <= nt; a++) if (t[a] ~ /^(-n|--no-commit)$/) return
+        n = plain(t, nt, j + 1, " -m --mainline -X --strategy-option --strategy ", A)
+        for (a = 1; a <= n; a++) { sub(/^.*\.\./, "", A[a]); log_take("take", A[a], 1, dir) }
+      } else if (sc == "branch") {
+        force = 0; mode = 0
+        for (a = j + 1; a <= nt; a++) {
+          if (t[a] ~ /^(--force|-[a-zA-Z]*f[a-zA-Z]*)$/) force = 1
+          if (t[a] ~ /^(--move|--copy|-[a-zA-Z]*[mMcC][a-zA-Z]*)$/) mode = 1
+          if (t[a] ~ /^(--delete|-[a-zA-Z]*[dD][a-zA-Z]*)$/) return
+        }
+        n = plain(t, nt, j + 1, " -u --set-upstream-to --sort --format --points-at --contains --no-contains --merged --no-merged ", A)
+        if (mode && n) log_set(A[n], n > 1 ? A[1] : "", dir)
+        else if (force && n) log_set(A[1], n > 1 ? A[2] : "", dir)
+      } else if (sc == "update-ref") {
+        for (a = j + 1; a <= nt; a++) if (t[a] ~ /^(-d|--stdin)$/) return
+        n = plain(t, nt, j + 1, " -m ", A)
+        if (n > 1 && A[1] ~ /^refs\/heads\//) log_set(A[1], A[2], dir)
+      }
+    }
+
+    # True when `api` at t[j] (gh, glab) changes something. A query read from a
+    # file cannot be seen, so it counts.
+    function api_writes(t, nt, j,   a, method, body, graphql, change) {
+      method = ""; body = 0; graphql = 0; change = 0
+      for (a = j + 1; a <= nt; a++) {
+        if (t[a] == "-X" || t[a] == "--method") { method = t[++a]; continue }
+        if (t[a] ~ /^-i?X./) { method = t[a]; sub(/^-i?X/, "", method); continue }
+        if (t[a] ~ /^--method=/) { method = substr(t[a], 10); continue }
+        if (t[a] ~ /^(-[fF]|--(field|raw-field|input|form))/) body = 1
+        if (t[a] ~ /^--input/ || t[a] ~ /(^|[^A-Za-z])mutation([^A-Za-z]|$)/ || t[a] ~ /query=@/) change = 1
+        if (t[a] == "graphql") graphql = 1
+      }
+      if (graphql) return change
+      return (method != "") ? (toupper(method) !~ /^(GET|HEAD)$/) : body
+    }
+
+    # What gh, glab or tea (w, at t[j]) changes for others, or "".
+    function forge(t, nt, j, w,   n, A, w1, w2) {
+      n = plain(t, nt, j + 1, " -R --repo -r --remote -l --login ", A)
+      w1 = A[1]; w2 = (n > 1) ? A[2] : ""
+      if (w2 == "board") w2 = (n > 2) ? A[3] : ""
+      if (t[nt] == "--help") return ""
+      if (w1 == "api") {
+        for (n = j; t[n] != "api"; n++) continue
+        return api_writes(t, nt, n) ? "api write" : ""
+      }
+      if (w != "gh") {
+        if (w1 !~ /^(mrs?|prs?|pulls?|issues?|releases?|repos?|project|snippet|ci|incident)$/) return ""
+        return (w2 ~ /^([0-9]*|list|ls|view|show|diff|checkout|checks|status|clone|download|get|trace|lint|search|contributors)$/) ? "" : "forge write"
+      }
+      if (w1 == "co") return ""
+      if (w2 == "new") w2 = "create" # the same command to gh
+      if (w1 == "pr") {
+        if (w2 ~ /^(create|merge)$/) return "pr " w2
+        if (w2 ~ /^(review|comment|ready|close|reopen|edit|lock|unlock|update-branch|revert)$/) return "pr write"
+      }
+      if (w1 == "issue" && w2 ~ /^(create|comment|close|reopen|edit|delete|transfer|lock|unlock|pin|unpin|develop)$/) return "issue write"
+      if (w1 == "release") {
+        if (w2 == "create") return "release create"
+        if (w2 ~ /^(edit|delete|upload|delete-asset)$/) return "release write"
+      }
+      if (w1 == "repo" && w2 ~ /^(create|delete|edit|rename|archive|unarchive|fork|sync)$/) return "repo write"
+      if (w1 == "gist" && w2 ~ /^(create|edit|delete|rename)$/) return "gist write"
+      if (w1 == "workflow" && w2 == "run") return "workflow run"
+      return ""
+    }
+
+    # True when w (at t[j]) sends a package or an image to a registry.
+    function publishes(t, nt, j, w,   a, n, A) {
+      for (a = j + 1; a <= nt; a++) {
+        if (t[a] ~ /^--dry-run(=true)?$/) return 0
+        if (t[a] == "--push" && w ~ /^(docker|podman|nerdctl)$/) return 1
+      }
+      n = plain(t, nt, j + 1, " -w --workspace --prefix -C --dir --cwd -F --filter --registry --tag --access --otp --config -H --host --context --directory --project ", A)
+      if (n && A[1] ~ /^\+/) { A[1] = A[2]; A[2] = A[3] } # cargo +nightly
+      if (w == "yarn") for (a = 2; a <= n; a++) if (A[a - 1] == "npm" && A[a] == "publish") return 1
+      if (w ~ /^(lerna|npm|pnpm|yarn|bun|uv|poetry|cargo|hatch|flit|pdm)$/) return n && A[1] == "publish"
+      if (w == "twine") return n && A[1] == "upload"
+      if (w ~ /^(gem|docker|podman|nerdctl|helm|nuget)$/) return n && (A[1] == "push" || (n > 1 && A[1] ~ /^(image|compose|manifest)$/ && A[2] == "push"))
+      if (w == "dotnet") return n > 1 && A[1] == "nuget" && A[2] == "push"
+      return 0
     }
 
     # Words a to nt as one script, read by PowerShell (ps) or a POSIX shell.
@@ -937,6 +1089,14 @@ halt_kind() {
           j += width(t[j], WRAP[w])
         }
         if (w == "timeout") j++ # the duration
+      }
+      if (j > nt) return ""
+      # Runners: the command is what they run.
+      if (w ~ /^(python[0-9.]*|py)$/ && t[j + 1] == "-m") { j += 2; w = program(t[j]) }
+      else if (w ~ /^(npx|uvx|bunx)$/ || (w ~ /^(uv|poetry|pipx|hatch|pdm)$/ && t[j + 1] == "run")) {
+        j += (w ~ /x$/ && w != "pipx") ? 1 : 2
+        while (j <= nt && t[j] ~ /^-/) j++
+        w = program(t[j])
       }
       if (j > nt) return ""
       if (w ~ /^(sh|bash|zsh|dash|ksh)$/) {
@@ -980,20 +1140,11 @@ halt_kind() {
           if (!stop) { MERGE = 1; LOG = LOG "merge\t0\t-\t" dir "\n" }
         }
         if (sc == "switch" || sc == "checkout") log_switch(t, nt, j, dir)
+        if (sc ~ /^(pull|fetch|rebase|reset|cherry-pick|branch|update-ref)$/) log_moves(t, nt, j, sc, dir)
         return ""
       }
-      if (w == "gh") {
-        w1 = ""; w2 = ""
-        for (a = j + 1; a <= nt; a++) {
-          if (t[a] == "-R" || t[a] == "--repo") { a++; continue }
-          if (t[a] ~ /^-/) continue
-          if (w1 == "") w1 = t[a]
-          else { w2 = t[a]; break }
-        }
-        if (w2 == "new") w2 = "create" # the same command to gh
-        if (w1 == "pr" && (w2 == "create" || w2 == "merge")) return "pr " w2
-        if (w1 == "release" && w2 == "create") return "release create"
-      }
+      if (w ~ /^(gh|glab|tea)$/) return forge(t, nt, j, w)
+      if (publishes(t, nt, j, w)) return "publish"
       return ""
     }
 
@@ -1153,10 +1304,16 @@ halt_kind() {
         if (length(part) > 500) { cmd = cmd part; part = "" }
       }
       cmd = cmd part
-      MERGE = 0; LOG = ""; CD = "."; OLDCD = "."
+      MERGE = 0; MOVES = 0; LOG = ""; CD = "."; OLDCD = "."
       kind = scan(cmd, 0)
+      if (kind == "" && both && !powershell) { # the event does not name the shell
+        was = LOG; LOG = ""; CD = "."; OLDCD = "."
+        set_shell(1)
+        kind = scan(cmd, 0)
+        if (was != LOG) LOG = was LOG
+      }
       if (kind != "") print kind
-      else if (MERGE) printf "%s", LOG
+      else if (MERGE || MOVES) printf "%s", LOG
     }'
 }
 
@@ -1173,13 +1330,22 @@ halt_reason() {
         "pr merge") m="Merge pull request: code vào branch chính." ;;
         "release create") m="Tạo bản phát hành công khai." ;;
         tag) m="Tạo hoặc xoá tag phiên bản (đánh dấu bản phát hành)." ;;
+        publish) m="Đưa gói hoặc image lên kho công khai: người khác tải được, khó rút lại." ;;
+        "workflow run") m="Chạy một workflow trên máy chủ, có thể gồm cả deploy." ;;
+        *" write") m="Gửi thay đổi lên GitHub hoặc máy chủ tương tự: người khác sẽ thấy." ;;
+        "move "*) m="Đưa commit của nhánh khác vào branch mặc định ${1#move }." ;;
         *)
           m="Merge vào branch mặc định ${1#merge into }."
           [ -z "$UNKNOWN" ] || m="Merge vào ${1#merge into }. Không rõ branch mặc định của repo này, nên có thể chính là nó."
           [ -z "$UNKNOWN" ] || [ ! -f "$PROFILE" ] || m="$m Ghi \`default_branch\` vào .tientien/profile.yaml để chỉ bị hỏi ở branch đó."
           ;;
       esac
-      m="$m Chỉ đồng ý nếu chính bạn đã yêu cầu việc này." ;;
+      if [ -n "$REFUSE" ]; then
+        m="$m Lệnh chưa chạy: ở đây agent không hỏi bạn được. Agent: đừng thử cách khác, hãy đưa lệnh này để người dùng tự chạy trong terminal của họ: $2"
+      else
+        m="$m Chỉ đồng ý nếu chính bạn đã yêu cầu việc này."
+      fi
+      ;;
     *)
       case $1 in
         push) m="Push to the remote: others will see it; hard to take back." ;;
@@ -1187,13 +1353,22 @@ halt_reason() {
         "pr merge") m="Merge a pull request into the main branch." ;;
         "release create") m="Publish a release." ;;
         tag) m="Create or delete a version tag." ;;
+        publish) m="Publish a package or an image: others can install it; hard to take back." ;;
+        "workflow run") m="Start a workflow on the server; it may deploy." ;;
+        *" write") m="Change something on the forge (GitHub or alike): others will see it." ;;
+        "move "*) m="Bring commits of another branch onto the default branch ${1#move }." ;;
         *)
           m="Merge into the default branch ${1#merge into }."
           [ -z "$UNKNOWN" ] || m="Merge into ${1#merge into }. Neither git nor the profile names the default branch, so it may be this one."
           [ -z "$UNKNOWN" ] || [ ! -f "$PROFILE" ] || m="$m Set \`default_branch\` in .tientien/profile.yaml to be asked only there."
           ;;
       esac
-      m="$m Approve only if you asked for this." ;;
+      if [ -n "$REFUSE" ]; then
+        m="$m Not run: on this host the agent cannot be made to ask first. Agent: do not try another way; give the user this command to run in their own terminal: $2"
+      else
+        m="$m Approve only if you asked for this."
+      fi
+      ;;
   esac
   R="$m [HALT: $1]"
 }
@@ -1217,14 +1392,43 @@ is_branch() {
   return 1
 }
 
-# Replays the switches and merges halt_kind printed ($1) from the branches
+# True when the logged command ($op, $name, $fresh) brings commits of another
+# branch onto the default one: not when the default branch or its remote copy
+# has them already. Unknown default branch: no, a rebase or a pull is daily work
+# on every other branch (a merge is asked there, D36).
+moves_default() {
+  [ -n "$BASE" ] || return 1
+  src=$name
+  if [ "$op" = set ]; then
+    [ "${name%%"|"*}" = "$BASE" ] || return 1
+    src=${name#*"|"}
+  else
+    [ "$here" = "$BASE" ] || return 1
+  fi
+  # Past 5 lookups it asks without one: a hook that runs out of time lets the
+  # command run.
+  lookups=$((lookups + 1))
+  [ "$lookups" -le 5 ] || return 0
+  case $op:$src in "pull:$BASE" | "pull:"*"/$BASE") return 1 ;; esac
+  case $src in
+    HEAD | HEAD[~^]* | @ | @[~^]*)
+      case $here in '' | '('*) ;; *) src=refs/heads/$here${src#HEAD} && src=${src%@} ;; esac
+      ;;
+  esac
+  git -C "$dir" rev-parse --verify -q "$src^{commit}" >/dev/null 2>&1 || { [ "$fresh" = 1 ]; return; }
+  for has in "refs/heads/$BASE" "refs/remotes/origin/$BASE"; do
+    ! git -C "$dir" merge-base --is-ancestor "$src" "$has" 2>/dev/null || return 1
+  done
+}
+
+# Replays the switches, merges and moves halt_kind printed ($1) from the branches
 # checked out now. True when a merge lands on a default branch, named in BASE,
 # or on a branch (`here`) of a repo whose default one nobody knows (D36): no
 # name is assumed, so it may be that one. BASE is then empty.
 # A switch to a name git does not know as a branch (a file) moves nothing, and
 # a folder that cannot be found counts as the event's.
 lands_on_default() {
-  top='' here='' before='' BASE='' visited=''
+  top='' here='' before='' BASE='' visited='' lookups=0
   while IFS='	' read -r op fresh name dir; do
     case $dir in
       '~'*) dir=$HOME${dir#?} ;;
@@ -1246,10 +1450,16 @@ SEEN
       [ -n "$known" ] || { before='' && here=$(git -C "$dir" symbolic-ref --short -q HEAD); }
       BASE=$(default_branch "$dir")
     fi
-    if [ "$op" = merge ]; then
-      [ "$here" = "${BASE:-$here}" ] && [ -n "$here" ] && return 0
-      continue
-    fi
+    case $op in
+      merge)
+        [ "$here" = "${BASE:-$here}" ] && [ -n "$here" ] && return 0
+        continue
+        ;;
+      take | pull | set)
+        ! moves_default || { MOVE=1 && return 0; }
+        continue
+        ;;
+    esac
     if [ "$name" = - ]; then
       name=${before:-$(git -C "$dir" rev-parse --verify -q --abbrev-ref '@{-1}' 2>/dev/null)}
       [ -n "$name" ] || continue
@@ -1263,8 +1473,23 @@ EOF
   return 1
 }
 
+# In R: the command of the event as the event wrote it (still escaped, so it
+# fits into the JSON answer), or words for one too long to repeat.
+event_command() {
+  R=$(printf '%s' "$EVENT" | LC_ALL=C awk '{ text = text $0 }
+    END {
+      if (!match(text, /"command"[ \t]*:[ \t]*"/)) exit
+      text = substr(text, RSTART + RLENGTH, 400)
+      for (i = 1; i <= length(text) && substr(text, i, 1) != "\""; i++) if (substr(text, i, 1) == "\\") i++
+      if (i <= 300) printf "`%s`", substr(text, 1, i - 1)
+    }')
+  [ -n "$R" ] || R="(the command you just sent)"
+}
+
 # PreToolUse on the shell tools: ask the user before a HALT command
-# (core/autonomy.md). Answers `ask`, never `deny`: the user may approve.
+# (core/autonomy.md). Answers `ask`: the user may approve. With `refuse`, for a
+# host that drops an `ask` and runs the command, it answers `deny` with the
+# command for the user to run (SPEC R26).
 halt_guard() {
   # Every folder, profile or not (SPEC R26): a small task may run before
   # init, and a command may enter a repo from a plain folder (`cd x && git
@@ -1272,11 +1497,12 @@ halt_guard() {
   kind=$(halt_kind)
   [ -n "$kind" ] || exit 0
   ! guard_off || exit 0
-  here='' UNKNOWN=''
+  here='' UNKNOWN='' MOVE=''
   case $kind in
-    "merge	"* | "switch	"*)
+    "merge	"* | "switch	"* | "take	"* | "pull	"* | "set	"*)
       lands_on_default "$kind" || exit 0
-      kind="merge into ${BASE:-$(printf '%s' "$here" | tr -cd 'A-Za-z0-9._/-')}"
+      [ -z "$MOVE" ] || kind="move $BASE"
+      [ -n "$MOVE" ] || kind="merge into ${BASE:-$(printf '%s' "$here" | tr -cd 'A-Za-z0-9._/-')}"
       [ -n "$BASE" ] || UNKNOWN=1
       ;;
   esac
@@ -1291,9 +1517,11 @@ halt_guard() {
       printf '%s | %s | %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$kind" "${branch:--}" \
         >>"$ROOT/.tientien/state/halt-asks.log" || :
   fi
-  halt_reason "$kind"
-  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' \
-    "$R"
+  decision=ask R=''
+  [ -z "$REFUSE" ] || { decision=deny && event_command; }
+  halt_reason "$kind" "$R"
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' \
+    "$decision" "$R"
 }
 
 # Phrases that often open a correction of the agent (lower case, vi and en).
