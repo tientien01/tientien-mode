@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 — 2026-12-31
 
 - Codex's `$` menu shows `tientien-mode` alone. The 19 built-in phase files stood
   beside it as skills; they are now named `FALLBACK.md` (D46). A copied skill keeps
