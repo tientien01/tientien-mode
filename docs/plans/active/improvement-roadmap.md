@@ -4,12 +4,13 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed. Q1 decides the order. Until the user answers, the order the user
-chose earlier on 2026-12-30 (host work first) stands. This is the one plan for
-the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
+Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
+one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** the user answers Q1. Step A can start either way.
+**Next action:** step B, on a branch from step A's. Step A waits for the user:
+the push and pull request, and their remarks on the
+[report](../../milestones/001-duyet-mot-lan.md).
 
 ## Outcome
 
@@ -170,15 +171,28 @@ CV8 is part of H0B.
   work, "3 stops" became two separate counts, the shortcut lost `docs/spec/`,
   the evaluation became a screen, H0C part 1 came back in, drops became holds.
 
+- 2026-12-30 (user): Q1 (a), the order A, B, C, then D, and the content of step
+  B as written here is approved; stop only for important decisions. Answer:
+  "như bạn đi đề xuất đi, Q1 cho tới khi hoàn thành luôn, chỉ dừng lại để hỏi
+  khi cần quyết định quan trọng từ tôi".
+- 2026-12-30 (auto): that yes does not cover the shortcut in B1. It loosens a
+  gate and was not named in the message the user answered, so it is parked as
+  Q2. Push, pull request and merge are still asked.
+
 ## Needs your input
 
-- [ ] 2026-12-30 — Q1: earlier today you put the Codex work first, with skill
+- [x] 2026-12-30 — Q1: earlier today you put the Codex work first, with skill
   choice at its core. Keep that, or put your own approvals and waiting first?
   Options: (a) A, B, C, then D; (b) A, then D, then B and C; (c) A, then B2
   alone, then D, then the rest. Recommend (a): you feel it in the first
   milestone, and the guard is repaired before it is copied to Codex. Against:
   Codex stays without our push guard for longer, and skill choice waits for
-  two more steps. Blocks: everything after A.
+  two more steps. Blocks: everything after A. Answered 2026-12-30 (user): (a).
+- [ ] 2026-12-30 — Q2: may the check before a commit skip the tests when only
+  `docs/plans`, `docs/decisions` or `docs/research` changed? Lint, `doctor.py`
+  and the doc tests still run, and CI runs everything. Options: (a) yes, as
+  written under step B; (b) no, always the full check. Recommend (a). Against:
+  one more path where a local pass says less. Blocks: that part of B1 only.
 
 The contract for step B, the wording for C and D, and the money for E are
 asked when each step is reached.
@@ -186,7 +200,9 @@ asked when each step is reached.
 ## Progress
 
 - [x] 2026-12-30: five reviews, a draft, two attacks on it, this version.
-- [ ] Next: Q1, then step A.
+- [x] 2026-12-30: step A, the report written; it is not accepted yet.
+- [ ] Step A: pushed, pull request merged, the user's remarks recorded.
+- [ ] Step B: B1, B2, B3.
 
 ## Result
 
