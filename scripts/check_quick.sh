@@ -19,23 +19,28 @@ else
 fi
 
 DOCS="tests/test_doc_links.py tests/test_glossary.py tests/test_spec_enforced.py tests/test_spec_split.py"
-picked=$(printf '%s\n' "$changed" | while IFS= read -r file; do
-  [ -n "$file" ] || continue
-  found=
-  case $file in
-    tests/test_*.py) [ ! -f "$file" ] || found=$file ;;
-    tests/* | pyproject.toml | uv.lock) ;;
-    skills/*.md) found="$DOCS $(grep -lF -- "${file##*/}" tests/test_*.py || :)" ;;
-    *.md) found=$DOCS ;; # many tests write a sample AGENTS.md or README.md
-    */tt_hook.sh) found="$(grep -lF tt_hook.sh tests/test_*.py || :) $(ls tests/test_*_hook.py)" ;;
-    *) found=$(grep -lF -- "${file##*/}" tests/test_*.py || :) ;;
-  esac
-  if [ -n "$found" ]; then
-    printf '%s\n' $found
-  else
-    printf 'check_quick: no test goes with %s; run scripts/check.sh for it\n' "$file" >&2
-  fi
-done | sort -u)
+# The tests that go with the files on stdin. A function: bash 3.2 (macOS)
+# cannot read a `case` inside `$(...)`.
+tests_for() {
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    found=
+    case $file in
+      tests/test_*.py) [ ! -f "$file" ] || found=$file ;;
+      tests/* | pyproject.toml | uv.lock) ;;
+      skills/*.md) found="$DOCS $(grep -lF -- "${file##*/}" tests/test_*.py || :)" ;;
+      *.md) found=$DOCS ;; # many tests write a sample AGENTS.md or README.md
+      */tt_hook.sh) found="$(grep -lF tt_hook.sh tests/test_*.py || :) $(ls tests/test_*_hook.py)" ;;
+      *) found=$(grep -lF -- "${file##*/}" tests/test_*.py || :) ;;
+    esac
+    if [ -n "$found" ]; then
+      printf '%s\n' $found
+    else
+      printf 'check_quick: no test goes with %s; run scripts/check.sh for it\n' "$file" >&2
+    fi
+  done
+}
+picked=$(printf '%s\n' "$changed" | tests_for | sort -u)
 
 if [ -n "$LIST" ]; then
   printf '%s\n' "$picked"
