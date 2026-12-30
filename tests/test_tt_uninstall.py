@@ -5,7 +5,6 @@ a project set up by 0.7.0 still uninstalls the way 0.7.0 did it."""
 
 import hashlib
 import os
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -30,15 +29,12 @@ bricks: []
 """
 
 
-def _sh(
-    script: Path, root: Path, *args: str, **env: str
-) -> subprocess.CompletedProcess[str]:
+def _sh(script: Path, root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [find_sh(), str(script), "--root", str(root), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
-        env={**os.environ, **env},
         check=False,
     )
 
@@ -604,8 +600,6 @@ def test_an_awk_that_gives_up_costs_no_text(
 ) -> None:
     """The awk of macOS stops at a byte that is not UTF-8 (CI of PR 38), unless
     it reads bytes. The scripts went on with an empty answer."""
-    awk = shutil.which("awk", path=str(Path(find_sh()).parent)) or shutil.which("awk")
-    assert awk
     fake = tmp_path / "bin"
     fake.mkdir()
     (fake / "awk").write_text(
@@ -615,24 +609,39 @@ if {fails}; then
     case $a in *AGENTS.md) echo "awk: gives up" >&2; exit 2 ;; esac
   done
 fi
-exec '{Path(awk).as_posix()}' "$@"
+PATH=${{PATH#*:}}
+exec awk "$@"
 """,
         encoding="utf-8",
         newline="\n",
     )
     (fake / "awk").chmod(0o755)
-    path = os.pathsep.join([str(fake), str(Path(awk).parent), os.environ["PATH"]])
+
+    def with_fake(script: Path) -> subprocess.CompletedProcess[str]:
+        # Git for Windows' bin/sh puts its own folders first in PATH, so the
+        # fake goes in front inside it.
+        front = 'PATH=$(cd "$1" && pwd):$PATH; export PATH; shift; exec sh "$@"'
+        args = [str(fake), script.as_posix(), "--root", str(root), "--apply"]
+        return subprocess.run(
+            [find_sh(), "-c", front, "sh", *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env={**os.environ, "LC_ALL": ""},
+            check=False,
+        )
+
     root = tmp_path / "project"
     (root / ".tientien").mkdir(parents=True)
     (root / ".tientien/profile.yaml").write_text(PROFILE, encoding="utf-8")
     agents = root / "AGENTS.md"
     agents.write_bytes(b"mine \xff\n")
-    done = _sh(SCAFFOLD, root, "--apply", PATH=path, LC_ALL="")
+    done = with_fake(SCAFFOLD)
     assert done.returncode == code, done.stdout + done.stderr
     assert (b"TIENTIEN" in agents.read_bytes()) == (code == 0)
     if code:  # set up elsewhere, removed here
         assert _sh(SCAFFOLD, root, "--apply").returncode == 0
     installed = agents.read_bytes()
-    done = _sh(UNINSTALL, root, "--apply", PATH=path, LC_ALL="")
+    done = with_fake(UNINSTALL)
     assert done.returncode == code, done.stdout + done.stderr
     assert agents.read_bytes() == (installed if code else b"mine \xff\n")
