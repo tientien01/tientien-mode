@@ -197,11 +197,12 @@ CV8 is part of H0B.
   milestone, and the guard is repaired before it is copied to Codex. Against:
   Codex stays without our push guard for longer, and skill choice waits for
   two more steps. Blocks: everything after A. Answered 2026-12-30 (user): (a).
-- [ ] 2026-12-30 — Q2: may the check before a commit skip the tests when only
+- [x] 2026-12-30 — Q2: may the check before a commit skip the tests when only
   `docs/plans`, `docs/decisions` or `docs/research` changed? Lint, `doctor.py`
   and the doc tests still run, and CI runs everything. Options: (a) yes, as
   written under step B; (b) no, always the full check. Recommend (a). Against:
   one more path where a local pass says less. Blocks: that part of B1 only.
+  Answered 2026-12-30 (user): (a).
 
 The contract for step B, the wording for C and D, and the money for E are
 asked when each step is reached.
@@ -210,8 +211,16 @@ asked when each step is reached.
 
 - [x] 2026-12-30: five reviews, a draft, two attacks on it, this version.
 - [x] 2026-12-30: step A, the report written; it is not accepted yet.
-- [ ] Step A: pushed, pull request merged, the user's remarks recorded.
-- [ ] Step B: B1, B2, B3.
+- [x] 2026-12-30, step A: pull request 37 merged (c776566) on the user's word,
+  after macOS CI failed once on `check_quick.sh` (413bbf4).
+- [ ] Step A: the user's remarks on the report recorded.
+- [x] 2026-12-30, step B: B2 and B3 (69cfaf9, e56816d, 288fa3d), then the fixes
+  after two independent reviews (e273bfa). Team mode from here on (user).
+- [x] 2026-12-30, step B: B1. Full check here 2 min 6 s, from 4 min 47 s the
+  same day; the target was under 2 minutes, so it is missed by a little. A
+  builder in its own worktree wrote it, the Lead read the hook and merged.
+- [ ] Step B: pull request, CI, merge (the user's yes to all three), then the
+  milestone report.
 
 ## Result
 
