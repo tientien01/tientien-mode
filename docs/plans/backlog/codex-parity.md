@@ -92,18 +92,19 @@ Acceptance. "Local" needs no model. "Live" is run by the user.
 
 Proposed SPEC wording, for the Gate 1 yes:
 
-- R26, added: "On a host whose hooks cannot ask, the guard lets a command
-  through only when the host itself will ask the user, and refuses it
-  otherwise. A host that starts no hook, or waits for the user's trust, is
-  reported as having no guard."
+- R26, added: "On a host whose hooks cannot ask, the guard refuses the command,
+  always with the reason and the command for the user to run. A host that starts no
+  hook, or waits for the user's trust, is reported as having no guard."
 - R34, "the Codex copy turns off implicit invocation if Codex supports it
   (unverified, section 9)" becomes: "the Codex copy turns off implicit
   invocation for the router and for every fallback."
 - Section 5.1, Codex row: "no hooks on this host" becomes "session state and
   halt guard through the plugin, after the user trusts them; no context
   budget". It stays **Partial** until the live checks pass.
-- P5, "Enforced by": add that on Codex the host's prompt asks and the guard
-  refuses what the prompt would miss.
+- P5, "Enforced by": add that on Codex the guard refuses instead of asking.
+
+If the user approves this text, CP4's table, the rules file, check 3b and check 6
+shrink to one case: refused, with the command to run.
 
 ## Plan
 
@@ -188,7 +189,21 @@ T004 needs T003. T007 needs T006.
   polluted by our own fallbacks. Against: H0 then has no "before" for this
   one point. It is already measured in the host plan. Blocks: T001.
   Answered 2026-12-30 (user): yes, on its own branch.
-- [ ] 2026-12-30 — Gate 1: the SPEC wording above. Blocks: T002 onward.
+- [ ] 2026-12-30 — Gate 1: the SPEC wording above. It proposes to reverse the
+  answer to Q1, on evidence read after it (2026-12-30):
+  - two reports, on 0.135 and 0.158, of a `git push` that ran without a prompt
+    under full access although a `prompt` rule matched
+    ([25312](https://github.com/openai/codex/issues/25312), open; the second is one
+    observation, not a reproduction);
+  - the hook is told `permission_mode` but, by the
+    [documentation](https://learn.chatgpt.com/docs/hooks), not the sandbox, so
+    the guard cannot tell when letting the plain form through is safe (inferred);
+  - `ask` from a hook is still not supported and the call goes on
+    ([28437](https://github.com/openai/codex/issues/28437), open), and a `deny`
+    without a reason goes on too ([68411](https://github.com/openai/codex/issues/68411)).
+
+  Cost: the user runs each push themselves. Reopen when 28437 ships: then the
+  guard asks, as on Claude Code. Blocks: T002 onward.
 
 ## Progress
 

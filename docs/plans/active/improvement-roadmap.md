@@ -104,9 +104,12 @@ Text to approve (Q3). It replaces "Text to approve" of decision 0002.
 - P17, added: "A milestone contract the user approved is that "ok" for the plans
   it lists (R30)."
 - R30, added: "A milestone contract (R50) the user approved is the Gate 1 approval
-  of the medium plans it lists, and of a plan that is large only by its number of
-  files. A plan opens Gate 1 again when it leaves the contract, breaks an
-  interface or stored data, adds a dependency, or touches an authority file or a
+  of the medium plans it lists, and of a listed plan that is large only by its
+  number of files. For each plan it names the files or folders the plan may
+  change. After each plan a script compares the changed files with that list, and
+  an independent review runs when the plan is large; the next plan starts after
+  both. A plan opens Gate 1 again when it leaves the contract, breaks an interface
+  or stored data, adds a dependency, or touches an authority file or a
   security-sensitive area."
 - R50, added to the loop: "The user may approve a milestone once, by its
   contract: goal, non-goals, `Done when`, the plans in order, the choices the user
@@ -129,9 +132,23 @@ script that checks a report against git waits until a report was wrong (P9).
 Proof: three live runs on Claude Code of a milestone with two medium plans; one
 approval, no code before it, and a plan that touches security stops.
 
-Why "large only by its number of files" is in: a commit of B1 touched 12 files
-under the contract of step B and nothing went wrong. That is one case. Against:
-nobody independent reviewed it.
+The script is `tt_guard.sh check` with `--allow`, which exists. Why this shape
+(read 2026-12-30):
+
+- Users accept 93 % of permission prompts and stop reading them, so fewer and
+  fuller questions. The same post found most misses where consent was read too
+  widely, so the contract lists what it covers
+  ([Anthropic](https://www.anthropic.com/engineering/claude-code-auto-mode)).
+- The number of files is a weak signal, not an empty one. It raises risk in open
+  source projects ([Kamei 2013](https://posl.ait.kyushu-u.ac.jp/~kamei/publications/Kamei_TSE2013.pdf)).
+  In 330,343 pull requests about ten files had the lowest risk, very small and
+  very large ones more, and each further file cut the odds of a review comment by
+  about 8.7 % ([2609.22610](https://arxiv.org/abs/2609.22610)). Hence the review.
+- In a gated workflow the agent that ran and judged its own checks was the weak
+  point: undeclared changes in 11 of 247 checks, a stop in 4
+  ([2611.05094](https://arxiv.org/abs/2611.05094), nine features, the authors'
+  own; abstract read). Hence a script, not the agent's word.
+- Here: a commit of B1 touched 12 files under one yes. One case, no reviewer.
 
 ### Step D — Codex reaches the same floor (large, own approvals)
 
@@ -158,8 +175,9 @@ Text to approve (Q4): the four changes in
 
 - P5, "Enforced by", added: "The guard also asks before package publishing, a
   comment, review or issue on a forge, other forges' commands, and any command
-  that moves the default branch. Its list is partial: a form it does not know runs
-  without a question."
+  that moves the default branch. It reads shell commands only and its list is
+  partial: a form it does not know, or a connected tool, runs without a question.
+  Protection of the default branch on the server is the stronger barrier."
 - R19, added: "The Lead names on the task card the process skill that fits the
   role, phase and host, with the reason, or "none fits". The worker opens it before
   its first edit and reports the skills it used. A domain skill on the card is a
@@ -258,15 +276,18 @@ CV8 is part of H0B.
   Answered 2026-12-30 (user): (a).
 
 - [ ] 2026-12-30 — Q3 (Gate 1 of step C): the text under step C. Options: (a) as
-  written; (b) without "large only by its number of files"; (c) no. Recommend (a).
+  written, with the script and the review after each plan; (b) without "large only
+  by its number of files"; (c) no. Recommend (a), after the reading above.
   Against: one yes covers more code, so a wrong contract is found later. Blocks:
   step C.
 - [ ] 2026-12-30 — Q4 (Gate 1 of step D): the text under step D, and the last eight
   runs of H0 first (four tasks on each host, synthetic repositories sent to
   Anthropic and OpenAI; the first four on Claude Code cost about USD 1.67, Codex
   uses the subscription). Options: (a) both; (b) the text, no runs: step D then has
-  no "before"; (c) no. Recommend (a). Against: more questions, and on Codex some
-  commands are refused. Blocks: step D.
+  no "before"; (c) no. Recommend (a). Against: more questions. On Codex every outward
+  command is refused and the user runs it, which changes the user's answer of the
+  same day (Codex's own prompt for the plain form): see
+  [why](../backlog/codex-parity.md#needs-your-input). Blocks: step D.
 
 The money for step E is asked when it is reached.
 
