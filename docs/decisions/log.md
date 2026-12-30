@@ -397,3 +397,7 @@ a requirement also changes `SPEC.md` in the same commit.
   `docs/plans/completed/roadmap-2026-12.md`; three waiting plans moved to
   `docs/plans/backlog/`. Its order is a proposal: it would change the user's
   order of the same day, so it waits for Q1 of that plan.
+- 2026-12-30 (user): the order of the plan is A, B, C, then D (its Q1 a), and
+  `scripts/check.sh` may skip the tests other than the doc tests when only
+  notes changed (its Q2 a); CI runs everything. Answers: "như bạn đi đề xuất
+  đi", "cho phép kiểm tra rút gọn".

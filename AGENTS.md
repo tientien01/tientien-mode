@@ -49,7 +49,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/templates/`, `S/scaffold/` | Files written into users' projects; `scaffold/manifest.txt` lists them |
 | `S/scripts/*.sh`, `S/hooks/scripts/tt_hook.sh` | What users run: POSIX `sh` only |
 | `hooks/hooks.json`, `.claude-plugin/` | Plugin manifest and hook registration |
-| `scripts/` | Dev tooling for this repo: `check.sh`, `check_quick.sh` (while editing), `doctor.py`, `common.py`, `install.sh` |
+| `scripts/` | Dev tooling for this repo: `check.sh` (only the doc tests when nothing but notes changed), `check_quick.sh` (while editing), `doctor.py`, `common.py`, `install.sh` |
 | `tests/` | pytest over the scripts, hooks, catalog, docs and SPEC |
 
 ## Invariants the checks enforce
