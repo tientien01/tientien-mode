@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Codex: the repository is now a Codex plugin too. It shows the session state and
+  refuses a push, a merge and the like, with the command for you to run, because
+  Codex cannot ask from a hook. Trust its hooks once in `/hooks`; use the plugin or
+  the copied skill, not both.
+- The guard asks about more: what `gh` (`api`, reviews, comments, issues, `repo
+  create`), `glab` and `tea` change for others, publishing a package or an image,
+  and commands besides `merge` that put another branch's commits on the default
+  one (`pull`, `rebase`, `reset`, `cherry-pick`, `fetch a:b`, `branch -f`; D36).
+  Reading, dry runs and a plain `git pull` are not asked.
+- The task card names the skill a worker should start, and Claude Code roles have
+  the `Skill` tool to do it; rerun `gen_roles.sh` in your project.
+- You can approve a milestone of several plans once (a milestone contract).
+  It names the files each plan may change; `tt_guard.sh` compares them after each
+  plan, and a plan of ten files or more gets an independent review. Push, pull
+  request, merge and tags are still asked, and so is anything outside the
+  contract. The milestone ends with a report in `docs/milestones/` that explains
+  the code and the decisions.
 - Every command is faster on Windows, with the same output: the question before
   a push takes 0.27 seconds, not 0.66; `tt_check.sh` 0.27, not 0.72;
   `tt_resolve.sh` 0.24, not 1.44; `gen_roles.sh` 0.7, not 7.4.

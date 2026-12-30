@@ -60,7 +60,7 @@ no enforcement is a wish, not a rule.
 | P2 | **Contract, not engine.** The portable core names no engine, host, project or individual user: no one user's consent, machine or limits. Those live in the profile. | `scripts/doctor.py` fails on leaks (R40) |
 | P3 | **Route, don't rebuild.** Each task maps to a capability; an installed engine serves it, else a fallback playbook does. | `catalog/bricks.yaml`, router table; `scripts/doctor.py` checks every `cap:` id exists and has a fallback (R10, R33); routing itself is text only |
 | P4 | **Clear precedence.** Project `AGENTS.md` and authority files > tientien-mode core > engine defaults (including an engine's own approval gates). | `SKILL.md`, `core/autonomy.md` (text only) |
-| P5 | **Autonomy with gates.** Reversible work proceeds and is logged (PROCEED); scope, authority, cost and data questions are parked (PARK); push, PR, merge and outward actions stop (HALT). | `core/autonomy.md`; `tt_hook.sh` halt-guard asks the user before push, PR create or merge, release, tag and a merge on the default branch (plugin hook in `hooks/hooks.json`, by the user's yes under R53); messages outside the session are text only |
+| P5 | **Autonomy with gates.** Reversible work proceeds and is logged (PROCEED); scope, authority, cost and data questions are parked (PARK); push, PR, merge and outward actions stop (HALT). | `core/autonomy.md`; `tt_hook.sh` halt-guard asks the user before push, PR create or merge, release, tag and a merge on the default branch (plugin hook in `hooks/hooks.json`, by the user's yes under R53). The guard also asks before package publishing, a comment, review or issue on a forge, other forges' commands, and any command that moves the default branch. It reads shell commands only and its list is partial: a form it does not know, or a connected tool, runs without a question. Protection of the default branch on the server is the stronger barrier. On Codex the guard refuses instead of asking (`hooks/codex-hooks.json`, R26); messages outside the session are otherwise text only |
 | P6 | **Evidence-based done.** Done = the profile's done command passes, plus acceptance tests the builder did not write (team mode). Review findings count only with evidence. | `core/principles.md`, `references/agents.md` (text only) |
 | P7 | **State in files, not vendor memory.** Plans, decisions and the inbox live in the repo, so any agent from any vendor can resume. | `.tientien/`, `docs/plans/` (text only) |
 | P8 | **Roles, not vendors.** Builder, Test-author, Reviewer, Skeptic, Scout are contracts; the profile maps each to a vendor/model. | `roles/`, `gen_roles.sh` |
@@ -72,7 +72,7 @@ no enforcement is a wish, not a rule.
 | P14 | **Label every claim.** One label set, used the same in SPEC and `core/`: `measured` (a command or tool output seen), `inferred` (reasoned from what was read), `guess`. Never promote a label silently. | `core/principles.md` (Reply); `tests/test_spec_enforced.py` keeps this set and `core/` the same |
 | P15 | **Evidence has levels.** A local command, a hook, a CI file, a CI run that passed, and branch protection are separate levels; one never proves another. | `core/principles.md` (text only) |
 | P16 | **Current truth only.** Docs describe the product as it is now; history lives in git and tags, so agents do not retrieve stale authority. An "Enforced by" cell names a real check or says "text only". | `tests/test_spec_enforced.py` (every file a cell names exists; a "Not yet" cell names an open defect); `scripts/doctor.py` (R40) |
-| P17 | **Confirm intent before building.** Work of medium size or higher risk starts with a playback of goal, non-goals and acceptance, and waits for the user's "ok". Medium work gives it once, together with the plan (Gate 1). Product, scope, UX, data and cost questions are never settled by "it can be reverted with git". | R29, R6 (text only) |
+| P17 | **Confirm intent before building.** Work of medium size or higher risk starts with a playback of goal, non-goals and acceptance, and waits for the user's "ok". Medium work gives it once, together with the plan (Gate 1). A milestone contract the user approved is that "ok" for the plans it lists (R30). Product, scope, UX, data and cost questions are never settled by "it can be reverted with git". | R29, R6 (text only) |
 | P18 | **Plugins first; fallback is the floor.** An installed brick that serves a phase is used, with its intent and design gates kept. When a fallback runs, the reply says so and names what would serve it better. | R3, R9–R10, R33; `scripts/doctor.py` checks every capability has a fallback with `## Done check` (the floor); `scripts/tt_resolve.sh` names each dropped candidate (`tests/test_tt_resolve.py`); using an installed brick is text only |
 | P19 | **One host is the base case.** Everything works with a single host; host specifics live in one adapter per host; a second model is optional and needs the profile's data consent. | R34–R35, `scripts/doctor.py` (R40), `tt_run.sh` refuses without `data_consent` |
 | P20 | **Workflow is ours, domain skill is the host's.** tientien-mode orchestrates phases (clarify … finish). Domain skills (UI, database, a language) are left to the host's own skill matching and never suppressed. | R9, R31 (text only) |
@@ -94,7 +94,7 @@ problem seen in real use (quoted, with its date) or the user asks for it.
 | Host | Level | Meaning |
 |---|---|---|
 | Claude Code | **Full** | Plugin install, hooks, role agent files, adapter, tests |
-| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; no hooks on this host. Argument passing and implicit invocation unverified: no acceptance run on Codex yet (`docs/plans/backlog/codex-acceptance.md`) |
+| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; session state and halt guard through the plugin, after the user trusts them; no context budget. Partial until the live checks pass (`docs/plans/backlog/codex-parity.md`) |
 | Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters (R34) not planned in a milestone yet |
 
 ### 5.2 Engines
@@ -188,11 +188,6 @@ commit.
 - OpenSpec, BMAD principles in section 4 are from memory; read their
   sources before adopting more from them. (Spec Kit was read 2026-12-10;
   its `clarify` and `converge` steps were read only in part.)
-- Codex passing `$tientien-mode team ...` arguments like Claude Code's
-  `$ARGUMENTS`: unverified.
-- Codex ignoring `disable-model-invocation` (it reads
-  `allow_implicit_invocation` in `agents/openai.yaml`): from Codex docs,
-  not yet tried.
 - R30 thresholds (3 and 10 files): in use since 2026-12-16 (user); revisit
   after real use.
 

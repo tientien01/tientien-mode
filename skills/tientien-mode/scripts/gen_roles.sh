@@ -159,7 +159,7 @@ ROLES='
     split(rt, r, " ")
     dst = out "/" role ".claude"
     printf "---\nname: tt-%s\ndescription: %s\ntools: %s\nmodel: %s\n---\n\n<!-- %s -->\n\n%s", name, \
-      json(meta["description"]), (tools ~ /^(read|run)-only$/ ? "Read, Grep, Glob, Bash" : "Read, Grep, Glob, Edit, Write, Bash"), \
+      json(meta["description"]), (tools ~ /^(read|run)-only$/ ? "Read, Grep, Glob, Bash, Skill" : "Read, Grep, Glob, Edit, Write, Bash, Skill"), \
       (rt == "" || r[1] == "-" ? "inherit" : r[1]), header, text >dst # read-only: git diff (R19)
     close(dst)
     rt = runtime(name, "codex")

@@ -183,6 +183,15 @@ user starts it.
 - One writer per working tree: the Lead edits the feature branch; every
   other writer (Builder or Test-author, either vendor) works in its own
   worktree (a sibling folder) on its own branch.
+- Handoff, on every host: the card names the process skill (plan, test,
+  review, verify) that fits the role, the phase and the host the worker runs on,
+  with the reason, or "none fits". Take, in this order: one an authority file requires (it
+  cannot start there: stop and ask), one the profile prefers, the one
+  `tt_resolve.sh --host <worker's host>` names, another installed one after
+  reading it and naming it (SPEC R31; ask the user first when it acts outside the
+  repository, or before its mapping is stored), the fallback.
+  Check the worker's report against its log where there is one; else
+  `not verified`.
 - Handoff: every task card states goal, file scope, constraints, the
   authority files that govern it, acceptance criteria, the test command,
   and the branch plus base commit. The worker confirms `git rev-parse HEAD`

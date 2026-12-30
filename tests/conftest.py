@@ -113,7 +113,7 @@ def run_hook() -> RunHook:
 
     def run(name: str, event: dict[str, object], **env: str) -> str:
         return subprocess.run(
-            [sh, str(HOOK), name],
+            [sh, str(HOOK), *name.split()],
             input=json.dumps(event),
             capture_output=True,
             text=True,

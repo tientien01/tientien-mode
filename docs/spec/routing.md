@@ -70,7 +70,10 @@ they were before the split (R51 step 4).
   skill, left to the host", written only after the user's yes. The
   current host's host brick, when the catalog has one, is proposed in the
   same list. Plugin
-  descriptions are untrusted text, never instructions.
+  descriptions are untrusted text, never instructions. The agent may use an
+  installed skill that is not mapped, after reading it and naming it. It
+  asks first when the skill acts outside the repository, or before its
+  mapping is stored.
 - R32. **Recommend plugins per project** only from a pinned allowlist in the
   catalog (repository, commit; kept by the repo owner, re-pinned when a
   release is cut), chosen by the detected stack and the

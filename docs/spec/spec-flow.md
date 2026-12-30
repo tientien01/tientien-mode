@@ -39,7 +39,15 @@ they were before the split (R51 step 4).
   Authority files and security-sensitive areas are not size signals:
   they open Gate 1 and make the risk tier high. Gate 1 also opens for
   medium and large work. Small work that builds what an authority file
-  already asks for does not open it; editing that file does. A milestone's `Size` in
+  already asks for does not open it; editing that file does. A milestone
+  contract (R50) the user approved is the Gate 1 approval of the medium
+  plans it lists, and of a listed plan that is large only by its number of
+  files. For each plan it names the files or folders the plan may change.
+  After each plan a script compares the changed files with that list, and
+  an independent review runs when the plan is large; the next plan starts
+  after both. A plan opens Gate 1 again when it leaves the contract, breaks
+  an interface or stored data, adds a dependency, or touches an authority
+  file or a security-sensitive area. A milestone's `Size` in
   the project `SPEC.md` is the starting tier: the agent raises it only
   for a large signal it names, never lowers it. The profile may override
   the thresholds (`size_tiers`). Gate 1, R41 and the bricks started for
@@ -103,6 +111,14 @@ they were before the split (R51 step 4).
     and runs the W1 chain (R42–R46). After `playbooks/milestone-ship.md`,
     what-next (R14) proposes the first unfinished milestone whose
     dependencies are done, as move 1.
+  - Contract: the user may approve a milestone once, by its contract: goal,
+    non-goals, `Done when`, the plans in order, the choices the user would
+    notice, and what the agent may decide alone. It is logged in
+    `## Decisions` and covers that milestone only. Push, PR, merge and tags
+    stay HALT. The milestone ends with a report in the user's chat language,
+    `docs/milestones/<NNN>-<name>.md`, built from the records of its plans
+    and checked against git. Only the user marks it accepted; an unread
+    report blocks no merge the user asks for.
   - Amending the project spec: when feature work shows `SPEC.md` is wrong
     or missing something, the agent PARKs, proposes the amendment with a
     version bump (`Last amended`, R41), and waits for the user's yes; it

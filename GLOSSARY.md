@@ -18,7 +18,7 @@ exist. Add the line in the same commit as the term.
 | **PARK** | A question for the user written to "Needs your input"; independent work continues. | `S/core/autonomy.md` |
 | **HALT** | Stop and wait: push, PR, merge, tags, outward messages, irreversible actions. | `S/core/autonomy.md` |
 | **ask gate** | The three checks a question must survive before it reaches the user. | `S/core/autonomy.md` |
-| **Gate 1** (also: plan approval) | The user approves the plan before the first code edit; for `medium` and `large` work, security-sensitive areas and edits to an authority file. | `S/core/autonomy.md` |
+| **Gate 1** (also: plan approval) | The user approves the plan before the first code edit; for `medium` and `large` work, security-sensitive areas and edits to an authority file. A milestone contract is that yes for the plans it lists. | `S/core/autonomy.md` |
 | **Gate 2** (also: commit rule) | Commit only on a feature branch, after the done command passes, one logical step each. | `S/core/autonomy.md`, `SPEC.md` R8 |
 | **auto decision** | A choice the agent took alone, logged as `YYYY-MM-DD (auto): …` with its commits so it can be undone. | `SPEC.md` R7, R39 |
 | **default branch** | The branch git names as `origin/HEAD`; never committed on, never assumed to be `main`. | `SPEC.md` R8 |
@@ -98,6 +98,8 @@ exist. Add the line in the same commit as the term.
 | **backlog** (this repo) | Plans not started or blocked outside the repo, in `docs/plans/backlog/`; the session-state hook and what-next do not read it; moving a plan to `active/` opens it. | `docs/plans/backlog/README.md` |
 | **spec folder** | `<specs>/<NNN-short-name>/` for a `large` feature. | `SPEC.md` R41 |
 | **milestone** (also: roadmap, MVP) | A slice of the project `SPEC.md` with stories, `Done when`, size and dependencies; the MVP comes first. | `SPEC.md` R50 |
+| **milestone contract** | One approval for the plans a milestone lists, with the files each may change; never for push, PR, merge or a tag. | `SPEC.md` R30, R50, `S/core/autonomy.md` |
+| **milestone report** | What a milestone changed, how it works and what was decided, for the user to read; only the user marks it accepted. | `SPEC.md` R50, `S/templates/milestone-report.md` |
 | **user story** (also: US1, P1 story) | A story with priority and an independent test. | `SPEC.md` R41 |
 | **acceptance scenario** | Given / When / Then; verify shows each one passing. | `SPEC.md` R41, R46 |
 | **checkpoint** | The end of a task phase or plan phase, where the done command passes. | `SPEC.md` R43, R45 |

@@ -4,8 +4,9 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed, third version. No authority file has changed. The wording under
-"Text to approve" takes effect only after the user's yes (P12).
+Accepted 2026-12-30 by the user, with the wording in
+[step C of the plan](../plans/active/improvement-roadmap.md), which replaces
+"Text to approve" below. The script that checks a report against git is not built.
 
 ## Context
 

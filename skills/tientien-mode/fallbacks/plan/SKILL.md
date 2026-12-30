@@ -29,8 +29,9 @@ change touches (read through `cap:explore` or a Scout for many files).
    area is touched, or an authority file changes: show the plan, wait for
    the yes, edit no code before it. Medium: this is the only approval, so
    one message holds goal, non-goals, acceptance scenarios, plan, the
-   choices the user would notice and the assumptions. Otherwise proceed
-   and log the choice.
+   choices the user would notice and the assumptions. Small work without those
+   signals: proceed and log the choice. A plan listed in an approved milestone
+   contract has its yes already, within the limits in `core/autonomy.md`.
 
 ## Done check
 

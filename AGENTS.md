@@ -28,7 +28,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
 - Execution state: `docs/plans/active/` (now: the one plan,
-  `improvement-roadmap.md`; known defects: D19, D28, D30, D36,
+  `improvement-roadmap.md`; known defects: D19, D28, D30,
   D39, D42, D44 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
@@ -48,7 +48,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/adapters/` | `hosts/<host>.md`, `second-model/<provider>.md`: the only files besides the catalog that name a host or engine |
 | `S/templates/`, `S/scaffold/` | Files written into users' projects; `scaffold/manifest.txt` lists them |
 | `S/scripts/*.sh`, `S/hooks/scripts/tt_hook.sh` | What users run: POSIX `sh` only |
-| `hooks/hooks.json`, `.claude-plugin/` | Plugin manifest and hook registration |
+| `hooks/`, `.claude-plugin/`, `.codex-plugin/` | Plugin manifests and hook registration, for Claude Code and Codex |
 | `scripts/` | Dev tooling for this repo: `check.sh` (only the doc tests when nothing but notes changed), `check_quick.sh` (while editing), `doctor.py`, `common.py`, `install.sh` |
 | `tests/` | pytest over the scripts, hooks, catalog, docs and SPEC |
 
@@ -93,7 +93,7 @@ Break one and `bash scripts/check.sh` fails; fix the cause, never the check.
 - A lesson from friction: `S/playbooks/harness-improvement.md`; encode it as
   a test, script or hook before prose, with a positive and a negative
   proof (R28). A new hook starts in the project's `.claude/settings.json` (R53).
-- A release: bump the version in `.claude-plugin/plugin.json`,
+- A release: bump the version in `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
   `.claude-plugin/marketplace.json` and `pyproject.toml`, add a
   `CHANGELOG.md` entry, and move the finished plan to
   `docs/plans/completed/` with its Result (`S/playbooks/milestone-ship.md`).

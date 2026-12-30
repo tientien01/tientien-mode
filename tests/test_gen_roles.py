@@ -68,7 +68,7 @@ def test_generates_both_vendors(tmp_path: Path) -> None:
     assert _run(tmp_path, skill=skill).returncode == 0
 
     scout = (tmp_path / ".claude/agents/tt-scout.md").read_text(encoding="utf-8")
-    assert "tools: Read, Grep, Glob, Bash\n" in scout  # git diff (SPEC R19)
+    assert "tools: Read, Grep, Glob, Bash, Skill\n" in scout  # git diff, card (R19)
     assert "Run only commands that read" in scout
     assert "model: haiku\n" in scout
     builder = (tmp_path / ".claude/agents/tt-builder.md").read_text(encoding="utf-8")

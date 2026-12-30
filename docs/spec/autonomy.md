@@ -19,7 +19,9 @@ they were before the split (R51 step 4).
     plan-approval gates are replaced by this mode's (P18).
 - R7. Every auto decision is logged in the active plan's `## Decisions` as
   `YYYY-MM-DD (auto): choice — reason (commits: <hash>…)`, so it can be
-  undone (R39).
+  undone (R39). With no plan file the decision goes in the commit message.
+  The final report of medium and large work names the change that is hardest
+  to undo and how to undo it.
 - R8. Commits only on a feature branch, after the done command passes, one
   logical step per commit. Never on the repository's default branch, read
   from git (`origin/HEAD`, else the current branch at init), never assumed
@@ -43,6 +45,11 @@ they were before the split (R51 step 4).
   and Skeptic see the working-tree diff, including uncommitted changes.
   Merge rule, one for all files: the Lead merges a worker's worktree into
   the feature branch; merging into the default branch is always HALT.
+  The Lead names on the task card the process skill that fits the role,
+  phase and host, with the reason, or "none fits". The worker opens it
+  before its first edit and reports the skills it used. A domain skill on
+  the card is a hint. A role on a host that needs a tool to start skills is
+  given it; its other permissions do not change.
 - R20. The agent never changes mode itself; in solo it may suggest, in
   one line, `team` when a team trigger fires, or a second-model review
   the user starts when the risk tier is high.

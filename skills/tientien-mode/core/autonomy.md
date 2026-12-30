@@ -24,6 +24,20 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   words, which changes no rule's meaning, is its own approval: make it
   and report it. An authority change the agent proposes still PARKs
   (SPEC R50).
+- **Milestone contract**: the user may approve a whole milestone once. One
+  message: goal, non-goals, `Done when`, the plans in order and the files or
+  folders each may change, the choices the user would notice, what you may
+  decide alone. Log the yes in `## Decisions`. It is the Gate 1 yes for the
+  medium plans it lists, and for a listed plan that is large only by its
+  number of files; for this milestone only. It never covers push, PR, merge or a tag.
+  A plan opens Gate 1 again when it leaves the contract, breaks an interface or
+  stored data, adds a dependency, or touches an authority file or a
+  security-sensitive area. Before each plan run `tt_guard.sh snapshot`, kept outside the
+  repo; after it, `tt_guard.sh check builder <snapshot>` compares what changed: one
+  `--allow` per path of the contract and for the plan file (a folder as
+  `'<folder>/*'`), one `--protect` per authority file. A large plan also gets an independent review
+  (`references/agents.md`). The next plan starts after both; a path
+  outside the list is asked about, never added to the list by you.
 - **Gate 2 (commit)**, the one commit rule for every route, playbook and
   fallback: commit only on a feature branch, only after the profile's
   `done` command passes, one logical step per commit, with a conventional
@@ -44,7 +58,7 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
 - **PROCEED** (default for anything that passed the gate): do it, then log it
   in the plan's `## Decisions` as
   `YYYY-MM-DD (auto): choice — reason (commits: <hash>…)`, so the user
-  reviews asynchronously and can revert.
+  reviews asynchronously and can revert. No plan file: in the commit message.
 - **PARK** (needs the user but other work can continue): product scope,
   user-visible behavior, UX, authority or acceptance-criteria changes, data
   sources, deleting data, cost, anything granting agent autonomy. Append it
@@ -55,10 +69,14 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   the plan phase opens the plan file with only Status and the question:
   its spec and tasks come later from the phase that serves them, a
   brick's skill when one resolves, not from the template now.
-- **HALT** (stop and wait): push, PR, merge into the default branch,
-  force-push, tags, messages to anyone outside the session, irreversible
+- **HALT** (stop and wait): push, PR, merge into the default branch or any
+  other move of it, force-push, tags, publishing a package, messages to anyone
+  outside the session (a comment, review or issue too), irreversible
   actions without a git safety net, failing checks you cannot fix within the
   bounded loop, or nothing independent left to do.
+- **Refused by the guard**: on a host that cannot ask, a HALT command comes
+  back refused. Give the user the command to run themselves; never send it in
+  another form.
 - A change that grants the agent more autonomy (invoking tools unasked,
   sending data out, skipping a gate) is not self-applied: print the exact
   text for the user to paste.
