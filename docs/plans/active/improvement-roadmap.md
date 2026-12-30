@@ -8,9 +8,9 @@ Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
 one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
 
-**Next action:** the user's word on a push and a pull request for
-`feat/codex-parity` (it holds steps B's report, C and D), then the live checks of
-[codex-parity.md](../backlog/codex-parity.md) (T006), some of which only the user can run.
+**Next action:** the live checks of [codex-parity.md](../backlog/codex-parity.md)
+(T006, steps in its Progress). Checks 5 to 7 need the user in Codex; 8 and 9 the agent
+can run with the user's yes for the quota. Then T007 closes step D.
 
 ## Outcome
 
@@ -331,7 +331,9 @@ The money for step E is asked when it is reached.
   About USD 5.9 as the CLI reports it. Not run: a plan of ten files, so the
   independent review has only its wording test; Codex; a repo with a remote.
 - [x] 2026-12-30, step D on `feat/codex-parity`: H0 finished, the guard, the Codex
-  plugin and the skill on the task card built and reviewed. CI has not run on it.
+  plugin and the skill on the task card built and reviewed. Pull request 39 holds
+  step B's report, C and D; merged (a254db1) on the user's word, CI green on all
+  three systems.
 - [ ] Step D: live checks on Codex (T006), then the skills mapped for it (T007).
 - [ ] After step B: the installed plugin is 0.7.0 and has none of these fixes. A
   release is the user's decision.
