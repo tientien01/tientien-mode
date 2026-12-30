@@ -513,6 +513,7 @@ def test_quotes_are_read_as_yaml_reads_them(
         ("done:make check", "`done:` needs a space after the colon"),
         ("done: a\ndone: b", "`done` is there twice"),
         ("roles:\n  lead: claude\n  lead: codex", "`roles.lead` is there twice"),
+        ("roles: {lead: claude, lead: codex}", "`roles.lead` is there twice"),
         ("tooling: ['open, x]", "a quote is not closed"),
     ],
 )
@@ -548,3 +549,15 @@ def test_one_size_tier_alone_keeps_the_default_of_the_other(tmp_path: Path) -> N
     result = _run(root)
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stderr == ""
+
+
+def test_the_host_itself_needs_no_consent(tmp_path: Path) -> None:
+    """A user with Codex alone was told to consent to their own host."""
+    root = _fixture(tmp_path)
+    roles = "bricks: []\nroles: {lead: codex, builder: codex}"
+    _profile(root, "bricks: []", roles)
+    result = _run(root)
+    assert result.returncode == 0, result.stdout + result.stderr
+    _profile(root, "builder: codex", "builder: claude")
+    result = _run(root)
+    assert "`anthropic` is not in `data_consent`" in result.stdout

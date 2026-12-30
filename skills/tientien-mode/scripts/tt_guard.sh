@@ -22,7 +22,8 @@
 # config; commits left on its branch; and the plans, decisions, `.tientien/`
 # and authority files, which no worker may change whatever `--allow` says. The
 # main folder is the Lead's and the user's to edit meanwhile, so a change there
-# is a `note:`, not a violation; so is a move of a branch checked out elsewhere.
+# is a `note:`, not a violation; so are a stash, a deleted branch, a new tag and a
+# move of a branch checked out elsewhere.
 #
 # Snapshot format: `head <sha>` then one `<blob sha or missing> <path>` per
 # modified, staged or untracked file, per file git was told not to look at
@@ -111,14 +112,18 @@ shared() {
   common=$(git -C "$TOP" rev-parse --path-format=absolute --git-common-dir)
   hooks=$(git -C "$TOP" rev-parse --path-format=absolute --git-path hooks)
   printf '@branch %s\n' "$(git -C "$TOP" symbolic-ref -q HEAD)"
-  git -C "$TOP" for-each-ref --format='@ref %(objectname) %(refname)' refs/heads refs/tags refs/stash
-  for f in "$hooks"/* "$common"/info/*; do
+  git -C "$TOP" for-each-ref --format='@ref %(objectname) %(refname)' refs/heads refs/tags refs/replace refs/stash
+  for f in "$hooks"/* "$common"/info/* "$common/config.worktree"; do
     case $f in *.sample) continue ;; esac
     [ ! -f "$f" ] || printf '@git %s %s\n' "$(git hash-object --no-filters -- "$f")" "${f#"$common"/}"
   done
-  # branch.* is written by git and editors for each new branch
-  printf '@git %s config\n' "$(git -C "$TOP" config --local --list | grep -v '^branch\.' | git hash-object --stdin)"
+  # branch.* is written by git and editors for each new branch; a name harms no one
+  printf '@git %s config\n' "$(git -C "$TOP" config --local --list | grep -vE '^(branch|user)\.' | git hash-object --stdin)"
   main=$(git -C "$TOP" worktree list --porcelain | sed -n '1s/^worktree //p')
+  # Git ignores these two, and they switch the guard and the mode.
+  for f in .tientien/profile.local.yaml .tientien/state/mode; do
+    [ ! -f "$main/$f" ] || printf '@own %s %s\n' "$(git hash-object --no-filters -- "$main/$f")" "$f"
+  done
   [ "$main" = "$TOP" ] || [ ! -d "$main" ] || files_of "$main" "" | sed 's/^/@main /'
 }
 # Files no worker may change, whatever its card allows.
@@ -207,13 +212,13 @@ if grep -q '^@' "$BEFORE"; then
     left=$(git -C "$TOP" -c core.quotepath=off diff --no-renames --name-only "$old_head" "$tip" | unquote)
     touched=$touched$NL$left
   fi
-  # HEAD now, and the branches other folders have checked out: theirs to move.
-  mine=$(git -C "$TOP" symbolic-ref -q HEAD)
-  elsewhere=$(git -C "$TOP" worktree list --porcelain | sed -n 's/^branch //p')
-  outside=$(shared | OTHERS=$elsewhere awk -v mine="$mine" -v was="$branch" '
+  # The branches the other folders have checked out are theirs to move.
+  elsewhere=$(git -C "$TOP" worktree list --porcelain |
+    awk -v here="worktree $TOP" '/^worktree / { ours = ($0 == here) } !ours && sub(/^branch /, "")')
+  outside=$(shared | OTHERS=$elsewhere awk -v was="$branch" '
     BEGIN { n = split(ENVIRON["OTHERS"], o, "\n"); for (i = 1; i <= n; i++) theirs[o[i]] = 1 }
     { gsub(/\r/, "") }
-    !/^@(ref|git|main) / { next }
+    !/^@(ref|git|own|main) / { next }
     { kind = $1; sha = $2; name = substr($0, length(kind) + length(sha) + 3)
       if (side == "N") now[kind " " name] = sha; else old[kind " " name] = sha
       all[kind " " name] = 1 }
@@ -222,9 +227,10 @@ if grep -q '^@' "$BEFORE"; then
         if (now[k] == old[k]) continue
         kind = k; sub(/ .*/, "", kind); name = substr(k, length(kind) + 2)
         if (kind == "@main") print "note the main folder: " name
+        else if (kind == "@own") print "bad " name
         else if (kind == "@git") print "bad the repository\047s git " name
-        else if (name == mine || name == was) continue
-        else if (theirs[name]) print "note " name
+        else if (name == was) continue
+        else if (theirs[name] || name == "refs/stash" || now[k] == "") print "note " name
         else if (name ~ /^refs\/tags\// && old[k] == "") print "note " name
         else print "bad " name
       } }' side=N - side=O "$BEFORE" | sort)

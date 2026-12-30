@@ -128,6 +128,8 @@ read_profile() {
         k = unq(substr(item, 1, RLENGTH - 1))
         item = trim(substr(item, RLENGTH + 1))
         if (item ~ /^[\[{]/) bad("`" k "` holds a list or map; a flow map takes single values only")
+        if (strict && (key "." k) in seen) bad("`" key "." k "` is there twice")
+        seen[key "." k] = 1
         print key "." k "=" unq(item)
       }
     }
@@ -649,6 +651,14 @@ if [ -f "$CATALOG" ]; then
       *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml$(hint "$brick" "$KNOWN")" ;;
     esac
   done
+  # The host the user works in is no second provider: `lead` names it.
+  get roles.lead
+  own=$R
+  items roles.lead
+  own="$own $R"
+  case $own in *[a-z]*) ;; *) own=claude ;; esac
+  # shellcheck disable=SC2086
+  own=" $(printf '%s ' $own | sed 's/[-:@][^ ]*//g') "
   subkeys roles
   for role in $R; do
     get "roles.$role"
@@ -656,6 +666,7 @@ if [ -f "$CATALOG" ]; then
     items "roles.$role"
     for entry in $entries $R; do
       vendor=${entry%%[-:@]*}
+      case $own in *" $vendor "*) continue ;; esac
       provider=
       while IFS= read -r line; do
         case $line in "$vendor="*) provider=${line#*=} ;; esac

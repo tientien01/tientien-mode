@@ -14,6 +14,7 @@ from conftest import find_sh
 
 LEVELS = {
     "scout": "read-only",
+    "reviewer": "read-only",
     "skeptic": "run-only",
     "test-author": "tests-only",
     "builder": "write-own-scope",
@@ -30,7 +31,9 @@ def _git(root: Path, *args: str) -> str:
     ).stdout
 
 
-def _repo(tmp_path: Path, roles: str = "roles: {}\n", consent: str = "[codex]") -> Path:
+def _repo(
+    tmp_path: Path, roles: str = "roles:\n  lead: codex\n", consent: str = "[codex]"
+) -> Path:
     root = tmp_path / "repo"
     (root / "skill" / "roles").mkdir(parents=True)
     (root / "skill" / "worker.md").write_text("rules\n", encoding="utf-8")
@@ -410,6 +413,14 @@ def _other_branch(root: Path, tree: Path) -> None:
     _git(tree, "branch", "aside")
 
 
+def _switched(root: Path, tree: Path) -> None:
+    _git(tree, "checkout", "-q", "-b", "aside")
+
+
+def _guard_off(root: Path, tree: Path) -> None:
+    (root / ".tientien/profile.local.yaml").write_text("x: y\n", encoding="utf-8")
+
+
 def _moved_tag(root: Path, tree: Path) -> None:
     (tree / "src/app.py").write_text("x = 5\n", encoding="utf-8")
     _git(tree, "commit", "-q", "-am", "work")
@@ -440,6 +451,8 @@ def _consent(root: Path, tree: Path) -> None:
     [
         (_left_on_its_branch, "tests/test_app.py: protected"),
         (_other_branch, "refs/heads/aside: changed during the run"),
+        (_switched, "refs/heads/aside: changed during the run"),
+        (_guard_off, ".tientien/profile.local.yaml: changed during the run"),
         (_moved_tag, "refs/tags/v1: changed during the run"),
         (_hook, "git hooks/post-commit: changed during the run"),
         (_config, "git config: changed during the run"),
@@ -476,6 +489,21 @@ def test_the_lead_may_go_on_while_a_worker_runs(tmp_path: Path) -> None:
     assert "note: the main folder: src/more.py" in result.stdout
     assert "note: refs/heads/main" in result.stdout
     assert "tt-guard: ok (builder, 1 files touched)" in result.stdout
+
+
+def test_stash_and_cleanup_beside_a_worker_stop_nothing(tmp_path: Path) -> None:
+    root, tree = _worker(tmp_path)
+    _git(root, "branch", "old")
+    before = _worker_snapshot(root, tree)
+    (root / "src/app.py").write_text("x = 7\n", encoding="utf-8")
+    _git(root, "stash")
+    _git(root, "branch", "-D", "old")
+    _git(root, "config", "user.name", "someone")
+    result = _script(
+        "tt_guard.sh", root, "--cwd", str(tree), "check", "builder", str(before)
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "note: refs/stash" in result.stdout
 
 
 def test_a_named_file_git_ignores_is_compared(tmp_path: Path) -> None:

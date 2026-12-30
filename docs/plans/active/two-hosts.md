@@ -285,4 +285,26 @@ sandboxes. Not part of this plan: D19 (step E) and D30 (this repository's log on
 - [x] 2026-12-31: first version (7a37f5e).
 - [x] 2026-12-31: outside sources read, independent review, main defects reproduced,
   second version.
-- [ ] Next: wave 0 on `feat/two-hosts`.
+- [x] 2026-12-31, wave 0 (f5cb093): D48 to D54, D28, D42, one host alone. Reviewed by a
+  fresh Claude agent (12 findings) and by Codex through the new launcher (12). Five were
+  the same. All confirmed ones fixed, each with a test. The worst: the cleanup ran `git
+  worktree prune`, which drops worktrees that are away for the moment. Not fixed: a
+  process id reused within one second of the stop (Codex, inferred, very unlikely).
+- [x] 2026-12-31, 1b probe: inside Codex's sandbox Claude gets no connection; the same
+  command, approved alone, answers. No setting changed.
+- [x] 2026-12-31, 1c, two runs each, `gpt-6.3-astra` and `claude-opus-5-6`:
+
+  | Change | Fresh Claude | Codex |
+  |---|---|---|
+  | a, 3 seeded defects | 3, 3 | 3, 3 |
+  | b, 3 seeded defects | 3, 3 | 3, 3 |
+  | clean | 0, 0 | 0, 0 |
+  | time | 7 to 9 s, no shell, diff in the prompt | 56 to 65 s, once 210 s |
+  | reported cost | USD 0.04 to 0.06 a run | subscription, not reported |
+  | wave 0, a real change, one run each | 12, 7 of them only here | 12, 7 of them only here |
+
+  The seeded ones were too easy: both hit the ceiling, so they say nothing about who
+  is better. By the table of 1c the default stays a fresh context on the host. The real
+  change points to adding the other vendor on high risk, which the risk tiers already
+  asked for. One run each, and the Claude reviewer there had a shell.
+- [ ] Next: live runs of 1b, of the plan question and of each host alone.

@@ -95,7 +95,12 @@ def test_a_usable_answer_leaves_a_receipt_for_this_change(tmp_path: Path) -> Non
 
 @pytest.mark.parametrize(
     "does",
-    ["exit 0", "echo 'All good.' >\"$answer\"", "echo 'findings: none' >\"$answer\""],
+    [
+        "exit 0",
+        "echo 'All good.' >\"$answer\"",
+        "echo 'findings: none' >\"$answer\"",
+        "echo 'findings: 0 unfinished' >\"$answer\"",
+    ],
 )
 def test_an_answer_that_says_nothing_is_not_a_review(tmp_path: Path, does: str) -> None:
     """D48: the worker only exited, and the run was `ok`."""
@@ -111,6 +116,8 @@ def test_an_answer_that_says_nothing_is_not_a_review(tmp_path: Path, does: str) 
     ("does", "why"),
     [
         ('echo "ERROR: You\'ve hit your usage limit."; exit 1', "usage limit"),
+        # the program may end with 0 and say it as its answer
+        ("echo 'You have reached your weekly limit' >\"$answer\"", "usage limit"),
         ("echo 'Not logged in. Run codex login.' >&2; exit 1", "not logged in"),
     ],
 )
@@ -144,7 +151,7 @@ def test_a_vendor_that_is_not_installed_is_no_error(tmp_path: Path) -> None:
 
 def test_code_that_mentions_a_quota_is_not_a_quota(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    noise = "echo 'quota = 3'; i=0; while [ $i -lt 30 ]; do echo line; i=$((i+1)); done"
+    noise = "echo 'tests/test_subscription.py: authentication ok, quota = 3'"
     result = _run(root, f"{noise}; exit 7")
     assert result.returncode == 3
     assert "codex ended with 7" in result.stdout
@@ -159,10 +166,10 @@ def _wait_for(path: Path, seconds: float = 30) -> bool:
 
 def test_the_time_limit_stops_the_worker_and_its_children(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    slow = '(sleep 6; echo x >"$HERE/late") & wait'
+    slow = 'trap "" TERM; (sleep 6; echo x >"$HERE/late") & wait'
     result = _run(root, slow, "--timeout", "2")
-    assert result.returncode == 3, result.stdout + result.stderr
-    assert "over the time limit of 2 s" in result.stdout
+    assert result.returncode == 4, result.stdout + result.stderr
+    assert "no answer within 2 s" in result.stdout
     time.sleep(5)
     assert not (tmp_path / "late").exists()
 
@@ -198,7 +205,8 @@ def test_stopping_the_launcher_stops_the_worker(tmp_path: Path) -> None:
 
 
 LOOK = (
-    'cp -R "$dir" "$HERE/seen"; (cd "$dir" && git status --short) >"$HERE/status.txt"; '
+    'cp -R "$dir" "$HERE/seen"; cd "$dir"; git status --short >"$HERE/status.txt"; '
+    'eval "$(grep "^git diff" "$HERE/prompt.txt")" >"$HERE/diff.txt"; '
 )
 
 
@@ -208,8 +216,15 @@ def test_the_copy_holds_the_change_and_no_secret(tmp_path: Path) -> None:
     (root / ".env.shared").write_text("A=1\n", encoding="utf-8")
     _git(root, "add", "-A", "-f")
     _git(root, "commit", "-q", "-m", "a tracked one")
+    base = _git(root, "rev-parse", "HEAD").strip()
+    (root / ".env.shared").write_text("A=sekret\n", encoding="utf-8")
+    _git(root, "commit", "-q", "-a", "-m", "it changed")
+    empty = root / "empty-inner"  # git cannot add it, and that emptied the change
+    empty.mkdir()
+    _git(empty, "init", "-q")
+    (empty / "f").write_text("f\n", encoding="utf-8")
     _git(root, "config", "diff.noprefix", "true")  # D53: stopped the launch
-    (root / ".gitignore").write_text("secret.txt\n", encoding="utf-8")
+    (root / ".gitignore").write_text("secret.txt\n.env.local\n", encoding="utf-8")
     (root / "secret.txt").write_text("s\n", encoding="utf-8")
     (root / ".env.local").write_text("B=2\n", encoding="utf-8")
     (root / "src/.env").write_text("C=3\n", encoding="utf-8")
@@ -223,7 +238,7 @@ def test_the_copy_holds_the_change_and_no_secret(tmp_path: Path) -> None:
     _git(nested, "add", "-A")
     _git(nested, "commit", "-q", "-m", "inner")
 
-    result = _run(root, LOOK + ANSWER)
+    result = _run(root, LOOK + ANSWER, "--base", base)
 
     assert result.returncode == 0, result.stdout + result.stderr
     seen = tmp_path / "seen"
@@ -238,6 +253,44 @@ def test_the_copy_holds_the_change_and_no_secret(tmp_path: Path) -> None:
     assert "vendor/inner (a repository of its own)" in result.stdout
     prompt = (tmp_path / "prompt.txt").read_text(encoding="utf-8")
     assert "vendor/inner" in prompt
+    assert "empty-inner (a repository of its own)" in result.stdout
+    diff = (tmp_path / "diff.txt").read_text(encoding="utf-8")
+    assert "x = 99" in diff
+    assert "sekret" not in diff
+
+
+def test_a_run_leaves_other_worktrees_alone(tmp_path: Path) -> None:
+    """A folder that is away for now, on a drive say, is no rubbish."""
+    root = _repo(tmp_path)
+    tree = tmp_path / "wt"
+    _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/b")
+    tree.rename(tmp_path / "away")
+    assert _run(root, ANSWER).returncode == 0
+    (tmp_path / "away").rename(tree)
+    assert "tt/b" in _git(tree, "status")
+
+
+def test_globs_reach_the_guard_as_given(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    (root / "src/two.py").write_text("y = 1\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "two files match")
+    tree = tmp_path / "wt"
+    _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/b")
+    does = "echo 'x = 2' >\"$dir/src/new.py\"; echo 'result: done' >\"$answer\""
+    args = ["--cwd", str(tree), "--allow", "src/*", "--protect", "tests/*"]
+    result = _run(root, does, *args, role="builder")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_a_writer_gets_no_folder_with_ignored_files(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    tree = tmp_path / "wt"
+    _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/b")
+    (tree / ".env").write_text("A=1\n", encoding="utf-8")
+    result = _run(root, ANSWER, "--cwd", str(tree), role="builder")
+    assert result.returncode == 2
+    assert ".env`, which a second provider does not get" in result.stderr
 
 
 @pytest.mark.skipif(os.name == "nt", reason="links need a privilege on Windows")
@@ -262,6 +315,13 @@ def test_a_worker_starts_no_other(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     said = (tmp_path / "in.txt").read_text(encoding="utf-8")
     assert "a worker does not start another agent" in said
+
+
+@pytest.mark.parametrize("roles", ["roles: {}\n", "roles:\n  lead: claude\n"])
+def test_a_role_no_one_mapped_stays_on_the_host(tmp_path: Path, roles: str) -> None:
+    result = _run(_repo(tmp_path, roles), ANSWER)
+    assert result.returncode == 2
+    assert "so it runs on the host" in result.stderr
 
 
 def test_a_role_goes_only_where_the_profile_sends_it(tmp_path: Path) -> None:
@@ -314,3 +374,73 @@ def test_a_submodule_is_not_a_linked_worktree(tmp_path: Path) -> None:
     result = _run(root, ANSWER, "--cwd", str(outer / "sub"), role="builder")
     assert result.returncode == 2
     assert "linked worktree" in result.stderr
+
+
+BOTH = "roles:\n  lead: codex\n  reviewer: [codex, claude-opus-5-6@high]\n"
+SAYS = """#!/bin/sh
+cat >"$HERE/prompt.txt"; pwd >"$HERE/pwd.txt"; ls -a >"$HERE/ls.txt"
+printf '%s\\n' "$@" >"$HERE/args.txt"
+cat "$HERE/says.json"; exit "$(cat "$HERE/code")"
+"""
+
+
+def _claude(
+    root: Path, says: str, code: int = 0, *args: str, role: str = "reviewer"
+) -> subprocess.CompletedProcess[str]:
+    here = root.parent
+    fake = here / "fake_claude.sh"
+    fake.write_text(SAYS, encoding="utf-8", newline="\n")
+    fake.chmod(0o755)
+    (here / "says.json").write_text(says, encoding="utf-8")
+    (here / "code").write_text(str(code), encoding="utf-8")
+    env = {**_env(root, "no-such-codex"), "TT_CLAUDE": str(fake)}
+    return subprocess.run(
+        _command(root, role, str(here / "card.md"), "--on", "claude", *args),
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
+        check=False,
+    )
+
+
+def test_claude_reviews_with_the_diff_and_no_shell(tmp_path: Path) -> None:
+    root = _repo(tmp_path, BOTH, consent="[claude]")
+    (root / "src/new.py").write_text("y = 41\n", encoding="utf-8")
+    (root / "src/.env").write_text("C=sekret\n", encoding="utf-8")
+    says = (
+        '{"type":"result","is_error":false,"result":"See `a\\\\b` \\"x\\".\\n\\nfindings: 1",'
+        '"modelUsage":{"claude-haiku-9":{"inputTokens":1},"claude-opus-5-6":{"x":1}}}'
+    )
+    result = _claude(root, says)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'See `a\\b` "x".\n\nfindings: 1' in result.stdout
+    prompt = (tmp_path / "prompt.txt").read_text(encoding="utf-8")
+    assert "+y = 41" in prompt
+    assert "sekret" not in prompt
+    assert "tt-run-" in (tmp_path / "pwd.txt").read_text(encoding="utf-8")
+    args = (tmp_path / "args.txt").read_text(encoding="utf-8").split("\n")
+    assert args[args.index("--tools") + 1] == "Read,Grep,Glob"
+    assert args[args.index("--model") + 1] == "claude-opus-5-6"
+    assert "--safe-mode" in args
+    [file] = (root / ".tientien/state/runs").glob("*.receipt")
+    receipt = file.read_text(encoding="utf-8")
+    assert "vendor: claude\nmodel: claude-opus-5-6\n" in receipt
+
+
+def test_codex_alone_goes_on_without_claude(tmp_path: Path) -> None:
+    root = _repo(tmp_path, BOTH, consent="[claude]")
+    says = '{"is_error":true,"result":"You\'ve hit your session limit"}'
+    result = _claude(root, says, 1)
+    assert result.returncode == 4, result.stdout + result.stderr
+    assert "claude unavailable (usage limit" in result.stdout
+    assert (root / ".tientien/state/unavailable-claude").exists()
+    assert not (root / ".tientien/state/unavailable-codex").exists()
+
+
+def test_only_the_reviewer_runs_on_claude(tmp_path: Path) -> None:
+    root = _repo(tmp_path, "roles:\n  lead: claude\n", consent="[claude]")
+    result = _claude(root, "{}", role="skeptic")
+    assert result.returncode == 2
+    assert "runs on the host" in result.stderr

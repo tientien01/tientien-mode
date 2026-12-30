@@ -181,6 +181,22 @@ independent model pays off, never as a blocker; in solo mode only when the
 user starts it.
 
 - Not for low-risk tasks, docs, or answering questions.
+- Three uses, all read-only, through the vendor's launcher:
+
+  | Use | When | Card asks for |
+  |---|---|---|
+  | Question the plan | large or high risk, before the user's Gate 1 | gaps and wrong assumptions, each with the file or rule it rests on |
+  | Review the change | high risk, beside the review on the host | findings with evidence, never a patch |
+  | Diagnose | after two failed fixes, when the user says yes | a cause, and how to prove it |
+
+  Elsewhere a fresh context on the host is the default, and the other vendor
+  runs when the user asks. Measured 2026-12-31: on two small changes with
+  seeded defects both found all of them; on one large real change each found
+  about seven defects the other missed. So it adds to a hard review and
+  replaces none.
+- A finding changes nothing until the Lead has proved it: a failing test, or
+  the broken rule with its code path. Apply one, rerun the check, then the
+  next. What cannot be proved is listed for the user.
 - One writer per working tree: the Lead edits the feature branch; every
   other writer (Builder or Test-author, either vendor) works in its own
   worktree (a sibling folder) on its own branch.
