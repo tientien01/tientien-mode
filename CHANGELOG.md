@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `tt_check.sh` is about three times faster on Windows (4.2 to 1.2 seconds on
+  this repository) and says the same: its lookups no longer start a process
+  each. `tt_resolve.sh` and the scaffold call it, so they gain too.
+  `install.sh` copies the folder in one step (5.4 to 0.4 seconds).
 - Medium work asks for your approval once, before the first code edit, with
   goal, scenarios, plan and assumptions in one message (D34). Before, one host
   asked three times and another never. A medium task run with nobody to answer

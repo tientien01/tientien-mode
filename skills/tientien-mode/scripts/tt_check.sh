@@ -43,6 +43,10 @@ SKILL=$(printf '%s' "$SKILL" | tr '\\' '/')
 PROFILE="$ROOT/.tientien/profile.yaml"
 PERSONAL="$ROOT/.tientien/profile.local.yaml"
 
+NL='
+'
+R= # where the lookups below leave their answer
+
 # The file $1, YAML subset -> normalized lines; "!<line>: <why>" on failure.
 read_profile() {
   awk '
@@ -146,20 +150,68 @@ read_profile() {
   ' "$1"
 }
 
+# Reads the personal file once: OWN its lines, OWN_SLIP what stopped the read.
+load_personal() {
+  OWN= OWN_SLIP=
+  [ -f "$PERSONAL" ] || return 1
+  OWN=$(read_profile "$PERSONAL")
+  slip_in "$OWN"
+  OWN_SLIP=$R
+}
+
+# R is the text of the last `!` line of $1, or nothing.
+slip_in() {
+  R=${1##*"$NL"}
+  case $R in '!'*) R=${R#!} ;; *) R= ;; esac
+}
+
 load_profile() {
   [ -f "$PROFILE" ] || return 1
   P=$(read_profile "$PROFILE") || die "cannot read $PROFILE"
   # The error is the last line, after whatever was read before the slip.
-  slip=$(printf '%s\n' "$P" | sed -n 's/^!//p')
-  [ -z "$slip" ] || die ".tientien/profile.yaml line $slip"
+  slip_in "$P"
+  [ -z "$R" ] || die ".tientien/profile.yaml line $R"
   return 0
 }
 
-# Lookups in the normalized profile $P.
-get() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }'; }
-items() { printf '%s\n' "$P" | awk -v k="$1" 'index($0, k "[]=") == 1 { print substr($0, length(k) + 4) }'; }
-subkeys() { printf '%s\n' "$P" | awk -v k="$1." 'index($0, k) == 1 { s = substr($0, length(k) + 1); sub(/(\[\])?=.*$/, "", s); if (!(s in seen)) { seen[s] = 1; print s } }'; }
+# Lookups in the normalized profile $P. Each leaves its answer in R and starts
+# no process: a check makes about a hundred, and on Windows a `$(...)` around
+# each took more time than everything else here.
+get() {
+  R=
+  case $NL$P$NL in
+    *"$NL$1="*)
+      R=$NL$P$NL
+      R=${R#*"$NL$1="}
+      R=${R%%"$NL"*}
+      ;;
+  esac
+}
 type_of() { get "@$1"; }
+# One item per line.
+items() {
+  R=
+  while IFS= read -r line; do
+    case $line in "$1[]="*) R="$R${R:+$NL}${line#"$1[]="}" ;; esac
+  done <<EOF
+$P
+EOF
+}
+# One name per line, each once.
+subkeys() {
+  R=
+  while IFS= read -r line; do
+    case $line in "$1."*) ;; *) continue ;; esac
+    line=${line#"$1."}
+    line=${line%%=*}
+    line=${line%"[]"}
+    case $NL$R$NL in *"$NL$line$NL"*) ;; *) R="$R${R:+$NL}$line" ;; esac
+  done <<EOF
+$P
+EOF
+}
+# True when line $2 is one of the lines of $1.
+has_line() { case $NL$1$NL in *"$NL$2$NL"*) ;; *) return 1 ;; esac; }
 
 if [ "$CMD" = profile ]; then
   load_profile || die "no .tientien/profile.yaml in $ROOT"
@@ -262,21 +314,21 @@ warnings() {
     # any stack is legal: only a near miss of one the catalog matches
     path == "stack" && !has(w[3] " javascript", value) && closest(value, w[3], 1) != "" { warn("`stack`", value, w[3]) }
   '
-  # Whether the log is private is the hook's own judgment (SPEC R24).
+  # Whether the log is private is the hook's own judgment (SPEC R24). With no
+  # personal file and no log it has nothing to say: do not start it.
+  [ -f "$PERSONAL" ] || [ -e "$ROOT/.tientien/state/friction.md" ] || return 0
   CLAUDE_PROJECT_DIR=$ROOT sh "$SKILL/hooks/scripts/tt_hook.sh" friction-why </dev/null |
     sed 's/^/warning: .tientien\/state\/friction.md: /'
 }
 
 # The same for the personal file, which may hold six settings (SPEC R37).
 personal_warnings() {
-  [ -f "$PERSONAL" ] || return 0
-  own=$(read_profile "$PERSONAL")
-  slip=$(printf '%s\n' "$own" | sed -n 's/^!//p')
-  if [ -n "$slip" ]; then
-    printf 'warning: .tientien/profile.local.yaml line %s\n' "$slip"
+  load_personal || return 0
+  if [ -n "$OWN_SLIP" ]; then
+    printf 'warning: .tientien/profile.local.yaml line %s\n' "$OWN_SLIP"
     return 0
   fi
-  printf '%s\n' "$own" | awk -v keys="$KEYS" "$CLOSEST"'
+  printf '%s\n' "$OWN" | awk -v keys="$KEYS" "$CLOSEST"'
     function say(s) { print "warning: .tientien/profile.local.yaml: " s }
     BEGIN { mine = "language explain_level context_window context_budget hooks" }
     /^@/ {
@@ -327,15 +379,15 @@ if ! load_profile; then
 fi
 
 { warnings; personal_warnings; } | sed "s/^/$ME: /"
-if [ -f "$PERSONAL" ]; then
-  slip=$(read_profile "$PERSONAL" | sed -n 's/^!//p')
-  [ -z "$slip" ] || problem ".tientien/profile.local.yaml line $slip"
+if load_personal && [ -n "$OWN_SLIP" ]; then
+  problem ".tientien/profile.local.yaml line $OWN_SLIP"
 fi
 
 # SPEC R37: the profile's format version; none means 1. Never edits the profile: it names
 # the upgrade for the user (or the agent, after the user's yes) to apply.
 SCHEMA=1
-schema=$(get schema)
+get schema
+schema=$R
 case $schema in
   '' | "$SCHEMA") ;;
   *[!0-9]*) problem "profile: \`schema\` must be a whole number, not \`$schema\`" ;;
@@ -343,12 +395,14 @@ case $schema in
 esac
 
 for key in done authority; do
-  [ -n "$(type_of "$key")" ] || problem "profile: missing \`$key\`"
+  type_of "$key"
+  [ -n "$R" ] || problem "profile: missing \`$key\`"
 done
 for pair in authority:list language:map templates:map data_consent:list hooks:map roles:map tests:list tooling:list bricks:list size_tiers:map stack:list overrides:map; do
   key=${pair%%:*}
   want=${pair#*:}
-  t=$(type_of "$key")
+  type_of "$key"
+  t=$R
   if [ -n "$t" ] && [ "$t" != "$want" ]; then
     case $want in list) what="a list" ;; *) what="a mapping" ;; esac
     problem "profile: \`$key\` must be $what"
@@ -356,45 +410,57 @@ for pair in authority:list language:map templates:map data_consent:list hooks:ma
 done
 
 # No check command, or the template's `<...>` never filled in: legal, but said.
-if [ -n "$(type_of done)" ]; then
-  case $(get done) in
+type_of done
+if [ -n "$R" ]; then
+  get done
+  case $R in
     '' | '<'*) printf '%s: note: no project check (`done` is empty); reports say so until there is a command\n' "$ME" ;;
   esac
 fi
-if [ "$(type_of templates)" = map ] && [ -z "$(get templates.plan)" ]; then
-  problem "profile: missing \`templates.plan\`"
+type_of templates
+if [ "$R" = map ]; then
+  get templates.plan
+  [ -n "$R" ] || problem "profile: missing \`templates.plan\`"
 fi
 
-plans=$(get plans)
+get plans
+plans=$R
 case $plans in
   *[[:space:]\#\"\']*) problem "profile: session hook cannot read \`plans: $plans\`" ;;
   *) [ -n "$plans" ] && [ -f "$ROOT/$plans" ] && problem "profile: \`plans\` must be a directory" ;;
 esac
 
-{
-  items authority
-  for k in $(subkeys templates); do get "templates.$k"; done
-  get workflow
-} | while IFS= read -r path; do
-  [ -n "$path" ] || continue
-  [ -e "$ROOT/$path" ] || printf 'profile: path not found `%s`\n' "$path"
-done >"${TMPDIR:-/tmp}/tt_check.$$"
-while IFS= read -r line; do problem "$line"; done <"${TMPDIR:-/tmp}/tt_check.$$"
-rm -f "${TMPDIR:-/tmp}/tt_check.$$"
+items authority
+paths=$R
+subkeys templates
+for k in $R; do
+  get "templates.$k"
+  paths="$paths$NL$R"
+done
+get workflow
+while IFS= read -r path; do
+  [ -z "$path" ] || [ -e "$ROOT/$path" ] || problem "profile: path not found \`$path\`"
+done <<EOF
+$paths
+$R
+EOF
 
 # Git keeps no empty folder, so a fresh clone may lack these two: a note.
 for key in plans decisions; do
-  path=$(get "$key")
+  get "$key"
+  path=$R
   [ -z "$path" ] || [ -e "$ROOT/$path" ] ||
     printf '%s: note: no folder `%s` yet (`%s`); the first file in it creates it\n' "$ME" "$path" "$key"
 done
 
-for hook in $(subkeys hooks); do
+subkeys hooks
+for hook in $R; do
   case $hook in
     session_state | context_budget | halt_guard | friction)
-      case $(get "hooks.$hook") in
+      get "hooks.$hook"
+      case $R in
         on | off | true | false | yes | no) ;;
-        *) problem "profile: hook \`$hook\` must be on or off, not \`$(get "hooks.$hook")\`" ;;
+        *) problem "profile: hook \`$hook\` must be on or off, not \`$R\`" ;;
       esac
       ;;
     *) problem "profile: unknown hook \`$hook\` (known: session_state, context_budget, halt_guard, friction)$(hint "$hook" "session_state context_budget halt_guard friction")" ;;
@@ -402,18 +468,24 @@ for hook in $(subkeys hooks); do
 done
 
 for key in context_window context_budget; do
-  v=$(get "$key")
-  [ -n "$(type_of "$key")" ] || continue
+  type_of "$key"
+  [ -n "$R" ] || continue
+  get "$key"
+  v=$R
   if ! printf '%s' "$v" | grep -Eq '^[0-9][0-9_,]*[kKmM]?$' || ! printf '%s' "$v" | grep -q '[1-9]'; then
     problem "profile: \`$key\` must be a token count above 0 like 200000 or 1m, not \`$v\`"
   fi
 done
 
 # SPEC R30: size tier file counts, small below large.
-if [ "$(type_of size_tiers)" = map ]; then
-  small=$(get size_tiers.small)
-  large=$(get size_tiers.large)
-  for k in $(subkeys size_tiers); do
+type_of size_tiers
+if [ "$R" = map ]; then
+  get size_tiers.small
+  small=$R
+  get size_tiers.large
+  large=$R
+  subkeys size_tiers
+  for k in $R; do
     case $k in small | large) ;; *) problem "profile: unknown size tier \`$k\` (known: small, large)$(hint "$k" "small large")" ;; esac
   done
   case "$small$large" in
@@ -463,22 +535,26 @@ if [ -f "$CATALOG" ]; then
       END { flush(); print hit }
     ' "$CATALOG"
   }
-  consent=$(items data_consent)
+  items data_consent
+  consent=$R
   # SPEC R9-R10: `overrides` names capabilities the catalog has.
   caps=$(awk '
     { sub(/\r$/, "") }
     /^[^ \t#]/ { inside = ($0 ~ /^(capabilities|helpers):/) }
     inside && /^  [A-Za-z0-9_-]+:/ { name = $1; sub(/:$/, "", name); print name }
   ' "$CATALOG")
-  for cap in $(subkeys overrides); do
-    if printf '%s\n' "$caps" | grep -qxF "$cap"; then
-      use=$(get "overrides.$cap")
-      if [ -n "$(items "overrides.$cap")" ] || [ "$use" = "[]" ]; then
+  subkeys overrides
+  for cap in $R; do
+    if has_line "$caps" "$cap"; then
+      get "overrides.$cap"
+      use=$R
+      items "overrides.$cap"
+      if [ -n "$R" ] || [ "$use" = "[]" ]; then
         problem "profile: \`overrides.$cap\` must be one skill or agent, not a list"
         continue
       fi
       provider=$(second_provider "$use")
-      [ -z "$provider" ] || printf '%s\n' "$consent" | grep -qxF "$provider" ||
+      [ -z "$provider" ] || has_line "$consent" "$provider" ||
         problem "profile: \`overrides.$cap\` runs on a second model, but \`$provider\` is not in \`data_consent\` (SPEC R35)"
       continue
     fi
@@ -496,19 +572,29 @@ if [ -f "$CATALOG" ]; then
       problem "profile: \`overrides.$cap\` is not a capability in catalog/bricks.yaml$(hint "$cap" "$caps")"
     fi
   done
-  for brick in $(items bricks); do
-    printf '%s\n' "$known" | grep -qxF "$brick" && continue
+  items bricks
+  for brick in $R; do
+    has_line "$known" "$brick" && continue
     case $brick in
       codex) problem "profile: brick \`codex\` is now \`codex-plugin\` (SPEC R34); rename it in \`bricks\`" ;;
       *) problem "profile: brick \`$brick\` is not in catalog/bricks.yaml$(hint "$brick" "$known")" ;;
     esac
   done
-  for role in $(subkeys roles); do
-    for entry in $(get "roles.$role") $(items "roles.$role"); do
-      vendor=$(printf '%s' "$entry" | sed 's/[-:@].*$//')
-      provider=$(printf '%s\n' "$second" | awk -v v="$vendor" -F= '$1 == v { print $2 }')
+  subkeys roles
+  for role in $R; do
+    get "roles.$role"
+    entries=$R
+    items "roles.$role"
+    for entry in $entries $R; do
+      vendor=${entry%%[-:@]*}
+      provider=
+      while IFS= read -r line; do
+        case $line in "$vendor="*) provider=${line#*=} ;; esac
+      done <<EOF
+$second
+EOF
       [ -n "$provider" ] || continue
-      if ! printf '%s\n' "$consent" | grep -qxF "$provider"; then
+      if ! has_line "$consent" "$provider"; then
         problem "profile: role \`$role\` runs on \`$vendor\`, but \`$provider\` is not in \`data_consent\` (SPEC R35)"
       fi
     done

@@ -45,8 +45,7 @@ if [ -e "$TARGET" ]; then
   rm -rf "$TARGET" || die "cannot remove $TARGET"
 fi
 mkdir -p "$TARGET" || die "cannot create $TARGET"
-(cd "$SKILL" && find . -type d -name __pycache__ -prune -o -type f ! -name '*.pyc' -print) |
-  while IFS= read -r rel; do
-    mkdir -p "$TARGET/$(dirname "$rel")" && cp -p "$SKILL/$rel" "$TARGET/$rel" || exit 1
-  done || die "copy failed into $TARGET"
+cp -Rp "$SKILL/." "$TARGET" || die "copy failed into $TARGET"
+find "$TARGET" -type d -name __pycache__ -prune -exec rm -rf {} + || die "cannot clean $TARGET"
+find "$TARGET" -type f -name '*.pyc' -exec rm -f {} + || die "cannot clean $TARGET"
 printf '%s: tientien-mode -> %s\n' "$ME" "$TARGET"
