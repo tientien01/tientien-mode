@@ -173,5 +173,5 @@ own hooks, so the hosts differ in more than the model.
 
 In B3 Claude Code printed `clarify`, `specify` and `plan`, which ask for an
 "ok", then went on. Its plan and report give no `skip: <reason>` line. That
-is D34 in [`known-defects.md`](../active/known-defects.md). Until it is
-fixed, H0's rule "the same approval gates" is not met.
+was D34, fixed the same day: both hosts then asked once
+([runs](../completed/one-approval.md#validation)).

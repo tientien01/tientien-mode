@@ -4,7 +4,7 @@
 
 Accepted, 2026-12-19 (user): option B. Logged in [log.md](log.md). The
 `SPEC.md` changes (R10, R31, R32, P18, R33) are worded and approved at
-Gate 1 of [catalog-v2](../plans/active/catalog-v2.md) and committed with
+Gate 1 of [catalog-v2](../plans/backlog/catalog-v2.md) and committed with
 the log line.
 
 ## Context

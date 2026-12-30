@@ -176,7 +176,7 @@ skill or a whole plugin does worse than the fallback.
 - **CV7 — R32 change.** Suggestions from cards and evidence; the shipped
   allowlist stays as reviewed cards with pinned commits, not the only
   source; still never installed by the agent.
-- **CV8 — Codex.** Use the [Codex checklist](../backlog/codex-acceptance.md)
+- **CV8 — Codex.** Use the [Codex checklist](codex-acceptance.md)
   to verify actual availability and invocation for ECC, Superpowers and
   Spec Kit before proposing mappings. Keep pstack as AU32's unmapped
   test case per the roadmap. No automatic catalog entry.
@@ -301,7 +301,7 @@ Rejected:
   51011836832, measured with `gh run list`).
 - [x] Audit of 2026-12-27: proposes dropping CV3's cards and CV5's
   scoring (Q-Q), and replacing CV4 with AU32 and CV7 with AU34 of
-  [`improvement-roadmap.md`](improvement-roadmap.md). Nothing is
+  [`improvement-roadmap.md`](../completed/roadmap-2026-12.md). Nothing is
   dropped until the user answers.
 - [ ] Next: review the brick arm when available. AU40 alone has no brick.
   Q-Q gates T005/T007. Reconcile T006 with AU32 (Q-O) and CV7 with AU34

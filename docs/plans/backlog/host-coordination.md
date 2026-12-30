@@ -4,8 +4,9 @@ Date: 2026-12-29
 
 ## Status
 
-First in the [roadmap queue](../active/improvement-roadmap.md#current-queue-2026-12-30),
-ahead of AU31 (user, 2026-12-30). No implementation started. H0B and H0C
+Put first by the user on 2026-12-30; the [current plan](../active/improvement-roadmap.md)
+asks whether to keep that order (its Q1), and holds H1A to H5. H0 lacks one
+arm. D33 and D34, found by H0, are fixed. H0B and H0C
 change the authority, so each passes its own Gate 1. Open one piece at a
 time, with its own size check.
 
@@ -95,7 +96,7 @@ whether H0C builds its index.
 Exit: both hosts independently finish the fallback cases with the same
 required evidence. An unavailable candidate must explain its fallback.
 Record missing support explicitly. Reproduce failures before changing a
-mapping. Feed evidence to [CV8](../active/catalog-v2.md), D19 and AU38.
+mapping. Feed evidence to [CV8](catalog-v2.md), D19 and AU38.
 For each scenario, apply the same approval gates, acceptance criteria and
 evidence requirements even when the hosts use different plugins or skills.
 

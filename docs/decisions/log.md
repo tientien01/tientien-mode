@@ -391,3 +391,9 @@ a requirement also changes `SPEC.md` in the same commit.
   it". A run had used the earlier sentence to skip the approval for medium work
   (`docs/plans/completed/one-approval.md`). Answer: "đồng ý, sửa câu R30 rồi
   đóng plan".
+- 2026-12-30 (auto): one plan for the whole product,
+  `docs/plans/active/improvement-roadmap.md`, after a review by seven
+  read-only agents. The earlier roadmap is
+  `docs/plans/completed/roadmap-2026-12.md`; three waiting plans moved to
+  `docs/plans/backlog/`. Its order is a proposal: it would change the user's
+  order of the same day, so it waits for Q1 of that plan.
