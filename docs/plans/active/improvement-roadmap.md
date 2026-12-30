@@ -154,7 +154,7 @@ Held means kept, with the event that reopens it. Nothing is deleted.
 | HI8 | Review of harness lessons | 2027-01-23 |
 | M2, M4 to M6 | Leftovers of the modes plan | A named need |
 | Codex A1, A2, A7, B2, B4 to B7 | Remaining acceptance runs | Before SPEC 5.1 calls Codex full |
-| D22, D25, D28, D30, D38 to D40, D42 | Small defects | The next change to that script |
+| D28, D30, D39, D42 | Small defects | The next change to that script |
 
 AU40 and Q-S are replaced by the screen and the harder cases. AU32 is H0C;
 CV8 is part of H0B.
@@ -175,6 +175,15 @@ CV8 is part of H0B.
   B as written here is approved; stop only for important decisions. Answer:
   "như bạn đi đề xuất đi, Q1 cho tới khi hoàn thành luôn, chỉ dừng lại để hỏi
   khi cần quyết định quan trọng từ tôi".
+- 2026-12-30 (auto): B2 also fixes D43, found while reproducing D23: with a bad
+  `TMPDIR` the push guard ended without asking. It is the most serious of them.
+- 2026-12-30 (auto): D36, first case: with no known default branch the guard
+  asks at every merge. Not chosen: guess `main` (R8 forbids it), or trust
+  git's own `init.defaultBranch` (it says nothing about this repo). Cost: more
+  questions in a repo with no remote until `default_branch` is set.
+- 2026-12-30 (auto): D22, D25, D38 and D40 taken along, since their scripts
+  changed anyway. The `AGENTS.md` block says "calling the `tientien-mode`
+  skill" and names no host's command.
 - 2026-12-30 (auto): that yes does not cover the shortcut in B1. It loosens a
   gate and was not named in the message the user answered, so it is parked as
   Q2. Push, pull request and merge are still asked.

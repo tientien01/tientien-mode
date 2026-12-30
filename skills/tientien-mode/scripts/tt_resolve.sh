@@ -23,7 +23,10 @@
 # candidate for this host gets one `# install` line at the end (the user
 # runs it, never the agent: R32). The first line names what the script cannot
 # see: whether each candidate is listed in this session (the agent checks).
-# `# warning:` lines after it name profile keys or values nothing reads.
+# `# warning:` lines after it name profile keys or values nothing reads, or a
+# host with neither an adapter nor a candidate (D40).
+# `# helpers:` names what serves a `cap:` that is no phase (branch-review,
+# rescue, ...), overrides included; one that is not named has nothing here.
 
 ME=tt-resolve
 die() {
@@ -69,7 +72,9 @@ MODE=
 case $MODE in solo | team) ;; *) MODE=$(printf '%s\n' "$norm" | sed -n 's/^mode=//p') ;; esac
 case $MODE in solo | team) ;; *) MODE=solo ;; esac
 
-awk -v host="$HOST" -v bricks="$BRICKS" -v stack="$STACK" -v mode="$MODE" \
+ADAPTER=
+[ -f "$here/../adapters/hosts/$HOST.md" ] && ADAPTER=1
+awk -v host="$HOST" -v adapter="$ADAPTER" -v bricks="$BRICKS" -v stack="$STACK" -v mode="$MODE" \
   -v overrides="$OVERRIDES" -v consent="$CONSENT" -v show_install="$INSTALL" '
 function field(s, key,    v) {
   if (!match(s, key ": [^,}]+")) return ""
@@ -126,6 +131,15 @@ section == "capabilities" && /^  [a-z-]+:$/ {
 }
 section == "capabilities" && /^    fallback: / { v = $0; sub(/^    fallback: /, "", v); fb[cap] = v; next }
 section == "capabilities" && /^    runs: all/ { all[cap] = 1; next }
+section == "helpers" && /^  [a-z-]+:/ { cap = $1; sub(/:$/, "", cap); helpers[++nhelp] = cap; next }
+section == "helpers" && /^    - \{/ {
+  known[cap] = known[cap] " " commas(inside($0, "hosts", "[", "]"))
+  if (rank(field($0, "brick")) && has(commas(inside($0, "hosts", "[", "]")), host) && !(cap in helper)) {
+    helper[cap] = uses($0)
+    if ($0 !~ /start: model/) helper[cap] = helper[cap] " [start: " field($0, "start") "]"
+  }
+  next
+}
 section == "capabilities" && /^      - \{/ {
   line = $0
   i = index(line, ", notes:"); if (i) line = substr(line, 1, i - 1)
@@ -141,6 +155,9 @@ END {
   printf "# host %s, mode %s, bricks %s; stack %s; each use still has to be listed in this session (the agent checks)\n", \
     host, mode, (bricks == "" ? "none" : bricks), (stack == "" ? "none" : stack)
   if (ENVIRON["TT_WARN"] != "") print ENVIRON["TT_WARN"]
+  for (c in ch) hosts = hosts " " commas(ch[c])
+  for (c in known) hosts = hosts known[c]
+  if (!adapter && !has(hosts, host)) printf "# warning: unknown host `%s`, so no brick serves anything; use a file name in adapters/hosts/\n", host
   for (k = 1; k <= ncap; k++) {
     cap = caps[k]
     # candidates in profile-brick order, catalog order within a brick
@@ -189,6 +206,16 @@ END {
     else out = (all[cap] && !replaced ? "all of " : "") served ", else fallback " fb[cap]
     printf "%s: %s%s\n", cap, out, (dropped == "" ? "" : "; dropped: " dropped)
   }
+  out = ""
+  for (k = 1; k <= nhelp; k++) {
+    cap = helpers[k]
+    if (cap in over) {
+      p = provider(over[cap])
+      helper[cap] = over[cap] (p == "" ? " (override)" : has(consent, p) ? " [second model, start: user] (override)" : " (override dropped: " p " not in data_consent)")
+    }
+    if (cap in helper) out = out (out == "" ? "" : "; ") cap ": " helper[cap]
+  }
+  if (out != "") print "# helpers: " out
   if (show_install) for (b in missing) printf "# install %s (the user runs it): %s\n", b, install[b]
 }
 function commas(s) { gsub(/,/, " ", s); return s }

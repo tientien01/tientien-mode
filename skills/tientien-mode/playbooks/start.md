@@ -44,7 +44,7 @@ steps into the todo list. Each "yes" is the user's; never assume one.
 6. Check: `sh <skill folder>/scripts/tt_check.sh --root .` passes.
 7. First milestone: set its Status to `active`; its size tier decides
    the artifact (`references/work-types.md`: small none, medium one plan
-   file, large a plan, a spec folder and Gate 1). Open it, then say the
+   file, large a plan and a spec folder; both open Gate 1). Open it, then say the
    next step in one line and wait for "go".
 8. Commit per Gate 2 (`core/autonomy.md`): on the default branch, branch
    first; one commit for the spec, one for the scaffold.

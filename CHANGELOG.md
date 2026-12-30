@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- The question before a merge now also comes when neither git nor the profile
+  names the default branch, on whatever branch you are (D36). Set
+  `default_branch` in the profile to be asked only there. Before, the merge ran
+  without a word.
+- The question before a push no longer disappears when `TMPDIR` names a folder
+  that does not exist (D43), and `tt_check.sh` no longer says `ok` then (D23).
+- `tt_guard.sh` sees a protected test that was moved and committed (D35).
+- Install and uninstall give your `AGENTS.md` back byte for byte: line ends, a
+  missing last new line, text on a marker's line (D29, D37). A link to a file
+  outside the project is left alone (D26). Setup no longer asks git inside a
+  repository hidden in a subfolder, which could start a program (D31).
+- `tt_resolve.sh` names the helpers it has (`# helpers:`), with overrides, and
+  says when it does not know the host (D25, D40). Solo and team agree on who
+  reviews; the `AGENTS.md` block no longer names a command some hosts lack
+  (D41).
 - For work on this repository: `scripts/check_quick.sh` runs lint, types and
   the tests that go with the changed files. `scripts/check.sh` stays the check
   before a commit.

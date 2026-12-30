@@ -10,8 +10,11 @@ risk tier (`references/agents.md`), the spec or task it serves.
 
 1. Roles by risk tier: low, self-review; medium, one independent
    reviewer; high, a Test-author first and a cross-model review when the
-   profile allows a second model (`data_consent`).
-2. Independent reviewer: a read-only subagent (the Reviewer role,
+   profile allows a second model (`data_consent`). Solo: no role of its
+   own runs; self-review plus every read-only `cap:review` candidate that
+   resolves. None does: the report says `no independent review (solo)`
+   (`references/agents.md`, Risk tiers).
+2. Independent reviewer (team): a read-only subagent (the Reviewer role,
    `roles/reviewer.md`), kicked off per `worker.md` with the diff's scope
    and the spec. Every `cap:review` candidate that resolves runs beside
    it, in parallel.
