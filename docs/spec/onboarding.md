@@ -40,6 +40,9 @@ they were before the split (R51 step 4).
   reviewed when the log is on; no file of its own), `git status`, last CI,
   and the Milestones section of `SPEC.md` → 3 ranked moves with one-line
   reasons. With no active plan, move 1 is the next milestone per R50.
+  A session that leads work leaves a mark with its host, session, branch and
+  plan. A session that finds the mark of another one asks the user before
+  its first write. The mark is no lock.
 - R15. **Base scaffold (installed payload)**:
   - The exact file list is declared in the manifests in
     `skills/tientien-mode/scaffold/` (`manifest.txt` for every project,

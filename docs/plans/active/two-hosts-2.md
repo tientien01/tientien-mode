@@ -4,8 +4,9 @@ Date: 2026-12-31
 
 ## Status
 
-Active: Gate 1 passed on 2026-12-31 (Q1 a). Step 1 is done; it
-waits at Q2. No product code is written yet. Waves 2, 3 and 4 of the
+Active: Gate 1 passed on 2026-12-31 (Q1 a). Q2 (a)
+the same day. Waves 2 to 4 are at work ([spec](../../specs/001-two-hosts-build/spec.md),
+[tasks](../../specs/001-two-hosts-build/tasks.md)). Waves 2, 3 and 4 of the
 [two hosts contract](two-hosts.md), whose words, base rule and evidence hold here too.
 Size: large. Risk: high (an outside agent writes files; authority text). Codex reviewed
 the text in step 1; what changed is under [Step 1 results](#step-1-results).
@@ -251,16 +252,19 @@ agents, two people on two machines.
   unless wave 4 finds a need. Against: you are needed once more. Blocks: everything.
   Answered 2026-12-31 (user): (a). "duyệt cả bản, có điểm dừng sau phép đo, làm đi".
 
-- [ ] 2026-12-31 — Q2: may Claude build a part for Codex, without a shell and in its own
+- [x] 2026-12-31 — Q2: may Claude build a part for Codex, without a shell and in its own
   worktree, and may the plan change as listed in Step 1 results? New since Q1: the profile
   line `builder: [claude, codex]` and the folder `docs/specs/001-two-hosts-build/`. Options:
   (a) yes to both; (b) the changes, but only Codex builds; (c) stop here. Recommend (a):
   each refusal held. Against: one version on one system, and the Lead runs code it has only
-  read. Blocks: waves 2 to 4.
+  read. Blocks: waves 2 to 4. Answered 2026-12-31 (user): (a). "đồng ý cả hai, cho Claude
+  viết code luôn, làm tiếp đi".
 
 ## Progress
 
 - [x] 2026-12-31: contract written; launcher, hook, Claude Code docs and flags read.
 - [x] 2026-12-31, step 1: probe passed, Codex's review worked in. Sessions used: 1 of 18 on
   Codex, 3 of 16 on Claude.
-- [ ] Next: Q2, then the spec folder and wave 2.
+- [x] 2026-12-31: spec folder written; analyze: every story and requirement has a task, no
+  principle conflict.
+- [ ] Next: wave 2 (T002 to T006).

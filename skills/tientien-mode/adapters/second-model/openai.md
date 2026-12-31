@@ -28,6 +28,10 @@ works in is `adapters/hosts/codex.md`.
   profile, stops the run after 30 minutes (`--timeout`), and says whether the
   answer counts (exit codes: head of the script). In solo mode add
   `--user-asked`, only when the user did. `scripts/gen_roles.sh` writes `.codex/agents/tt-<role>.toml`.
+- As Builder: `tt_run.sh builder <card> --cwd <linked worktree> --allow <file>
+  --protect <test>`. It has a shell inside the `workspace-write` sandbox: no network, and
+  no writing outside the worktree and the temporary folder, so a check that needs a tool's
+  cache may fail there. The Lead's own run counts.
 - Background: start the plugin's companion with `--wait` inside a
   background shell call (the host adapter says how) and keep working
   until its completion notice. Never `task --background` (detached

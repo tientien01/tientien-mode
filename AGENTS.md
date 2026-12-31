@@ -27,7 +27,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   `skills/tientien-mode/references/work-types.md` for the W1–W8 and
   S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
-- Execution state: `docs/plans/active/` (now: `two-hosts.md`
+- Execution state: `docs/plans/active/` (now: `two-hosts-2.md`
   in work, `improvement-roadmap.md` for the whole product; known defects: D19, D30,
   D39, D44 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The

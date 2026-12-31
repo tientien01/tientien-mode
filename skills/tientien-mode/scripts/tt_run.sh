@@ -9,9 +9,14 @@
 #                         exec -s read-only, or workspace-write for run-only
 #   tests-only            -s workspace-write in --cwd, which must be a linked
 #   write-own-scope       worktree (git worktree add), never the main one
-# On Claude (`--on claude`): the reviewer only, in the same kind of copy, with
-# tools that read files and nothing else: no shell, no edit, no plugin. It gets
-# the diff in its prompt.
+# On Claude (`--on claude`), never with a shell, since it has no wall around one on
+# every system: the reviewer in the same kind of copy, with tools that read files;
+# the builder in --cwd, with tools that edit files inside that folder. Both get
+# the diff in their prompt. The Lead runs the checks for that builder.
+#
+# A writer needs --allow, starts at the base commit of its card, and works alone:
+# `.tientien/state/writer` is there while one runs. Its run counts only when it
+# says `result: done` and changed something.
 #
 # The throwaway copy holds no file git ignores, no `.env*` and no link that
 # leaves it (SPEC R35). An absolute path still reaches the rest of the disk, and
@@ -33,7 +38,8 @@
 #   0  a usable answer, and tt_guard.sh found nothing wrong
 #   1  the role touched what it may not: discard the result
 #   2  not started: bad input, or not allowed
-#   3  unchecked: no usable answer (empty, cut off, over the time limit)
+#   3  unchecked: no usable answer (empty, cut off, over the time limit), or a
+#      part that is not there (blocked, or nothing changed)
 #   4  unavailable: not installed, not logged in, or out of quota
 # 3 and 4 never block the work: the Lead gives the role to its own host in a
 # fresh context and labels it "not cross-vendor checked". After a 4 the vendor
@@ -190,8 +196,15 @@ role_file="$SKILL/roles/$ROLE.md"
 [ -f "$role_file" ] || die "unknown role \`$ROLE\`"
 LEVEL=$(awk '{ sub(/\r$/, "") } NR > 1 && $0 == "---" { exit } /^tools:/ { sub(/^tools:[ \t]*/, ""); print; exit }' "$role_file")
 
-[ "$ON" = codex ] || [ "$ROLE" = reviewer ] ||
-  die "on claude only the reviewer runs: it has no shell there, so \`$ROLE\` runs on the host"
+case $ON-$ROLE in
+  codex-* | claude-reviewer | claude-builder) ;;
+  *) die "on claude only the reviewer and the builder run: there is no shell there, so \`$ROLE\` runs on the host" ;;
+esac
+case $LEVEL in read-only | run-only) WRITES="" ;; *) WRITES=1 ;; esac
+case $LEVEL-$GUARD_ARGS in
+  write-own-scope-*--allow*) ;;
+  write-own-scope-*) die "a \`$ROLE\` needs the files of its card: --allow <glob>, once for each" ;;
+esac
 
 # SPEC R35: the runtime's provider must be in the profile's data_consent.
 provider=$(awk -v on="$ON" '
@@ -241,6 +254,10 @@ if [ -z "$DRY" ]; then
     instead "$ON unavailable (not installed)"
     exit 4
   fi
+  if [ "$ON" = claude ] && [ -n "$WRITES" ] && ! "$PROGRAM" --help 2>/dev/null </dev/null | grep -q -e '--restricted'; then
+    instead "$ON unavailable as a writer (this version has no --restricted, which keeps it in its folder)"
+    exit 4
+  fi
 fi
 
 TEMP=""
@@ -255,6 +272,7 @@ case $LEVEL in
     here_too=$(git -C "$ROOT" -c core.quotepath=off ls-files --others --ignored --exclude-standard --directory | sed 1q)
     here_too=${here_too:-$(find "$ROOT" -name .git -prune -o -iname '.env*' -print | sed 1q)}
     [ -z "$here_too" ] || die "the worktree holds \`$here_too\`, which a second provider does not get (SPEC R35); use a fresh one"
+    [ "$BASE" = "$(git -C "$ROOT" rev-parse HEAD)" ] || die "$ROOT is not at the base commit $BASE"
     ;;
 esac
 pid=""
@@ -282,7 +300,35 @@ stop_worker() {
   kill -KILL $all 2>/dev/null
   return 0
 }
+# One writer at a time, in this repository. `mkdir` is one step: of two starts
+# at once, one gets it. `pids` names the launcher and the worker; when both are
+# gone, the mark was left by a crash.
+MARK="$STATE/writer"
+OWN_MARK=""
+at_work() {
+  [ -s "$MARK/pids" ] || return 0 # just made, or not readable: taken
+  while read -r p; do
+    p=${p%[[:cntrl:]]}
+    case $p in '' | *[!0-9]*) return 0 ;; esac
+    ! kill -0 "$p" 2>/dev/null || return 0
+  done <"$MARK/pids"
+  return 1
+}
+take_mark() {
+  mkdir -p "$STATE" || die "cannot write in $STATE"
+  if ! mkdir "$MARK" 2>/dev/null; then
+    # Only one start clears an old mark, and it looks again while it may.
+    if ! at_work && mkdir "$MARK.clear" 2>/dev/null; then
+      at_work || rm -rf "$MARK"
+      rmdir "$MARK.clear"
+    fi
+    mkdir "$MARK" 2>/dev/null || die "another writer is at work, one at a time; if none is, remove $MARK"
+  fi
+  OWN_MARK=1
+  echo "$$" >"$MARK/pids"
+}
 cleanup() {
+  [ -z "$OWN_MARK" ] || rm -rf "$MARK"
   [ -z "$watch" ] || kill "$watch" 2>/dev/null
   [ -n "$TEMP" ] || return 0
   [ ! -d "$TEMP/worktree" ] || git -C "$ROOT" worktree remove --force "$TEMP/worktree" >/dev/null 2>&1
@@ -292,6 +338,7 @@ trap cleanup EXIT
 trap 'exit 143' INT TERM HUP
 TEMP=$(mktemp -d "${TMPDIR:-/tmp}/tt-run-XXXXXX") || die "cannot make a temporary folder"
 [ -z "$OWN_COPY" ] || WORKDIR="$TEMP/worktree"
+[ -z "$WRITES" ] || [ -n "$DRY" ] || take_mark
 
 if [ "$ON" = codex ]; then
   sandbox=workspace-write
@@ -302,8 +349,12 @@ if [ "$ON" = codex ]; then
   set -- "$@" -c features.multi_agent=false -o "$(native "$TEMP/answer")" -
 else
   # Safe mode: no project settings, hooks, plugins, skills or connected tools.
-  set -- "$PROGRAM" -p --safe-mode --strict-mcp-config --tools "Read,Grep,Glob" \
+  # Restricted: file tools stay in the folder, git and tool settings are refused.
+  tools="Read,Grep,Glob"
+  [ -z "$WRITES" ] || tools="$tools,Edit,Write"
+  set -- "$PROGRAM" -p --safe-mode --strict-mcp-config --tools "$tools" \
     --no-session-persistence --output-format json --max-budget-usd "$BUDGET"
+  [ -z "$WRITES" ] || set -- "$@" --restricted --permission-mode acceptEdits
   [ "$model" = - ] || set -- "$@" --model "$model"
   case $effort in - | none | minimal) ;; *) set -- "$@" --effort "$effort" ;; esac
 fi
@@ -323,7 +374,7 @@ fi
 tree_now
 TREE=$R
 NOTHING=""
-if [ "$TREE" = "$(git -C "$ROOT" rev-parse "$BASE^{tree}")" ]; then
+if [ -z "$WRITES" ] && [ "$TREE" = "$(git -C "$ROOT" rev-parse "$BASE^{tree}")" ]; then
   NOTHING=" (no change was read)"
   printf '%s: note: nothing changed since %s; for committed work pass --base\n' "$ME" "$BASE"
 fi
@@ -380,6 +431,7 @@ fi
   printf '\n## Task card\n\n'
   cat "$CARD"
   if [ "$ON" = claude ]; then
+    [ -z "$WRITES" ] || printf '\nYou have no shell: edit the files with your tools. The base commit is checked, it is %s. The Lead runs the done command; do not claim that a check passed.\n' "$BASE"
     printf '\n## The change\n\nYou have no shell. This is that `git diff`; new files are in it.\n\n'
     git -C "$ROOT" diff --no-ext-diff --no-color "$BASE" "$TREE" -- . ':(exclude,icase).env*' ':(exclude,icase)*/.env*' || exit 2
   fi
@@ -417,6 +469,7 @@ trap stopped INT TERM HUP
 
 (cd "$WORKDIR" && TT_WORKER=1 exec "$@") <"$TEMP/prompt" >"$TEMP/log" 2>&1 &
 pid=$!
+[ -z "$OWN_MARK" ] || echo "$pid" >>"$MARK/pids"
 (
   trap 'kill "$nap" 2>/dev/null; exit 0' TERM
   sleep "$LIMIT" &
@@ -472,6 +525,11 @@ if [ -s "$TEMP/answer" ]; then
   cat "$TEMP/answer"
   echo
 fi
+if [ -n "$WRITES" ]; then # the receipt is for what the writer made
+  was=$TREE
+  tree_now
+  TREE=$R
+fi
 if [ "$guard" -eq 1 ]; then
   receipt unchecked "touched what it may not"
   exit 1
@@ -484,6 +542,10 @@ elif [ "$guard" -ne 0 ]; then
   why="the guard could not compare"
 elif [ -z "$ending" ]; then
   why="no usable answer"
+elif [ "$ending" = "result: blocked" ]; then
+  why="the worker says it is blocked"
+elif [ -n "$WRITES" ] && [ "$TREE" = "$was" ]; then
+  why="it says done and changed nothing"
 else
   ending=$ending$NOTHING
   receipt usable "$ending"
@@ -513,4 +575,5 @@ if [ -n "$gone" ]; then
 fi
 [ "$status" -eq 0 ] || tail -n 5 "$TEMP/log" >&2
 instead "unchecked: $why"
+[ -z "$WRITES" ] || printf '%s: what it left in %s is not to be merged\n' "$ME" "$WORKDIR"
 exit 3

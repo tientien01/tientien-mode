@@ -222,15 +222,10 @@ def test_run_write_role_needs_linked_worktree(tmp_path: Path) -> None:
     tree = tmp_path / "wt"
     _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/builder")
 
-    no_cwd = _script("tt_run.sh", root, "builder", str(card), "--dry-run")
-    main = _script(
-        "tt_run.sh", root, "builder", str(card), "--cwd", str(root), "--dry-run"
-    )
-    cmd = _cmd(
-        _script(
-            "tt_run.sh", root, "builder", str(card), "--cwd", str(tree), "--dry-run"
-        )
-    )
+    args = ["builder", str(card), "--allow", "src/*", "--dry-run"]
+    no_cwd = _script("tt_run.sh", root, *args)
+    main = _script("tt_run.sh", root, *args, "--cwd", str(root))
+    cmd = _cmd(_script("tt_run.sh", root, *args, "--cwd", str(tree)))
 
     assert no_cwd.returncode == 2
     assert main.returncode == 2

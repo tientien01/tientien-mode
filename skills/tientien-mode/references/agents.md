@@ -133,6 +133,7 @@ Enforcing permissions (a role file is only an instruction):
   `--worker snapshot` before the kickoff, run `check <role> <snapshot>` after
   (`--allow` the card's scope, `--protect` the Test-author's tests). A
   violation discards the result; the guard only reports, the Lead reverts.
+  A launcher does both itself.
 - Writers (Test-author, Builder) work in their own worktree
   (`git worktree add <dir> -b <branch>`). Merge rule, one for all files:
   the guard passes, the Lead reads the worker's diff, commits it in that
@@ -181,7 +182,7 @@ independent model pays off, never as a blocker; in solo mode only when the
 user starts it.
 
 - Not for low-risk tasks, docs, or answering questions.
-- Three uses, all read-only, through the vendor's launcher:
+- Three uses that only read, through the vendor's launcher:
 
   | Use | When | Card asks for |
   |---|---|---|
@@ -197,6 +198,14 @@ user starts it.
 - A finding changes nothing until the Lead has proved it: a failing test, or
   the broken rule with its code path. Apply one, rerun the check, then the
   next. What cannot be proved is listed for the user.
+- A part for the other vendor's Builder: only when it is separable, with files of its
+  own. In this order: the Lead writes the card and a check that fails, in a test file
+  of its own; copies that file into the worktree, not committed; starts the launcher
+  with `--allow` per file and `--protect` for the test; reads the diff before it runs
+  anything, since the check runs with the Lead's rights; runs the check there itself;
+  commits part and test together and merges. One outside writer at a time (the launcher
+  refuses a second). `blocked` or an unchanged folder is exit 3, never a part. A
+  failed check goes back once with its output, then the Lead builds it.
 - One writer per working tree: the Lead edits the feature branch; every
   other writer (Builder or Test-author, either vendor) works in its own
   worktree (a sibling folder) on its own branch.

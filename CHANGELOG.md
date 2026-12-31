@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The other host can build one separate part (`tt_run.sh builder`), in its own worktree:
+  Codex in its sandbox, Claude (new, `--on claude`) without a shell. One writer at a time;
+  a card's files are required (`--allow`); the acceptance check is protected.
+- `tt_run.sh` no longer calls a blocked worker, or one that changed nothing, `ok`. A
+  writer's receipt is for what it made. A script of yours that starts a builder without
+  `--allow` has to add it.
 - Every finished piece of medium or large code work leaves a report in
   `docs/milestones/`, in your chat language: a plan or one wave of it, not only a
   milestone. Medium work gets one page. An unread report blocks nothing.

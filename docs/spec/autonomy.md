@@ -59,6 +59,10 @@ they were before the split (R51 step 4).
   when the change differs it no longer counts. The Lead commits a writer's
   change after the guard passes. No worker changes the plan, the profile,
   the decisions or an authority file.
+  A writer on another vendor works alone, one at a time, in its own linked
+  worktree, on a part with its own files, whose acceptance check exists
+  before it starts. A vendor whose program cannot keep a shell inside that
+  folder gets no shell there: it edits files, and the Lead runs the checks.
 - R20. The agent never changes mode itself; in solo it may suggest, in
   one line, `team` when a team trigger fires, or a second-model review
   the user starts when the risk tier is high.

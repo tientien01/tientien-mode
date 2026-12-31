@@ -10,10 +10,19 @@ the Anthropic specifics. Claude Code as the host the user works in is
 - Start: `sh scripts/tt_run.sh reviewer <card> --on claude --base <commit>`, never a
   bare `claude -p`. Without `--base` only uncommitted work is in the prompt. The profile maps the role, for example
   `reviewer: [codex, claude-opus-5-6]`.
-- Reviewer only. Claude gets `Read`, `Grep` and `Glob` in a throwaway copy: no shell,
+- Reviewer and Builder only. As Reviewer Claude gets `Read`, `Grep` and `Glob` in a throwaway copy: no shell,
   no edit, no plugins, no connected tools; the launcher puts the diff in the prompt.
   So it runs no test, and its findings are `inferred` until the Lead proves them.
   A Skeptic must run commands and stays on the host.
+- As Builder (`tt_run.sh builder <card> --on claude --cwd <linked worktree> --allow
+  <file> --protect <test>`) it also gets `Edit` and `Write`, still no shell: Claude Code
+  has no wall around a shell on native Windows. `--restricted` keeps the file tools inside
+  the worktree and refuses git and tool settings (probed 2026-12-31, 2.1.358, native
+  Windows only; `evals/probe-claude-writer.sh` repeats it). Without that flag: exit 4.
+  Read the diff, then run the check yourself.
+- Before Codex starts Claude as a Builder, ask the user in the conversation and wait for
+  the yes. Codex's automatic reviewer may approve the command instead of a person, and the
+  launcher cannot tell the two apart.
 - From Codex: its sandbox has no network, so the launcher reports "unchecked" with a
   refused connection. Ask to run this one command outside the sandbox; the user
   approves it each time. Never full access, and no standing permission by yourself

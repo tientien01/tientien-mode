@@ -75,6 +75,16 @@ def _receipt(root: Path) -> str:
     return result.stdout + result.stderr
 
 
+def _in(tree: Path) -> list[str]:
+    return ["--cwd", str(tree), "--allow", "src/*"]
+
+
+def _tree(root: Path) -> Path:
+    tree = root.parent / "wt"
+    _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/b")
+    return tree
+
+
 def test_a_usable_answer_leaves_a_receipt_for_this_change(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     (root / ".gitignore").write_text(".tientien/state/\n", encoding="utf-8")
@@ -290,7 +300,7 @@ def test_a_writer_gets_no_folder_with_ignored_files(tmp_path: Path) -> None:
     tree = tmp_path / "wt"
     _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/b")
     (tree / ".env").write_text("A=1\n", encoding="utf-8")
-    result = _run(root, ANSWER, "--cwd", str(tree), role="builder")
+    result = _run(root, ANSWER, *_in(tree), role="builder")
     assert result.returncode == 2
     assert ".env`, which a second provider does not get" in result.stderr
 
@@ -353,7 +363,7 @@ def test_a_writer_is_told_how_its_work_gets_in(tmp_path: Path) -> None:
     tree = tmp_path / "wt"
     _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/b")
     does = "echo 'x = 2' >\"$dir/src/app.py\"; echo 'result: done' >\"$answer\""
-    result = _run(root, does, "--cwd", str(tree), role="builder")
+    result = _run(root, does, *_in(tree), role="builder")
     assert result.returncode == 0, result.stdout + result.stderr
     assert re.search(
         r"next: read the diff in .*wt, commit it there, then merge", result.stdout
@@ -375,21 +385,28 @@ def test_a_submodule_is_not_a_linked_worktree(tmp_path: Path) -> None:
         str(root),
         "sub",
     )
-    result = _run(root, ANSWER, "--cwd", str(outer / "sub"), role="builder")
+    result = _run(root, ANSWER, *_in(outer / "sub"), role="builder")
     assert result.returncode == 2
     assert "linked worktree" in result.stderr
 
 
 BOTH = "roles:\n  lead: codex\n  reviewer: [codex, claude-opus-5-6@high]\n"
 SAYS = """#!/bin/sh
+[ "$1" != --help ] || { echo "$KNOWS"; exit 0; }
 cat >"$HERE/prompt.txt"; pwd >"$HERE/pwd.txt"; ls -a >"$HERE/ls.txt"
 printf '%s\\n' "$@" >"$HERE/args.txt"
+[ ! -f "$HERE/does.sh" ] || . "$HERE/does.sh"
 cat "$HERE/says.json"; exit "$(cat "$HERE/code")"
 """
 
 
 def _claude(
-    root: Path, says: str, code: int = 0, *args: str, role: str = "reviewer"
+    root: Path,
+    says: str,
+    code: int = 0,
+    *args: str,
+    role: str = "reviewer",
+    knows: str = "  --restricted   Restricted mode",
 ) -> subprocess.CompletedProcess[str]:
     here = root.parent
     fake = here / "fake_claude.sh"
@@ -397,7 +414,7 @@ def _claude(
     fake.chmod(0o755)
     (here / "says.json").write_text(says, encoding="utf-8")
     (here / "code").write_text(str(code), encoding="utf-8")
-    env = {**_env(root, "no-such-codex"), "TT_CLAUDE": str(fake)}
+    env = {**_env(root, "no-such-codex"), "TT_CLAUDE": str(fake), "KNOWS": knows}
     return subprocess.run(
         _command(root, role, str(here / "card.md"), "--on", "claude", *args),
         cwd=root,
@@ -481,8 +498,142 @@ def test_a_hidden_edit_is_read_and_env_is_no_card(tmp_path: Path) -> None:
     assert "cannot be a `.env*` file" in refused.stderr
 
 
-def test_only_the_reviewer_runs_on_claude(tmp_path: Path) -> None:
+def test_a_role_that_needs_a_shell_does_not_run_on_claude(tmp_path: Path) -> None:
     root = _repo(tmp_path, "roles:\n  lead: claude\n", consent="[claude]")
     result = _claude(root, "{}", role="skeptic")
     assert result.returncode == 2
     assert "runs on the host" in result.stderr
+
+
+EDIT = "echo 'x = 2' >\"$dir/src/app.py\"; "
+DONE = "echo 'result: done' >\"$answer\""
+
+
+def test_a_writer_names_its_files(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    result = _run(root, EDIT + DONE, "--cwd", str(tree), role="builder")
+    assert result.returncode == 2
+    assert "--allow" in result.stderr
+    assert (tree / "src/app.py").read_text(encoding="utf-8") != "x = 2\n"
+
+
+def test_a_writer_starts_at_the_base_of_its_card(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    old = _git(root, "rev-parse", "HEAD").strip()
+    _git(root, "commit", "-q", "--allow-empty", "-m", "later")
+    args = [*_in(_tree(root)), "--base", old]
+    result = _run(root, EDIT + DONE, *args, role="builder")
+    assert result.returncode == 2
+    assert "is not at the base commit" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("does", "why"),
+    [
+        (EDIT + "echo 'result: blocked' >\"$answer\"", "says it is blocked"),
+        (DONE, "changed nothing"),
+    ],
+)
+def test_a_part_that_is_not_there_is_not_ok(
+    tmp_path: Path, does: str, why: str
+) -> None:
+    """`result: blocked` was printed as ok, with the advice to commit."""
+    root = _repo(tmp_path)
+    result = _run(root, does, *_in(_tree(root)), role="builder")
+    assert result.returncode == 3, result.stdout + result.stderr
+    assert why in result.stdout
+    assert "commit it there" not in result.stdout
+    assert "tt-run: unchecked" in _receipt(root)
+
+
+def test_a_writer_may_not_change_the_check(tmp_path: Path) -> None:
+    """The check lies in its folder, not committed, inside its own scope."""
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    (tree / "src/test_part.py").write_text("assert False\n", encoding="utf-8")
+    does = EDIT + 'echo pass >"$dir/src/test_part.py"; ' + DONE
+    args = [*_in(tree), "--protect", "src/test_part.py"]
+    result = _run(root, does, *args, role="builder")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "src/test_part.py: protected" in result.stdout
+
+
+def test_the_receipt_of_a_writer_is_for_what_it_made(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    result = _run(root, EDIT + DONE, *_in(tree), role="builder")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "tt-run: valid" in _receipt(tree)
+    (tree / "src/app.py").write_text("x = 3\n", encoding="utf-8")
+    assert "tt-run: stale" in _receipt(tree)
+
+
+def test_one_writer_at_a_time(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    other = tmp_path / "wt2"
+    _git(root, "worktree", "add", "-q", str(other), "-b", "tt/c")
+    slow = 'echo x >"$HERE/up"; while [ ! -f "$HERE/go" ]; do sleep 1; done; '
+    fake = str(_fake(tmp_path, slow + EDIT + DONE))
+    card = str(tmp_path / "card.md")
+    with subprocess.Popen(
+        _command(root, "builder", card, *_in(tree)),
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        env=_env(root, fake),
+    ) as first:
+        assert _wait_for(tmp_path / "up")
+        (tmp_path / "2").mkdir()
+        quick = str(_fake(tmp_path / "2", EDIT + DONE))
+        second = _run(root, "", *_in(other), role="builder", codex=quick)
+        (tmp_path / "go").write_text("", encoding="utf-8")
+        said, _ = first.communicate(timeout=60)
+    assert first.returncode == 0, said
+    assert second.returncode == 2
+    assert "another writer is at work" in second.stderr
+    later = _run(root, EDIT + DONE, *_in(other), role="builder")
+    assert later.returncode == 0, later.stdout + later.stderr
+
+
+def test_a_writer_that_is_gone_blocks_no_one(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    mark = root / ".tientien/state/writer"
+    mark.mkdir(parents=True)
+    (mark / "pids").write_text("99999999\n", encoding="utf-8")
+    result = _run(root, EDIT + DONE, *_in(_tree(root)), role="builder")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert not mark.exists()
+
+
+BUILDS = "roles:\n  lead: codex\n  builder: [codex, claude-opus-5-6]\n"
+BUILT = '{"is_error":false,"result":"Changed.\\nresult: done"}'
+
+
+def test_claude_builds_without_a_shell(tmp_path: Path) -> None:
+    root = _repo(tmp_path, BUILDS, consent="[claude]")
+    tree = _tree(root)
+    (tree / "src/test_part.py").write_text("assert 41\n", encoding="utf-8")
+    (tmp_path / "does.sh").write_text("echo 'x = 2' >src/app.py\n", encoding="utf-8")
+    args = [*_in(tree), "--protect", "src/test_part.py"]
+    result = _claude(root, BUILT, 0, *args, role="builder")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (tree / "src/app.py").read_text(encoding="utf-8") == "x = 2\n"
+    given = (tmp_path / "args.txt").read_text(encoding="utf-8").split("\n")
+    assert given[given.index("--tools") + 1] == "Read,Grep,Glob,Edit,Write"
+    assert given[given.index("--permission-mode") + 1] == "acceptEdits"
+    assert {"--restricted", "--safe-mode", "--strict-mcp-config"} <= set(given)
+    prompt = (tmp_path / "prompt.txt").read_text(encoding="utf-8")
+    assert "+assert 41" in prompt
+    assert "You have no shell" in prompt
+    assert _git(root, "rev-parse", "HEAD").strip() in prompt
+
+
+def test_claude_builds_only_behind_its_wall(tmp_path: Path) -> None:
+    root = _repo(tmp_path, BUILDS, consent="[claude]")
+    args = _in(_tree(root))
+    result = _claude(root, BUILT, 0, *args, role="builder", knows="  --safe-mode")
+    assert result.returncode == 4, result.stdout + result.stderr
+    assert "no --restricted" in result.stdout
+    assert not (tmp_path / "prompt.txt").exists()
