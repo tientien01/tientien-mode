@@ -119,3 +119,7 @@ they were before the split (R51 step 4).
   appears. Lines a route puts first (guard, header, parked questions) come
   before it. No setting makes this less. Teach-back questions only when the
   person asks. An old profile's `explain_level` has no effect and gets one note.
+- R60. **Rephrase and help.** `rephrase` turns a request into clear terms,
+  shows what it assumed, and starts no work before the yes. `help` shows the
+  state of the project, what is not set up and three next steps, read from
+  the files as they are.

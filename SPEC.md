@@ -134,13 +134,13 @@ part of this authority. Section numbers and IDs are unchanged.
 | 6.4 Onboarding | R12–R16 | [`onboarding.md`](docs/spec/onboarding.md#64-onboarding) |
 | 6.5 Grow-as-you-go triggers | R17 | [`onboarding.md`](docs/spec/onboarding.md#65-grow-as-you-go-triggers) |
 | 6.6 Modes and roles | R18–R20 | [`autonomy.md`](docs/spec/autonomy.md#66-modes-and-roles) |
-| 6.7 Learning and understanding (S7, P10) | R21–R23 | [`onboarding.md`](docs/spec/onboarding.md#67-learning-and-understanding-s7-p10) |
-| 6.8 Self-improvement | R24, R25, R27, R28 | [`harness.md`](docs/spec/harness.md#68-self-improvement) |
+| 6.7 Learning and understanding (S7, P10) | R21–R23, R60 | [`onboarding.md`](docs/spec/onboarding.md#67-learning-and-understanding-s7-p10) |
+| 6.8 Self-improvement | R24, R25, R27, R28, R58 | [`harness.md`](docs/spec/harness.md#68-self-improvement) |
 | 6.9 Hooks and scripts | R26, R36, R53, R54 | [`harness.md`](docs/spec/harness.md#69-hooks-and-scripts) |
-| 6.10 Intent and spec-driven flow (prior art 4.3) | R29, R30, R41, R42, R43, R44, R45, R46, R50, R55 | [`spec-flow.md`](docs/spec/spec-flow.md#610-intent-and-spec-driven-flow-prior-art-43) |
-| 6.11 Hosts, data and lifecycle | R34, R35, R37, R38, R39 | [`hosts.md`](docs/spec/hosts.md#611-hosts-data-and-lifecycle) |
+| 6.10 Intent and spec-driven flow (prior art 4.3) | R29, R30, R41, R42, R43, R44, R45, R46, R50, R55, R56 | [`spec-flow.md`](docs/spec/spec-flow.md#610-intent-and-spec-driven-flow-prior-art-43) |
+| 6.11 Hosts, data and lifecycle | R34, R35, R37, R38, R39, R57 | [`hosts.md`](docs/spec/hosts.md#611-hosts-data-and-lifecycle) |
 | 6.12 Checks that keep the harness honest | R40 | [`harness.md`](docs/spec/harness.md#612-checks-that-keep-the-harness-honest) |
-| 6.13 Work types and evidence contracts | R47–R49 | [`work-types.md`](docs/spec/work-types.md#613-work-types-and-evidence-contracts) |
+| 6.13 Work types and evidence contracts | R47–R49, R59 | [`work-types.md`](docs/spec/work-types.md#613-work-types-and-evidence-contracts) |
 | 6.14 Context budget for specs | R51–R52 | [`spec-flow.md`](docs/spec/spec-flow.md#614-context-budget-for-specs) |
 
 ## 7. Milestones

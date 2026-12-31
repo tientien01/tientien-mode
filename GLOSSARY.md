@@ -117,6 +117,11 @@ exist. Add the line in the same commit as the term.
 | **lesson check** | A mistake encoded as a test, script or hook, with a positive and a negative proof. | `SPEC.md` R28, P11 |
 | **clear by default** (also: clear replies) | Every reply starts with what the result means for the person, gives the reason and explains its terms; no setting makes this less. | `SPEC.md` R23, `S/core/principles.md` |
 | **teach-back** | Questions that check whether the human understood an explanation; only when they ask. | `SPEC.md` R23, `skills/explain/SKILL.md` |
+| **decision record** | A file in the decisions folder for a choice that is costly to undo, would be asked about again and had a real alternative; other choices are a line in the plan. | `SPEC.md` R56, `S/templates/decision.md` |
+| **models are proposed, then followed** (also: model table) | Model and thinking level per role, proposed with source and date, used after one yes. | `SPEC.md` R57 |
+| **past sessions are private** | A skill reads this project's sessions only, when the person calls it. | `SPEC.md` R58 |
+| **tests, numbers and documents earn their place** | A test can fail for a fault someone would notice, a number says how hard its case was, a document names its reader. | `SPEC.md` R59 |
+| **rephrase and help** | Two skills: a request put into clear terms before work starts; where the project stands and what to do next. | `SPEC.md` R60 |
 | **coverage matrix** | The user-story map traced to work types and situations. | `SPEC.md` R49 |
 | **glossary** | This file; in a user's project, `GLOSSARY.md` grown from settled terms. | `SPEC.md` R55 |
 | **doctor** | `scripts/doctor.py`: this repo's checks over the shipped files. | `SPEC.md` R40 |

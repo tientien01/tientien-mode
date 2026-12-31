@@ -268,7 +268,7 @@ if [ "$CMD" = profile ] || [ "$CMD" = read ]; then
 fi
 
 # Every key a profile may hold; references/profile.md has a row for each.
-KEYS="done authority language mode project plans decisions specs templates workflow tooling tests stack bricks overrides data_consent roles routes size_tiers default_branch context_window context_budget hooks schema"
+KEYS="done authority language mode project plans decisions specs templates workflow tooling tests stack bricks overrides data_consent roles routes size_tiers default_branch context_window context_budget hooks schema models_checked"
 CATALOG="$SKILL/catalog/bricks.yaml"
 
 # awk: closest(word, list, max) is the word of `list` nearest to `word` by
@@ -501,6 +501,25 @@ if [ -n "$R" ]; then
   case $R in
     '' | '<'*) printf '%s: note: no project check (`done` is empty); reports say so until there is a command\n' "$ME" ;;
   esac
+fi
+# When the models of `roles` were last looked at (SPEC R57). 90 days is a guess.
+type_of models_checked
+if [ -n "$R" ]; then
+  get models_checked
+  awk -v day="$R" -v today="$(date +%Y-%m-%d)" -v me="$ME" '
+    function days(s,    p, y, m) { # since a fixed day, March first
+      split(s, p, "-"); y = p[1] + 0; m = p[2] + 0
+      if (m < 3) { y--; m += 12 }
+      return 365 * y + int(y / 4) - int(y / 100) + int(y / 400) + int((153 * (m - 3) + 2) / 5) + p[3]
+    }
+    BEGIN {
+      ok = day ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/
+      split(day, p, "-")
+      if (!ok || p[2] < 1 || p[2] > 12 || p[3] < 1 || p[3] > 31 || days(day) > days(today) + 1)
+        print me ": note: `models_checked` must be a day that has been, as YYYY-MM-DD"
+      else if (days(today) - days(day) > 90)
+        print me ": note: `models_checked` is " days(today) - days(day) " days ago; the skill choose-model looks at the models again"
+    }'
 fi
 type_of templates
 if [ "$R" = map ]; then

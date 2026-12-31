@@ -4,10 +4,10 @@ Date: 2027-01-01
 
 ## Status
 
-Blocked: waits for Gate 1 (Q1 below). No skill, script or authority file is changed yet.
+Active. Approved 2027-01-01 (Q1, option a).
 
 Size: large (about 45 files in three waves). Risk: high (`docs/spec/` changes; two skills read past
-sessions). Mode: solo, asked for by the user; the mode before it was `team`.
+sessions). Mode: team, asked for by the user with the yes.
 
 ## Outcome
 
@@ -216,16 +216,18 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
 
 - 2027-01-01 (user): do the remaining waves, in solo mode. Answer: "solo làm tiếp các đợt còn lại cho tôi đi".
   No reason given.
+- 2027-01-01 (user): Gate 1, option (a): waves 2 to 4 in team mode, R56 to R60, no stop for a try between waves, up to
+  USD 38. Answer: "team hãy làm cả 3 đợt cho tôi đi". No reason given.
 - 2027-01-01 (auto): one plan for three waves, since the user asked for all of them; one report for each.
 - 2027-01-01 (auto): the runs without a skill go first, so that an easy case shows before money is spent on it.
 
 ## Needs your input
 
-- [ ] 2027-01-01 — Q1 (Gate 1): may waves 2 to 4 be built as written here, with the text for `docs/spec/`
+- [x] 2027-01-01 — Q1 (Gate 1): may waves 2 to 4 be built as written here, with the text for `docs/spec/`
   and up to USD 38 for the trials? Options: (a) all three, a report after each, without waiting for your
   try; (b) wave 2 only, up to USD 14, then stop for your try; (c) with changes you name. Recommend (a): it is
   what you asked for, each skill can be undone alone, and a limit on cost still stops the work.
-  Blocks: everything.
+  Blocks: everything. Answered 2027-01-01 (user): (a), in team mode.
 
 ## Progress
 
@@ -233,4 +235,5 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
 - [x] plan: served by fallbacks/plan
 - [x] tasks: served by fallbacks/tasks, in the spec folder
 - [x] 2027-01-01: baseline before any edit: `bash scripts/check.sh` passed, 4 min 21 s.
-- Next: the answer to Q1, then T016. Branch `feat/clear-replies`, nothing pushed, no open worktree.
+- [x] 2027-01-01: Gate 1, option (a).
+- Next: T016. Branch `feat/clear-replies`, nothing pushed, no open worktree.

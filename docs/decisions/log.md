@@ -485,3 +485,6 @@ a requirement also changes `SPEC.md` in the same commit.
   `evals/results/2026-12-31-replies/`): how clear it is shows in the reader's experience, and they improve it
   step by step. Answer: "giữ lại explain đi, về explain thì là do trải nghiệm của người đọc nữa, tôi sẽ cải thiện
   dần dần". (auto): the reply rule (R23) stays with it.
+- 2027-01-01 (user): Gate 1 of `docs/plans/active/own-skills-2.md`, option (a), with the text written there: R56
+  to R60, and FR-007 of `docs/specs/002-own-skills/spec.md` (with a yes to several waves at once, the next one does
+  not wait for their try); up to USD 38 for the trials. Answer: "team hãy làm cả 3 đợt cho tôi đi".

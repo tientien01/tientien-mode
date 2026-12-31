@@ -55,7 +55,8 @@ for five settings and holds nothing else:
 | `bricks` | List of installed packs the router may use, first one preferred (`catalog/bricks.yaml`) | none: every phase runs its fallback |
 | `overrides` | `{<capability>: <skill or agent>}`: what serves a phase here | the catalog's candidates |
 | `data_consent` | List of providers allowed to receive diffs, for a second model (SPEC R35) | none allowed |
-| `roles` | `{<role>: <runtime>}` for team mode (`references/agents.md`). A runtime is the host's own or one under `runtimes` in the catalog, as `<runtime>`, `<runtime>-<model>` or `<runtime>:<model>`, with an optional `@<effort>` | a role left out runs as `lead` |
+| `models_checked` | The day the models in `roles` were last chosen, `YYYY-MM-DD`; the skill `choose-model` writes it, `tt_check.sh` gives a note after 90 days | no note |
+| `roles` | `{<role>: <runtime>}` for team mode (`references/agents.md`). A runtime is the host's own or one under `runtimes` in the catalog, as `<runtime>`, `<runtime>-<model>` or `<runtime>:<model>`, with an optional `@<effort>` (`low`, `medium`, `high`, `xhigh`, `max`; `none` and `minimal` where the runtime has them) | a role left out runs as `lead` |
 | `routes` | List of project-only router rows, each `"<task>: <route>"` | none |
 | `size_tiers` | `{small: 3, large: 10}`: file counts for the size tier (SPEC R30) | 3 and 10 |
 | `default_branch` | Its name, only when git has no `origin/HEAD` | read from git; known to neither, every merge is asked |

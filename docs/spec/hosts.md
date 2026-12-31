@@ -38,3 +38,7 @@ they were before the split (R51 step 4).
   and its commits (R7), shows what reverting would change, and reverts on
   the feature branch after the user's yes; the decision is marked
   overridden, and logged as friction when the log is on (R24).
+- R57. **Models are proposed, then followed.** `choose-model` proposes model
+  and thinking level per role, with source and date. After one yes the
+  profile's `roles` hold them and agents follow without asking for each
+  task. An old date gets a note. Nothing changes by itself.

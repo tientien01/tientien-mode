@@ -133,7 +133,8 @@ Independent test: stop a piece of work halfway; a new session names what was dis
 - FR-005: No skill MAY install anything, change a model, edit another skill or read another
   project's sessions without the person's yes.
 - FR-006: Existing projects MUST keep working: old settings and old folders cause no failure.
-- FR-007: The user tries each wave before the next one starts.
+- FR-007: Each wave ends in a report. With the user's yes to several waves at once, the next one starts
+  without waiting for their try.
 
 ## Success criteria
 

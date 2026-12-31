@@ -133,6 +133,11 @@ they were before the split (R51 step 4).
     input and Progress, plus a list of optional sections (Spec,
     Clarifications, Plan, Tasks in the R43 format, and the rest) and the
     phase that adds each; resume reads Progress, never a heading.
+- R56. **Decision record.** A choice gets a record when all three hold: undoing
+  it later is costly, a later reader would ask why, and a real alternative
+  was rejected. The record names the sources with the date they were read,
+  and what would reopen the choice. Any other choice is one line in the
+  plan's `Decisions`.
 - R55. **Glossary.** A project's `GLOSSARY.md` (repo root) holds one line
   per settled term: the term, its meaning, where it is defined. It is
   created when clarify (R29) settles the first term, never as an empty

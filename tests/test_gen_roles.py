@@ -103,9 +103,31 @@ def test_codex_model_and_effort(tmp_path: Path) -> None:
     assert "model: sonnet\n" in claude
 
 
+def test_claude_gets_its_thinking_level_too(tmp_path: Path) -> None:
+    """R57: `@<effort>` was read for Claude and then dropped (2027-01-01)."""
+    skill = _fixture(
+        tmp_path,
+        {"skeptic": "run-only", "scout": "read-only", "builder": "write-own-scope"},
+        "roles:\n  skeptic: [claude-opus@max, codex@max]\n  scout: claude-haiku\n"
+        "  builder: claude@none\n",
+    )
+
+    assert _run(tmp_path, skill=skill).returncode == 0
+
+    def head(name: str) -> str:
+        path = tmp_path / f".claude/agents/tt-{name}.md"
+        return path.read_text(encoding="utf-8").split("---")[1]
+
+    assert "model: opus\neffort: max\n" in head("skeptic")
+    assert "effort" not in head("scout")  # none asked for: the host's default
+    assert "effort" not in head("builder")  # Claude has no level `none`
+    codex = (tmp_path / ".codex/agents/tt-skeptic.toml").read_text(encoding="utf-8")
+    assert tomllib.loads(codex)["model_reasoning_effort"] == "max"
+
+
 def test_rejects_unknown_effort(tmp_path: Path) -> None:
     skill = _fixture(
-        tmp_path, {"skeptic": "run-only"}, "roles:\n  skeptic: codex@max\n"
+        tmp_path, {"skeptic": "run-only"}, "roles:\n  skeptic: codex@most\n"
     )
 
     result = _run(tmp_path, skill=skill)

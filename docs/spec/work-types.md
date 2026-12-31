@@ -28,6 +28,10 @@ host's skills and installed bricks (P20).
   "Done evidence": each item its type requires, labelled (P14). A missing
   item makes the status "not done: <gap>", never "done". A chain reports
   the evidence of every type in it.
+- R59. **Tests, numbers and documents earn their place.** A new test can fail
+  for a fault someone would notice; one that guards nothing any more is
+  proposed for removal, never removed silently. A reported number says how
+  hard and how real its case was. A document names its reader.
 - R49. **Coverage matrix.** The developer user-story map (US-001–US-162,
   groups A–P, supplied by the user 2026-12-10, kept verbatim in
   `docs/user-stories.md`) traces to work types below. It is the scenario

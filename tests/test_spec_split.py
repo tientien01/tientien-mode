@@ -33,7 +33,7 @@ def test_every_part_is_indexed() -> None:
 
 def test_requirement_ids_are_complete_and_unique() -> None:
     ids = requirement_ids(authority_text())
-    assert sorted(ids, key=lambda r: int(r[1:])) == [f"R{n}" for n in range(1, 56)]
+    assert sorted(ids, key=lambda r: int(r[1:])) == [f"R{n}" for n in range(1, 61)]
 
 
 def test_section_6_left_no_requirement_in_spec() -> None:
