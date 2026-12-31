@@ -4,7 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Active. Gate 1 is open: nothing but this plan is written until Q1 is answered. Two medium
+Active. Gate 1 passed 2026-12-31 (Q1 a). Step A1 waits for the user's reading. Two medium
 plans, one approval. Risk: medium. Branch `feat/own-skills`, on top of `docs/steady-and-fast`.
 
 ## Outcome
@@ -147,11 +147,16 @@ Claude sessions for A4 and B4, and none on Codex.
 
 ## Needs your input
 
-- [ ] 2026-12-31 — Q1 (Gate 1): this contract. Options: (a) A and B, with a stop after the
+- [x] 2026-12-31 — Q1 (Gate 1): this contract. Options: (a) A and B, with a stop after the
   trial report; (b) A only; (c) both as router routes, no separate skills. Recommend (a).
   Blocks: everything.
+  Answered 2026-12-31 (user): (a). "duyệt làm cả hai skill, viết lại báo cáo 005 trước đi".
+- [ ] 2026-12-31 — Q2: is the form of report 005 right? Options: (a) yes; (b) change what the
+  user names. Blocks: A2 to A4; plan B does not depend on it, but follows A.
 
 ## Progress
 
 - [x] 2026-12-31: code, reports and prior art read; contract written.
-- Next: the answer to Q1, then A1.
+- [x] 2026-12-31, A1: report 005 rewritten; its commands were run and its shown code compared
+  with the files.
+- Next: the answer to Q2, then A2.
