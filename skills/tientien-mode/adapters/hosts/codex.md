@@ -49,6 +49,10 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   project read the state
   yourself: mode, active plans and the first missing Spec, Plan or Tasks
   section of each, from the profile's `plans` folder and `.tientien/state/`.
+- Lead mark: `--host codex`; the id is in the session-state line `- lead:`. Without the
+  hook make one up (`codex-<date and time>`): `tt_lead.sh take` refuses by itself when
+  another session leads. In a linked worktree the mark lies outside the sandbox: ask to
+  run that command.
 - HALT guard: Codex cannot ask from a hook (`ask` is reported as an error and the
   command runs), so the guard refuses with the reason and the command (seen in one
   live session, with the hook passed on the command line). Give the

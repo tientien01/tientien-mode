@@ -14,7 +14,8 @@
 # the builder in --cwd, with tools that edit files inside that folder. Both get
 # the diff in their prompt. The Lead runs the checks for that builder.
 #
-# A writer needs --allow, starts at the base commit of its card, and works alone:
+# A writer needs --allow, --base (the commit of its card) and --protect (its
+# acceptance check, already in the folder), and works alone:
 # `.tientien/state/writer` is there while one runs. Its run counts only when it
 # says `result: done` and changed something.
 #
@@ -70,7 +71,7 @@ CARD=""
 DRY=""
 GUARD_ARGS=""
 SNAP_ARGS=""
-BASE=HEAD
+BASE=
 ON=codex
 BUDGET=2
 LIMIT=1800
@@ -129,7 +130,8 @@ STATE="$MAIN/.tientien/state"
 tree_now() {
   NESTED=$(git -C "$ROOT" -c core.quotepath=off ls-files --others --exclude-standard | sed -n 's/^"\(.*\)"$/\1/; s,/$,,p')
   idx=$(mktemp) || die "cannot make a temporary file"
-  cp "$(git -C "$ROOT" rev-parse --path-format=absolute --git-path index)" "$idx" 2>/dev/null || rm -f "$idx"
+  # -p: git tells by the time of the index whether an edit in the same second counts.
+  cp -p "$(git -C "$ROOT" rev-parse --path-format=absolute --git-path index)" "$idx" 2>/dev/null || rm -f "$idx"
   (
     set -- . ':(exclude,icase).env*' ':(exclude,icase)*/.env*'
     while IFS= read -r inner; do
@@ -190,7 +192,8 @@ fi
 [ -f "$CARD" ] || die "no task card $CARD"
 [ ! -L "$CARD" ] || die "the task card is a link; give the file itself"
 case ${CARD##*[/\\]} in .[eE][nN][vV]*) die "the task card is sent out, so it cannot be a \`.env*\` file" ;; esac
-BASE=$(git -C "$ROOT" rev-parse -q --verify "$BASE^{commit}") || die "no commit to compare with"
+BASE_GIVEN=$BASE
+BASE=$(git -C "$ROOT" rev-parse -q --verify "${BASE:-HEAD}^{commit}") || die "no commit to compare with"
 
 role_file="$SKILL/roles/$ROLE.md"
 [ -f "$role_file" ] || die "unknown role \`$ROLE\`"
@@ -201,10 +204,27 @@ case $ON-$ROLE in
   *) die "on claude only the reviewer and the builder run: there is no shell there, so \`$ROLE\` runs on the host" ;;
 esac
 case $LEVEL in read-only | run-only) WRITES="" ;; *) WRITES=1 ;; esac
-case $LEVEL-$GUARD_ARGS in
-  write-own-scope-*--allow*) ;;
-  write-own-scope-*) die "a \`$ROLE\` needs the files of its card: --allow <glob>, once for each" ;;
-esac
+if [ "$LEVEL" = write-own-scope ]; then
+  case $NL$GUARD_ARGS in
+    *"$NL--allow$NL"*) ;;
+    *) die "a \`$ROLE\` needs the files of its card: --allow <glob>, once for each" ;;
+  esac
+  # SPEC R19: the check is there before the writer is.
+  there=$(
+    IFS=$NL
+    want=
+    cd "$ROOT" || exit
+    # The globs are meant to expand here. An option and its glob take turns.
+    # shellcheck disable=SC2086
+    set -f && set -- $GUARD_ARGS && set +f
+    while [ $# -gt 0 ]; do
+      if [ "$1" = --protect ]; then for want in $2; do [ ! -f "$want" ] || echo "$want"; done; fi
+      shift 2
+    done
+  )
+  [ -n "$there" ] || die "a \`$ROLE\` needs its acceptance check in the worktree before it starts: --protect <the test file>"
+fi
+[ -z "$WRITES" ] || [ -n "$BASE_GIVEN" ] || die "a \`$ROLE\` needs the commit of its card: --base <commit>"
 
 # SPEC R35: the runtime's provider must be in the profile's data_consent.
 provider=$(awk -v on="$ON" '
@@ -260,6 +280,41 @@ if [ -z "$DRY" ]; then
   fi
 fi
 
+# The links in the folder $1 that lead out of it, one per line. `find` hands each
+# name over whole: one may hold a new line. With $2, they are removed too.
+links_out() {
+  # shellcheck disable=SC2016
+  find "$1" -name .git -prune -o -type l -exec sh -c '
+    top=$(cd "$1" && pwd -P) copy=$1 remove=$2 && shift 2
+    for link; do
+      to=$(readlink "$link")
+      case $to in /* | [A-Za-z]:*) at= ;; *) at=$(cd "$(dirname "$link")" && { cd "$to" || cd "$(dirname "$to")"; } 2>/dev/null && pwd -P) ;; esac
+      case $at/ in "$top"/*) continue ;; esac
+      printf "%s\n" "${link#"$copy"/}"
+      [ -n "$remove" ] || continue
+      rm -f "$link"
+      git -C "$copy" update-index --skip-worktree -- "${link#"$copy"/}" 2>/dev/null
+    done' sh "$1" "${2:-}" {} +
+}
+# What is changed in the writer's folder before it starts must be its own files or
+# the check: another change would pass for its work, or stay from a run that was
+# thrown away. From the tree, so an edit git was told not to look at counts too.
+# Prints the first file that is neither.
+not_its_files() {
+  git -C "$ROOT" -c core.quotepath=off diff-tree -r --no-renames --name-only "$BASE" "$TREE" |
+    sed '/^".*"$/{ s/^"//; s/"$//; s/\\\(["\\]\)/\1/g; }' |
+    while IFS= read -r path; do
+      printf '%s' "$GUARD_ARGS" | (
+        while IFS= read -r glob; do
+          case $glob in --allow | --protect) continue ;; esac
+          # shellcheck disable=SC2254
+          case $path in $glob) exit 0 ;; esac
+        done
+        exit 1
+      ) || { printf '%s\n' "$path" && break; }
+    done
+}
+
 TEMP=""
 WORKDIR=$ROOT
 OWN_COPY=""
@@ -271,7 +326,12 @@ case $LEVEL in
     fi
     here_too=$(git -C "$ROOT" -c core.quotepath=off ls-files --others --ignored --exclude-standard --directory | sed 1q)
     here_too=${here_too:-$(find "$ROOT" -name .git -prune -o -iname '.env*' -print | sed 1q)}
-    [ -z "$here_too" ] || die "the worktree holds \`$here_too\`, which a second provider does not get (SPEC R35); use a fresh one"
+    [ -z "$here_too" ] || die "the worktree holds \`$here_too\`, which a second provider does not get (SPEC R35); use a fresh one, or remove what a check left there (\`git clean -ndX\` lists it)"
+    here_too=$(links_out "$ROOT" | sed 1q)
+    [ -z "$here_too" ] || die "the worktree holds \`$here_too\`, a link to outside, which a second provider does not get (SPEC R35)"
+    here_too=$(find "$ROOT" -name .git | grep -vxF "$ROOT/.git" | sed 1q)
+    [ -z "$here_too" ] || die "the worktree holds \`${here_too%/.git}\`, a repository of its own, whose ignored files a second provider does not get (SPEC R35)"
+    [ ! -e "$gitdir/tt-unchecked" ] || die "the last run in $ROOT was stopped or touched what it may not; use a fresh worktree"
     [ "$BASE" = "$(git -C "$ROOT" rev-parse HEAD)" ] || die "$ROOT is not at the base commit $BASE"
     ;;
 esac
@@ -306,7 +366,10 @@ stop_worker() {
 MARK="$STATE/writer"
 OWN_MARK=""
 at_work() {
-  [ -s "$MARK/pids" ] || return 0 # just made, or not readable: taken
+  if [ ! -s "$MARK/pids" ]; then # just made; after a minute, left by a crash
+    [ -z "$(find "$MARK" -prune -mmin +1 2>/dev/null)" ]
+    return
+  fi
   while read -r p; do
     p=${p%[[:cntrl:]]}
     case $p in '' | *[!0-9]*) return 0 ;; esac
@@ -318,11 +381,12 @@ take_mark() {
   mkdir -p "$STATE" || die "cannot write in $STATE"
   if ! mkdir "$MARK" 2>/dev/null; then
     # Only one start clears an old mark, and it looks again while it may.
+    [ -z "$(find "$MARK.clear" -prune -mmin +1 2>/dev/null)" ] || rmdir "$MARK.clear" 2>/dev/null
     if ! at_work && mkdir "$MARK.clear" 2>/dev/null; then
       at_work || rm -rf "$MARK"
       rmdir "$MARK.clear"
     fi
-    mkdir "$MARK" 2>/dev/null || die "another writer is at work, one at a time; if none is, remove $MARK"
+    mkdir "$MARK" 2>/dev/null || die "another writer is at work, one at a time; if none is, remove $MARK and $MARK.clear"
   fi
   OWN_MARK=1
   echo "$$" >"$MARK/pids"
@@ -346,6 +410,8 @@ if [ "$ON" = codex ]; then
   set -- "$PROGRAM" exec -s "$sandbox" -C "$(native "$WORKDIR")"
   [ "$model" = - ] || set -- "$@" -m "$model"
   [ "$effort" = - ] || set -- "$@" -c "model_reasoning_effort=\"$effort\""
+  # Not from the user's own settings: a wider sandbox or the network.
+  [ "$sandbox" = read-only ] || set -- "$@" -c sandbox_workspace_write.network_access=false -c "sandbox_workspace_write.writable_roots=[]"
   set -- "$@" -c features.multi_agent=false -o "$(native "$TEMP/answer")" -
 else
   # Safe mode: no project settings, hooks, plugins, skills or connected tools.
@@ -374,6 +440,10 @@ fi
 tree_now
 TREE=$R
 NOTHING=""
+if [ -n "$WRITES" ]; then
+  foreign=$(not_its_files)
+  [ -z "$foreign" ] || die "\`$foreign\` is changed in $ROOT and is neither --allow nor --protect; use a fresh worktree"
+fi
 if [ -z "$WRITES" ] && [ "$TREE" = "$(git -C "$ROOT" rev-parse "$BASE^{tree}")" ]; then
   NOTHING=" (no change was read)"
   printf '%s: note: nothing changed since %s; for committed work pass --base\n' "$ME" "$BASE"
@@ -391,19 +461,7 @@ if [ -n "$OWN_COPY" ]; then
   git -C "$WORKDIR" ls-files -z -- ':(icase).env*' ':(icase)*/.env*' >"$TEMP/env"
   [ ! -s "$TEMP/env" ] || copy update-index -z --skip-worktree --stdin <"$TEMP/env"
   # Links that leave the copy.
-  top=$(cd "$WORKDIR" && pwd -P)
-  # `find` hands each name over whole: one may hold a new line.
-  # shellcheck disable=SC2016
-  find "$WORKDIR" -type l -exec sh -c '
-    top=$1 copy=$2 && shift 2
-    for link; do
-      to=$(readlink "$link")
-      case $to in /* | [A-Za-z]:*) at= ;; *) at=$(cd "$(dirname "$link")" && { cd "$to" || cd "$(dirname "$to")"; } 2>/dev/null && pwd -P) ;; esac
-      case $at/ in "$top"/*) continue ;; esac
-      rm -f "$link"
-      git -C "$copy" update-index --skip-worktree -- "${link#"$copy"/}" 2>/dev/null
-      printf "%s\n" "- ${link#"$copy"/} (a link to outside)"
-    done' sh "$top" "$WORKDIR" {} + >"$TEMP/links"
+  links_out "$WORKDIR" remove | sed 's/^/- /; s/$/ (a link to outside)/' >"$TEMP/links"
   [ ! -s "$TEMP/links" ] || left_out="$(cat "$TEMP/links")$NL"
   while IFS= read -r inner; do
     [ -z "$inner" ] || left_out="$left_out- $inner (a repository of its own)$NL"
@@ -441,13 +499,14 @@ fi
 old_ifs=$IFS
 IFS=$NL
 # shellcheck disable=SC2086
+ANSWERED=""
 before=$(set -f && sh "$here/tt_guard.sh" --cwd "$WORKDIR" --worker $SNAP_ARGS snapshot) || exit 2
 IFS=$old_ifs
 
 id="$(date +%Y%m%d-%H%M%S)-$$-$ROLE"
 # Writes the receipt; $1 is usable or unchecked, $2 why.
 receipt() {
-  mkdir -p "$STATE/runs" || return 0
+  mkdir -p "$STATE/runs" 2>/dev/null || return 1
   if [ "$ON" = codex ]; then
     used=$(sed -n 's/^model: *//p' "$TEMP/log" 2>/dev/null | sed 1q)
   else # a small model does side work; the other one answered
@@ -467,6 +526,8 @@ stopped() {
 }
 trap stopped INT TERM HUP
 
+# Until the guard has compared: a stop from here on leaves the folder unchecked.
+[ -z "$WRITES" ] || : >"$gitdir/tt-unchecked" || die "cannot write in $gitdir"
 (cd "$WORKDIR" && TT_WORKER=1 exec "$@") <"$TEMP/prompt" >"$TEMP/log" 2>&1 &
 pid=$!
 [ -z "$OWN_MARK" ] || echo "$pid" >>"$MARK/pids"
@@ -526,9 +587,9 @@ if [ -s "$TEMP/answer" ]; then
   echo
 fi
 if [ -n "$WRITES" ]; then # the receipt is for what the writer made
+  [ "$guard" -ne 0 ] || rm -f "$gitdir/tt-unchecked"
   was=$TREE
-  tree_now
-  TREE=$R
+  TREE=$(tree_now 2>/dev/null && printf '%s' "$R") || TREE= # it may have broken its folder
 fi
 if [ "$guard" -eq 1 ]; then
   receipt unchecked "touched what it may not"
@@ -544,11 +605,18 @@ elif [ -z "$ending" ]; then
   why="no usable answer"
 elif [ "$ending" = "result: blocked" ]; then
   why="the worker says it is blocked"
+  ANSWERED=1
+elif [ -n "$WRITES" ] && [ -z "$TREE" ]; then
+  why="what it left cannot be read"
 elif [ -n "$WRITES" ] && [ "$TREE" = "$was" ]; then
   why="it says done and changed nothing"
+  ANSWERED=1
 else
   ending=$ending$NOTHING
-  receipt usable "$ending"
+  if ! receipt usable "$ending"; then # SPEC R19: no run counts without one
+    instead "unchecked: no receipt could be written in $STATE/runs"
+    exit 3
+  fi
   rm -f "$AWAY"
   printf '%s: ok (%s, receipt %s)\n' "$ME" "$ending" "$id"
   [ -n "$OWN_COPY" ] || printf '%s: next: read the diff in %s, commit it there, then merge its branch\n' "$ME" "$WORKDIR"
@@ -558,7 +626,7 @@ receipt unchecked "$why"
 gone=
 if [ -f "$TEMP/late" ]; then
   gone="no answer within $LIMIT s"
-elif [ "$guard" -eq 0 ]; then
+elif [ "$guard" -eq 0 ] && [ -z "$ANSWERED" ]; then
   # What the program said last, not the code it read: whole phrases only.
   # A quote or `=` before the phrase means code.
   { tail -n 20 "$TEMP/log" && echo && cat "$TEMP/answer"; } 2>/dev/null | sed 's/["`=].*//' >"$TEMP/end"

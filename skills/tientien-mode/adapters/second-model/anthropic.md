@@ -14,8 +14,8 @@ the Anthropic specifics. Claude Code as the host the user works in is
   no edit, no plugins, no connected tools; the launcher puts the diff in the prompt.
   So it runs no test, and its findings are `inferred` until the Lead proves them.
   A Skeptic must run commands and stays on the host.
-- As Builder (`tt_run.sh builder <card> --on claude --cwd <linked worktree> --allow
-  <file> --protect <test>`) it also gets `Edit` and `Write`, still no shell: Claude Code
+- As Builder (`tt_run.sh builder <card> --on claude --cwd <linked worktree>
+  --base <commit> --allow <file> --protect <test>`) it also gets `Edit` and `Write`, still no shell: Claude Code
   has no wall around a shell on native Windows. `--restricted` keeps the file tools inside
   the worktree and refuses git and tool settings (probed 2026-12-31, 2.1.358, native
   Windows only; `evals/probe-claude-writer.sh` repeats it). Without that flag: exit 4.

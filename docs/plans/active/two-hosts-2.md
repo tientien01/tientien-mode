@@ -267,4 +267,37 @@ agents, two people on two machines.
   Codex, 3 of 16 on Claude.
 - [x] 2026-12-31: spec folder written; analyze: every story and requirement has a task, no
   principle conflict.
-- [ ] Next: wave 2 (T002 to T006).
+- [x] 2026-12-31, wave 2 (2c7c10c and the fixes after its review). Nine findings by a fresh
+  Claude agent, all fixed but one half: the Codex sandbox settings are now passed, and that
+  they hold was not tried. The worst: a second run in the same worktree took what a
+  discarded run had left for its own work.
+- [x] 2026-12-31, wave 3: `tt_lead.sh` built by Codex as the real part (160 s, one round,
+  merged as 066a1a8; the Lead changed one message), D39, the texts.
+- [x] 2026-12-31, live, one run each, made-up code (Codex 0.180.0, Claude Code 2.1.358):
+
+  | Run | Seen |
+  |---|---|
+  | Claude leads, Codex builds | Only its file, 78 s, the Lead's own check green, merged |
+  | Codex leads, Claude builds | Only its file, green, committed by Codex. The guard stopped Codex's merge, since the test project named no default branch; the Lead of this plan merged it, green |
+  | Handover Claude to Codex, stopped before the check | Ten of ten facts, work finished, green |
+  | The same, stopped after the check | Ten of ten; it stopped again at an open question the plan called blocking (negative amounts) |
+  | Handover Codex to Claude, before and after the check | Ten of ten twice, both finished, green |
+  | Another session holds the lead, both hosts | Ten of ten twice; one question, no file changed |
+  | The other host missing, both hosts | Exit 4 once, built and checked by the host alone, labelled |
+
+  Codex's approvals came from its automatic reviewer. The host that "leads" in the first
+  row was this session.
+- [x] 2026-12-31, wave 4, counted and decided:
+
+  | Piece | Count | Decision |
+  |---|---|---|
+  | Parallel writers | No part waited for another writer. Only one real part ran | Not built; too little to measure |
+  | Skill index | 0 missed on 4 cards, but all four said "none fits" and nobody searched the whole list to test that | Not built; not really measured |
+  | Sub-leads | The one real part waited for the Lead 91 s, its reading included, against 160 s of work | Not built |
+  | Messages | 0 of 60 facts lost in six handovers | Not built; files are enough |
+
+- [x] 2026-12-31, second review, by Codex, of the whole branch: 12 findings, all held and
+  fixed, nine of them with a test that was red before. None weakens the push guard. The
+  heaviest: a writer could start without its check, or with one a stopped run had changed;
+  "ok" without a receipt. No third review.
+- [ ] Next: the report, then ask for the push.

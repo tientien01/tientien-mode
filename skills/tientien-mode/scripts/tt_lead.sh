@@ -13,8 +13,8 @@ die() {
 
 action=$1
 case $action in
-  take) [ -z "${TT_WORKER+x}" ] || die "a worker cannot take the lead" ;;
-  show|release) ;;
+  take|release) [ -z "${TT_WORKER+x}" ] || die "a worker cannot take or release the lead" ;;
+  show) ;;
   *) die "expected take, show or release" ;;
 esac
 shift
@@ -45,7 +45,7 @@ if [ "$action" != show ]; then
   tries=0
   until mkdir "$guard" 2>/dev/null; do
     tries=$((tries + 1))
-    [ "$tries" -lt 100 ] || die "cannot start lead update"
+    [ "$tries" -lt 100 ] || die "cannot start lead update; if nothing else runs, remove $guard"
     sleep 0.1
   done
   trap 'rm -f "$guard/new"; rmdir "$guard"' EXIT

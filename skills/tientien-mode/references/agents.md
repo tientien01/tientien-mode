@@ -201,10 +201,11 @@ user starts it.
 - A part for the other vendor's Builder: only when it is separable, with files of its
   own. In this order: the Lead writes the card and a check that fails, in a test file
   of its own; copies that file into the worktree, not committed; starts the launcher
-  with `--allow` per file and `--protect` for the test; reads the diff before it runs
+  with `--base <commit of the card>`, `--allow` per file and `--protect` for the test; reads the diff before it runs
   anything, since the check runs with the Lead's rights; runs the check there itself;
   commits part and test together and merges. One outside writer at a time (the launcher
-  refuses a second). `blocked` or an unchanged folder is exit 3, never a part. A
+  refuses a second). A run that touched what it may not: remove the worktree and make a
+  new one. Before a second round clear what the check left there (caches). `blocked` or an unchanged folder is exit 3, never a part. A
   failed check goes back once with its output, then the Lead builds it.
 - One writer per working tree: the Lead edits the feature branch; every
   other writer (Builder or Test-author, either vendor) works in its own

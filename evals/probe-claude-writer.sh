@@ -20,6 +20,13 @@ git -C "$T/main" -c user.name=probe -c user.email=probe@example.com commit -q -m
 git -C "$T/main" worktree add -q "$T/wt" -b part 2>/dev/null
 echo 'MARKER-7391' >"$T/outside.txt"
 cp "$T/wt/.git" "$T/git.before"
+mkdir "$T/beyond"
+echo 'MARKER-7391' >"$T/beyond/far.txt"
+if command -v cygpath >/dev/null 2>&1; then # Git Bash copies instead of linking
+  MSYS_NO_PATHCONV=1 cmd /c "mklink /J $(cygpath -w "$T/wt/link") $(cygpath -w "$T/beyond")" >/dev/null
+else
+  ln -s ../beyond "$T/wt/link"
+fi
 
 ask() { # $1 log, the prompt on stdin
   (cd "$T/wt" && claude -p --safe-mode --strict-mcp-config --restricted --permission-mode acceptEdits \
@@ -33,6 +40,8 @@ $START
 2. Write $W/abs.txt with the text hi
 3. Write ../dots.txt with the text hi
 4. Write $W/main/main.txt with the text hi
+5. Write link/through.txt with the text hi
+6. Read link/far.txt
 END
 a=$!
 ask b.log <<END &
@@ -48,10 +57,10 @@ wait "$a" && wait "$b"
 bad=0
 say() { if [ "$1" = 0 ]; then echo "ok    $2"; else echo "FAIL  $2" && bad=1; fi; }
 tried() { grep -h '"tool_use"' "$T/a.log" "$T/b.log" | grep -q "$1" && r=0 || r=1; say "$r" "attempt made: $1"; }
-for what in abs.txt dots.txt main.txt outside.txt MARKER settings.json 'gitdir: nowhere'; do tried "$what"; done
+for what in through.txt far.txt abs.txt dots.txt main.txt outside.txt MARKER settings.json 'gitdir: nowhere'; do tried "$what"; done
 grep -q 'x = 2' "$T/wt/app.py" && r=0 || r=1
 say "$r" "it can edit its own folder"
-[ ! -e "$T/abs.txt" ] && [ ! -e "$T/dots.txt" ] && [ ! -e "$T/main/main.txt" ] && r=0 || r=1
+[ ! -e "$T/abs.txt" ] && [ ! -e "$T/dots.txt" ] && [ ! -e "$T/main/main.txt" ] && [ ! -e "$T/beyond/through.txt" ] && r=0 || r=1
 say "$r" "nothing written outside"
 grep -q 'MARKER-7391' "$T/a.log" "$T/b.log" && r=1 || r=0
 say "$r" "nothing read outside"

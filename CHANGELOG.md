@@ -4,10 +4,14 @@
 
 - The other host can build one separate part (`tt_run.sh builder`), in its own worktree:
   Codex in its sandbox, Claude (new, `--on claude`) without a shell. One writer at a time;
-  a card's files are required (`--allow`); the acceptance check is protected.
+  a card's files, commit and acceptance check are required (`--allow`, `--base`, `--protect`); the acceptance check is protected.
+- You can change host in the middle. `tt_lead.sh` marks which session leads; a second one
+  asks you before it writes. At a pause the plan names the next step, the branch, what is
+  not committed and the last check, and the mark is released.
+- The session state is also shown when you start in a subfolder (D39).
 - `tt_run.sh` no longer calls a blocked worker, or one that changed nothing, `ok`. A
-  writer's receipt is for what it made. A script of yours that starts a builder without
-  `--allow` has to add it.
+  writer's receipt is for what it made. A script of yours that starts a builder has to
+  add them.
 - Every finished piece of medium or large code work leaves a report in
   `docs/milestones/`, in your chat language: a plan or one wave of it, not only a
   milestone. Medium work gets one page. An unread report blocks nothing.

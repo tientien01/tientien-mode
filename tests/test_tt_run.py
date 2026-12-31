@@ -76,7 +76,9 @@ def _receipt(root: Path) -> str:
 
 
 def _in(tree: Path) -> list[str]:
-    return ["--cwd", str(tree), "--allow", "src/*"]
+    base = _git(tree, "rev-parse", "HEAD").strip()
+    given = ["--allow", "src/*", "--protect", "tests/test_app.py", "--base", base]
+    return ["--cwd", str(tree), *given]
 
 
 def _tree(root: Path) -> Path:
@@ -186,12 +188,14 @@ def test_the_time_limit_stops_the_worker_and_its_children(tmp_path: Path) -> Non
     assert not (tmp_path / "late").exists()
 
 
-def test_stopping_the_launcher_stops_the_worker(tmp_path: Path) -> None:
+@pytest.mark.parametrize("role", ["skeptic", "builder"])
+def test_stopping_the_launcher_stops_the_worker(tmp_path: Path, role: str) -> None:
     """D51: the worker went on, and wrote a file nobody checked."""
     root = _repo(tmp_path)
+    args = _in(_tree(root)) if role == "builder" else []
     fake = _fake(tmp_path, 'echo x >"$HERE/up"; (sleep 5; echo x >"$HERE/late") & wait')
     # sh sends the signal itself: Windows has no TERM for a native caller
-    command = _command(root, "skeptic", str(tmp_path / "card.md"))
+    command = _command(root, role, str(tmp_path / "card.md"), *args)
     caller = tmp_path / "caller.sh"  # a file: quotes in an argument get lost on Windows
     caller.write_text(
         '/bin/sh "$@" & p=$!\nwhile [ ! -f "$HERE/up" ]; do sleep 1; done\n'
@@ -210,10 +214,15 @@ def test_stopping_the_launcher_stops_the_worker(tmp_path: Path) -> None:
         check=False,
     )
     assert "exit=143" in result.stdout, result.stdout + result.stderr
+    if args:  # nobody compared what it did before the stop
+        again = _run(root, EDIT + DONE, *args, role="builder")
+        assert again.returncode == 2
+        assert "use a fresh worktree" in again.stderr
     time.sleep(5)
     assert not (tmp_path / "late").exists()
     assert "tt-run: unchecked" in _receipt(root)
-    assert len(_git(root, "worktree", "list").splitlines()) == 1
+    assert len(_git(root, "worktree", "list").splitlines()) == 1 + bool(args)
+    assert not (root / ".tientien/state/writer").exists()
 
 
 LOOK = (
@@ -290,7 +299,7 @@ def test_globs_reach_the_guard_as_given(tmp_path: Path) -> None:
     tree = tmp_path / "wt"
     _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/b")
     does = "echo 'x = 2' >\"$dir/src/new.py\"; echo 'result: done' >\"$answer\""
-    args = ["--cwd", str(tree), "--allow", "src/*", "--protect", "tests/*"]
+    args = [*_in(tree), "--protect", "tests/*"]
     result = _run(root, does, *args, role="builder")
     assert result.returncode == 0, result.stdout + result.stderr
 
@@ -515,6 +524,10 @@ def test_a_writer_names_its_files(tmp_path: Path) -> None:
     result = _run(root, EDIT + DONE, "--cwd", str(tree), role="builder")
     assert result.returncode == 2
     assert "--allow" in result.stderr
+    no_base = _in(tree)[:-2]  # it was compared with itself, and called checked
+    result = _run(root, EDIT + DONE, *no_base, role="builder")
+    assert result.returncode == 2
+    assert "--base" in result.stderr
     assert (tree / "src/app.py").read_text(encoding="utf-8") != "x = 2\n"
 
 
@@ -637,3 +650,164 @@ def test_claude_builds_only_behind_its_wall(tmp_path: Path) -> None:
     assert result.returncode == 4, result.stdout + result.stderr
     assert "no --restricted" in result.stdout
     assert not (tmp_path / "prompt.txt").exists()
+
+
+def test_what_a_discarded_run_left_is_not_the_next_ones_work(tmp_path: Path) -> None:
+    """The second snapshot took the bad change for the state at the start."""
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    bad = "echo 'x = 1' >\"$dir/tests/test_app.py\"; " + EDIT + DONE
+    assert _run(root, bad, *_in(tree), role="builder").returncode == 1
+    again = _run(root, EDIT + DONE, *_in(tree), role="builder")
+    assert again.returncode == 2
+    assert "touched what it may not; use a fresh worktree" in again.stderr
+
+
+def test_a_foreign_change_in_the_folder_stops_the_start(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    (tree / "a b.txt").write_text("mine\n", encoding="utf-8")
+    result = _run(root, EDIT + DONE, *_in(tree), role="builder")
+    assert result.returncode == 2
+    assert "a b.txt` is changed" in result.stderr
+    # its own files may be changed: a second round starts from the first
+    (tree / "a b.txt").unlink()
+    (tree / "src/app.py").write_text("x = 5\n", encoding="utf-8")
+    result = _run(root, EDIT + DONE, *_in(tree), role="builder")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "says",
+    [
+        "401 Unauthorized is expected.\\nresult: blocked",
+        "Is not logged in.\\nresult: done",
+    ],
+)
+def test_an_answer_about_logins_is_not_a_login_error(tmp_path: Path, says: str) -> None:
+    root = _repo(tmp_path)
+    does = f"printf '{says}\\n' >\"$answer\""
+    result = _run(root, does, *_in(_tree(root)), role="builder")
+    assert result.returncode == 3, result.stdout + result.stderr
+    assert "is not to be merged" in result.stdout
+    assert not (root / ".tientien/state/unavailable-codex").exists()
+
+
+def test_a_writer_that_breaks_its_folder_leaves_a_receipt(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    does = EDIT + "echo 'gitdir: nowhere' >\"$dir/.git\"; " + DONE
+    result = _run(root, does, *_in(_tree(root)), role="builder")
+    assert result.returncode in (1, 3), result.stdout + result.stderr
+    assert "tt-run: unchecked" in _receipt(root)
+
+
+def test_of_two_writers_at_once_one_starts(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    mark = root / ".tientien/state/writer"
+    mark.mkdir(parents=True)  # left by a crash, so both also try to clear it
+    (mark / "pids").write_text("99999999\n", encoding="utf-8")
+    fake = str(_fake(tmp_path, 'echo x >>"$HERE/started"; sleep 6; ' + EDIT + DONE))
+    card = str(tmp_path / "card.md")
+    trees = [tmp_path / "wt", tmp_path / "wt2"]
+    _tree(root)
+    _git(root, "worktree", "add", "-q", str(trees[1]), "-b", "tt/c")
+    runs = [
+        subprocess.Popen(
+            _command(root, "builder", card, *_in(tree)),
+            cwd=root,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            env=_env(root, fake),
+        )
+        for tree in trees
+    ]
+    assert sorted(run.wait(timeout=90) for run in runs) == [0, 2]
+    assert (tmp_path / "started").read_text(encoding="utf-8").count("x") == 1
+
+
+@pytest.mark.skipif(os.name == "nt", reason="links need a privilege on Windows")
+def test_a_writer_gets_no_link_to_outside(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    (tmp_path / "private").write_text("p\n", encoding="utf-8")
+    (root / "out").symlink_to("../private")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "a link")
+    result = _run(root, EDIT + DONE, *_in(_tree(root)), role="builder")
+    assert result.returncode == 2
+    assert "out`, a link to outside" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("args", "why"),
+    [
+        (["--protect", "tests/--allow-x.py"], "--allow"),  # the word in a name
+        (["--allow", "src/*"], "--protect"),
+        (["--allow", "src/*", "--protect", "tests/none.py"], "--protect"),
+    ],
+)
+def test_a_writer_needs_scope_and_check(
+    tmp_path: Path, args: list[str], why: str
+) -> None:
+    root = _repo(tmp_path)
+    given = ["--cwd", str(_tree(root)), "--base", "HEAD", *args]
+    result = _run(root, EDIT + DONE, *given, role="builder")
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert why in result.stderr
+
+
+def test_a_hidden_foreign_change_stops_the_start(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    (root / "other.txt").write_text("1\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "one more")
+    tree = _tree(root)
+    _git(tree, "update-index", "--assume-unchanged", "other.txt")
+    (tree / "other.txt").write_text("2\n", encoding="utf-8")
+    result = _run(root, EDIT + DONE, *_in(tree), role="builder")
+    assert result.returncode == 2
+    assert "other.txt` is changed" in result.stderr
+
+
+def test_a_writer_gets_no_repository_inside_its_folder(tmp_path: Path) -> None:
+    """What that one ignores, a scan of the outer one does not see."""
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    inner = tree / "src/inner"
+    inner.mkdir()
+    _git(inner, "init", "-q")
+    result = _run(root, EDIT + DONE, *_in(tree), role="builder")
+    assert result.returncode == 2
+    assert "a repository of its own" in result.stderr
+
+
+def test_without_a_receipt_nothing_is_ok(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    (root / ".tientien/state").mkdir()
+    (root / ".tientien/state/runs").write_text("a file\n", encoding="utf-8")
+    result = _run(root, ANSWER)
+    assert result.returncode == 3, result.stdout + result.stderr
+    assert "no receipt could be written" in result.stdout
+    assert "tt-run: ok" not in result.stdout
+
+
+@pytest.mark.parametrize(("minutes", "code"), [(0, 2), (5, 0)])
+def test_a_mark_without_a_process_ends(tmp_path: Path, minutes: int, code: int) -> None:
+    """A launcher killed right after it made the mark blocked every later one."""
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    then = time.time() - minutes * 60
+    for name in ("writer", "writer.clear"):
+        mark = root / ".tientien/state" / name
+        mark.mkdir(parents=True)
+        os.utime(mark, (then, then))
+    result = _run(root, EDIT + DONE, *_in(tree), role="builder")
+    assert result.returncode == code, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(os.name == "nt", reason="no quote in a file name on Windows")
+def test_a_name_with_a_quote_is_its_own_file(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    (tree / 'src/a "b".py').write_text("x = 1\n", encoding="utf-8")
+    result = _run(root, EDIT + DONE, *_in(tree), role="builder")
+    assert result.returncode == 0, result.stdout + result.stderr

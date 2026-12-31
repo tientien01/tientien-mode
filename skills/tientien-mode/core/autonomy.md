@@ -7,6 +7,14 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
 - **Defaults are not authority; inspection is not permission.** A default
   value in code or config does not settle a product choice. A request to
   read, explain or review does not authorize edits.
+- **One session leads.** Before the first write of any work know who leads: the `- lead:`
+  line of the session start, else `sh <skill folder>/scripts/tt_lead.sh show --session <id>`
+  (that line names the id, else make one up and keep it). Medium or large work, and work
+  you resume: `tt_lead.sh take --host <host> --session <id> --plan <plan>`. Exit 1:
+  another session holds the mark. Ask the user one question (go on here, or leave it?)
+  and write nothing before the answer; after the yes, take it with `--over <its id>`.
+  Its age proves nothing. `release` at a pause and at the end. A mark, not a lock:
+  it holds only for sessions that look. No mark possible: go on and say so.
 - **Reversible work proceeds without asking**, after Gate 1 where it
   opens: edits, tests, evals, choosing
   between implementation options. Choose, then state what you chose and why.

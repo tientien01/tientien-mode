@@ -167,6 +167,10 @@ def test_a_worker_never_leads(root: Path) -> None:
     assert code == 2
     assert "worker" in said
     assert not _mark(root).exists()
+    _take(root, "codex", "s1")
+    code, said = _lead(root, "release", "--session", "s1", worker=True)
+    assert code == 2
+    assert _mark(root).exists()
 
 
 def test_a_project_without_the_mode_gets_no_folder(tmp_path: Path) -> None:
