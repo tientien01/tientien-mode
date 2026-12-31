@@ -94,7 +94,7 @@ problem seen in real use (quoted, with its date) or the user asks for it.
 | Host | Level | Meaning |
 |---|---|---|
 | Claude Code | **Full** | Plugin install, hooks, role agent files, adapter, tests |
-| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; session state and halt guard through the plugin, after the user trusts them; no context budget. Partial until the live checks pass (`docs/plans/backlog/codex-parity.md`) |
+| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; session state and halt guard through the plugin, after the user trusts them; no context budget. Partial until the live checks pass (`docs/plans/completed/codex-parity.md`) |
 | Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters (R34) not planned in a milestone yet |
 
 ### 5.2 Engines

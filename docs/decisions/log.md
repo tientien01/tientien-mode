@@ -455,3 +455,8 @@ a requirement also changes `SPEC.md` in the same commit.
   ev20 to ev23 on the repaired text of `make-skill` (Q3 of
   `docs/plans/active/own-skills.md`). Answer: "đồng ý, chạy thêm 12 phiên và thêm câu đó vào
   R32".
+- 2026-12-31 (user): close three plans (`own-skills`, `steady-and-fast`, `codex-parity`), move them
+  to `docs/plans/completed/`, and prepare release 0.9.0. Push, pull request and merge are still
+  asked. Answer: "đồng ý, đóng sổ ba plan và chuyển những việc đã xong sang completed đi và chuẩn
+  bị bản 0.9.0 đi". (auto): `SPEC.md` 5.1 changes only the path of the moved plan; 0.9.0, not
+  0.8.1, since scripts that call `tt_run.sh` may have to add flags.

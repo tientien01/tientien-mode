@@ -42,13 +42,15 @@ each was): D48, D49, D51, D52, D53 (`tests/test_tt_run.py`), D50
 (`tests/test_tt_guard.py`), D54 (`tests/test_gen_roles.py`; whether Claude Code took the
 short name was not checked), D28 and D42 (`tests/test_tt_check.py`); on `feat/two-hosts-2`, 2026-12-31, D39 (the session
 state in a subfolder, `tests/test_session_state_hook.py`; started above the project it still
-prints nothing, since no project is named).
+prints nothing, since no project is named); D55 on `docs/steady-and-fast`, 2026-12-31 (a
+lost connection held a run for 30 minutes, `tests/test_tt_run.py` and one live cut per vendor,
+[plan A](../completed/steady-and-fast.md#plan-a-results)); D57 on `feat/own-skills`, 2026-12-31 (the
+`mkdir` of Ubuntu 26.04 let two who ask at once both win, so two sessions could lead and two writers
+start; seen on CI, green since 4723239).
 
 | ID | Defect | Fixed by |
 |---|---|---|
 | D19 | modes-v2 M1 does not reach the agent: the solo review lines live only in `references/agents.md`, which 0 of 2 dogfood runs opened (`core/triggers.md` 2 of 2). `evals/ev7` (high risk, security) gave no second-model suggestion; `evals/ev8` (medium) had no `no independent review (solo)` label and was tiered low. Measured 2026-12-22, k = 1 each, a1s | Partly: rows in `core/triggers.md` (Q4) and the router's solo bullet (Q5); rerun k = 3: ev7 2 of 3, ev8 1–2 of 3. Accepted 2026-12-22 (Q6 a, [plan](../completed/modes-v2.md)); open for AU15/AU17 (what is read before the first reply) and the next eval slice |
 | D30 | In this repo each push, PR or merge is logged twice in `halt-asks.log`: 17 of 40 asks (measured 2026-12-28), probably because the installed plugin and this repo's `.claude/settings.json` both run the guard (inferred) | Open: this repo only; the Q-E count uses the 40 |
 | D44 | `tt_guard.sh check` does not see a file that git ignores, unless `--protect` names it in full, nor an edit in a submodule or a nested repo that was already changed at the snapshot. Reproduced by a reviewer 2026-12-30; the named file fixed 2026-12-31 | Open: ignored files cannot simply be flagged, a test run writes caches there |
-| D55 | `tt_run.sh` does not notice a lost connection: it waits for its time limit (30 minutes by default) and then leaves the vendor alone for an hour. Nothing false is reported. Measured 2026-12-31, one run with the network cut while Codex was building | Fixed on `docs/steady-and-fast`, 2026-12-31 ([plan A](steady-and-fast.md)): `tests/test_tt_run.py` and one live cut per vendor |
 | D56 | `tt_guard.sh check` says `ok, 0 files touched` when git cannot read a file the worker wrote (git's error goes to the screen). Seen 2026-12-31 on native Windows, with a worktree inside a folder made by Python's `mkdtemp`, whose files belong to the sandbox's own user. `tt_run.sh` catches it one step later when the worker says `done` ("what it left cannot be read", exit 3) | Open: outside the file list of that plan |
-| D57 | On Ubuntu 26.04 two sessions could lead, and two writers start, at the same moment. Its `mkdir` (uutils coreutils; read in the source of 0.8.0) answers "made" to both when they ask at once, and the locks of `tt_lead.sh` and `tt_run.sh` were a `mkdir`. Seen on CI 2026-12-31 (runs 52920452573 and 52922613137) | Repaired 2026-12-31: the winner also has to create a file under `set -C`; tests with such a `mkdir` were red before. Closed when CI on Ubuntu is green |

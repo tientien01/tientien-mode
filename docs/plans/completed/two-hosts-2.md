@@ -309,5 +309,5 @@ agents, two people on two machines.
 
 Merged 2026-12-31 as pull request 43 (2a6fc42). Waves 2 and 3 work in live runs, one or two each; wave 4 was counted
 and nothing of it built. Left open: D55, a lost connection, found after the work was done
-([next contract](../active/steady-and-fast.md)); the counts of wave 4 are thin. The report is
+([next contract](steady-and-fast.md)); the counts of wave 4 are thin. The report is
 [004](../../milestones/004-host-kia-viet-code-va-doi-host.md).

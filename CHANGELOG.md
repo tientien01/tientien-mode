@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 — 2026-12-31
 
 - Reports are written to be read and checked. A skill of its own, `milestone-report`, tells each
   change by a case, shows the code that does it with a link to the line, and gives a command

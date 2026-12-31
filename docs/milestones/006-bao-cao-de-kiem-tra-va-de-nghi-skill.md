@@ -196,7 +196,7 @@ trong [routing.md](../spec/routing.md) thì phải xóa tay.
 
 ## Muốn xem kỹ hơn
 
-- [Kế hoạch của đợt này](../plans/active/own-skills.md): các dự án mã nguồn mở đã tham khảo, lỗi mà người đọc lại code tìm
+- [Kế hoạch của đợt này](../plans/completed/own-skills.md): các dự án mã nguồn mở đã tham khảo, lỗi mà người đọc lại code tìm
   ra, chi phí từng đợt thử.
 - Các commit: `af089fb` kế hoạch, `c9f9a42` viết lại báo cáo 005, `fac9fd9` skill báo cáo, `dc6f03c` ghi tiến độ, `275f81c`
   `make-skill`, `d85cc1e` sửa theo góp ý, và commit chứa báo cáo này.
