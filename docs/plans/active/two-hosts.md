@@ -4,7 +4,8 @@ Date: 2026-12-31
 
 ## Status
 
-Active: waves 0 and 1, approved by the user on 2026-12-31 (Q1). It turns
+Active: waves 0 and 1 are merged; waves 2 to 4 go on in
+[their own contract](two-hosts-2.md). Approved by the user on 2026-12-31 (Q1). It turns
 the [host coordination study](../backlog/host-coordination.md) into work; the study keeps
 the reasons and the detailed cases. Size: large. Risk: high (code goes to a
 second provider, sandboxes, the guard, authority text). Second version, after an
@@ -168,34 +169,10 @@ Files: those of 0a, `S/catalog/bricks.yaml`, `S/adapters/second-model/anthropic.
 the CLI counts it. Synthetic code first, then one real diff of this repository. When the
 limit is reached the rest is reported as not run.
 
-### Wave 2 — The other host builds one part (own Gate 1)
+### Waves 2 to 4
 
-One outside writer at a time, in its own worktree, on a part with its own files and its
-own test. The Lead wrote the card and the acceptance check first, reads the diff,
-commits and merges. Tried both ways: Codex builds for Claude, Claude for Codex. A Claude
-writer needs a shell and has no wall around it on Windows as far as we know; that is
-measured first, and without one Claude does not build for Codex.
-
-### Wave 3 — Change host in the middle (own Gate 1)
-
-- The plan names its Lead (host, session start) and its branch. A session that finds
-  another Lead asks the user before it writes. This is a mark, not a lock: locks held by
-  agents failed elsewhere.
-- Tried in both directions, before and after a check, with an uncommitted change, and
-  once with both sessions open.
-- D39: the session state is also shown from a subfolder. The gap left by H0: what to do
-  with a plan that has finished steps and no logged yes. Proposed: ask once, log it.
-
-### Wave 4 — Only if the numbers ask for it (own Gate 1 for anything built)
-
-| Piece | Built only when | Otherwise |
-|---|---|---|
-| Parallel writers (H2B, H3) | In wave 2 two parts without a shared file waited for each other | One writer at a time |
-| Skill index (H0C part 2) | Two fitting skills missed although the card names them, on Codex 0.180.0 | The card is enough |
-| Sub-leads (H4) | The Lead was the bottleneck in both tasks of wave 2 | A flat team |
-| Messages (H5) | A handover through files lost something in wave 3 | Files are enough |
-
-Role contracts for Verifier and Sub-lead (H1B) are written when a wave uses them.
+In a contract of their own: [the other host builds, and the Lead can change
+host](two-hosts-2.md).
 
 ### After every plan
 
@@ -328,4 +305,6 @@ sandboxes. Not part of this plan: D19 (step E) and D30 (this repository's log on
 - Not run: a real diff of this repository read by Claude through the launcher (the limit
   of Claude sessions was reached), and a third review of these last fixes.
 - Sessions used: 12 of 18 on Codex, 10 of 10 on Claude.
-- [ ] Next: push and pull request when the user says so; then Gate 1 of wave 2.
+- [x] 2026-12-31: pull request 42 merged (2f063f0) on the user's word, CI green on all
+  three systems.
+- Next: Q1 of the [contract for waves 2 to 4](two-hosts-2.md). This plan closes with it.
