@@ -6,16 +6,17 @@ Waves 2 to 4 get their tasks with their own plans.
 
 ## Phase 1: Setup
 
-- [ ] T000 Consistency check of spec, plan, tasks and `SPEC.md` (`S/fallbacks/analyze/FALLBACK.md`);
+- [x] T000 Consistency check of spec, plan, tasks and `SPEC.md` (`S/fallbacks/analyze/FALLBACK.md`);
   findings go to the user before the first edit.
-- [ ] T001 Log the user's yes and the approved text in `docs/decisions/log.md`.
+- [x] T001 Log the user's yes and the approved text in `docs/decisions/log.md`.
 - [ ] T002 [P] Write the trial cases and their questions with answers, before any skill text:
-  `evals/ev24/`, `evals/ev25/`, `evals/ev26/`.
+  `evals/replies/` (ev24, ev25 and the runner that compares two texts), `evals/ev26/`.
 
 ## Phase 2: US1, replies a person can follow
 
 - [ ] T003a [US1] The approved text of `SPEC.md` 2, P10, 5.3, 9 and of R3, R21, R23, R37 in
-  `docs/spec/{routing,onboarding,hosts}.md`. R22, R41 and R50 wait for phase 3.
+  `docs/spec/{routing,onboarding,hosts}.md`, with their lines in `GLOSSARY.md`. R22, R41 and R50 wait
+  for phase 3.
 - [ ] T003 [US1] Tests: the rule is in the core and asks for each part; no file under `skills/` reads
   the level; an old profile gets one note and passes (`tests/test_clear_replies.py`,
   `tests/test_personal_profile.py`, `tests/test_profile_minimal.py`, `tests/test_size_tier.py`).
@@ -30,13 +31,15 @@ Waves 2 to 4 get their tasks with their own plans.
   the Gate 1 message in `S/core/autonomy.md`.
 
 - [ ] T014 [US1] Trials ev24 and ev25 on the uncommitted text; results in the plan; the user reads one
-  pair of each. A lost trial: repair once, or take that part out again, its `SPEC.md` text too.
+  pair of each. A lost trial: repair once and try again. `explain` lost twice is taken out, its
+  `SPEC.md` text too; the reply rule lost twice stops the work for the user's decision.
 
 Checkpoint: the trials are won; the tests of T003 pass; the done command is green; commit.
 
 ## Phase 3: US2, notes during the work and a report after it
 
-- [ ] T008a [US2] The approved text of R22, R41 and R50 in `docs/spec/{onboarding,spec-flow}.md`.
+- [ ] T008a [US2] The approved text of R22, R41 and R50 in `docs/spec/{onboarding,spec-flow}.md`, with
+  their lines in `GLOSSARY.md`.
 - [ ] T008 [US2] Tests: a plan with `Discoveries` still gets its next phase named
   (`tests/test_session_state_hook.py`); the template lists it (`tests/test_size_tier.py`); the old folder
   and a moved report still work (`tests/test_tt_report.py`, `tests/test_milestone_contract.py`).
@@ -55,7 +58,7 @@ Checkpoint: ev26 passes; the tests of T008 pass; the done command is green; comm
 
 ## Phase 4: Proof and polish
 
-- [ ] T012 Research notes: `docs/research/prior-art.md`; `README.md`, `GLOSSARY.md`, `AGENTS.md`,
+- [ ] T012 Research notes: `docs/research/prior-art.md`; `README.md`, `AGENTS.md`,
   `CHANGELOG.md`.
 - [ ] T013 Independent review on this host and by the second model; repair what is proved.
 - [ ] T015 [US2] The report of wave 1 in `docs/reports/`, checked by `tt_report.sh`; stop for the

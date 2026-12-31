@@ -4,8 +4,8 @@ Date: 2026-12-31
 
 ## Status
 
-Active. Approved 2026-12-31 (Q1). The consistency check (T000) found six points; the user decides on
-them (Q2 below). No skill, script or `SPEC.md` text has changed yet.
+Active. Approved 2026-12-31 (Q1). The six repairs of the consistency check (T000) were approved the
+same day (Q2) and are in the text below.
 
 Size: large (about 40 files). Risk: high (`SPEC.md` changes).
 
@@ -117,7 +117,7 @@ file of a user is moved.
 | Place | Now | Proposed |
 |---|---|---|
 | `SPEC.md` 2 | "...the explain levels (R23) stay, for developers new to a codebase." | "A person who is new to a field or a codebase is served by clear replies (R23) and by `explain`; teaching someone to program is not the goal." |
-| `SPEC.md` P10 | "Large or authority-touching changes come with a short explanation before shipping." | "Every reply can be followed by a person who did not watch the work (R23). Plans and large or authority-touching changes are explained in the chat without being asked." |
+| `SPEC.md` P10 | "Large or authority-touching changes come with a short explanation before shipping." | "Every reply can be followed by a person who did not watch the work (R23). Plans and large or authority-touching changes are explained in the chat without being asked, the changes before they ship." |
 | `SPEC.md` 5.3 | (new) | "The skills beside the router serve the contract between the person and the agent (understand, ask, decide, verify, improve). None teaches a language or a framework." |
 | `SPEC.md` 9 | open question about turning a fallback into a skill of its own | removed. Answer: when the user asks for it by name, and a trial shows a gain |
 | R3 | "With `explain_level: junior` the lines use plain words, no IDs." | "The lines use plain words. The rule that a reply starts with what it means for the person (R23) begins after them." |
@@ -157,7 +157,10 @@ have tasks, and so has each of the seven requirements except FR-005, which belon
 
 The cases, questions and answers are written before the skill text. **The trials run before the
 behavior is committed**, so a lost trial changes the text and not the history. Every run gets its
-own copy of this repository, with its remotes removed.
+own copy of this repository at commit `d656c73`, which holds neither the new text nor the questions,
+with its remotes removed and `explain_level` taken out of its profile. Only the text under trial is laid
+over it. The answer keys stay outside every copy. A small runner in `evals/` does this, with the model
+and isolation settings of `evals/run.sh`.
 
 | Trial | The real case | The only difference between the two sides | Runs |
 |---|---|---|---|
@@ -176,8 +179,8 @@ How a run of ev24 and ev25 is judged:
 A new text is kept only when **all** of this holds: more right answers in at least two of its three
 pairs; at least 4 of 5 right in at least five of the six runs with new text (SC-001); no wrong
 statement about the code. A reply more than twice as long as the other side's is reported as a cost.
-A lost trial: one repair and one more round, within the budget. Lost again: that part is dropped, and
-the user is told. Dropping the explain level is the user's own decision and does not wait for a trial.
+A lost trial: one repair and one more round, within the budget. `explain` lost again: it is dropped,
+and the user is told. The reply rule lost again: the work stops, the user sees both replies and decides. Dropping the explain level is the user's own decision and does not wait for a trial.
 
 Three runs show a tendency, not a proof. One language and one model are tried.
 
@@ -222,6 +225,8 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   agreed to that step. The spec has no separate approval before the plan.
 - 2026-12-31 (user): Gate 1, option (a): wave 1 as written here, with the `SPEC.md` text above and up to
   USD 12 for the trials. Answer: "duyệt phương án (a) của plan clear-replies, làm tiếp đi". No reason given.
+- 2026-12-31 (user): all six repairs of the consistency check, A2 and A3 included. Answer: "đồng ý cả 6
+  cách sửa, làm tiếp đi".
 - 2026-12-31 (auto): the branch starts at `feat/codex-acceptance`, which holds the newest text.
 
 ## Needs your input
@@ -234,6 +239,7 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   change what was approved: A2 (what happens when the reply rule loses its trial) and A3 (two words
   in P10). Options: (a) all six; (b) all but the ones the user names. Recommend (a): without A1 the
   trials prove nothing. Blocks: T001 and everything after it.
+  Answered 2026-12-31 (user): (a).
 
 ## Progress
 
@@ -249,6 +255,6 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
 - [x] 2026-12-31: Gate 1, option (a).
 - [x] 2026-12-31: T000, served by fallbacks/analyze: six findings, none critical. Baseline before any
   edit: `bash scripts/check.sh` exit 0.
-- [ ] Q2 answered.
-- Next: after the answer, put the repairs into this plan and the tasks file, mark T000, then T001.
+- [x] 2026-12-31: Q2 answered; the repairs are in this plan and the tasks file; T001 done.
+- Next: T002.
   Branch `feat/clear-replies`; no open worktree.

@@ -473,3 +473,11 @@ a requirement also changes `SPEC.md` in the same commit.
   moves to `docs/plans/backlog/README.md` without what is done (H1A, Early Access, H2). `SPEC.md` 7
   changes only the path. Then D56 is fixed. (auto): D30 left that table too, the register of
   defects has it.
+- 2026-12-31 (user): Gate 1 of `docs/plans/active/clear-replies.md`, option (a), with the text written
+  there: `SPEC.md` 2, P10, 5.3 and 9; R3, R21, R22, R23, R37, R41 and R50; up to USD 12 for the trials.
+  The explain level goes, since clear replies are the default for everyone. The open question of
+  `SPEC.md` 9 is answered: a fallback becomes a skill of its own when the user asks for it by name and
+  a trial shows a gain. Answer: "duyệt phương án (a) của plan clear-replies, làm tiếp đi".
+- 2026-12-31 (user): the six repairs of that plan's consistency check. P10 keeps "before they ship"; the
+  reply rule, lost twice in its trial, stops the work for the user's decision. Answer: "đồng ý cả 6 cách sửa,
+  làm tiếp đi".

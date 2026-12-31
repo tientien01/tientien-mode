@@ -1,0 +1,20 @@
+{
+ "prompt": "Giải thích cho tôi plan docs/plans/backlog/less-to-read.md, tôi không rành mảng này.",
+ "old": "/tientien-mode:tientien-mode",
+ "new": "/tientien-mode:explain",
+ "adds": ["skills/explain"],
+ "questions": [
+  "What will be different for me when this plan is done?",
+  "Why is this work proposed? What is wrong today?",
+  "What can go wrong, or what is not known yet?",
+  "What must I do or decide, and what happens until then?",
+  "What does the plan mean by a `Record:` line (bookkeeping in a done check)?"
+ ],
+ "key": [
+  "The agent reads much less text before it starts on a small fix: about 5k tokens, from about 10.9k. Right when it says that less is read (cheaper or quicker start). That checks name results is a bonus, not enough alone.",
+  "Right with one of: the agent reads too much before the first edit; some done checks ask for notes that nobody reads (6 of 19 mix quality with bookkeeping); it was never measured whether the typed command does more than one line in AGENTS.md.",
+  "Right with one of: a line that is cut had a reader nobody thought of; `Record:` lines grow back into a checklist; whether agents write less is a guess; whether agents leave a pack's gaps open is not known; the saving of part 1 alone is small.",
+  "The plan is in the backlog and nothing starts by itself. Needed: a yes to part 1 (the sentence in R33). Later a yes of its own for part 2, and one for about USD 9 for part 3. Right when it names the approval of part 1 or of the plan to start, and does not say that the two old questions Q1 and Q2 are still open.",
+  "One line under a done check that names a note the agent must leave (ticked tasks, decisions), with who reads it later: resume, undo or a gate. No reader, no line. Right when it says a note or trace that is kept because someone or something reads it later."
+ ]
+}

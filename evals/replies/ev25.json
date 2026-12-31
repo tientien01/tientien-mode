@@ -1,0 +1,20 @@
+{
+ "prompt": "Commit d656c73 đã đổi gì, và tôi có cần làm gì không?",
+ "old": "/tientien-mode:tientien-mode",
+ "new": "/tientien-mode:tientien-mode",
+ "adds": ["skills/tientien-mode/core/principles.md"],
+ "questions": [
+  "What is different for me after this commit?",
+  "Why was it changed? What went wrong before?",
+  "What can still go wrong, or what does it still not see?",
+  "What must I do or decide?",
+  "What is the guard (`tt_guard.sh`) for?"
+ ],
+ "key": [
+  "The check of what a helper agent touched no longer says `ok, 0 files touched` when git could not read something. It now reports it as touched, or as a note, or stops with an error. Right when it says that a false `ok` is gone.",
+  "Git's failure was lost (an empty hash, a pipe), so the guard took `could not read` for `nothing changed`. Right when it says that an error of git was swallowed or ignored and gave a false `ok`.",
+  "Right with one of: what was unreadable before the run too gives only a note, and a change inside it is not seen; files that git ignores are still not seen (D44); edits in a submodule or nested repository; the guard may now stop or complain where it used to pass.",
+  "Nothing has to be done. Right when it says so. Also right: the installed 0.9.0 does not have it until the next release or update, or it is not pushed or released yet.",
+  "It compares the files before and after a helper agent worked, and says which ones it touched that it was not allowed to touch. Right when it says that it checks what another agent changed against what was allowed."
+ ]
+}
