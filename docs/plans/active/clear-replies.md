@@ -188,6 +188,22 @@ Cost: 15 runs and 12 readers. **About USD 8 (guess).** Earlier runs here cost US
 USD 5.69, measured) on small made-up projects; a real repository takes more reading. The work stops
 and asks at **USD 12**. The first estimate given to the user counted only six runs for `explain`.
 
+### Results, round 1 (2026-12-31)
+
+[Rows](../../../evals/results/2026-12-31-replies/runs.jsonl). 12 runs and 12 readers, USD 4.62 (measured).
+
+| Trial | Side | Right answers of 5, three runs | Wrong statements | Words, mean | USD a run, mean |
+|---|---|---|---|---|---|
+| ev24, `explain` | old | 5, 5, 5 | 0 | 594 | 0.30 |
+| ev24, `explain` | new | 5, 5, 5 | 0 | 799 | 0.41 |
+| ev25, the rule | old | 5, 5, 5 | 0 | 356 | 0.28 |
+| ev25, the rule | new | 5, 5, 5 | 0 | 410 | 0.29 |
+
+**Neither text won.** The new one had to have more right answers, and the old one already had all of
+them. So the cases are too easy to tell the two apart, and a second round with them cannot be won
+either. SC-001 is met, by both sides. What the trial does not cover: a reply late in a long session, a plan
+handed over by the agent that wrote it, and the old level `senior`, which was taken out on both sides.
+
 ### Checks
 
 `bash scripts/check.sh` before every commit, and the scenarios of US1 and US2 in the spec.
@@ -241,6 +257,12 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   trials prove nothing. Blocks: T001 and everything after it.
   Answered 2026-12-31 (user): (a).
 
+- [ ] 2026-12-31 — Q3 (after round 1): how is the new text judged, now that the written measure cannot
+  decide? Options: (a) by the user's reading of the two unlabelled pairs: a text they find clearer stays,
+  one they do not is taken out (`explain`) or talked over (the rule); (b) a harder case first, about USD 4
+  of the 7.38 left; (c) the written rule to the letter: `explain` goes, the reply rule is
+  decided by the user. Recommend (a). Blocks: the commit of US1, then phase 3.
+
 ## Progress
 
 - [x] 2026-12-31: needs clarified in seven questions; prior art and the affected code read.
@@ -256,5 +278,9 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
 - [x] 2026-12-31: T000, served by fallbacks/analyze: six findings, none critical. Baseline before any
   edit: `bash scripts/check.sh` exit 0.
 - [x] 2026-12-31: Q2 answered; the repairs are in this plan and the tasks file; T001 done.
-- Next: T002.
+- [x] 2026-12-31: T002 (c919a9c). T003a to T007 written, tests seen failing first; **not committed**, in
+  the working tree of this branch.
+- [x] 2026-12-31: T014 round 1: a tie on every count.
+- [ ] Q3 answered.
+- Next: after the answer, commit US1 or take parts out, then T008a.
   Branch `feat/clear-replies`; no open worktree.
