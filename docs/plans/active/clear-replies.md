@@ -4,7 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Active. Approved 2026-12-31 (Q1). The six repairs of the consistency check (T000) were approved the
+Active: wave 1 is built and waits for the user's own try. Approved 2026-12-31 (Q1). The six repairs of the consistency check (T000) were approved the
 same day (Q2) and are in the text below.
 
 Size: large (about 40 files). Risk: high (`SPEC.md` changes).
@@ -314,8 +314,11 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
 - [x] 2026-12-31: Q3 answered; US1 committed.
 - [x] 2027-01-01: T008a to T011a: `Discoveries`, `docs/reports/`, `work-report` (ca09712); ev26 3 of 3.
 - [x] 2027-01-01: T013, two reviews (Codex, and a fresh Claude agent), 16 points. Repaired: `install.sh --force`
-  could delete a user's skill that only names tientien-mode; R50 lacked the approved sentence on the old folder;
+  could delete a user's skill that only names tientien-mode (found by Codex); R50 lacked the approved sentence on the old folder;
   `explain` passed over the personal language; the trial runner could pass its limit, and saw a look at the key
   in one spelling of the path only (searched again: no run looked); Q2 stood open. Left for the user: Q4, Q5.
-- Next: T015.
+- [x] 2027-01-01: T015, [report 007](../../reports/007-cau-tra-loi-de-hieu.md). A fresh agent read it and ran its
+  commands: all matched; one wrong sentence and nine unclear places repaired.
+- Next: the user tries wave 1 and answers Q4 and Q5; then the plan of wave 2. Branch `feat/clear-replies`,
+  nothing pushed, no open worktree.
   Branch `feat/clear-replies`; no open worktree.

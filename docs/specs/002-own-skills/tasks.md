@@ -60,8 +60,8 @@ Checkpoint: ev26 passes; the tests of T008 pass; the done command is green; comm
 
 - [x] T012 Research notes: `docs/research/prior-art.md`; `README.md`, `AGENTS.md`,
   `CHANGELOG.md`.
-- [ ] T013 Independent review on this host and by the second model; repair what is proved.
-- [ ] T015 [US2] The report of wave 1 in `docs/reports/`, checked by `tt_report.sh`; stop for the
+- [x] T013 Independent review on this host and by the second model; repair what is proved.
+- [x] T015 [US2] The report of wave 1 in `docs/reports/`, checked by `tt_report.sh`; stop for the
   user's own try.
 
 ## Trace
