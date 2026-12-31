@@ -38,27 +38,27 @@ Checkpoint: the trials are won; the tests of T003 pass; the done command is gree
 
 ## Phase 3: US2, notes during the work and a report after it
 
-- [ ] T008a [US2] The approved text of R22, R41 and R50 in `docs/spec/{onboarding,spec-flow}.md`, with
+- [x] T008a [US2] The approved text of R22, R41 and R50 in `docs/spec/{onboarding,spec-flow}.md`, with
   their lines in `GLOSSARY.md`.
-- [ ] T008 [US2] Tests: a plan with `Discoveries` still gets its next phase named
+- [x] T008 [US2] Tests: a plan with `Discoveries` still gets its next phase named
   (`tests/test_session_state_hook.py`); the template lists it (`tests/test_size_tier.py`); the old folder
   and a moved report still work (`tests/test_tt_report.py`, `tests/test_milestone_contract.py`).
-- [ ] T009 [US2] `Discoveries`: `S/templates/plan.md`, `S/hooks/scripts/tt_hook.sh`,
+- [x] T009 [US2] `Discoveries`: `S/templates/plan.md`, `S/hooks/scripts/tt_hook.sh`,
   `S/core/autonomy.md`, `S/fallbacks/implement/FALLBACK.md`.
-- [ ] T010 [US2] Rename with `git mv`: `skills/milestone-report/` to `skills/work-report/`,
+- [x] T010 [US2] Rename with `git mv`: `skills/milestone-report/` to `skills/work-report/`,
   `S/templates/milestone-report.md` to `S/templates/work-report.md`, `docs/milestones/` to
   `docs/reports/`; then every live reference and the links in completed plans.
-- [ ] T011 [US2] The old folder rule in `S/fallbacks/finish/FALLBACK.md`, `S/playbooks/next.md` and
+- [x] T011 [US2] The old folder rule in `S/fallbacks/finish/FALLBACK.md`, `S/playbooks/next.md` and
   `S/playbooks/milestone-ship.md`; `scripts/install.sh --force` replaces an old `milestone-report` that is
   ours, and only names one that is not (`tests/test_install.py`).
 
-- [ ] T011a [US2] Trial ev26: a new session uses what `Discoveries` holds.
+- [x] T011a [US2] Trial ev26: a new session uses what `Discoveries` holds.
 
 Checkpoint: ev26 passes; the tests of T008 pass; the done command is green; commit.
 
 ## Phase 4: Proof and polish
 
-- [ ] T012 Research notes: `docs/research/prior-art.md`; `README.md`, `AGENTS.md`,
+- [x] T012 Research notes: `docs/research/prior-art.md`; `README.md`, `AGENTS.md`,
   `CHANGELOG.md`.
 - [ ] T013 Independent review on this host and by the second model; repair what is proved.
 - [ ] T015 [US2] The report of wave 1 in `docs/reports/`, checked by `tt_report.sh`; stop for the

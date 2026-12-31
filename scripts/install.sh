@@ -66,9 +66,11 @@ for skill in "$SKILLS"/*/SKILL.md; do
   printf '%s: %s -> %s\n' "$ME" "$name" "$TARGET"
 done
 # The report skill was named milestone-report until 0.9.0; the old one asks for a file that is gone.
+# Ours is known by its own sentence and holds one file; anything else is the user's.
 OLD="$DEST/milestone-report"
 if [ -d "$OLD" ]; then
-  if [ -n "$FORCE" ] && grep -q tientien-mode "$OLD/SKILL.md" 2>/dev/null; then
+  if [ -n "$FORCE" ] && [ "$(ls -A "$OLD")" = SKILL.md ] &&
+    grep -qF 'Start from `templates/milestone-report.md` in the folder of tientien-mode' "$OLD/SKILL.md"; then
     rm -rf "$OLD" || die "cannot remove $OLD"
     printf '%s: removed %s, it is work-report now\n' "$ME" "$OLD"
   else

@@ -121,7 +121,8 @@ they were before the split (R51 step 4).
     stay HALT. The milestone ends with a report in the user's chat language,
     `docs/reports/<NNN>-<name>.md`, built from the records of its plans
     and checked against git. A plan or wave that has its own report (R22) is
-    linked there, not told again. Only the user marks it accepted; an unread
+    linked there, not told again. A project that has only `docs/milestones/`
+    keeps that folder. Only the user marks it accepted; an unread
     report blocks no merge the user asks for.
   - Amending the project spec: when feature work shows `SPEC.md` is wrong
     or missing something, the agent PARKs, proposes the amendment with a

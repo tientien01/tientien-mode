@@ -11,7 +11,8 @@ Both sides start from BASE, which holds neither the new text nor the questions: 
 alone is fetched, without a remote. `explain_level` is taken out of its profile, since only the
 old text reads it. The new side gets what the case names in `adds`, copied from this checkout; the old
 side stays as BASE has it. The reader sees the reply and the questions. The scorer sees the
-reader's answers, the reply and the key, and never which side they come from.
+reader's answers, the reply and the key, and never which side they come from. `wrong` holds only
+what contradicts the key: a false statement the key does not speak about is not found.
 """
 
 import json
@@ -21,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -30,6 +32,11 @@ BASE = "d656c73a98b806e5d2ed7a91962922681cae7fe0"
 MODEL = "claude-opus-5-6"
 BUDGET = 12.0  # USD for the whole trial, the user's limit of 2026-12-31
 AT_ONCE = 4
+CAP = 1.0  # USD, one session
+SEEN = re.compile(
+    rf"evals[\\/]+replies|{re.escape(ROOT.parent.name)}[\\/]+{re.escape(ROOT.name)}[\\/]",
+    re.IGNORECASE,
+)
 LEAKS = ("Write for a person who did not follow", "clear-replies", "002-own-skills")
 
 
@@ -56,13 +63,15 @@ def build(top, name, side):
     """The project the agent works in, and the plugin it has loaded."""
     repo, plugin = top / "repo", top / "plugin"
     checkout(repo)
-    profile = repo / ".tientien/profile.yaml"
-    text = profile.read_text(encoding="utf-8")
-    profile.write_text(re.sub(r"(?m)^explain_level:.*\n", "", text), encoding="utf-8")
     git(repo, "config", "user.name", "eval")
     git(repo, "config", "user.email", "eval@example.com")
-    git(repo, "commit", "-qam", "chore: profile")
     checkout(plugin)
+    for folder in (repo, plugin):
+        profile = folder / ".tientien/profile.yaml"
+        text = profile.read_text(encoding="utf-8")
+        text = re.sub(r"(?m)^explain_level:.*\n", "", text)
+        profile.write_text(text, encoding="utf-8")
+    git(repo, "commit", "-qam", "chore: profile")
     for rel in case(name)["adds"] if side == "new" else []:
         source, target = ROOT / rel, plugin / rel
         if source.is_dir():
@@ -78,7 +87,7 @@ def ask(prompt, cwd, *more):
     command = [
         *(shutil.which("claude"), "-p", "--setting-sources", "project"),
         *("--strict-mcp-config", "--no-session-persistence", "--model", MODEL),
-        *("--output-format", "stream-json", "--verbose", "--max-budget-usd", "1", *more),
+        *("--output-format", "stream-json", "--verbose", "--max-budget-usd", str(CAP), *more),
     ]  # fmt: skip
     env = {**os.environ, "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
     done = subprocess.run(
@@ -97,6 +106,28 @@ def spent(out):
     return sum(r["usd"] for r in rows)
 
 
+LOCK = threading.Lock()
+RUNNING = [0.0]
+
+
+def within_budget(work, out, name):
+    """Starts only what fits when each session that runs now costs its cap."""
+    most = CAP * (2 if work is judge else 1)
+    with LOCK:
+        if spent(out) + RUNNING[0] + most > BUDGET:
+            return {
+                "run": name,
+                "ok": False,
+                "not started": f"limit USD {BUDGET}: ask the user",
+            }
+        RUNNING[0] += most
+    try:
+        return work(out, name)
+    finally:
+        with LOCK:
+            RUNNING[0] -= most
+
+
 def run(out, run_name):
     name, side, _ = run_name.split("-")
     top = out / run_name
@@ -110,15 +141,21 @@ def run(out, run_name):
     (top / "log.jsonl").write_text(log, encoding="utf-8")
     (top / "reply.md").write_text(reply, encoding="utf-8")
     row = {"run": run_name, "ok": ok, "usd": usd, "words": len(reply.split())}
-    # A side that looked into this checkout could have read the key.
-    seen = log.replace("\\\\", "/").lower()
-    row["saw_checkout"] = f"{ROOT.as_posix().lower()}/" in seen
+    # Nothing walls the agent in. So its log is searched, in any way to write the path.
+    row["saw_checkout"] = bool(SEEN.search(log))
     (top / "run.row.json").write_text(json.dumps(row), encoding="utf-8")
     return row
 
 
 def judge(out, run_name):
     top, data = out / run_name, case(run_name.split("-")[0])
+    first = json.loads((top / "run.row.json").read_text(encoding="utf-8"))
+    if first["saw_checkout"] or not first["ok"]:
+        return {
+            "run": run_name,
+            "ok": False,
+            "not judged": "it failed or saw this checkout",
+        }
     reply = (top / "reply.md").read_text(encoding="utf-8")
     asked = "\n".join(f"{i}. {q}" for i, q in enumerate(data["questions"], 1))
     # An empty folder: no project, no plugin, no tools.
@@ -167,10 +204,15 @@ def check():
                 leaks = [
                     x for x in LEAKS if git(repo, "log", "--all", "--oneline", f"-S{x}")
                 ]
-                level = "explain_level" in (repo / ".tientien/profile.yaml").read_text(
-                    "utf-8"
+                level = any(
+                    "explain_level" in (f / ".tientien/profile.yaml").read_text("utf-8")
+                    for f in (repo, plugin)
                 )
-                laid = git(plugin, "status", "--short", "-uall").split("\n")[:-1]
+                laid = [
+                    x
+                    for x in git(plugin, "status", "--short", "-uall").splitlines()
+                    if not x.endswith("profile.yaml")
+                ]
                 fine = not leaks and not level and not git(repo, "remote")
                 fine = fine and (side == "new" or not laid)
                 print(
@@ -206,7 +248,7 @@ def main(argv):
             sorted({p.parent.name for p in out.glob("*/run.row.json")} - done),
         )
     with ThreadPoolExecutor(AT_ONCE) as pool:
-        for row in pool.map(lambda name: work(out, name), names):
+        for row in pool.map(lambda name: within_budget(work, out, name), names):
             print(json.dumps(row, ensure_ascii=False))
     print(f"spent: USD {spent(out):.2f}")
     return 0

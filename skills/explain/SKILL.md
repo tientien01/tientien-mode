@@ -41,7 +41,8 @@ A change also needs: the two or three places worth reading, each as `file:line` 
   for words of daily work with agents and git too. An ID comes after the thing it names.
 - Leave out what changes nothing for the reader; keep every reason. One screen is enough for most
   things. More is there when they ask.
-- Write in `language.chat` of the project's tientien-mode profile (`.tientien/profile.yaml`), else in the language the person writes in.
+- Write in `language.chat` of the project's tientien-mode profile (in `.tientien/`:
+  `profile.local.yaml` wins over `profile.yaml`), else in the language the person writes in.
 
 ## When they did not understand
 

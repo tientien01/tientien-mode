@@ -24,7 +24,7 @@ context" (SPEC R18).
 | Verifier | reproduce, run checks | run, no edits | evidence |
 | Reviewer | independent review in a fresh context | read-only | findings with evidence |
 | Skeptic | adversarial review of a high-risk branch or design | run, no edits | findings with evidence |
-| Explainer | walkthrough for the user | read-only | 1-page brief |
+| Explainer | walkthrough for the user | read-only | an explanation as `../explain/SKILL.md` asks |
 | Quality gate (harness) | done command, acceptance tests, `tt_guard` | run, no edits | pass or fail |
 | Human (user) | authority, scope, cost, merges | - | decisions |
 

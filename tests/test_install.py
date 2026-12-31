@@ -3,6 +3,7 @@
 import subprocess
 from pathlib import Path
 
+import pytest
 from conftest import find_sh
 
 INSTALL = Path(__file__).resolve().parents[1] / "scripts/install.sh"
@@ -86,6 +87,10 @@ def test_force_replaces_the_copy(tmp_path: Path) -> None:
     assert (tmp_path / "tientien-mode" / "SKILL.md").is_file()
 
 
+# The line of the skill as 0.9.0 shipped it.
+OURS = "Start from `templates/milestone-report.md` in the folder of tientien-mode, beside\n"
+
+
 def _old_report_skill(folder: Path, text: str) -> Path:
     old = folder / "milestone-report"
     old.mkdir()
@@ -96,17 +101,30 @@ def _old_report_skill(folder: Path, text: str) -> Path:
 def test_force_takes_our_old_report_skill_away(tmp_path: Path) -> None:
     """It became `work-report`; the old one asks for a template that is gone."""
     assert _install("codex", "--dest", str(tmp_path)).returncode == 0
-    old = _old_report_skill(tmp_path, "templates of tientien-mode\n")
+    old = _old_report_skill(tmp_path, OURS)
     forced = _install("codex", "--dest", str(tmp_path), "--force")
     assert forced.returncode == 0, forced.stderr
     assert not old.exists()
     assert "milestone-report" in forced.stdout
 
 
-def test_a_report_skill_that_is_not_ours_is_named_and_kept(tmp_path: Path) -> None:
-    old = _old_report_skill(tmp_path, "mine\n")
+@pytest.mark.parametrize(
+    ("text", "more"),
+    [
+        ("mine\n", ""),
+        ("Mine. Works beside tientien-mode.\n", ""),
+        (OURS, "my-notes.md"),
+    ],
+)
+def test_a_report_skill_that_is_not_ours_is_named_and_kept(
+    tmp_path: Path, text: str, more: str
+) -> None:
+    """Found in review: a skill that only speaks of tientien-mode was deleted."""
+    old = _old_report_skill(tmp_path, text)
+    if more:
+        (old / more).write_text("x", encoding="utf-8")
     for force in ([], ["--force"]):
         done = _install("codex", "--dest", str(tmp_path), *force)
         assert done.returncode == 0, done.stderr
-        assert (old / "SKILL.md").read_text("utf-8") == "mine\n"
+        assert (old / "SKILL.md").read_text("utf-8") == text
         assert "milestone-report" in done.stdout

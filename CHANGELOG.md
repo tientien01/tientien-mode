@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Replies are clear by default: each says first what the result means for you, gives the reason
+  and explains special terms. The setting `explain_level` is gone; an old profile that has it
+  keeps working and gets one note that the line can be deleted.
+- New skill `explain`: a plan, a change, a piece of code or an earlier reply, told to someone who
+  was not there, with one real example. Plans are explained this way without asking.
+- Plans have a section `Discoveries`: what was unexpected and changes the work, with its evidence,
+  written before the next edit.
+- **Renamed:** the skill `milestone-report` is now `work-report`, and new reports go to `docs/reports/`.
+  A project that has only `docs/milestones/` keeps it. Installed by copying: run
+  `install.sh --force`, which also removes the old skill when it is ours. A skill of your
+  own named `explain` or `work-report` in that folder has to be moved first; the script says so.
 - `tt_guard.sh` no longer says `ok` about what git cannot read (D56). A file or folder that became
   unreadable during the run counts as touched; one that was unreadable before is named in a
   `note:`; when git cannot list the files at all, the guard stops with exit 2.

@@ -840,3 +840,21 @@ Measured here: report 001 named four lines of `tt_check.sh`, and a day later all
 code; the five reports had no link to a line; the one "try it" command of report 005 took 192 s.
 Codex 0.180.0 takes a list of folders for `skills` in a plugin manifest (seen with
 `codex debug prompt-input` in a temporary `CODEX_HOME`).
+
+## 4.20 Explaining to a person who was not there
+
+Read 2026-12-31, nothing installed or run. For [clear-replies](../plans/active/clear-replies.md), whose table
+holds what was left out and why. Both packs are under the MIT license; ideas are used, not text.
+
+- pstack 0.9.188, `teach`, `why`, `bro`, `technical-writing`: a plain definition before the case, a
+  drawing built part by part, no quiz; the reason comes from commits and decisions, not from the
+  code; one thought in a sentence, one name for a thing.
+- mattpocock-skills 1.3.1, `writing-for-agents`: say what to do, not what to avoid; each step ends in
+  something that can be checked.
+- Anthropic's skill guide: trial cases before the text, a short body. OpenAI's ExecPlan: purpose first, for
+  a reader who knows nothing, and a section for discoveries with evidence.
+
+Measured here (Claude Opus 5.6, one language, three runs a side): a fresh reader answered 5 of 5
+questions from every reply, with the new text and without it. So no gain is shown; replies were about 35 %
+longer with `explain` and 15 % longer with the reply rule. The cases, one short question in a new session,
+were too easy. The user kept both ([rows](../../evals/results/2026-12-31-replies/runs.jsonl)).

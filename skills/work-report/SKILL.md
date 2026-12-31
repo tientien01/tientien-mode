@@ -5,9 +5,8 @@ description: Write the report of a finished plan, wave or milestone in docs/repo
 
 # Work report
 
-One file, `docs/reports/<NNN>-<name>.md` (a project that
-has only `docs/milestones/` keeps that folder), for one reader: the person who owns the code, was not
-there while it was written, and has ten minutes. They must be able to say afterwards what
+One file, `docs/reports/<NNN>-<name>.md` (a project that has only `docs/milestones/` keeps that
+folder), for one reader: the person who owns the code, was not there while it was written, and has ten minutes. They must be able to say afterwards what
 changed and why, and to check any of it without asking you.
 
 ## 1. Collect

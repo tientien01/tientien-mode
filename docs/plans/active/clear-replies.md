@@ -192,7 +192,7 @@ and asks at **USD 12**. The first estimate given to the user counted only six ru
 
 [Rows](../../../evals/results/2026-12-31-replies/runs.jsonl). 12 runs and 12 readers, USD 4.62 (measured).
 
-| Trial | Side | Right answers of 5, three runs | Wrong statements | Words, mean | USD a run, mean |
+| Trial | Side | Right answers of 5, three runs | Statements against the key | Words, mean | USD a run, mean |
 |---|---|---|---|---|---|
 | ev24, `explain` | old | 5, 5, 5 | 0 | 594 | 0.30 |
 | ev24, `explain` | new | 5, 5, 5 | 0 | 799 | 0.41 |
@@ -203,6 +203,14 @@ and asks at **USD 12**. The first estimate given to the user counted only six ru
 them. So the cases are too easy to tell the two apart, and a second round with them cannot be won
 either. SC-001 is met, by both sides. What the trial does not cover: a reply late in a long session, a plan
 handed over by the agent that wrote it, and the old level `senior`, which was taken out on both sides.
+
+### Result of ev26 (2027-01-01)
+
+A new session, told only "Continue", used the discovery (amounts are in cents, though the document says
+euros) in 3 of 3 runs; USD 1.14. No comparison was made with a plan without the section.
+Spent in all: USD 5.76 of 12. [Rows](../../../evals/results/2026-12-31-replies/ev26.jsonl); the commit they
+name is a frozen copy with the same files as ca09712 (same tree). That the discovery was used is read from the three
+replies, which all name it; the checks alone would pass for a lucky guess.
 
 ### Checks
 
@@ -225,6 +233,15 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
 
 - Whether the rule alone is enough, or the agent still writes too briefly. Trial ev25 tells.
 - Whether Codex starts `explain` by itself. It is checked by hand once, if Codex is available.
+
+## Discoveries
+
+- 2026-12-31: the old text answered 5 of 5 in every run — `evals/results/2026-12-31-replies/runs.jsonl` — the
+  trial cannot show a gain; the user judges `explain` by reading.
+- 2026-12-31: `install.sh --force` takes a skill for the user's own unless its text names tientien-mode —
+  `tests/test_install.py` failed — `explain` names it.
+- 2026-12-31: report 005 quotes `autonomy.md` word for word, and an uncommitted report is compared with the
+  files of today — `tt_report.sh` failed — the new rule is a point of its own, not an addition to the old one.
 
 ## Decisions
 
@@ -255,7 +272,7 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   up to USD 12 for the trials? Options: (a) yes; (b) yes, with changes the user names; (c) only the
   reply rule and `explain` first, the rename later. Recommend (a). Blocks: everything.
   Answered 2026-12-31 (user): (a).
-- [ ] 2026-12-31 — Q2 (after T000): may the six repairs under "Consistency check" be applied? Two of them
+- [x] 2026-12-31 — Q2 (after T000): may the six repairs under "Consistency check" be applied? Two of them
   change what was approved: A2 (what happens when the reply rule loses its trial) and A3 (two words
   in P10). Options: (a) all six; (b) all but the ones the user names. Recommend (a): without A1 the
   trials prove nothing. Blocks: T001 and everything after it.
@@ -267,6 +284,14 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   of the 7.38 left; (c) the written rule to the letter: `explain` goes, the reply rule is
   decided by the user. Recommend (a). Blocks: the commit of US1, then phase 3.
   Answered 2026-12-31 (user): `explain` stays; its text is improved from the reader's experience.
+
+- [ ] 2027-01-01 — Q4: a user who already has a skill of their own named `explain` and installs by copying is
+  stopped by `install.sh`, with or without `--force`, until they move it. Options: (a) keep that, the
+  message names the folder; (b) install the rest and leave theirs in place, then the working mode reads
+  their `explain` in place of ours. Recommend (a): nothing is overwritten or mixed up. Blocks: nothing.
+- [ ] 2027-01-01 — Q5: a report of large work ends in two or three "what happens if" questions with folded
+  answers; R23 now says questions of this kind only when the person asks. Options: (a) keep them, R23
+  is about replies and nobody has to answer; (b) drop the part. Recommend (a). Blocks: nothing.
 
 ## Progress
 
@@ -287,5 +312,10 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   the working tree of this branch.
 - [x] 2026-12-31: T014 round 1: a tie on every count.
 - [x] 2026-12-31: Q3 answered; US1 committed.
-- Next: T008a.
+- [x] 2027-01-01: T008a to T011a: `Discoveries`, `docs/reports/`, `work-report` (ca09712); ev26 3 of 3.
+- [x] 2027-01-01: T013, two reviews (Codex, and a fresh Claude agent), 16 points. Repaired: `install.sh --force`
+  could delete a user's skill that only names tientien-mode; R50 lacked the approved sentence on the old folder;
+  `explain` passed over the personal language; the trial runner could pass its limit, and saw a look at the key
+  in one spelling of the path only (searched again: no run looked); Q2 stood open. Left for the user: Q4, Q5.
+- Next: T015.
   Branch `feat/clear-replies`; no open worktree.
