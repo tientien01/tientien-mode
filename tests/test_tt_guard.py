@@ -4,7 +4,7 @@ import json
 import os
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -516,3 +516,91 @@ def test_a_named_file_git_ignores_is_compared(tmp_path: Path) -> None:
     changed = _script("tt_guard.sh", root, "check", "builder", str(before), *args)
     assert same.returncode == 0, same.stdout
     assert "gold.db: protected" in changed.stdout
+
+
+@pytest.fixture
+def lock(tmp_path: Path) -> Iterator[Callable[[Path], None]]:
+    """Takes the right to read a file or folder away, and gives it back."""
+    locked: list[Path] = []
+    windows = os.name == "nt"
+    who = os.environ.get("USERNAME", "")
+
+    def take(path: Path) -> None:
+        locked.append(path)
+        if windows:
+            subprocess.run(
+                ["icacls", str(path), "/deny", f"{who}:(RD)"],
+                capture_output=True,
+                check=True,
+            )
+        else:
+            path.chmod(0)
+        try:
+            _ = list(path.iterdir()) if path.is_dir() else path.read_bytes()
+        except PermissionError:
+            return
+        pytest.skip("this user reads everything")
+
+    yield take
+    for path in locked:
+        if windows:
+            subprocess.run(
+                ["icacls", str(path), "/remove:d", who], capture_output=True, check=True
+            )
+        else:
+            path.chmod(0o700)
+
+
+def _unreadable(root: Path, kind: str) -> Path:
+    """An untracked file, or a folder with a file in it; the path to lock."""
+    if kind == "file":
+        (root / "secret.txt").write_text("x\n", encoding="utf-8")
+        return root / "secret.txt"
+    (root / "box").mkdir()
+    (root / "box" / "a.txt").write_text("x\n", encoding="utf-8")
+    return root / "box"
+
+
+@pytest.mark.parametrize("kind", ["file", "folder"])
+def test_what_git_cannot_read_is_not_ok(
+    tmp_path: Path, lock: Callable[[Path], None], kind: str
+) -> None:
+    root = _repo(tmp_path)
+    before = _snapshot(root)
+    path = _unreadable(root, kind)
+    lock(path)
+
+    result = _script("tt_guard.sh", root, "check", "scout", str(before))
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert path.name in result.stdout
+    assert "a read-only role may not change files" in result.stdout
+
+
+@pytest.mark.parametrize("kind", ["file", "folder"])
+def test_what_was_unreadable_before_is_a_note(
+    tmp_path: Path, lock: Callable[[Path], None], kind: str
+) -> None:
+    root = _repo(tmp_path)
+    path = _unreadable(root, kind)
+    lock(path)
+    before = _snapshot(root)
+
+    result = _script("tt_guard.sh", root, "check", "scout", str(before))
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"note: {path.name}" in result.stdout
+    assert "cannot be read" in result.stdout
+
+
+def test_a_repository_git_cannot_list_proves_nothing(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    before = _snapshot(root)
+    (root / ".git" / "index").write_bytes(b"broken")
+
+    check = _script("tt_guard.sh", root, "check", "scout", str(before))
+    snap = _script("tt_guard.sh", root, "snapshot")
+
+    assert check.returncode == 2, check.stdout + check.stderr
+    assert "ok" not in check.stdout
+    assert snap.returncode == 2

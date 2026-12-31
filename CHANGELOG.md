@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `tt_guard.sh` no longer says `ok` about what git cannot read (D56). A file or folder that became
+  unreadable during the run counts as touched; one that was unreadable before is named in a
+  `note:`; when git cannot list the files at all, the guard stops with exit 2.
+
 ## 0.9.0 — 2026-12-31
 
 - Reports are written to be read and checked. A skill of its own, `milestone-report`, tells each

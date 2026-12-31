@@ -28,7 +28,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
 - Execution state: `docs/plans/active/` (now: no open plan; known defects: D19, D30,
-  D44, D56, D58 open); not started, blocked or held: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
+  D44, D58 open); not started, blocked or held: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
   and the installed skill differ, this repo's files are the ones to edit.

@@ -25,13 +25,14 @@
 # is a `note:`, not a violation; so are a stash, a deleted branch, a new tag and a
 # move of a branch checked out elsewhere.
 #
-# Snapshot format: `head <sha>` then one `<blob sha or missing> <path>` per
+# Snapshot format: `head <sha>` then one `<blob sha, missing or unreadable> <path>` per
 # modified, staged or untracked file, per file git was told not to look at
 # (assume-unchanged, skip-worktree), and per `--protect` that is a plain path,
 # also when git ignores it; then the `@` lines of `--worker`.
 # Not seen: other files git ignores, edits inside a submodule or a nested repo
 # that was already changed at the snapshot, anything outside the repository,
-# and a change that was undone before the check.
+# and a change that was undone before the check. What git cannot read counts as
+# touched, or is a `note:` when it could not be read at the snapshot either.
 
 ME=tt-guard
 die() {
@@ -87,21 +88,30 @@ TOP=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null) || die "not inside a 
 # git puts a path with a space, a quote or a backslash in quotes.
 unquote() { sed '/^".*"$/{ s/^"//; s/"$//; s/\\\(["\\]\)/\1/g; }'; }
 
-# The changed files of the folder $1; $2: paths to list in any case.
+# The changed files of the folder $1; $2: paths to list in any case. Each git
+# answer is taken whole first: in a pipe its failure would read as "no files".
 files_of() {
+  # --no-renames: a moved file is two entries, its old name one of them
+  listed=$(LC_ALL=C git -C "$1" -c core.quotepath=off status --porcelain=v1 --no-renames --untracked-files=all 2>&1) ||
+    die "git cannot list the changed files of $1, so nothing is proved: ${listed%%"$NL"*}"
+  hidden=$(git -C "$1" -c core.quotepath=off ls-files -v) ||
+    die "git cannot list the files of $1, so nothing is proved"
   {
-    # --no-renames: a moved file is two entries, its old name one of them
-    git -C "$1" -c core.quotepath=off status --porcelain=v1 --no-renames --untracked-files=all | sed 's/^...//'
-    git -C "$1" -c core.quotepath=off ls-files -v | sed -n 's/^[a-zS] //p'
+    printf '%s\n' "$listed" | sed -n 's/^.. //p'
+    printf '%s\n' "$hidden" | sed -n 's/^[a-zS] //p'
     printf '%s' "$2" | sed '/[][*?]/d'
   } | unquote | awk '!seen[$0]++' |
     while IFS= read -r path; do
       if [ -f "$1/$path" ]; then
-        printf '%s %s\n' "$(git -C "$1" hash-object -- "$path")" "$path"
+        printf '%s %s\n' "$(git -C "$1" hash-object -- "$path" 2>/dev/null || echo unreadable)" "$path"
       else
         printf 'missing %s\n' "$path"
       fi
     done
+  # A folder git cannot open is a warning, not a failure.
+  case $listed in *"could not open directory"*)
+    printf '%s\n' "$listed" | sed -n "s/^warning: could not open directory '\(.*\)': .*/unreadable \1/p" ;;
+  esac
 }
 snapshot() {
   printf 'head %s\n' "$(git -C "$TOP" rev-parse -q --verify HEAD || echo none)"
@@ -124,7 +134,9 @@ shared() {
   for f in .tientien/profile.local.yaml .tientien/state/mode; do
     [ ! -f "$main/$f" ] || printf '@own %s %s\n' "$(git hash-object --no-filters -- "$main/$f")" "$f"
   done
-  [ "$main" = "$TOP" ] || [ ! -d "$main" ] || files_of "$main" "" | sed 's/^/@main /'
+  [ "$main" != "$TOP" ] && [ -d "$main" ] || return 0
+  in_main=$(files_of "$main" "") || exit 2
+  [ -z "$in_main" ] || printf '%s\n' "$in_main" | sed 's/^/@main /'
 }
 # Files no worker may change, whatever its card allows.
 kept() {
@@ -151,9 +163,9 @@ matches() {
 }
 
 if [ "$CMD" = snapshot ]; then
-  snapshot
+  snapshot || exit 2
   if [ -n "$WORKER" ]; then
-    shared
+    shared || exit 2
     kept
   fi
   exit 0
@@ -181,7 +193,7 @@ if [ "$LEVEL" = tests-only ] && [ -z "$ALLOW" ]; then
   ALLOW=${tests:-tests/*}$NL
 fi
 
-now=$(snapshot)
+now=$(snapshot) || exit 2
 new_head=${now%%"$NL"*}
 new_head=${new_head#head }
 touched=$(
@@ -194,7 +206,8 @@ touched=$(
   if [ "$old_head" = "$new_head" ]; then
     :
   elif [ "$old_head" = none ]; then
-    git -C "$TOP" -c core.quotepath=off ls-tree -r --full-tree --name-only HEAD | unquote
+    commits=$(git -C "$TOP" -c core.quotepath=off ls-tree -r --full-tree --name-only HEAD) || exit 1
+    printf '%s\n' "$commits" | unquote
   else
     # --no-renames: a moved file counts under its old name too (D35)
     commits=$(git -C "$TOP" -c core.quotepath=off diff --no-renames --name-only "$old_head" HEAD) || exit 1
@@ -204,18 +217,24 @@ touched=$(
 
 bad=""
 notes=""
+# Named in any case: when it was unreadable before too, no change would show.
+case $now in *"$NL"'unreadable '*)
+  notes=$(printf '%s\n' "$now" | sed -n "s/^unreadable \(.*\)/$ME: note: \1 cannot be read, so a change inside it is not seen/p")$NL ;;
+esac
 if grep -q '^@' "$BEFORE"; then
   PROTECT=$PROTECT$(sed -n 's/[[:cntrl:]]*$//; s/^@keep //p' "$BEFORE")$NL
   branch=$(sed -n 's/[[:cntrl:]]*$//; s/^@branch //p' "$BEFORE")
   # Commits left on its branch while HEAD stands elsewhere.
   if [ -n "$branch" ] && [ "$old_head" != none ] && tip=$(git -C "$TOP" rev-parse -q --verify "$branch"); then
-    left=$(git -C "$TOP" -c core.quotepath=off diff --no-renames --name-only "$old_head" "$tip" | unquote)
-    touched=$touched$NL$left
+    left=$(git -C "$TOP" -c core.quotepath=off diff --no-renames --name-only "$old_head" "$tip") ||
+      die "cannot compare with commit $old_head of the snapshot, so nothing is proved"
+    touched=$touched$NL$(printf '%s\n' "$left" | unquote)
   fi
   # The branches the other folders have checked out are theirs to move.
   elsewhere=$(git -C "$TOP" worktree list --porcelain |
     awk -v here="worktree $TOP" '/^worktree / { ours = ($0 == here) } !ours && sub(/^branch /, "")')
-  outside=$(shared | OTHERS=$elsewhere awk -v was="$branch" '
+  shared_now=$(shared) || exit 2
+  outside=$(printf '%s\n' "$shared_now" | OTHERS=$elsewhere awk -v was="$branch" '
     BEGIN { n = split(ENVIRON["OTHERS"], o, "\n"); for (i = 1; i <= n; i++) theirs[o[i]] = 1 }
     { gsub(/\r/, "") }
     !/^@(ref|git|own|main) / { next }

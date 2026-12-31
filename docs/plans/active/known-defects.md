@@ -46,12 +46,13 @@ prints nothing, since no project is named); D55 on `docs/steady-and-fast`, 2026-
 lost connection held a run for 30 minutes, `tests/test_tt_run.py` and one live cut per vendor,
 [plan A](../completed/steady-and-fast.md#plan-a-results)); D57 on `feat/own-skills`, 2026-12-31 (the
 `mkdir` of Ubuntu 26.04 let two who ask at once both win, so two sessions could lead and two writers
-start; seen on CI, green since 4723239).
+start; seen on CI, green since 4723239); D56 on `feat/codex-acceptance`, 2026-12-31 (`tt_guard.sh
+check` said `ok, 0 files touched` when git could not read a new file, open a new folder or
+list the files at all: the failure was lost in a pipe or an empty hash; `tests/test_tt_guard.py`).
 
 | ID | Defect | Fixed by |
 |---|---|---|
 | D19 | modes-v2 M1 does not reach the agent: the solo review lines live only in `references/agents.md`, which 0 of 2 dogfood runs opened (`core/triggers.md` 2 of 2). `evals/ev7` (high risk, security) gave no second-model suggestion; `evals/ev8` (medium) had no `no independent review (solo)` label and was tiered low. Measured 2026-12-22, k = 1 each, a1s | Partly: rows in `core/triggers.md` (Q4) and the router's solo bullet (Q5); rerun k = 3: ev7 2 of 3, ev8 1–2 of 3. Accepted 2026-12-22 (Q6 a, [plan](../completed/modes-v2.md)); open for AU15/AU17 (what is read before the first reply) and the next eval slice |
 | D30 | In this repo each push, PR or merge is logged twice in `halt-asks.log`: 17 of 40 asks (measured 2026-12-28), probably because the installed plugin and this repo's `.claude/settings.json` both run the guard (inferred) | Open: this repo only; the Q-E count uses the 40 |
 | D44 | `tt_guard.sh check` does not see a file that git ignores, unless `--protect` names it in full, nor an edit in a submodule or a nested repo that was already changed at the snapshot. Reproduced by a reviewer 2026-12-30; the named file fixed 2026-12-31 | Open: ignored files cannot simply be flagged, a test run writes caches there |
-| D56 | `tt_guard.sh check` says `ok, 0 files touched` when git cannot read a file the worker wrote (git's error goes to the screen). Seen 2026-12-31 on native Windows, with a worktree inside a folder made by Python's `mkdtemp`, whose files belong to the sandbox's own user. `tt_run.sh` catches it one step later when the worker says `done` ("what it left cannot be read", exit 3) | Open: outside the file list of that plan |
 | D58 | On Codex the "Done evidence" list often has no `measured`, `inferred` or `guess` label, though `references/work-types.md` asks for one on each item: 6 of 10 reports, 2026-12-31 ([runs](../completed/codex-acceptance.md#the-remaining-items-2026-12-31)). Not counted on Claude Code | Open |
