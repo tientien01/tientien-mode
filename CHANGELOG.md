@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A lost connection costs minutes. When Codex's or Claude's own log says that the network is
+  gone, `tt_run.sh` stops the run within about 6 minutes ("connection lost", exit 4), keeps the
+  unfinished files, and tries that vendor again after 5 minutes. Before, it waited for the time
+  limit of 30 minutes and left the vendor alone for an hour (D55). A check that is silent for
+  long is not stopped.
+- Before the first write of medium or large work, the plan holds what you said and why, in
+  your words, so a session that dies takes no reason with it.
 - The other host can build one separate part (`tt_run.sh builder`), in its own worktree:
   Codex in its sandbox, Claude (new, `--on claude`) without a shell. One writer at a time;
   a card's files, commit and acceptance check are required (`--allow`, `--base`, `--protect`); the acceptance check is protected.

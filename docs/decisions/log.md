@@ -439,3 +439,8 @@ a requirement also changes `SPEC.md` in the same commit.
   shell and in its own worktree; the Builder in this repository's profile may be Claude or
   Codex; the spec folder is `docs/specs/001-two-hosts-build/`. Answer: "đồng ý cả hai, cho
   Claude viết code luôn, làm tiếp đi".
+- 2026-12-31 (user): Gate 1 of `docs/plans/active/steady-and-fast.md`, both plans, at most 14
+  Codex and 14 Claude sessions and USD 22. Answer: "duyệt (a), làm plan steady-and-fas[t]".
+- 2026-12-31 (auto): a lost connection is read from the vendor's own log lines, never from
+  silence, and Codex keeps its plain log: with `--json` it names no model, which the receipt
+  needs (R19). Rejected: a lower time limit, which would stop a long check.

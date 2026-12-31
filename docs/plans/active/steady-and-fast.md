@@ -5,9 +5,9 @@ Date: 2026-12-31
 ## Status
 
 Active. Gate 1 passed on 2026-12-31 (Q1 a). Two medium plans, one approval. Risk: medium for
-A (the launcher), low for B (text and a measurement). It follows the
+A (the launcher), high for B (reported numbers). It follows the
 [two hosts work](../completed/two-hosts-2.md); the terms are defined there. Written by one
-agent, not reviewed: Codex questions it first (step 0).
+agent and questioned by Codex ([step 0](#step-0-results)).
 
 ## Outcome
 
@@ -55,8 +55,7 @@ changes a choice below goes back to the user.
   longest silence of a healthy run?
 - **A2, the launcher.** It stops a run when the vendor's own log says the connection is gone
   and nothing has moved for a set time. If A1 finds no such line, it does not guess
-  from silence alone: a long test is silent too. Then the default limit is
-  lowered for that vendor, or the plan stops and asks. For Claude the output becomes a
+  from silence alone: a long test is silent too. Then the plan stops and asks. For Claude the output becomes a
   stream, if A1 shows that this makes the difference visible.
 - **A3, what it says.** "connection lost", exit 4, tried again after 5 minutes and not after an
   hour. Files inside the card's scope stay, and the next run may go on from them, as today
@@ -65,7 +64,8 @@ changes a choice below goes back to the user.
   its reason, in the user's words. Then the two killed sessions are repeated.
 
 Files: `S/scripts/tt_run.sh`, `tests/test_tt_run.py`, `S/adapters/second-model/`,
-`S/fallbacks/session/FALLBACK.md`, `S/core/autonomy.md`, `S/templates/plan.md`.
+`S/fallbacks/session/FALLBACK.md`, `S/core/autonomy.md`, `S/templates/plan.md`,
+`S/references/agents.md` (it says "an hour" today).
 
 ### Plan B — Fast, when it can be (medium)
 
@@ -82,7 +82,15 @@ Files: `S/scripts/tt_run.sh`, `tests/test_tt_run.py`, `S/adapters/second-model/`
   | At least 30 % less time, no more defects, in both runs | Split work of that kind when the user asks for speed; say the extra cost |
   | Less, or not in both | One agent; say why when the user asks for more |
 
-  Two runs each show a tendency only. The rule says so.
+  Two runs each show a tendency only. The rule says so. It is read per host and per kind of
+  work, and says nothing where nothing was run. In `solo` no subagent writes (R18): there
+  the agent suggests `team`.
+- **How it is counted** (step 0). The first result the Lead calls done is frozen, and the
+  hidden tests run on it once; a run that stops early counts as not done. Time is from start
+  to that result, waiting included; cost covers the subagents. Both ways start from the same
+  commit, in alternating order. Model and effort are read from the logs; where they differ or
+  cannot be read, the pair decides nothing. Reported numbers are high risk, so Codex
+  reviews B too.
 
 Files: `S/references/agents.md`, `S/adapters/hosts/`, `evals/`, `docs/research/prior-art.md`.
 
@@ -96,6 +104,50 @@ independent review, the done command, a commit. At most two review-fix rounds. A
 **Runs:** at most 14 Codex and 14 Claude sessions; subagents count with their Lead. A Claude
 session is capped at USD 1, those of B at USD 2: at most USD 22, as the CLI counts it.
 At the limit the rest is reported as not run.
+
+## Step 0 results
+
+Codex, read-only, 12 findings. Eleven hold, one by half, and the text above and the design
+below carry them. None changes a choice of the user. Heaviest: a lowered time limit would
+have stopped the silent check of Done 2; a retry line must not count as progress; a file that
+quotes the message must not stop a run; tests that decide "done" cannot count defects
+afterwards. Half: the launcher already compares the files after every kind of stop; a
+test now says so for this one.
+
+## A1 results
+
+2026-12-31, Codex 0.180.0 and Claude Code 2.1.358, native Windows, through a local proxy
+that goes silent and refuses new connections. One run each, made-up files.
+
+| | Codex | Claude, `stream-json` |
+|---|---|---|
+| Longest silence while healthy | 75 s, a `sleep 75` | 4 s |
+| First word after the cut | 302 s: `ERROR: Reconnecting... 2/5` | 181 s: event `api_retry`, `error_status` null |
+| Then | The same line again after 9, 17, 30 and 53 s, "waiting for network" | Silent; it announces a wait of 599 s |
+| No network from the start | Ends by itself with 1 after 22 s | `api_retry` again and again; goes on when the network is back |
+
+So both name the loss. Design: for Codex the line has to come again after 15 s or more with
+nothing else between, since a quoted line comes once and a reconnected run stops repeating
+it. For Claude the event cannot be quoted, as text is escaped there; after it nothing may
+move for 120 s. A changed wording in a later version leaves the time limit, as today.
+
+## Plan A results
+
+2026-12-31, native Windows, made-up repositories, one run each.
+
+| Run | Seen |
+|---|---|
+| Codex builds, network silent and new connections hang | Stopped 358 s and, with a lower limit, 354 s after the cut; "connection lost", exit 4, two files kept. Codex says nothing for 317 s, then a line every 15 s. The final limit replayed with these times stops at the second line, about 340 s (inferred) |
+| Claude builds, the same | Stopped 310 s after the cut, files kept. The end was exit 1, by a mistake of the test bench (a glob opened too early); exit 4 is tested with a stand-in only |
+| Codex runs a check that is silent for 485 s | Not stopped; "result: done". Exit 3 from the rights of the test folder (D56) |
+| Network back after four tries, then 65 s of silence (replay) | Not stopped |
+| Claude leads and is killed after 1 min, Codex goes on | Ten of ten facts with their reasons; work finished, 15 tests green |
+| Codex leads and is killed after 1 to 2 min, Claude goes on | Ten of ten; work finished, 12 tests green. The state was rebuilt from Codex's log, since the test folder shut out its files |
+
+Codex's review of A: ten findings, nine hold and are fixed, one was met by a stricter
+check without proof that it can happen. The heaviest: a cut-off answer could count, and a
+time limit written `08` left no limit at all. No second round: the fixes are covered by
+tests that were red before, except the race at the end of a run.
 
 ## What the user would notice
 
@@ -146,4 +198,8 @@ with the real message, macOS and Linux with real agents.
 ## Progress
 
 - [x] 2026-12-31: contract written after two runs that broke off and a search.
-- [ ] Next: step 0, Codex questions this plan; then A1.
+- [x] 2026-12-31, step 0 and A1 (results above). Sessions used: 3 of 14 on Codex, 2 of 14 on
+  Claude.
+- [x] 2026-12-31, plan A (results above). `bash scripts/check.sh`: 1415 passed, 4 skipped.
+  Sessions used: 9 of 14 on Codex, 6 of 14 on Claude.
+- [ ] Next: plan B, the runs with `evals/split/run.py`.

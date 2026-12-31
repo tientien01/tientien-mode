@@ -32,7 +32,8 @@ The observable result this work must produce.
 
 ## Decisions
 
-- YYYY-MM-DD (auto|user): choice — reason (commits: <hash>).
+- YYYY-MM-DD (user): choice — the reason they gave, in their words, or "no reason given".
+- YYYY-MM-DD (auto): choice — reason (commits: <hash>).
 
 ## Needs your input
 

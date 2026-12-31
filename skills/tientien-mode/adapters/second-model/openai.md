@@ -25,7 +25,9 @@ works in is `adapters/hosts/codex.md`.
 - Role runtime: a role mapped to `codex` in the profile starts through
   `sh scripts/tt_run.sh <role> <card>`, never a bare `codex exec`: it sets
   the sandbox from the role's level and the model and effort from the
-  profile, stops the run after 30 minutes (`--timeout`), and says whether the
+  profile, stops the run after 30 minutes (`--timeout`) or when Codex's own log says again
+  and again that the connection is gone (5 to 6 minutes after the cut; Codex itself would wait
+  on), and says whether the
   answer counts (exit codes: head of the script). In solo mode add
   `--user-asked`, only when the user did. `scripts/gen_roles.sh` writes `.codex/agents/tt-<role>.toml`.
 - As Builder: `tt_run.sh builder <card> --cwd <linked worktree> --base <commit>

@@ -15,6 +15,11 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   and write nothing before the answer; after the yes, take it with `--over <its id>`.
   Its age proves nothing. `release` at a pause and at the end. A mark, not a lock:
   it holds only for sessions that look. No mark possible: go on and say so.
+- **Reasons first.** A session can die without a pause, and what only the conversation
+  knows dies with it. So before the first write of medium or large work the plan holds
+  each thing the user said that decides something (a choice, a limit, a no), with the
+  reason they gave, in their words; no reason given: say so, never make one up. A later
+  one goes in before the next write.
 - **Reversible work proceeds without asking**, after Gate 1 where it
   opens: edits, tests, evals, choosing
   between implementation options. Choose, then state what you chose and why.

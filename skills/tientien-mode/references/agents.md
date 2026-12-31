@@ -233,7 +233,8 @@ user starts it.
 - One host is enough. The other vendor missing (not installed, not logged in,
   out of quota, no consent, a role not mapped to it) is an ordinary state, not
   an error: `tt_run.sh` says so (exit 4, or 2 for consent and roles) and
-  leaves that vendor alone for an hour. Say it once in one line. Its roles
+  leaves that vendor alone for an hour, after a lost connection for 5 minutes.
+  Say it once in one line. Its roles
   run on the host in a fresh-context subagent, on a different model where the
   host has one, labelled "not cross-vendor checked". No gate, plan or done
   command waits for the other vendor, and no question is parked for it.

@@ -39,14 +39,16 @@
 #   0  a usable answer, and tt_guard.sh found nothing wrong
 #   1  the role touched what it may not: discard the result
 #   2  not started: bad input, or not allowed
-#   3  unchecked: no usable answer (empty, cut off, over the time limit), or a
+#   3  unchecked: no usable answer (empty, cut off), or a
 #      part that is not there (blocked, or nothing changed)
-#   4  unavailable: not installed, not logged in, or out of quota
+#   4  unavailable: not installed, not logged in, out of quota, over the time
+#      limit, or the connection lost
 # 3 and 4 never block the work: the Lead gives the role to its own host in a
 # fresh context and labels it "not cross-vendor checked". After a 4 the vendor
-# is left alone for an hour, unless --retry.
+# is left alone for an hour, after a lost connection for 5 minutes, unless --retry.
 #
-# TT_CODEX and TT_CLAUDE override the commands (tests use a stand-in).
+# TT_CODEX and TT_CLAUDE override the commands, TT_PULSE the 5 seconds between two
+# looks at the worker's log (tests use a stand-in and a faster pulse).
 
 ME=tt-run
 die() {
@@ -112,7 +114,11 @@ while [ $# -gt 0 ]; do
 done
 case $ON in codex | claude) ;; *) die "--on is codex or claude, not \`$ON\`" ;; esac
 case $BUDGET in '' | *[!0-9.]*) die "--budget needs an amount in USD" ;; esac
+PULSE=${TT_PULSE:-5}
+case $PULSE in *[!0-9.]* | *.*.* | .) PULSE=0 ;; esac
+case $PULSE in *[1-9]*) ;; *) die "TT_PULSE needs a number of seconds" ;; esac
 case $LIMIT in '' | *[!0-9]*) die "--timeout needs a number of seconds" ;; esac
+while :; do case $LIMIT in 0?*) LIMIT=${LIMIT#0} ;; *) break ;; esac; done # 08 is no octal number
 [ -z "${TT_WORKER:-}" ] || die "a worker does not start another agent; report back to the Lead"
 slashes "$SKILL"
 SKILL=$R
@@ -265,7 +271,8 @@ if [ -z "$DRY" ]; then
   if [ -z "$RETRY" ] && [ -f "$AWAY" ]; then
     read -r since why <"$AWAY" || :
     case $since in '' | *[!0-9]*) since=0 ;; esac
-    if [ $((now - since)) -lt 3600 ] && [ "$now" -ge "$since" ]; then
+    case $why in "connection lost"*) rest=300 ;; *) rest=3600 ;; esac
+    if [ $((now - since)) -lt "$rest" ] && [ "$now" -ge "$since" ]; then
       instead "$ON unavailable ($why; seen $(((now - since) / 60)) min ago, --retry asks again)"
       exit 4
     fi
@@ -360,6 +367,72 @@ stop_worker() {
   kill -KILL $all 2>/dev/null
   return 0
 }
+# What the worker's log says about the connection, in the lines $1 to $2: `lost` (that,
+# and nothing else), `mixed` (something else, then that), `other`, or nothing. The
+# words are the vendors' own, seen on Codex 0.180.0 and Claude Code 2.1.358 with the
+# network cut; when they change, the time limit is left.
+connection() {
+  LC_ALL=C awk -v on="$ON" -v from="$1" -v to="$2" '
+    NR < from { next }
+    NR > to { exit }
+    { sub(/\r$/, "") }
+    /^[ \t]*$/ { next }
+    on == "codex" && /^ERROR: Reconnecting\.\.\./ { last = "lost"; next }
+    # what Codex adds about the same loss, or about its own side work
+    on == "codex" && /^ERROR: .*(disconnected|discovery failed|[Cc]onnect|network)/ { next }
+    on == "codex" && /^(warning: Falling back from WebSockets|[0-9][0-9TZ:.-]+ +(ERROR|WARN) )/ { next }
+    # Text is escaped in there, so a quote cannot pass for the event. The keys come in any order.
+    on == "claude" && /^\{/ && !/"message": *\{/ {
+      if (/"type":"system"/ && /"subtype":"api_retry"/ && /"error_status": *null/) { last = "lost"; next }
+      if (/"type":"result"/ && /"is_error": *true/) next
+    }
+    on == "claude" && index($0, "\"model\":\"<synthetic>\"") { next } # its own word for giving up
+    { last = "other"; more = 1 }
+    END { if (last == "lost" && more) last = "mixed"; if (last != "") print last }
+  ' "$TEMP/log" 2>/dev/null
+}
+# Watches the worker: writes `late` or `lost` and stops it. Silence proves nothing, a
+# check may take long, so only the log's own words count. Codex repeats them while the
+# network is away, and in a burst of a few seconds when it is back and thinks. So: again
+# after 15 seconds or more, with nothing else between and no gap over a minute. A line it
+# read in a file comes once. Claude says it once and then waits for minutes: nothing else
+# for 2 minutes.
+watch_worker() {
+  trap 'kill "$nap" 2>/dev/null; exit 0' TERM
+  end=$(($(date +%s) + LIMIT))
+  seen=0 turn=0 first=0 latest=0 # first, latest: the looks at which the loss was named
+  while :; do
+    sleep "$PULSE" &
+    nap=$!
+    wait "$nap"
+    turn=$((turn + 1))
+    stop=
+    [ "$(date +%s)" -lt "$end" ] || stop=late
+    lines=$(($(wc -l <"$TEMP/log"))) # whole lines only
+    if [ "$lines" -gt "$seen" ]; then
+      case $(connection $((seen + 1)) "$lines") in
+        lost)
+          if [ "$first" -eq 0 ] || { [ "$ON" = codex ] && [ $((turn - latest)) -gt 12 ]; }; then first=$turn; fi
+          latest=$turn
+          [ "$ON" = claude ] || [ $((turn - first)) -lt 3 ] || stop=${stop:-lost}
+          ;;
+        mixed) first=$turn latest=$turn ;;
+        other) first=0 ;;
+      esac
+      seen=$lines
+    fi
+    [ "$ON" != claude ] || [ "$first" -eq 0 ] || [ $((turn - first)) -lt 24 ] || stop=${stop:-lost}
+    # It may have ended, or gone on, since the look.
+    if [ "$stop" = lost ]; then
+      kill -0 "$pid" 2>/dev/null || return 0
+      [ $(($(wc -l <"$TEMP/log"))) -eq "$seen" ] || continue
+    fi
+    [ -z "$stop" ] || break
+  done
+  trap '' TERM # the launcher wakes up when the worker ends, and would stop us halfway
+  : >"$TEMP/$stop"
+  stop_worker
+}
 # One writer at a time, in this repository. `mkdir` is one step: of two starts
 # at once, one gets it. `pids` names the launcher and the worker; when both are
 # gone, the mark was left by a crash.
@@ -419,7 +492,7 @@ else
   tools="Read,Grep,Glob"
   [ -z "$WRITES" ] || tools="$tools,Edit,Write"
   set -- "$PROGRAM" -p --safe-mode --strict-mcp-config --tools "$tools" \
-    --no-session-persistence --output-format json --max-budget-usd "$BUDGET"
+    --no-session-persistence --output-format stream-json --verbose --max-budget-usd "$BUDGET"
   [ -z "$WRITES" ] || set -- "$@" --restricted --permission-mode acceptEdits
   [ "$model" = - ] || set -- "$@" --model "$model"
   case $effort in - | none | minimal) ;; *) set -- "$@" --effort "$effort" ;; esac
@@ -510,7 +583,7 @@ receipt() {
   if [ "$ON" = codex ]; then
     used=$(sed -n 's/^model: *//p' "$TEMP/log" 2>/dev/null | sed 1q)
   else # a small model does side work; the other one answered
-    used=$(tr '{,' '\n\n' <"$TEMP/log" 2>/dev/null | sed -n 's/^"\(claude-[^"]*\)":$/\1/p' | awk '!/haiku/ { print; done = 1; exit } { last = $0 } END { if (!done) print last }')
+    used=$(tr '{,' '\n\n' <"$TEMP/result" 2>/dev/null | sed -n 's/^"\(claude-[^"]*\)":$/\1/p' | awk '!/haiku/ { print; done = 1; exit } { last = $0 } END { if (!done) print last }')
   fi
   used=${used%[[:cntrl:]]}
   [ -n "$used" ] || { [ "$model" = - ] && used="not reported" || used="$model (asked for)"; }
@@ -531,15 +604,7 @@ trap stopped INT TERM HUP
 (cd "$WORKDIR" && TT_WORKER=1 exec "$@") <"$TEMP/prompt" >"$TEMP/log" 2>&1 &
 pid=$!
 [ -z "$OWN_MARK" ] || echo "$pid" >>"$MARK/pids"
-(
-  trap 'kill "$nap" 2>/dev/null; exit 0' TERM
-  sleep "$LIMIT" &
-  nap=$!
-  wait "$nap"
-  trap '' TERM # the launcher wakes up when the worker ends, and would stop us halfway
-  : >"$TEMP/late"
-  stop_worker
-) </dev/null >/dev/null 2>&1 &
+(watch_worker) </dev/null >/dev/null 2>&1 &
 watch=$!
 wait "$pid"
 status=$?
@@ -557,7 +622,8 @@ guard=$?
 set +f
 IFS=$old_ifs
 
-# Claude answers in JSON: the text of its "result".
+# Claude writes one JSON event a line; the last one of the type "result" ends the run.
+[ "$ON" = codex ] || grep -E '^\{(.*[{,])?"type":"result".*\}[[:cntrl:]]*$' "$TEMP/log" 2>/dev/null | grep -v '"message": *{' | tail -n 1 >"$TEMP/result"
 [ "$ON" = codex ] || awk '
   { text = text $0 "\n" }
   END {
@@ -572,7 +638,7 @@ IFS=$old_ifs
       }
       out = out c
     }
-  }' "$TEMP/log" >"$TEMP/answer"
+  }' "$TEMP/result" >"$TEMP/answer"
 
 # The last line that is not empty, without Markdown around it.
 ending=$(sed 's/[[:cntrl:]]//g; s/[*`]//g; s/^[ 	]*//; s/[ 	.]*$//; /^$/d' "$TEMP/answer" 2>/dev/null | tail -n 1 | tr '[:upper:]' '[:lower:]')
@@ -581,7 +647,7 @@ case $ROLE in
   *) printf '%s\n' "$ending" | grep -qE '^result: (done|blocked)$' || ending= ;;
 esac
 # Unescaped, so it is the program's word and not a quote in the answer.
-[ "$ON" = codex ] || ! grep -qE '"is_error": *true' "$TEMP/log" || ending=
+[ "$ON" = codex ] || { grep -qE '"is_error": *false' "$TEMP/result" && ! grep -qE '"is_error": *true' "$TEMP/result"; } || ending=
 if [ -s "$TEMP/answer" ]; then
   cat "$TEMP/answer"
   echo
@@ -597,6 +663,8 @@ if [ "$guard" -eq 1 ]; then
 fi
 if [ -f "$TEMP/late" ]; then
   why="over the time limit of $LIMIT s"
+elif [ -f "$TEMP/lost" ]; then
+  why="connection lost"
 elif [ "$status" -ne 0 ]; then
   why="$ON ended with $status"
 elif [ "$guard" -ne 0 ]; then
@@ -622,10 +690,11 @@ else
   [ -n "$OWN_COPY" ] || printf '%s: next: read the diff in %s, commit it there, then merge its branch\n' "$ME" "$WORKDIR"
   exit 0
 fi
-receipt unchecked "$why"
 gone=
 if [ -f "$TEMP/late" ]; then
   gone="no answer within $LIMIT s"
+elif [ -f "$TEMP/lost" ]; then
+  gone="connection lost"
 elif [ "$guard" -eq 0 ] && [ -z "$ANSWERED" ]; then
   # What the program said last, not the code it read: whole phrases only.
   # A quote or `=` before the phrase means code.
@@ -634,11 +703,15 @@ elif [ "$guard" -eq 0 ] && [ -z "$ANSWERED" ]; then
     gone="usage limit or no subscription"
   elif grep -qiE "not logged in|please (log|sign) in|run .?(codex|claude)( auth)? login|401 unauthorized|invalid api key|(token|session|login) (has )?expired" "$TEMP/end"; then
     gone="not logged in"
+  else # it gave up by itself, and the loss is the last thing it said
+    case $(connection 1 999999999) in lost | mixed) gone="connection lost" ;; esac
   fi
 fi
+receipt unchecked "${gone:-$why}"
 if [ -n "$gone" ]; then
   mkdir -p "$STATE" && printf '%s %s\n' "$(date +%s)" "$gone" >"$AWAY"
   instead "$ON unavailable ($gone)"
+  [ -z "$WRITES" ] || [ "$guard" -ne 0 ] || printf '%s: its unfinished files stay in %s, unchecked; a later run may go on from them\n' "$ME" "$WORKDIR"
   exit 4
 fi
 [ "$status" -eq 0 ] || tail -n 5 "$TEMP/log" >&2
