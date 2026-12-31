@@ -1,8 +1,8 @@
-# Tasks: nine skills, wave 1
+# Tasks: nine skills, waves 1 to 4
 
 Format: `- [ ] T001 [P] [US1] description with file path`. `[P]` marks tasks that share no file with
 another open one. `S/` is `skills/tientien-mode/`. Tests come first and are seen failing.
-Waves 2 to 4 get their tasks with their own plans.
+Waves 2 to 4 (T016 on) belong to [own-skills-2](../../plans/active/own-skills-2.md) and wait for its Gate 1.
 
 ## Phase 1: Setup
 
@@ -64,6 +64,53 @@ Checkpoint: ev26 passes; the tests of T008 pass; the done command is green; comm
 - [x] T015 [US2] The report of wave 1 in `docs/reports/`, checked by `tt_report.sh`; stop for the
   user's own try.
 
+## Phase 5: wave 2, ask and decide
+
+- [ ] T016 Consistency check of spec, plan, tasks and authority; the user's yes and the approved text in
+  `docs/decisions/log.md`.
+- [ ] T017 Trial runner for a skill against none: `evals/replies/run.py` takes the base commit, the budget and
+  cases from a folder per wave; cases, questions and keys for wave 2 in `evals/own-skills/`.
+- [ ] T018 [P] Licenses checked; notes in `docs/research/prior-art.md`.
+- [ ] T019 [US3] Runs without; R60 in `docs/spec/onboarding.md`; `skills/rephrase/SKILL.md`; runs with.
+- [ ] T020 [US4] Runs without; R56 in `docs/spec/spec-flow.md`; `skills/research-decision/SKILL.md`,
+  `S/templates/decision.md`, `S/core/triggers.md`, `S/fallbacks/decide/FALLBACK.md`; runs with.
+- [ ] T021 [US5] Runs without; `skills/help/SKILL.md`; runs with.
+- [ ] T022 [US6] Tests first (`tests/test_gen_roles.py`, `tests/test_tt_check.py`): thinking level in the Claude
+  file, `max`, the note on an old date. Then `S/scripts/gen_roles.sh`, `S/scripts/tt_check.sh`,
+  `S/references/profile.md`.
+- [ ] T023 [US6] Runs without; R57 in `docs/spec/hosts.md`; `skills/choose-model/SKILL.md`; runs with.
+- [ ] T024 Register the four: `skills/.codex-plugin/plugin.json`, `S/adapters/hosts/codex.md`, `README.md`,
+  `GLOSSARY.md`, `CHANGELOG.md`, `SPEC.md` index, `tests/test_codex_plugin.py`, `tests/test_install.py`.
+- [ ] T025 Reviews, repairs, report of wave 2 in `docs/reports/`.
+
+Checkpoint: each skill has its trial result; the done command is green; the report passes `tt_report.sh`.
+
+## Phase 6: wave 3, prove
+
+- [ ] T026 Cases, questions and keys for wave 3 in `evals/own-skills/`.
+- [ ] T027 [US9] R59 in `docs/spec/work-types.md`; `S/core/principles.md` (numbers),
+  `S/fallbacks/implement/FALLBACK.md` (tests), `S/fallbacks/document/FALLBACK.md` (reader), with a test.
+- [ ] T028 [US7] Runs without; `skills/write-agents-md/SKILL.md`; runs with.
+- [ ] T029 [US8] Runs without; `skills/make-verifier/SKILL.md`, `S/fallbacks/verify/FALLBACK.md`; runs with.
+- [ ] T030 Register the two, in the files of T024.
+- [ ] T031 Reviews, repairs, report of wave 3 in `docs/reports/`.
+
+Checkpoint: as in phase 5.
+
+## Phase 7: wave 4, improve
+
+- [ ] T032 Made-up sessions, cases, questions and keys for wave 4 in `evals/own-skills/`.
+- [ ] T033 [US10] Runs without; R58 in `docs/spec/harness.md`, since this skill reads sessions too;
+  `skills/improve-skill/SKILL.md`; runs with.
+- [ ] T034 [US11] Runs without; `skills/review-workflow/SKILL.md`; runs with.
+- [ ] T035 Register the two, in the files of T024.
+- [ ] T036 [P] FR-005: a test that the five skills only a person starts say so for both hosts
+  (`tests/test_own_skills.py`).
+- [ ] T037 One try by hand on Codex, if it is available: `$rephrase` and one skill only a person starts.
+- [ ] T038 Reviews, a security review, repairs, report of wave 4 in `docs/reports/`; the plan's Result.
+
+Checkpoint: as in phase 5; SC-003 (12 skills).
+
 ## Trace
 
 | Story or requirement | Tasks |
@@ -75,4 +122,7 @@ Checkpoint: ev26 passes; the tests of T008 pass; the done command is green; comm
 | FR-004, SC-001 | T002, T014 |
 | FR-006 | T003, T005, T008, T011 |
 | FR-007, SC-002 | T015 |
-| FR-005, US3 to US11 | waves 2 to 4 |
+| US3 to US6 | T016 to T025 |
+| US7 to US9 | T026 to T031 |
+| US10, US11 | T032 to T038 |
+| FR-005 | T023, T034, T036 |
