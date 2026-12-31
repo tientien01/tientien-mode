@@ -450,3 +450,8 @@ a requirement also changes `SPEC.md` in the same commit.
   shows the router alone. At most 12 Claude sessions. Report 005 is rewritten first and
   read by the user before any skill is built. Answer: "duyệt làm cả hai skill, viết lại báo
   cáo 005 trước đi".
+- 2026-12-31 (user): `SPEC.md` R32 gets one sentence: a public skill outside the allowlist is
+  only shown to the user, never installed by the agent. And 12 more Claude sessions to run
+  ev20 to ev23 on the repaired text of `make-skill` (Q3 of
+  `docs/plans/active/own-skills.md`). Answer: "đồng ý, chạy thêm 12 phiên và thêm câu đó vào
+  R32".

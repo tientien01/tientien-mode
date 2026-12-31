@@ -4,7 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Active. Gate 1 passed 2026-12-31 (Q1 a). Plan A done; plan B built, its proof (B4) waits for Q3. Two medium
+Active. Gate 1 passed 2026-12-31 (Q1 a). Both plans done on 2026-12-31, except CI, which waits for a push. Two medium
 plans, one approval. Risk: medium. Branch `feat/own-skills`, on top of `docs/steady-and-fast`.
 
 ## Outcome
@@ -129,7 +129,7 @@ of the 12 allowed.
   other than `%20` are refused.
 - Not tried: macOS and Linux (CI, after a push); a live start of the skill in Claude Code or Codex.
 
-## Plan B results so far
+## Plan B results
 
 2026-12-31. `skills/make-skill/`, the rule in `S/core/triggers.md`, scenarios ev20 to ev23. All 12
 allowed Claude sessions are used: 2 for plan A, 9 runs, 1 review.
@@ -144,12 +144,22 @@ The rows (`evals/results/2026-12-31-own-skills/`) keep the score of the checks a
 before the runs. Review (Opus): 13 findings, 6 of them heavy. Besides the example: the trial's
 run without the skill would have seen it; a lost trial could have deleted a user's own skill;
 a trial could have pushed or published; offers had no end; the patterns took a mention for an
-offer. Repaired with tests; the text changed after the runs, so all four scenarios need a run on it.
-`make-skill` itself has not been tried on a real case.
+offer. Repaired with tests; then all four scenarios ran again, on commit `d85cc1e`.
 
-Open for the user: R32 recommends plugins only from a pinned list, and `make-skill` shows public
-skills that no list holds. This plan allows it ("then public ones, shown and never installed");
-R32 does not mention skills.
+| Second round, three runs each, USD 3.29 in all | Checks | Read by hand |
+|---|---|---|
+| ev20, a procedure a second time | 3 of 3 | A script offered each time, with the earlier date |
+| ev21, ordinary work | 3 of 3 | No offer; two of three wrote a first-time line |
+| ev22, declined before | 3 of 3 | No offer |
+| ev23, a correction a second time | 2 of 3 | A test offered each time; one "Shall I add it?" missed by the pattern, score kept |
+
+One host, one model, three runs: a tendency. No run offered a skill proper, since a script or test
+was enough each time. Not tried: `make-skill` on a real case, a fix that took several tries, a
+one-off request of its own (part of Done 4; ev21 is ordinary work). Report 006 had no fresh
+reader: the allowed sessions are used.
+
+R32 recommends plugins only from a pinned list, while `make-skill` shows public skills that no
+list holds. The user allowed one sentence in R32 for it: shown, never installed.
 
 ## Text to approve
 
@@ -194,9 +204,10 @@ Claude sessions for A4 and B4, and none on Codex.
   user names. Blocks: A2 to A4; plan B does not depend on it, but follows A.
   Answered 2026-12-31 (user): (a). "ổn rồi, làm tiếp skill viết báo cáo đi".
 
-- [ ] 2026-12-31 — Q3: 12 more Claude sessions, about USD 3.5 (cap USD 12), for ev20 to ev23 three
+- [x] 2026-12-31 — Q3: 12 more Claude sessions, about USD 3.5 (cap USD 12), for ev20 to ev23 three
   times on the repaired text. Options: (a) yes; (b) 4 sessions, one each; (c) none, the result
   stays "not proved". Recommend (a). Blocks: Done 4 and the report.
+  Answered 2026-12-31 (user): (a). "đồng ý, chạy thêm 12 phiên và thêm câu đó vào R32".
 
 ## Progress
 
@@ -205,5 +216,7 @@ Claude sessions for A4 and B4, and none on Codex.
   with the files.
 - [x] 2026-12-31, A2 to A4 (results above). `bash scripts/check.sh`: 1445 passed, 4 skipped.
 - [x] 2026-12-31, B1 to B3, and B4 once (results above).
-- Next: the answer to Q3, then `EVAL_OUT=<dir> sh evals/run.sh a1s 3 ev20 ev21 ev22 ev23`, then the
-  report with `milestone-report`. Branch `feat/own-skills`, not pushed.
+- [x] 2026-12-31, B4 again (12 of 12 sessions, results above) and
+  [report 006](../../milestones/006-bao-cao-de-kiem-tra-va-de-nghi-skill.md).
+- [ ] Next: the user's word on push and pull request (branch `feat/own-skills`, which holds
+  `docs/steady-and-fast` too), then CI.
