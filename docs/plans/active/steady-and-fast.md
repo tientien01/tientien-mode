@@ -4,7 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Waiting for Gate 1 (Q1). Nothing built. Two medium plans, one approval. Risk: medium for
+Active. Gate 1 passed on 2026-12-31 (Q1 a). Two medium plans, one approval. Risk: medium for
 A (the launcher), low for B (text and a measurement). It follows the
 [two hosts work](../completed/two-hosts-2.md); the terms are defined there. Written by one
 agent, not reviewed: Codex questions it first (step 0).
@@ -137,12 +137,13 @@ with the real message, macOS and Linux with real agents.
 
 ## Needs your input
 
-- [ ] 2026-12-31 — Q1 (Gate 1): this contract with its run limit. Options: (a) A and B;
+- [x] 2026-12-31 — Q1 (Gate 1): this contract with its run limit. Options: (a) A and B;
   (b) A only, at most 6 Codex and 6 Claude sessions, USD 6; (c) no. Recommend (a): A repairs
   something seen, B answers whether several agents are faster here. Against: B
   costs most of the money and gives a tendency, not a proof. Blocks: everything.
+  Answered 2026-12-31 (user): (a). "duyệt (a), làm plan steady-and-fas[t]".
 
 ## Progress
 
 - [x] 2026-12-31: contract written after two runs that broke off and a search.
-- [ ] Next: Q1, then step 0.
+- [ ] Next: step 0, Codex questions this plan; then A1.
