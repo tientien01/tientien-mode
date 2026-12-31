@@ -4,7 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Active. Gate 1 passed 2026-12-31 (Q1 a). Step A1 waits for the user's reading. Two medium
+Active. Gate 1 passed 2026-12-31 (Q1 a). Plan A done; plan B is next. Two medium
 plans, one approval. Risk: medium. Branch `feat/own-skills`, on top of `docs/steady-and-fast`.
 
 ## Outcome
@@ -112,6 +112,22 @@ Packaging: `skills/.codex-plugin/plugin.json`, `scripts/install.sh`, `scripts/do
 `docs/decisions/log.md`, `docs/research/prior-art.md`, `docs/milestones/`, and the authority text below.
 Tests first, each seen red. After each plan: guard, one independent review, done command, commit.
 
+## Plan A results
+
+2026-12-31. `skills/milestone-report/`, `tt_report.sh`, 1445 tests passed. Two fresh Claude agents
+of the 12 allowed.
+
+- **Blind reader** (Sonnet, the report alone): could say what changed, why and what is open. Two
+  findings nobody else had: the undo command of the report ran into conflicts in three files,
+  and some 15 words were not explained. All shown code equalled the files. The
+  slow test command failed twice while the full suite ran beside it. Repaired; not read
+  again by a fresh agent.
+- **Reviewer** (Opus): 9 findings and 7 small ones. Heaviest: accepting a report made the check
+  fail; forms of links that were not read passed as `ok`; `install.sh --force` would have
+  deleted a user's own skill of that name. All repaired with a test, except: percent codes
+  other than `%20` are refused.
+- Not tried: macOS and Linux (CI, after a push); a live start of the skill in Claude Code or Codex.
+
 ## Text to approve
 
 R22, added: "The report is written with the `milestone-report` skill: each change is told by
@@ -151,12 +167,14 @@ Claude sessions for A4 and B4, and none on Codex.
   trial report; (b) A only; (c) both as router routes, no separate skills. Recommend (a).
   Blocks: everything.
   Answered 2026-12-31 (user): (a). "duyệt làm cả hai skill, viết lại báo cáo 005 trước đi".
-- [ ] 2026-12-31 — Q2: is the form of report 005 right? Options: (a) yes; (b) change what the
+- [x] 2026-12-31 — Q2: is the form of report 005 right? Options: (a) yes; (b) change what the
   user names. Blocks: A2 to A4; plan B does not depend on it, but follows A.
+  Answered 2026-12-31 (user): (a). "ổn rồi, làm tiếp skill viết báo cáo đi".
 
 ## Progress
 
 - [x] 2026-12-31: code, reports and prior art read; contract written.
 - [x] 2026-12-31, A1: report 005 rewritten; its commands were run and its shown code compared
   with the files.
-- Next: the answer to Q2, then A2.
+- [x] 2026-12-31, A2 to A4 (results above). `bash scripts/check.sh`: 1445 passed, 4 skipped.
+- Next: plan B, step B1, in `S/core/triggers.md`. Branch `feat/own-skills`, not pushed.
