@@ -27,7 +27,7 @@ Code, `tests/test_one_approval.py` and [live runs](../completed/one-approval.md#
 red before: D23, D35, D38 and D43 (a `TMPDIR` that names no folder ended the
 hook before it could ask, so a push ran without a question; measured
 2026-12-30) in step B2; D22, D26, D29, D31, D37, D25, D40 and D41 in step B3
-of the [plan](improvement-roadmap.md); after the independent review of that
+of the [plan](../completed/improvement-roadmap.md); after the independent review of that
 branch, D45 (the uninstall wrote and deleted through links that end outside
 the project, and setup through a linked `.tientien/`); D36 on
 `feat/codex-parity` (`tests/test_halt_guard_outward.py`, 2026-12-30); D46 on

@@ -17,7 +17,7 @@ host. Small, low-risk work still asks for none. Large work is unchanged.
   times on Codex and never on Claude Code
   ([runs](codex-acceptance.md#the-same-scenarios-on-claude-code-2026-12-30)).
 - This takes the "one approval" half of AU36 out of the
-  [roadmap](../active/improvement-roadmap.md). The shorter router stays there.
+  [roadmap](improvement-roadmap.md). The shorter router stays there.
 - Authority: `SPEC.md` P17, `docs/spec/spec-flow.md` R29 and R30.
 
 ## Spec

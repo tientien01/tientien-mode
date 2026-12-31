@@ -20,7 +20,7 @@ check, and `docs/spec/` changes).
 
 - Authority: `SPEC.md` P5, P12; `docs/spec/harness.md` R26, R36, R54;
   `docs/spec/hosts.md` R37, R38. Roadmap row:
-  [`improvement-roadmap.md`](../active/improvement-roadmap.md) wave 6, AU28.
+  [`improvement-roadmap.md`](improvement-roadmap.md) wave 6, AU28.
 - Settled earlier (user): the file name (2026-12-22), and that only this
   file may switch the push guard off (2026-12-27).
 - Older, wider draft: PV2 in

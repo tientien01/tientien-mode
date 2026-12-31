@@ -7,7 +7,7 @@ Date: 2026-12-27
 Completed 2026-12-28: AF1–AF10 merged in PR #27 (fa34a33), CI green;
 the guard review that was due before the merge ran after it, on
 `chore/release-0.7.0`. Bugs only: the rest of the audit is waves 6–8 of
-[`improvement-roadmap.md`](../active/improvement-roadmap.md). Size: large by file
+[`improvement-roadmap.md`](improvement-roadmap.md). Size: large by file
 count. Risk: high (AF3 and AF4 change the push guard).
 
 ## Outcome

@@ -5,7 +5,7 @@ Date: 2026-12-30
 ## Status
 
 Completed 2026-12-31 (pull requests 39 to 41, last merge b6bb01b), as step D of the
-[plan](../active/improvement-roadmap.md); Gate 1 passed 2026-12-30. Piece H0B
+[plan](improvement-roadmap.md); Gate 1 passed 2026-12-30. Piece H0B
 of the [host plan](../backlog/host-coordination.md). The H0 baseline ran before T002.
 Size: large (authority wording, a new manifest). Risk: high (the guard that
 stops a push).

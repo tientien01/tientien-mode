@@ -5,7 +5,7 @@ Date: 2026-12-30
 ## Status
 
 Accepted 2026-12-30 by the user, with the wording in
-[step C of the plan](../plans/active/improvement-roadmap.md), which replaces
+[step C of the plan](../plans/completed/improvement-roadmap.md), which replaces
 "Text to approve" below. The script that checks a report against git is not built.
 
 ## Context

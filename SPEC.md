@@ -146,7 +146,7 @@ Rule (user decision 2026-12-19, replacing "build features first" of
 2026-12-10): **measure before adding rules**. A small eval with and
 without tientien-mode runs before further features; its results decide
 which planned items still earn their place
-([`improvement-roadmap.md`](docs/plans/active/improvement-roadmap.md)).
+([`improvement-roadmap.md`](docs/plans/completed/improvement-roadmap.md)).
 Each feature still needs its own done check (tests pass,
 `scripts/check.sh` green).
 

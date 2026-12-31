@@ -474,7 +474,7 @@ No hook beyond those H0B brings to Codex. Test user-run shell changes on Git Bas
   outward step, and R31 puts the yes first.
   Answered 2026-12-30 (user): yes. R31 changes with H0C's Gate 1.
 - [x] 2026-12-30 — Gate 1 for H0B and for H0C, each with its SPEC wording.
-  Answered 2026-12-30 (user): yes, as Q4 of the [plan](../active/improvement-roadmap.md).
+  Answered 2026-12-30 (user): yes, as Q4 of the [plan](../completed/improvement-roadmap.md).
 
 Scheduling was settled in roadmap Q-W and Q-X. Any change to authority,
 permissions, cost or data sharing returns to the user before that step.

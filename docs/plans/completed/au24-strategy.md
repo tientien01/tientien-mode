@@ -7,7 +7,7 @@ Date: 2026-12-23
 Completed 2026-12-23 (Result below). Gate 1 passed 2026-12-23 (user: "duyệt plan, chọn theo khuyến
 nghị của bạn cho cả ba câu"), the eval spend included; branch
 `feat/au24-host-brick`. Roadmap
-item AU24 of [`improvement-roadmap.md`](../active/improvement-roadmap.md). Touches
+item AU24 of [`improvement-roadmap.md`](improvement-roadmap.md). Touches
 `docs/spec/routing.md` (R10, R31), so the Gate 1 yes also covers that
 SPEC change. Size: medium (catalog, one doctor check, one playbook, one
 adapter line, tests, one eval scenario). Risk: medium (new routing data;

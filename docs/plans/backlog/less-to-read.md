@@ -1,12 +1,20 @@
-# Execution Plan: done checks that name results (roadmap AU31)
+# Execution Plan: less to read, and a measure of what the text does
 
 Date: 2026-12-28
 
 ## Status
 
-Active — Q1 (a) and Q2 (a) answered 2026-12-28; Gate 1 (the R33 sentence and
-the start of the work) is still open. Nothing built. Solo mode.
-Size: large (about 12 files, most of them one to three lines). Risk: high (one
+Backlog — not started. Joined 2026-12-31 (user) from the plan for AU31 (`done-checks.md`)
+and step E of the [improvement roadmap](../completed/improvement-roadmap.md). Four parts:
+
+| Part | Content | Waits for |
+|---|---|---|
+| 1 | Done checks that name results (AU31): the Spec, Plan and Tasks below | Gate 1: the R33 sentence. Q1 and Q2 are answered |
+| 2 | Shorter text before the first edit (AU36, AU17, D19) | Part 1, and its own Gate 1 |
+| 3 | A screen: does one line do what the typed command does? | The user's yes to about USD 9 |
+| 4 | Harder cases for "done" | Needed before any claim about "done" |
+
+Parts 1 and 2 are one piece of work: part 1 alone saves little. Size: large. Risk: high (a
 sentence of the authority changes, R33).
 
 ## Outcome
@@ -14,9 +22,14 @@ sentence of the authority changes, R33).
 - A `## Done check` says what is true of the work when the phase is done.
 - Bookkeeping stands apart, on one line that names who reads it. Bookkeeping
   that nobody reads is gone.
-- AU36 has its list of what can be cut.
+- Part 2 has its list of what can be cut.
+- A small fix reads about 5k tokens before its first edit, from about 10.9k (measured
+  2026-12-30, characters / 4).
+- Whether the typed command does more than one line in `AGENTS.md` is measured, not assumed.
 
-## Context
+## Part 1: done checks
+
+### Context
 
 - Authority: `docs/spec/routing.md` R33; R41 and R42 in
   `docs/spec/spec-flow.md` for what a plan holds; R48 for the report.
@@ -64,7 +77,7 @@ Whether an agent leaves these gaps open is not known: no eval loads a pack that
 serves a phase. AU30 had the same shape, a gap in the text, and six runs showed
 no failure.
 
-## Spec
+### Spec
 
 | ID | Behavior |
 |---|---|
@@ -88,7 +101,7 @@ Not here: the compare rule, which moves to AU32 and is measured there (Q1 a);
 the router (AU36); playbook
 checks, which are plain text and mostly results; old plans.
 
-## Plan
+### Plan
 
 Principles check before design: P7 kept (what resume and undo read stays). P9
 kept (less to write). P16 kept (the enforcer is `doctor.py`). R33 gains a
@@ -130,7 +143,7 @@ Proposed wording, for the Gate 1 yes:
 
 Principles check after design: no violation. No complexity table needed.
 
-## Tasks
+### Tasks
 
 Tests first, seen to fail.
 
@@ -142,6 +155,26 @@ Tests first, seen to fail.
 - [ ] T005 `bash scripts/check.sh`; review by the `cap:review` agents; fixes.
 
 T003 needs T002.
+
+## Part 2: shorter text
+
+- AU36 with AU31, AU17 and D19: a shorter router. Every `Record:` line with a reader stays.
+  Check the short tiers reference against D19 before a repeated line is removed.
+- AU31's clarify wording must keep "(medium: at Gate 1)" from D34.
+- Measure 10.9k again first: the text has changed since (0.8.0, 0.9.0).
+
+## Part 3: a screen, about USD 9
+
+Does one line in the `AGENTS.md` block ("unclear product choice: ask before code") do what
+the typed command does? EV4 and a new control where every choice is given, so asking is the
+failure; EV5 counts attempts, since the hook hides the difference. k = 5. A gap of two runs
+or more, or a failed control, means trim only. A tie allows a proposal, never a change by
+itself: tiers, resume and evidence are not tested by it.
+
+## Part 4: harder cases
+
+First proposed for AU40: tests pass but the program does not start; a break that shows only
+in a slow part of the check. Check `ev6` against D34 before running it.
 
 ## Risks And Recovery
 
@@ -159,6 +192,8 @@ T003 needs T002.
 
 ## Decisions
 
+- 2026-12-31 (user): joined with step E of the improvement roadmap. Answer: "Bước E gộp với
+  done-checks thành một plan trong backlog".
 - 2026-12-28 (auto): one `Record:` line, not two headings in every file — 13
   of 19 checks have no bookkeeping.
 

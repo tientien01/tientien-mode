@@ -468,3 +468,8 @@ a requirement also changes `SPEC.md` in the same commit.
   context budget, and no push guard until the user trusts the hooks. `codex-acceptance` is closed.
   Answer: "giữ Partial đi, rồi đóng plan codex-acceptance luôn". (auto): the v0.2 and v0.3 rows of
   the milestone table say when they passed on Codex; v0.4 keeps "Codex runs open", those did not run.
+- 2026-12-31 (user): the improvement roadmap is closed and moves to `docs/plans/completed/`; its step
+  E joins `done-checks` as `docs/plans/backlog/less-to-read.md`, and its table of held items
+  moves to `docs/plans/backlog/README.md` without what is done (H1A, Early Access, H2). `SPEC.md` 7
+  changes only the path. Then D56 is fixed. (auto): D30 left that table too, the register of
+  defects has it.

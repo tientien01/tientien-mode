@@ -520,7 +520,7 @@ work only; review and verification stay at least at the middle tier;
 the top tier is reached on a failure signal, not on a feeling of
 difficulty. None of these projects publishes a measured quality loss
 for the cheaper tier, so for tientien-mode it is experiment X3 in
-`docs/plans/active/improvement-roadmap.md`, not a rule yet.
+`docs/plans/completed/improvement-roadmap.md`, not a rule yet.
 
 ## 4.8 Size tiers and optional artifacts (size tier v2)
 

@@ -19,7 +19,7 @@ other scripts call; no guard or consent rule gets weaker).
 ## Context
 
 - Authority: `SPEC.md` P6, P14, R5, R8, R35, R37, R48, R54; decision log
-  2026-12-28. Roadmap row: [`improvement-roadmap.md`](../active/improvement-roadmap.md)
+  2026-12-28. Roadmap row: [`improvement-roadmap.md`](improvement-roadmap.md)
   wave 6, AU25.
 - Next items build on this one: AU26 (what setup writes), AU27 (the
   `AGENTS.md` block, finding the check command), AU28 (personal file).

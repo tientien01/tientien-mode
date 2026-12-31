@@ -4,13 +4,9 @@ Date: 2026-12-30
 
 ## Status
 
-Active. The order is A, B, C, then D (Q1, answered 2026-12-30). This is the
-one plan for the whole product; the [earlier roadmap](../completed/roadmap-2026-12.md)
+Completed 2026-12-31: steps A to D, see [Result](#result). The order was A, B, C, then D
+(Q1, answered 2026-12-30). The [earlier roadmap](roadmap-2026-12.md)
 keeps the history and what each AU, Q and X id means.
-
-**Next action:** none waiting. Steps A to D are done; step E is the user's choice.
-The user reads the reports in `docs/milestones/` when they want and says so if
-something is wrong; that is no step of this plan.
 
 ## Outcome
 
@@ -45,7 +41,7 @@ family, so a shared blind spot is possible. "Checked" means the Lead repeated it
 3. **Process outweighs product.** About 40 % of added lines are plans, spec,
    decisions and evals; 19 % ship.
 4. **Some guards do not hold (checked: D35, D36, D37).** See D35 to D42 in
-   the [register](known-defects.md).
+   the [register](../active/known-defects.md).
 5. **The hosts have caught up in part.** Both have a goal loop, plan mode and
    review. Stopping before a push, one contract for two hosts, and records
    kept in the repo are still ours.
@@ -115,6 +111,90 @@ Text to approve (Q3). It replaces "Text to approve" of decision 0002.
   contract: goal, non-goals, `Done when`, the plans in order, the choices the user
   would notice, and what the agent may decide alone. It is logged in
   `## Decisions` and covers that milestone only. Push, PR, merge and tags stay
+  HALT. The milestone ends with a report in the user's chat language,
+  `docs/milestones/<NNN>-<name>.md`, built from the records of its plans and
+  checked against git. Only the user marks it accepted; an unread report blocks no
+  merge the user asks for."
+- R22, added: "For a milestone, its report (R50) is that brief."
+- R7, added: "With no plan file the decision goes in the commit message. The final
+  report of medium and large work names the change that is hardest to undo and how
+  to undo it."
+
+Tasks: tests for the wording first (`tests/test_one_approval.py`), then the spec,
+`core/autonomy.md`, `fallbacks/plan`, `fallbacks/implement`, `fallbacks/explain`,
+`playbooks/milestone-ship.md` (several plans; no remote: the local merge is the
+HALT), `playbooks/next.md`, `GLOSSARY.md`. A report template from 001 and 002. The
+script that checks a report against git waits until a report was wrong (P9).
+Proof: three live runs on Claude Code of a milestone with two medium plans; one
+approval, no code before it, and a plan that touches security stops.
+
+The script is `tt_guard.sh check` with `--allow`, which exists. Why this shape
+(read 2026-12-30):
+
+- Users accept 93 % of permission prompts and stop reading them, so fewer and
+  fuller questions. The same post found most misses where consent was read too
+  widely, so the contract lists what it covers
+  ([Anthropic](https://www.anthropic.com/engineering/claude-code-auto-mode)).
+- The number of files is a weak signal, not an empty one. It raises risk in open
+  source projects ([Kamei 2013](https://posl.ait.kyushu-u.ac.jp/~kamei/publications/Kamei_TSE2013.pdf)).
+  In 330,343 pull requests about ten files had the lowest risk, very small and
+  very large ones more, and each further file cut the odds of a review comment by
+  about 8.7 % ([2609.22610](https://arxiv.org/abs/2609.22610)). Hence the review.
+- In a gated workflow the agent that ran and judged its own checks was the weak
+  point: undeclared changes in 11 of 247 checks, a stop in 4
+  ([2611.05094](https://arxiv.org/abs/2611.05094), nine features, the authors'
+  own; abstract read). Hence a script, not the agent's word.
+- Here: a commit of B1 touched 12 files under one yes. One case, no reviewer.
+
+### Step D — Codex reaches the same floor (large, own approvals)
+
+1. Finish H0: both hosts with one candidate, as the "before".
+2. [H0B](../completed/codex-parity.md), guard first, with AU35 in the same
+   Gate 1, since both change P5: publishing commands, `gh api` that merges or
+   opens a pull request, `gh repo create --push`, `gh pr review`, other
+   forges, the other ways to move the default branch (D36), and the notes on
+   auto mode and cloud sessions. Measured 2026-12-30 on `c17b4fa`, with a sample
+   event per command: 24 such forms pass without a question (`gh api` on a pull
+   request, `gh repo create --push`, `gh pr review|comment|ready`, `gh issue
+   create`, `gh workflow run`, `glab`, `tea`, npm, pnpm, uv, twine, cargo and
+   docker publishing, and the forms of D36).
+3. [H0C](../backlog/host-coordination.md) part 1: the Lead names the fitting
+   skill on the task card and the role is able to start it. Today a generated
+   Claude role has no `Skill` tool (checked) and Codex resolves 0 of 19 phases
+   to a skill. The search index stays on hold until misses are counted.
+
+This step does not run under the step B contract: it is security work with
+live checks only the user can run.
+
+Text to approve (Q4): the four changes in
+[codex-parity.md](../completed/codex-parity.md) (R26, R34, section 5.1, P5), and:
+
+- P5, "Enforced by", added: "The guard also asks before package publishing, a
+  comment, review or issue on a forge, other forges' commands, and any command
+  that moves the default branch. It reads shell commands only and its list is
+  partial: a form it does not know, or a connected tool, runs without a question.
+  Protection of the default branch on the server is the stronger barrier."
+- R19, added: "The Lead names on the task card the process skill that fits the
+  role, phase and host, with the reason, or "none fits". The worker opens it before
+  its first edit and reports the skills it used. A domain skill on the card is a
+  hint. A role on a host that needs a tool to start skills is given it; its other
+  permissions do not change."
+- R31, added: "The agent may use an installed skill that is not mapped, after
+  reading it and naming it. It asks first when the skill acts outside the
+  repository, or before its mapping is stored." (the user's yes to Q-O)
+
+Moving the default branch is asked only when it would take commits from another
+branch: a plain `git pull` and `git reset --hard HEAD` still pass.
+
+### Step E — Decide after D (moved)
+
+Not started. It is part of [less-to-read.md](../backlog/less-to-read.md) since 2026-12-31.
+
+## Not now
+
+The table of held items is in the [backlog](../backlog/README.md#held) since 2026-12-31.
+
+## Decisions` and covers that milestone only. Push, PR, merge and tags stay
   HALT. The milestone ends with a report in the user's chat language,
   `docs/milestones/<NNN>-<name>.md`, built from the records of its plans and
   checked against git. Only the user marks it accepted; an unread report blocks no
@@ -267,6 +347,8 @@ CV8 is part of H0B.
 - 2026-12-31 (user): reading the reports in `docs/milestones/` is not a required step
   of a plan. The user reads them later and speaks up on a problem. This replaces the
   second half of step A's exit.
+- 2026-12-31 (user): this plan closes; step E and the table of held items go to the
+  backlog. Answer: "Viết phần Result rồi chuyển file sang completed/".
 
 ## Needs your input
 
@@ -299,7 +381,7 @@ CV8 is part of H0B.
   [why](../completed/codex-parity.md#needs-your-input). Blocks: step D.
   Both answered 2026-12-30 (user): (a). "đồng ý, sửa SPEC rồi làm tiếp C và D".
 
-The money for step E is asked when it is reached.
+The money for step E is asked when that plan is opened.
 
 ## Progress
 
@@ -349,4 +431,21 @@ The money for step E is asked when it is reached.
 
 ## Result
 
-Written before the plan moves to the completed folder.
+Steps A to D are done and released as 0.8.0 (pull requests 37 to 41).
+Step E was not started.
+
+| Measure | Before | Target | Now |
+|---|---|---|---|
+| Approvals before code, milestone of several medium plans | 3 (read from the rules) | 1 | 1 in 3 of 3 live runs on Claude Code, with two medium plans each (measured) |
+| Questions before a push, a pull request or a merge | up to 9 | 3, none skipped | Not counted over a whole milestone. In the live runs, which had no remote, the merge was asked in the 2 that got that far |
+| Full check here, Windows | 3 min 48 s | under 2 min; under 60 s when only notes changed | 2 min 6 s for the full check on 2026-12-30, so missed by a little. The time for notes only was not recorded here |
+| The same task on both hosts | Codex had no push guard | same result, same stops | Codex has the guard once the user trusts its hooks, and refuses where Claude Code asks. It stays "Partial" (`SPEC.md` 5.1) |
+| Questions of a report the user can answer alone | not tried | most of them | Not measured: reading the reports is no step of a plan (user) |
+
+**Limits.** The runs are few: three for the contract, one for most checks on Codex, all on
+synthetic repositories. The independent review of a plan of ten files has only its wording
+test. No run shows better code or fewer false "done".
+
+**Follow-up.** [less-to-read.md](../backlog/less-to-read.md) (step E),
+the [held items](../backlog/README.md#held), and the open
+[defects](../active/known-defects.md).
