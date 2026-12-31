@@ -399,7 +399,7 @@ The money for step E is asked when that plan is opened.
   green on all three systems. CI on macOS found one more real defect first:
   setup went on when awk could not read an `AGENTS.md` that is not UTF-8
   (b3ff4dc).
-- [x] 2026-12-30, step B: [report 002](../../milestones/002-chot-chan-giu-duoc.md),
+- [x] 2026-12-30, step B: [report 002](../../reports/002-chot-chan-giu-duoc.md),
   written before any remark on 001; it is not accepted yet.
 - [x] 2026-12-30, step C on `feat/milestone-contract` (8f88384). Three live runs on
   Claude Code (`claude-opus-5-6`, medium effort, solo, a synthetic repo with no

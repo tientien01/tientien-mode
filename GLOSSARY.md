@@ -101,11 +101,12 @@ exist. Add the line in the same commit as the term.
 | **spec folder** | `<specs>/<NNN-short-name>/` for a `large` feature. | `SPEC.md` R41 |
 | **milestone** (also: roadmap, MVP) | A slice of the project `SPEC.md` with stories, `Done when`, size and dependencies; the MVP comes first. | `SPEC.md` R50 |
 | **milestone contract** | One approval for the plans a milestone lists, with the files each may change; never for push, PR, merge or a tag. | `SPEC.md` R30, R50, `S/core/autonomy.md` |
-| **milestone report** (also: report) | What a finished plan, wave or milestone changed, how it works and what was decided, for the user to read later; only the user marks it accepted. | `SPEC.md` R22, R50, `skills/milestone-report/SKILL.md` |
+| **work report** (also: report, milestone report) | What a finished plan, wave or milestone changed, how it works and what was decided, for the user to read later; only the user marks it accepted. | `SPEC.md` R22, R50, `skills/work-report/SKILL.md` |
 | **user story** (also: US1, P1 story) | A story with priority and an independent test. | `SPEC.md` R41 |
 | **acceptance scenario** | Given / When / Then; verify shows each one passing. | `SPEC.md` R41, R46 |
 | **checkpoint** | The end of a task phase or plan phase, where the done command passes. | `SPEC.md` R43, R45 |
 | **Clarifications** | `Q → A` lines with dates, written as the interview goes. | `SPEC.md` R29 |
+| **Discoveries** | The plan section for what was unexpected and changes the work: date, what was seen, evidence, what it changes; written before the next edit. | `SPEC.md` R41, `S/templates/plan.md` |
 | **Assumptions** | Answers the user left to the agent ("you decide"), stated in the spec. | `SPEC.md` R29 |
 | **Needs your input** | The plan section of parked questions, each with options and a recommendation. | `S/core/autonomy.md` |
 | **inbox** (also: inbox review) | Every open "Needs your input" line in the plans folder plus, when the friction log is on, its lines after the last `reviewed` line; no file of its own; reviewed one item at a time. | `SPEC.md` R14, `S/playbooks/next.md` |

@@ -169,7 +169,7 @@ def test_the_trial_report_holds() -> None:
     )
     if shallow.stdout.strip() != "false":
         pytest.skip("needs the history")
-    report = "docs/milestones/005-mat-mang-va-chia-viec.md"
+    report = "docs/reports/005-mat-mang-va-chia-viec.md"
     result = subprocess.run(
         [find_sh(), str(SCRIPT), report],
         cwd=ROOT,

@@ -65,5 +65,15 @@ for skill in "$SKILLS"/*/SKILL.md; do
   mv "$NEW" "$TARGET" || die "cannot move $NEW to $TARGET"
   printf '%s: %s -> %s\n' "$ME" "$name" "$TARGET"
 done
+# The report skill was named milestone-report until 0.9.0; the old one asks for a file that is gone.
+OLD="$DEST/milestone-report"
+if [ -d "$OLD" ]; then
+  if [ -n "$FORCE" ] && grep -q tientien-mode "$OLD/SKILL.md" 2>/dev/null; then
+    rm -rf "$OLD" || die "cannot remove $OLD"
+    printf '%s: removed %s, it is work-report now\n' "$ME" "$OLD"
+  else
+    printf '%s: note: %s stays; tientien-mode uses work-report\n' "$ME" "$OLD"
+  fi
+fi
 [ "$HOST" != codex ] ||
   printf '%s: no hooks this way, so nothing stops a push; the Codex plugin has them (README). Use one of the two, not both.\n' "$ME"

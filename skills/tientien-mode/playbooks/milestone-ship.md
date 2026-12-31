@@ -13,7 +13,7 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
    with evidence; stop per `references/agents.md` (Stopping a review loop).
 3. Checks: the profile's `done` command passes; paste the result lines. Write the
    milestone's report, linking the ones its plans or waves already have, as
-   `fallbacks/finish/FALLBACK.md` step 3 says, from `templates/milestone-report.md`,
+   `fallbacks/finish/FALLBACK.md` step 3 says, from `templates/work-report.md`,
    and commit it (SPEC R22, R50). Every commit is named in it; every logged decision
    is told or stands in a plan it links. Only the user
    marks it accepted; an unread report blocks no merge they ask for.

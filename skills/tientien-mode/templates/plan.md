@@ -17,6 +17,8 @@ phase has not run; resume reads Progress, never the headings.
 - Tasks: `fallbacks/tasks/FALLBACK.md`, shape of `templates/tasks.md`;
   large work: one line linking `tasks.md`.
 - Risks And Recovery, Unknowns: added by plan.
+- Discoveries: something unexpected that changes the work, written before the next edit:
+  `- YYYY-MM-DD: what was seen — evidence — what it changes`. Added by the phase that sees it.
 - Validation: focused proof, each acceptance scenario
   (`fallbacks/verify/FALLBACK.md`), the done command. Added by verify.
 - Result: verified outcome, limits, follow-up; written before the plan

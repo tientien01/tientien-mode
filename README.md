@@ -45,7 +45,7 @@ or, instead of the plugin and without hooks, as a skill in one repository:
 ```
 git clone https://github.com/tientien01/tientien-mode
 cd <your project>
-sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode, milestone-report, make-skill, explain)
+sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode, work-report, make-skill, explain)
 ```
 
 **Cursor** (Agent Skill, personal): `sh <clone>/scripts/install.sh cursor`
@@ -57,7 +57,7 @@ Claude Code and Codex only in v0.
 | Skill | What it does |
 |---|---|
 | `tientien-mode` | The working mode. Only you start it |
-| `milestone-report` | Writes the report of a finished piece of work, in your chat language: what went wrong before, what happens now, the code that does it, and a command to check it. The working mode uses it at the end; you can also ask for it |
+| `work-report` | Writes the report of a finished piece of work, in your chat language: what went wrong before, what happens now, the code that does it, and a command to check it. The working mode uses it at the end; you can also ask for it |
 | `make-skill` | When a procedure or a correction comes back, turns it into a skill or something smaller: looks for an existing one first, asks before it writes, tries it with and without. The working mode offers it; you can also ask for it |
 | `explain` | Explains a plan, a change, a piece of code or an earlier reply to someone who did not follow the work: what it is, one real example, why, what can go wrong, what you must do. Plans are explained this way without asking |
 

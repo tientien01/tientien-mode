@@ -58,7 +58,7 @@ def test_codex_installs_only_what_ships() -> None:
     assert {p.name for p in PLUGIN.iterdir()} == {
         ".codex-plugin",
         "tientien-mode",
-        "milestone-report",
+        "work-report",
         "make-skill",
         "explain",
     }

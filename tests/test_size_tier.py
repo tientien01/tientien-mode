@@ -126,6 +126,7 @@ OPTIONAL = (
     "Clarifications",
     "Plan",
     "Tasks",
+    "Discoveries",
     "Validation",
     "Result",
 )

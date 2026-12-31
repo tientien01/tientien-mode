@@ -1,7 +1,7 @@
 # <NNN>: <what is different now, in one line>
 
 <!-- One per finished plan, wave or milestone (SPEC R22). How to write it: the
-`milestone-report` skill, beside this one. In the profile's `language.chat`. Medium work:
+`work-report` skill, beside this one. In the profile's `language.chat`. Medium work:
 the summary, the changes, decisions, what is not certain; leave out what is empty. -->
 
 YYYY-MM-DD · <n> minutes to read · **not accepted yet** (only the user changes this)

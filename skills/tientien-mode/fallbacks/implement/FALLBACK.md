@@ -24,7 +24,8 @@ refactor, upgrade, migration).
      no test changes its expected behavior. Upgrade or migration (S20):
      add a compatibility check (old and new side by side, or the old
      data read by the new code) before switching.
-4. Mark the task `[X]` when its check passes.
+4. Mark the task `[X]` when its check passes. Something unexpected that changes the work: a
+   line in the plan's `Discoveries` before the next edit (`core/autonomy.md`).
 5. Fix loop: a failing check gets at most three attempts; after two
    failed fixes that share an assumption, `fallbacks/root-cause/FALLBACK.md`.
    Still red → stop the line, PARK or HALT with the evidence.

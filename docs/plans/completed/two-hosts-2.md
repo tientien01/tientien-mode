@@ -302,7 +302,7 @@ agents, two people on two machines.
   "ok" without a receipt. No third review.
 - [x] 2026-12-31: both build directions once more with the final launcher (a471ee3): green; from
   Codex's sandbox a request to the network failed, as wanted. Sessions used: 12 of 18 on
-  Codex, 15 of 16 on Claude. [Report 004](../../milestones/004-host-kia-viet-code-va-doi-host.md).
+  Codex, 15 of 16 on Claude. [Report 004](../../reports/004-host-kia-viet-code-va-doi-host.md).
 - [x] 2026-12-31: pushed and merged on the user's word (Result).
 
 ## Result
@@ -310,4 +310,4 @@ agents, two people on two machines.
 Merged 2026-12-31 as pull request 43 (2a6fc42). Waves 2 and 3 work in live runs, one or two each; wave 4 was counted
 and nothing of it built. Left open: D55, a lost connection, found after the work was done
 ([next contract](steady-and-fast.md)); the counts of wave 4 are thin. The report is
-[004](../../milestones/004-host-kia-viet-code-va-doi-host.md).
+[004](../../reports/004-host-kia-viet-code-va-doi-host.md).

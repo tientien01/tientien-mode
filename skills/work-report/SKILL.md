@@ -1,17 +1,18 @@
 ---
-name: milestone-report
-description: Write the report of a finished plan, wave or milestone in docs/milestones/ so that the person who owns the code understands what changed and can check it against the code. Use when such a piece of work is done and its checks pass, or when the user asks for a report of it, or says that one is hard to read. Not for a changelog, a pull request text or a status update.
+name: work-report
+description: Write the report of a finished plan, wave or milestone in docs/reports/ so that the person who owns the code understands what changed and can check it against the code. Use when such a piece of work is done and its checks pass, or when the user asks for a report of it, or says that one is hard to read. Not for a changelog, a pull request text or a status update.
 ---
 
-# Milestone report
+# Work report
 
-One file, `docs/milestones/<NNN>-<name>.md`, for one reader: the person who owns the code, was not
+One file, `docs/reports/<NNN>-<name>.md` (a project that
+has only `docs/milestones/` keeps that folder), for one reader: the person who owns the code, was not
 there while it was written, and has ten minutes. They must be able to say afterwards what
 changed and why, and to check any of it without asking you.
 
 ## 1. Collect
 
-- Read the plan's Decisions, Progress and results, and `git log` and `git diff` of the work. No
+- Read the plan's Decisions, Discoveries, Progress and results, and `git log` and `git diff` of the work. No
   fact from memory. What no record holds is listed as unknown.
 - Find the two to four changes a user or owner would notice. Everything else is one line
   or a link. A change nobody would notice needs no part of its own.
@@ -20,7 +21,7 @@ changed and why, and to check any of it without asking you.
 
 ## 2. Write
 
-Start from `templates/milestone-report.md` in the folder of tientien-mode, beside this one
+Start from `templates/work-report.md` in the folder of tientien-mode, beside this one
 (the profile's `templates` win). In the profile's `language.chat`.
 
 Each change is a part of its own, in this order:

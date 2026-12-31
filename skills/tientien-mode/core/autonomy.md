@@ -20,6 +20,9 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   each thing the user said that decides something (a choice, a limit, a no), with the
   reason they gave, in their words; no reason given: say so, never make one up. A later
   one goes in before the next write.
+- **Discoveries.** Something unexpected that changes the work goes into the plan's
+  `Discoveries`, with its evidence, before the next edit; with no plan file, into the
+  commit message and the reply.
 - **Reversible work proceeds without asking**, after Gate 1 where it
   opens: edits, tests, evals, choosing
   between implementation options. Choose, then state what you chose and why.

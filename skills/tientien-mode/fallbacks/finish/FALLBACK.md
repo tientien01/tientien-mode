@@ -13,9 +13,9 @@ description: Close a task or milestone - final report with Done evidence, plan R
    `not done: <gap>`, never "done". Medium or large: name the change that is
    hardest to undo and how to undo it.
 3. Report (SPEC R22), for code work of medium or large size, once per plan, wave or
-   milestone, as soon as that piece is finished: `docs/milestones/<NNN>-<name>.md`, the next
-   free number, in `language.chat`. Read `../milestone-report/SKILL.md` (from this skill's
-   folder) and follow it. Not there (an old copy): `templates/milestone-report.md`, every
+   milestone, as soon as that piece is finished: `docs/reports/<NNN>-<name>.md` (a project that
+   has only `docs/milestones/` keeps that folder), the next free number, in `language.chat`. Read `../work-report/SKILL.md` (from this skill's
+   folder) and follow it. Not there (an old copy): `templates/work-report.md`, every
    fact from the plan and `git log`. Medium: one page. Large, authority-touching, or a
    milestone: every part. `scripts/tt_report.sh <report>` says `ok`; then
    commit it, and give its path in the final reply. Small work: the reply says what changed and why, no file. An older

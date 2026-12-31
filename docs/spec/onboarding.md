@@ -102,7 +102,7 @@ they were before the split (R51 step 4).
   and what the person must do. For a change it also names the places to read
   and how to undo it.
 - R22. **Every finished piece of code work of medium or large size leaves a
-  report** the user can read later: `docs/milestones/<NNN>-<name>.md`, in the
+  report** the user can read later: `docs/reports/<NNN>-<name>.md`, in the
   profile's `language.chat`. A piece is a plan, one wave of a plan, or a
   milestone, whichever is finished first. It is written after the checks
   pass, before the user is asked to push, and committed with the work.
@@ -110,10 +110,10 @@ they were before the split (R51 step 4).
   was not checked). Large or authority-touching work and a milestone: every
   part of the template. Small work: the final reply says it, no file. Only
   the user marks a report accepted, and an unread one blocks nothing. The
-  report is written with the `milestone-report` skill: each change is told by
+  report is written with the `work-report` skill: each change is told by
   an example, shows the code that does it, and gives a check the reader can
   run. `tt_report.sh` compares it with the code. How the agents worked stays
-  in the plan.
+  in the plan. A project that has only `docs/milestones/` keeps that folder.
 - R23. **Clear by default.** Each reply says first what the result means for
   the person, gives the reason, and explains a special term where it first
   appears. Lines a route puts first (guard, header, parked questions) come

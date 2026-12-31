@@ -653,7 +653,7 @@ $settings"
     line=$(awk -v rel="$plans/$name" -v stem="${name%.md}" '
       BEGIN {
         n = split("Status|Outcome|Context|Spec|Clarifications|Plan|Tasks|" \
-          "Risks And Recovery|Unknowns|Validation|Result|Decisions|" \
+          "Risks And Recovery|Unknowns|Discoveries|Validation|Result|Decisions|" \
           "Needs your input|Progress", known, "|")
         for (i = 1; i <= n; i++) template[known[i]] = 1
       }

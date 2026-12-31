@@ -217,7 +217,7 @@ Claude sessions for A4 and B4, and none on Codex.
 - [x] 2026-12-31, A2 to A4 (results above). `bash scripts/check.sh`: 1445 passed, 4 skipped.
 - [x] 2026-12-31, B1 to B3, and B4 once (results above).
 - [x] 2026-12-31, B4 again (12 of 12 sessions, results above) and
-  [report 006](../../milestones/006-bao-cao-de-kiem-tra-va-de-nghi-skill.md).
+  [report 006](../../reports/006-bao-cao-de-kiem-tra-va-de-nghi-skill.md).
 - [x] 2026-12-31: pushed, pull request 44 (the user: "đồng ý, push nhánh và mở PR vào main đi").
   CI: macOS and Windows green, Ubuntu red on one test this branch does not touch (D57).
 - [x] 2026-12-31: pushed again; the message named the cause of D57, a lock on `mkdir`. Repaired in
@@ -230,8 +230,8 @@ Claude sessions for A4 and B4, and none on Codex.
 Merged 2026-12-31 as pull request 44 (5b69e4f), released in 0.9.0. Reports are written with
 `milestone-report` and compared with the code by `tt_report.sh`; the agent offers a script, test or
 skill when work comes back, and `make-skill` makes one after the yes. The reports are
-[005](../../milestones/005-mat-mang-va-chia-viec.md), the trial, and
-[006](../../milestones/006-bao-cao-de-kiem-tra-va-de-nghi-skill.md).
+[005](../../reports/005-mat-mang-va-chia-viec.md), the trial, and
+[006](../../reports/006-bao-cao-de-kiem-tra-va-de-nghi-skill.md).
 
 Limits: `make-skill` was not tried on a real case; no run offered a skill proper. Of Done 4, a one-off
 request and a fix that took several tries were not run. No fresh agent read 005 again after its

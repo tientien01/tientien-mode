@@ -14,7 +14,7 @@ SKILL = ROOT / "skills" / "tientien-mode"
 SPEC_FLOW = ROOT / "docs" / "spec" / "spec-flow.md"
 AUTONOMY = SKILL / "core" / "autonomy.md"
 SHIP = SKILL / "playbooks" / "milestone-ship.md"
-REPORT = SKILL / "templates" / "milestone-report.md"
+REPORT = SKILL / "templates" / "work-report.md"
 
 # What opens Gate 1 again inside a contract. The agent reads autonomy.md, the
 # user approved the SPEC: neither may drop one.
@@ -95,7 +95,7 @@ def test_implement_and_plan_accept_the_contract_as_the_yes() -> None:
 
 def test_ship_writes_the_report_and_handles_no_remote() -> None:
     ship = text(SHIP)
-    assert "templates/milestone-report.md" in ship
+    assert "templates/work-report.md" in ship
     assert "No remote" in ship
     assert "Only the user" in ship
 
@@ -123,13 +123,34 @@ def test_every_finished_piece_of_code_work_leaves_a_report() -> None:
     spec = text(ROOT / "docs" / "spec" / "onboarding.md").split("- R22. ", 1)[1]
     rule = spec.split("- R23. ", 1)[0]
     finish = text(SKILL / "fallbacks" / "finish" / "FALLBACK.md")
-    assert lacks(rule, ["`milestone-report` skill", "tt_report.sh"]) == []
-    assert lacks(finish, ["../milestone-report/SKILL.md", "tt_report.sh"]) == []
-    assert (SKILL / "../milestone-report/SKILL.md").is_file()
+    assert lacks(rule, ["`work-report` skill", "tt_report.sh"]) == []
+    assert lacks(finish, ["../work-report/SKILL.md", "tt_report.sh"]) == []
+    assert (SKILL / "../work-report/SKILL.md").is_file()
     for where in (rule, finish):
-        wanted = ["medium or large", "wave", "docs/milestones/<NNN>-<name>.md"]
+        wanted = ["medium or large", "wave", "docs/reports/<NNN>-<name>.md"]
         assert lacks(where, [*wanted, "one page", "Small work"]) == []
     # read on every route, so a pack that serves the phase cannot skip it
     assert "fallbacks/finish/FALLBACK.md" in text(AUTONOMY)
     evidence = text(SKILL / "references" / "work-types.md")
     assert "path of its report" in evidence
+
+
+def test_a_project_with_the_old_folder_keeps_it() -> None:
+    """R22: reports stay together; no file of a user is moved."""
+    keeps = "has only `docs/milestones/` keeps that folder"
+    spec = text(ROOT / "docs" / "spec" / "onboarding.md")
+    assert keeps in spec
+    for rel in ("fallbacks/finish/FALLBACK.md", "../work-report/SKILL.md"):
+        assert keeps in text(SKILL / rel), rel
+    following = text(SKILL / "playbooks/next.md")
+    assert "`docs/reports/`" in following
+    assert "`docs/milestones/`" in following
+
+
+def test_a_discovery_is_written_before_the_next_edit() -> None:
+    """R41: what only the conversation knows dies with it."""
+    rule = ["`Discoveries`", "evidence", "before the next edit", "commit message"]
+    assert lacks(text(ROOT / "docs/spec/spec-flow.md"), rule) == []
+    assert lacks(text(AUTONOMY), rule) == []
+    implement = text(SKILL / "fallbacks/implement/FALLBACK.md")
+    assert "`Discoveries`" in implement

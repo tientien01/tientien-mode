@@ -70,6 +70,9 @@ they were before the split (R51 step 4).
     dependency or an open technical choice is in play; medium writes them
     as plan sections, large as files in the spec folder (`data-model.md`,
     `contracts/`, `research.md`).
+  - Something unexpected that changes the work goes into the plan's
+    `Discoveries`, with its evidence, before the next edit; with no plan
+    file, into the commit message and the reply.
   - Spec content: user stories with priority (P1 = MVP) and an independent
     test each; acceptance scenarios as Given / When / Then; `FR-001`
     requirements with MUST; measurable, technology-agnostic `SC-001`
@@ -116,7 +119,7 @@ they were before the split (R51 step 4).
     notice, and what the agent may decide alone. It is logged in
     `## Decisions` and covers that milestone only. Push, PR, merge and tags
     stay HALT. The milestone ends with a report in the user's chat language,
-    `docs/milestones/<NNN>-<name>.md`, built from the records of its plans
+    `docs/reports/<NNN>-<name>.md`, built from the records of its plans
     and checked against git. A plan or wave that has its own report (R22) is
     linked there, not told again. Only the user marks it accepted; an unread
     report blocks no merge the user asks for.

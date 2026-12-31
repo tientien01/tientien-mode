@@ -6,7 +6,7 @@ Ngày 2026-12-31 · đọc khoảng 6 phút · **chưa được bạn chấp nh�
 
 Có ba thay đổi. "Agent" ở đây là trợ lý AI viết code cho bạn, như Claude hay Codex.
 
-1. **Báo cáo trong `docs/milestones/`** giờ có một skill riêng để viết, và một script báo lỗi khi đoạn code
+1. **Báo cáo trong `docs/reports/`** giờ có một skill riêng để viết, và một script báo lỗi khi đoạn code
    trong báo cáo khác với code thật.
 2. **Việc lặp lại lần thứ hai:** agent nhận ra và hỏi bạn một câu, có muốn làm script, bài test hay skill
    cho việc đó không.
@@ -51,9 +51,9 @@ bản chép, rồi kiểm tra lại:
 
 ```sh
 (D=$(mktemp -d)/thu; git clone -q . "$D" && cd "$D"
-sh skills/tientien-mode/scripts/tt_report.sh docs/milestones/005*.md
-sed -i "s/rest=300/rest=999/" docs/milestones/005*.md
-sh skills/tientien-mode/scripts/tt_report.sh docs/milestones/005*.md)
+sh skills/tientien-mode/scripts/tt_report.sh docs/reports/005*.md
+sed -i "s/rest=300/rest=999/" docs/reports/005*.md
+sh skills/tientien-mode/scripts/tt_report.sh docs/reports/005*.md)
 ```
 
 Dòng đầu phải có chữ `ok`. Dòng sau phải có `not what ... tt_run.sh:274 holds`, nghĩa là "không giống dòng 274".
@@ -164,7 +164,7 @@ Lệnh đầu gỡ code, lệnh sau giữ nguyên các ghi chép:
 
 ```sh
 git revert --no-commit -X ours d85cc1e 275f81c fac9fd9
-git checkout HEAD -- docs/plans docs/decisions docs/milestones docs/research
+git checkout HEAD -- docs/plans docs/decisions docs/reports docs/research
 ```
 
 Mình đã thử trong một bản sao tạm, chưa chạy lại các test sau đó. Câu vừa thêm vào yêu cầu R32
