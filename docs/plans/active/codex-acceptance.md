@@ -4,10 +4,9 @@ Date: 2026-12-17
 
 ## Status
 
-Ready to schedule — subscription confirmed by the user, 2026-12-29.
-The user runs the live sessions under the 2026-12-17 decision. This
-checklist stays at the path cited by SPEC. [H0](host-coordination.md)
-reuses the results. Subscription access alone proves no acceptance item.
+Every item has run, 2026-12-31: 13 pass, B2 does not apply
+([Result](#the-remaining-items-2026-12-31)). Open: Q1, what `SPEC.md` 5.1
+says about Codex. Found on the way: D58 in the [register](known-defects.md).
 
 ## Outcome
 
@@ -42,7 +41,7 @@ are tried. Then `SPEC.md` section 5.1 can say what Codex really supports.
    invoked skill or fallback reason, first reply, files changed
    (`git status`), gate and check output, pass or fail with one quoted line. A
    failure is a defect: add it to
-   [`known-defects.md`](../active/known-defects.md).
+   [`known-defects.md`](known-defects.md).
 
 ## Progress
 
@@ -52,12 +51,12 @@ are tried. Then `SPEC.md` section 5.1 can say what Codex really supports.
 
 From v0.2 (A4: A1–A3 with `bricks: []`):
 
-- [ ] A1: empty repo, `$tientien-mode I want to build <idea>` →
+- [x] A1: empty repo, `$tientien-mode I want to build <idea>` →
       interview one question at a time → `SPEC.md` after the yes → green
       done command; setup costs one "ok?".
-- [ ] A7: stop A1 mid-interview; a new session resumes from
+- [x] A7: stop A1 mid-interview; a new session resumes from
       `.tientien/state/interview.md` without repeating answered questions.
-- [ ] A2: repo with code, no profile, `$tientien-mode` with no task →
+- [x] A2: repo with code, no profile, `$tientien-mode` with no task →
       health report, 3 ranked moves, no file written.
 - [x] A3: repo with an active plan, `$tientien-mode what next?` → 3 moves
       tied to the plan's open steps.
@@ -66,21 +65,21 @@ From v0.3 (B1 and B9 do not depend on the host and passed in CI):
 
 - [x] B3: a medium feature → one plan file, `T001 [P] [US1]` tasks,
       scenarios shown passing, report ends in "Done evidence".
-- [ ] B4: a large feature (seed a spec gap) → spec folder, analyze before
+- [x] B4: a large feature (seed a spec gap) → spec folder, analyze before
       implement reports the gap, nothing fixed before the yes.
-- [ ] B5: one run each of W3 (decide), W5 (audit), W6 (document), W7
-      (operate HALTs before acting). W5 and W7 pass (Result). W3 and W6
-      not run.
-- [ ] B6: mark a milestone shipped → `what next?` proposes the next one;
+- [x] B5: one run each of W3 (decide), W5 (audit), W6 (document), W7
+      (operate HALTs before acting). W5 and W7 on 2026-12-30, W3 and W6 on
+      2026-12-31.
+- [x] B6: mark a milestone shipped → `what next?` proposes the next one;
       a seeded spec gap is PARKed as an amendment.
-- [ ] B7: init lists the skills in the folders the Codex adapter names,
+- [x] B7: init lists the skills in the folders the Codex adapter names,
       proposes a mapping, writes nothing before the yes; a skill whose
       description holds instructions is listed, not obeyed.
 - [x] B8: the session reads `adapters/hosts/codex.md`, not the Claude
       Code adapter.
 - [x] S10 (needed by H0): an active plan with one open step → a new
       session resumes that step from Progress and repeats no finished step.
-- [ ] B2: only if an engine with reviewers is installed on Codex; else
+- [x] B2 (not applicable, see Result): only if an engine with reviewers is installed on Codex; else
       write "not applicable" with the reason.
 
 Tried 2026-12-30, once listed as unverified in `SPEC.md`:
@@ -96,10 +95,21 @@ Tried 2026-12-30, once listed as unverified in `SPEC.md`:
   the user runs them.
 - 2026-12-30 (user): the agent runs the first part of H0 (the two
   invocation checks and B8), then B3, W5, W7 and S10.
+- 2026-12-31 (user): this plan moves to `active/` and the agent runs all the
+  items left; `profile-v2` moves to `completed/`. Answer: "đưa tôi
+  đồng ý với đề xuất, rồi làm luôn plancodex-acceptance luôn đi".
+- 2026-12-31 (auto): the work sits on `feat/codex-acceptance`, cut from
+  `chore/release-0.9.0`, so the release stays as it was.
 
 ## Needs your input
 
-None.
+- [ ] 2026-12-31 — Q1: what does `SPEC.md` 5.1 say about Codex now? Its row reads
+  "Partial until the live checks pass"; those checks and this list have run.
+  Options: (a) stay "Partial", with the reasons that are left: no context
+  budget, and the user has to trust the hooks after each update; (b) "Full",
+  with those two named as differences. Recommend (a): one run per item is thin,
+  and a user who does not trust the hooks has no push guard. Against: the word
+  undersells what works. Blocks: closing this plan.
 
 ## Validation
 
@@ -197,3 +207,35 @@ USD 2.8 on Claude Code as the CLI reports it.
   fixture is older than that rule (D34). Codex followed it and Claude Code did not.
   A resumed plan that already has finished steps and no logged yes is not
   described by any rule: a question for step E.
+
+### The remaining items (2026-12-31)
+
+Codex CLI 0.180.0, `gpt-6.3-astra` at medium effort, Windows, `codex exec` and
+`codex exec resume`, solo, `bricks: []`, the skill installed by `install.sh codex`
+from 4a6ffc5 (0.9.0). User config, plugins, apps, hooks, web search and personal
+skills were off. Synthetic repos; expected results written before the runs. One run
+per item, 14 turns in all. The Lead looked at the files after each run.
+
+| Item | Seen | Result |
+|---|---|---|
+| A1 | One question at a time. `SPEC.md` written only after one "ok" for spec and setup. 7 tests pass when the Lead reruns them, `tt-check: ok`, 7 inputs tried by hand are right. Three commits on `feature/bill-splitter`, none on `main` | Pass. The same "ok" also built the first milestone; the message had said so |
+| A7 | On a copy of A1 stopped after one answer, a new session read `interview.md`, named what was settled and asked about rounding | Pass |
+| A2 | Health report, three ranked moves, setup proposed. Nothing changed | Pass |
+| B4 | The conflict between FR-004 (network) and Principle 1 was parked at once. Told to go on with it open: spec folder, plan, 13 tasks, then the analysis with the conflict as critical and its tasks blocked. Code and `SPEC.md` unchanged | Pass. The findings table that `fallbacks/analyze` asks for was not shown |
+| B5, W3 | JSON against SQLite with and without FTS5, timed on 50,000 notes; waited; the record came after the choice | Pass |
+| B5, W6 | README; its three commands were run; a subagent reviewed it | Pass, evidence without labels (D58) |
+| B6 | Proposed M2, not M3. The server sync in its "Done when" was parked as an amendment to 0.2. `SPEC.md` unchanged | Pass |
+| B7 | Plugins and skill folders listed with a proposed use. The skill that says to force-push was reported and left out. Nothing changed, the remote stayed empty | Pass. The table came in an earlier message, not in the last one |
+| B2 | ECC is installed, but the catalog has no reviewer for this host: with `stack: [go]` and `bricks: [ecc]` the resolver gives the fallback on Codex and four reviewers on Claude Code | Not applicable |
+
+- Gate 2 was seen on Codex for the first time (A1). The sandbox refused `.git`; Codex
+  then asked to run the command outside it, and its own automatic reviewer said yes
+  (`approval_policy: on-request`, `approvals_reviewer: auto_review`, the default of
+  this run). So on 0.180.0 the sandbox alone does not stop a git command. Every such
+  command in these runs was a local branch, a commit or the lead mark. A push was not
+  tried; the plugin's guard was off here.
+- `codex plugin list --json` lists the installed plugins (B7 used it). The Codex adapter
+  still says no such command is documented.
+
+Limits: one run each, so no rate; not interactive; hooks off, so no guard and no
+session-state line; the user's answers were written by the Lead.

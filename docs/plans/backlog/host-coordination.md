@@ -67,7 +67,7 @@ grant permission. Use the installed tools only within their proven limits.
 
 ### H0 — Can each host finish alone? (medium, first)
 
-Use the [existing A/B checklist](codex-acceptance.md) once. Record results
+Use the [existing A/B checklist](../active/codex-acceptance.md) once. Record results
 there. Required here: the two invocation checks, B8, B3 (W1), the W5 and W7
 runs of B5, and one S10 resume of an active plan. The other items stay
 open for SPEC section 5.1 and do not block H0B.
@@ -488,7 +488,7 @@ permissions, cost or data sharing returns to the user before that step.
   the four routes added.
 - [x] 2026-12-30: H0B specified in `codex-parity.md`, for review.
 - [x] 2026-12-30: the two invocation checks and B8 pass on Codex, one run
-  each ([Result](codex-acceptance.md#result)).
+  each ([Result](../active/codex-acceptance.md#result)).
 - [x] 2026-12-30: B3, W5, W7 and S10 pass on Codex without bricks, one run
   each. Three approvals for one medium feature (AU36). Commit untested.
 - [x] 2026-12-30: the same four on Claude Code, one run each. Results match,
@@ -496,5 +496,5 @@ permissions, cost or data sharing returns to the user before that step.
 - [x] 2026-12-30: D34 fixed. Both hosts ask once for medium work, three runs
   of three each ([runs](../completed/one-approval.md#validation)).
 - [x] 2026-12-30: both hosts with one candidate
-  ([runs](codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
+  ([runs](../active/codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
 - [ ] Next: see the [contract](../completed/two-hosts.md).

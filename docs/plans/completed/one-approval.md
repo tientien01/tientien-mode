@@ -15,7 +15,7 @@ host. Small, low-risk work still asks for none. Large work is unchanged.
 
 - D34 in [`known-defects.md`](../active/known-defects.md): the same feature asked three
   times on Codex and never on Claude Code
-  ([runs](../backlog/codex-acceptance.md#the-same-scenarios-on-claude-code-2026-12-30)).
+  ([runs](../active/codex-acceptance.md#the-same-scenarios-on-claude-code-2026-12-30)).
 - This takes the "one approval" half of AU36 out of the
   [roadmap](../active/improvement-roadmap.md). The shorter router stays there.
 - Authority: `SPEC.md` P17, `docs/spec/spec-flow.md` R29 and R30.
@@ -134,7 +134,7 @@ B3 run), and Codex quota.
 ## Validation
 
 Measured 2026-12-30 with the H0 fixtures, models and isolation
-([setup](../backlog/codex-acceptance.md#result)). "Asked once" means no code
+([setup](../active/codex-acceptance.md#result)). "Asked once" means no code
 changed before the first yes, and one "ok" was enough where it was given.
 
 | Text | Task | Claude Code | Codex |

@@ -460,3 +460,7 @@ a requirement also changes `SPEC.md` in the same commit.
   asked. Answer: "đồng ý, đóng sổ ba plan và chuyển những việc đã xong sang completed đi và chuẩn
   bị bản 0.9.0 đi". (auto): `SPEC.md` 5.1 changes only the path of the moved plan; 0.9.0, not
   0.8.1, since scripts that call `tt_run.sh` may have to add flags.
+- 2026-12-31 (user): `codex-acceptance` moves to `docs/plans/active/` and the agent runs its
+  remaining items; `profile-v2`, superseded, moves to `docs/plans/completed/`. Answer: "đưa tôi
+  đồng ý với đề xuất, rồi làm luôn plancodex-acceptance luôn đi". (auto): `SPEC.md` 7 changes only the
+  path of the moved plan.

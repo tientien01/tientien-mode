@@ -24,7 +24,7 @@ check, and `docs/spec/` changes).
 - Settled earlier (user): the file name (2026-12-22), and that only this
   file may switch the push guard off (2026-12-27).
 - Older, wider draft: PV2 in
-  [`profile-v2.md`](../backlog/profile-v2.md). Its survey found the same
+  [`profile-v2.md`](profile-v2.md). Its survey found the same
   split in BMAD (`config.toml`, `config.user.toml`) and Claude Code
   (`settings.json`, `settings.local.json`).
 

@@ -224,7 +224,6 @@ Held means kept, with the event that reopens it. Nothing is deleted.
 | DS1, DS2, DS4, DS5 | Docs check, decision template, debt list | A user project needs it |
 | HI8 | Review of harness lessons | 2027-01-23 |
 | M2, M4 to M6 | Leftovers of the modes plan | A named need |
-| Codex A1, A2, A7, B2, B4 to B7 | Remaining acceptance runs | Before SPEC 5.1 calls Codex full |
 | D30 | Small defect | The next change to that script |
 
 AU40 and Q-S are replaced by the screen and the harder cases. AU32 is H0C;
@@ -345,6 +344,8 @@ The money for step E is asked when it is reached.
 - [x] 2026-12-31: work beside these steps, prepared as release 0.9.0: [two hosts](../completed/two-hosts.md)
   ([second half](../completed/two-hosts-2.md)), [steady and fast](../completed/steady-and-fast.md),
   [own skills](../completed/own-skills.md).
+- [x] 2026-12-31: the acceptance runs left on Codex ([runs](codex-acceptance.md#the-remaining-items-2026-12-31));
+  what `SPEC.md` 5.1 says about Codex waits for the user.
 
 ## Result
 
