@@ -33,9 +33,12 @@ by written criteria and several votes; stability by several runs.
 
 ## 3. Write it
 
+First show the paths, the files you will write and how long a run takes, and wait for the yes; a request that already
+allows files to be written is that yes. `AGENTS.md` is always asked about by itself, with the line.
+
 A script in the project's own language or `sh`, and a skill `verify` around it, in the folder for
 skills made on this host (`adapters/hosts/` of tientien-mode). A skill `verify` that exists is extended, not
-replaced. Its `SKILL.md` has:
+replaced, and only after the person saw the change. Its `SKILL.md` has:
 
 - `description`: the product, and "Use after a change to it, before saying that it works";
 - the one command; how long it takes; exit code 0 only when every path passed;
@@ -51,7 +54,8 @@ by its process id. Do not call the product's inner functions.
 1. Run it as its `SKILL.md` says; the person's own data is untouched. **It fails because the product has
    a real fault: that is its first success. It stays red** (exit code not 0) until the product is repaired. A
    known fault is never let through, and what is expected is never bent to what comes out.
-2. **Plant a fault in a copy**: `git clone` the project into a temporary folder, add the new files, and break one
+2. **Plant a fault in a copy**: `git clone` the project into a temporary folder, remove its remote
+   (`git remote remove origin`), add the files you wrote in this run and no other, never `.env*`, and break one
    thing a person would notice and the unit tests do not. Run it there: it must fail and name the
    path (red already: with the real fault repaired in the copy first). It passes: the verifier is too
    weak; repair it and plant again. Remove the copy.
@@ -61,11 +65,12 @@ Product code stays as it was; a real fault is reported, not repaired here.
 ## 5. Hand it over
 
 A later agent has to find it without being told: the skill `verify`, or where this host refuses to write there,
-one line in `AGENTS.md` ("after a change run ..."). Do it here; do not leave it to the person.
+one line for `AGENTS.md` ("after a change run ..."), written once they say yes to it.
 
 Tell the person, in plain words and one screen: does the product work, and what is broken for them; the one
-command; what it tries; which planted fault it caught (one sentence, no raw output unless they ask); what it
-cannot judge and who should; one question at most. Commit as the project's rules say.
+command; what it tries; which planted fault it caught and what it said then (one sentence, no
+block of raw output); what it
+cannot judge and who should; one question at most. Commit as the project's rules say, when the yes covered it.
 
 ## Done check
 

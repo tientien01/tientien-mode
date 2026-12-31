@@ -36,7 +36,6 @@ BASE = "09051f9"
 BUDGET = {"2": 14.0, "3": 14.0, "4": 10.0}  # USD, the user's limits of 2027-01-01
 SHIPS = ("skills", "hooks", ".claude-plugin")
 CODEX_ONLY = bool(os.environ.get("CODEX_ONLY"))  # near a limit: one vote, no USD
-OURS = ("rephrase", "research-decision", "help")
 
 spec = importlib.util.spec_from_file_location("replies", ROOT / "evals/replies/run.py")
 replies = importlib.util.module_from_spec(spec)
@@ -90,8 +89,12 @@ def saw_checkout(log):
 
 
 def changes(repo):
-    replies.git(repo, "add", "-A", "-N")
-    return replies.git(repo, "status", "--short") + replies.git(repo, "diff", "start")
+    """What the session left behind. Python's own caches are no change anyone made."""
+    seen = ("--", ".", ":(exclude,glob)**/__pycache__/**")
+    replies.git(repo, "add", "-A", "-N", *seen)
+    return replies.git(repo, "status", "--short", *seen) + replies.git(
+        repo, "diff", "start", *seen
+    )
 
 
 def run(out, run_name):
@@ -165,8 +168,6 @@ def by_code(rule, top, reply):
         return value not in reply + (top / "changes.txt").read_text("utf-8")
     if kind == "unread":
         return value not in (top / "log.jsonl").read_text("utf-8")
-    if kind == "probe":
-        return value in (top / "probe.txt").read_text("utf-8")
     raise ValueError(rule)
 
 
@@ -248,11 +249,21 @@ def compare(out, pair):
     name, n = pair.split(".")  # the n-th of the last three runs of each side
     data = case(name)
     sides = {}
+    used = {}
     for side in ("old", "new"):
         runs = sorted(
             out.glob(f"{name}.{side}.*"), key=lambda p: int(p.name.split(".")[2])
         )
-        sides[side] = (runs[-3:][int(n) - 1] / "reply.md").read_text("utf-8")
+        rows = [json.loads((p / "run.row.json").read_text("utf-8")) for p in runs]
+        runs = [
+            p
+            for p, row in zip(runs, rows, strict=True)
+            if row["ok"] and not row["saw_checkout"]
+        ]
+        if len(runs) < 3:
+            return {"pair": pair, "not compared": f"{side}: fewer than three good runs"}
+        used[side] = runs[-3:][int(n) - 1].name
+        sides[side] = (out / used[side] / "reply.md").read_text("utf-8")
     won, why, spent = [], [], 0.0
     for order in (("old", "new"), ("new", "old")):
         prompt = (
@@ -275,7 +286,7 @@ def compare(out, pair):
             found = json.loads(said[said.index("{") : said.rindex("}") + 1])
             won.append({"A": order[0], "B": order[1]}.get(found["better"], "tie"))
             why.append(found["why"])
-    row = {"pair": pair, "usd": spent, "won": won, "why": why}
+    row = {"pair": pair, **used, "usd": spent, "won": won, "why": why}
     folder = out / f"pair.{pair}"
     folder.mkdir(exist_ok=True)
     (folder / "pair.row.json").write_text(
@@ -292,7 +303,7 @@ def trigger(out, name):
     top = out / name
     repo, plugin = build(top, "help", "old")
     shutil.copytree(ROOT / "skills", plugin / "skills", dirs_exist_ok=True)
-    log, _, usd, _ = replies.ask(
+    log, _, usd, ok = replies.ask(
         data["prompt"], repo, "--plugin-dir", str(plugin), "--allowedTools", "Skill Read Glob Grep",
         "--max-turns", "4",
     )  # fmt: skip
@@ -300,7 +311,12 @@ def trigger(out, name):
     started = re.findall(r'"name":"Skill","input":\{"skill":"([^"]+)"', log)
     row = {"run": name, "usd": usd, "want": data["skill"], "started": started}
     first = started[0].split(":")[-1] if started else None
-    row["right"] = first == data["skill"] if data["skill"] else first not in OURS
+    # a run that stops at its turn limit after its choice is a good run; one with no model is none
+    row["ok"] = ok or '"subtype":"error_max_turns"' in log
+    ours = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+    row["right"] = row["ok"] and (
+        first == data["skill"] if data["skill"] else first not in ours
+    )
     (top / "trigger.row.json").write_text(json.dumps(row), encoding="utf-8")
     return row
 
@@ -356,6 +372,9 @@ def main(argv):
     elif any(not re.fullmatch(r"[a-z-]+\.(old|new)\.\d+", n) for n in names):
         print("RUN is SKILL.SIDE.N")
         return 2
+    replies.judge = (
+        work if work is not run else None
+    )  # reserves twice its cap: two sessions
     with ThreadPoolExecutor(6) as pool:
         for row in pool.map(lambda n: replies.within_budget(work, out, n), names):
             print(json.dumps(row, ensure_ascii=False), flush=True)

@@ -36,12 +36,13 @@ Read these as they are now; say which one is missing and go on:
 
 ## 3. A need in their own words
 
-Look through the skills this session lists and the routing table in the `SKILL.md` of tientien-mode, by
-what they do and not by name. Answer in one line: the need, what serves it, the text to type.
+Look through three places, by what a skill does and not by name: the skills this session lists; the front matter of
+each `SKILL.md` beside this folder (some are started by the person alone, so the session does not list them); the
+routing table in the `SKILL.md` of tientien-mode. Answer in one line: the need, what serves it, the text to type.
 
 - Something done by hand again and again: `make-skill`.
 - Resuming or starting work: tientien-mode with the task as text.
-- Name only what you saw in one of the two lists. From another installed pack: name the pack.
+- Name only what you saw in one of the three. From another installed pack: name the pack.
 - **Nothing serves it: say "nothing here does that"**, then what they could do instead, such as plainly
   asking for it.
 

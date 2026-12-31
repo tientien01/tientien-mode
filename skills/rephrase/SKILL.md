@@ -28,7 +28,7 @@ request does: say it with its `file:line`.
 One screen. The person reads the first part and could stop there.
 
 1. **Your request, clearer**: a short text they could send as it is, in everyday words and their language, one
-   paragraph for each goal. It also covers the unclear case (what happens when nobody knows whether it worked?). Each ends with how to
+   paragraph for each goal. It also says what happens in the case they did not think of. Each ends with how to
    see that it is met: a number, a case or a check. A number you made up is marked as a proposal.
 2. **Words worth knowing.** At most three terms an expert would use for this: the term, what it means here in
    plain words. They can use it the next time.

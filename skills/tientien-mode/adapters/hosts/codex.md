@@ -35,6 +35,9 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   (`playbooks/plugins.md`).
 - A skill made here goes to `.agents/skills/<name>/SKILL.md`; for all projects of the user
   to `$HOME/.agents/skills/`.
+- Past sessions: `~/.codex/sessions/<year>/<month>/<day>/*.jsonl`, all projects together. The first line of a
+  file is its header; its `cwd` names the project (seen 2027-01-01). Read that one field of each, and open only
+  the files whose `cwd` is this project.
 - Subagents: role files come from `scripts/gen_roles.sh` as
   `.codex/agents/tt-<role>.toml`. A Codex agent file cannot set a sandbox;
   a writer role works in its own worktree (`git worktree add <dir> -b

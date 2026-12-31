@@ -17,7 +17,8 @@ is mostly a removal. A line stays only when both hold:
 
 Read the file as it is, others that agents read here (`CLAUDE.md`, rules folders), and then the project:
 
-- **Commands**: run the check and test commands the file names. Not installed, or not what the project uses:
+- **Commands**: run the check, test and lint commands the file names. One that deploys, sends, deletes or resets
+  is not run: read what it calls, and say so. Not installed, or not what the project uses:
   wrong line. Compare the plain test command with the real check: a test it skips silently is a trap.
 - **Traps**: generated files (what they come from, what makes them), files that look editable and are
   not, order of steps, settings a test needs, names that mislead.
@@ -62,5 +63,5 @@ that say the same: one holds the text, the other points to it.
 
 ## Done check
 
-Every command in the file was run here; every line passes both tests; every removal had its reason;
+Every check command in the file was run here, every other one was read; every line passes both tests; every removal had its reason;
 marked blocks are the same byte for byte; nothing was written before the yes.

@@ -198,6 +198,27 @@ wave 3, 10 for wave 4; 38 in all. Reviews are not included.
 
 Three runs show a tendency, not a proof.
 
+### Results (2027-01-01)
+
+[Rows](../../../evals/results/2027-01-01-own-skills/runs.jsonl). 72 runs, USD 34.35 of 38 (measured); each wave under its
+limit. Three runs a side. "Blind" counts the votes for the reply made with the skill.
+
+| Skill | Right of 10, without | Round 1, with | Blind | Round 2, with | Blind |
+|---|---|---|---|---|---|
+| `rephrase` | 7, 8, 7 | 10, 10, 10 | 0 of 15 | text repaired, not tried (Q2) | |
+| `research-decision` | 6, 6, 6 | 10, 10, 10 | 0 of 12 | text repaired, not tried (Q2) | |
+| `help` | 7, 6, 8 | 9, 9, 9 | 6 of 12 | 10, 9, 10 | 5 of 5 |
+| `choose-model` | 7, 7, 7 | 10, 10, 10 | 10 of 12 | | |
+| `make-verifier` | 8, 8, 8 | 10, 8, 9 | 0 of 12 | 9, 9, 9; a third 9, 9, 10 | 5 of 6 |
+| `write-agents-md` | 9, 8, 8 | 10, 9, 10 | 0 of 12 | 9, 9, 10 | 0 of 6 |
+| `improve-skill` | 9, 9, 7 | 10, 10, 10 | 4 of 12 | 10, 10, 10 | 2 of 7 |
+| `review-workflow` | 8, 10, 8 | 10, 10, 10 | 4 of 12 | 10, 10, 10 | 5 of 7 |
+
+All eight meet the written measure. What limits this: one case a skill, one model, made-up projects, criteria written by
+the author of the skills; the criteria favour what a skill asks for, which the blind votes do not. `help` in round 2 has one vote a
+run (Codex). In round 2 `make-verifier` no longer said what the planted fault
+made it print; one sentence was repaired and a third round of three met it. Other repairs after the reviews were not tried again. Requests that must and must not start a skill: 10 of 10.
+
 ### Checks
 
 `bash scripts/check.sh` before every commit. A review by read-only agents after each wave; waves 2 and 4 also a
@@ -260,6 +281,12 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
   blind comparison preferred the shorter reply without them, 12 of 12 each. Their way of showing the result is
   repaired and **not tried again**. Options: (a) USD 2 more for a second round of both; (b) keep them, you judge by
   using them; (c) take them out. Recommend (a). Blocks: nothing.
+- [ ] 2027-01-01 — Q3: the security review asks for one more sentence in R58: "Personal matters are left out, and
+  nothing from a session goes into a web search or to another vendor." The two skills say it already; the authority
+  text does not. Options: (a) add it; (b) leave it to the skills. Recommend (a). Blocks: nothing.
+- [ ] 2027-01-01 — Q4: `references/work-types.md` (authority) asks for "a decision record" as the proof of every choice (W3);
+  R56, approved here, asks for one only when all three conditions hold. Options: (a) W3 says "a decision record, or
+  the line in the plan (R56)"; (b) a record every time, and R56 changes. Recommend (a). Blocks: nothing.
 
 ## Progress
 
@@ -269,5 +296,11 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
 - [x] 2027-01-01: baseline before any edit: `bash scripts/check.sh` passed, 4 min 21 s.
 - [x] 2027-01-01: Gate 1, option (a).
 - [x] 2027-01-01: T016, T017; T022 (red first: 8 failed, then green). Wave 2: runs without a skill done.
-- Next: judge wave 2 with three votes; `skills/help`; runs with the four skills; T024. The commit goes through a check of
-  the staged tree in a worktree of its own. Branch `feat/clear-replies`, nothing pushed, no open worktree.
+- [x] 2027-01-01: T017 to T036, T038: the eight skills, `references/judging.md`, R59 in four fallbacks.
+- [x] 2027-01-01: two reviews by fresh Claude agents (quality 10 findings, security 8), all proved by reading: 16
+  repaired, two wait for the user (Q3, Q4). Codex was out of credits: **not cross-vendor checked**.
+- [x] 2027-01-01: reports [008](../../reports/008-hoi-dung-va-chon-chac.md),
+  [009](../../reports/009-kiem-tra-thu-test-khong-thay.md), [010](../../reports/010-cham-skill-va-nhin-lai-cach-lam.md).
+- [x] 2027-01-01: a fresh agent read the reports and ran their commands (all matched); 15 statements and 12 places repaired.
+- [ ] T037: a try by hand on Codex, when it has credits again.
+- Next: the user answers Q2 to Q4 and tries the skills. Branch `feat/clear-replies`, nothing pushed.

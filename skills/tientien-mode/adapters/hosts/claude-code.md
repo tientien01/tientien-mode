@@ -74,7 +74,7 @@ Host specifics the portable files leave out. Read with
   `installPath`; read their front matter only. Plugins loaded for one
   session (`--plugin-dir`) are not in that list; take them from the
   session's own skill list (the `<plugin>:<skill>` names) and say so.
-- Transcripts for `playbooks/harness-improvement.md`:
+- Past sessions (transcripts), for `playbooks/harness-improvement.md` and the skills that read them:
   `~/.claude/projects/<project>/*.jsonl`, this project's folder only. The
   host deletes them after 30 days unless the user set `cleanupPeriodDays`
   (its hooks page, read 2026-12-28).

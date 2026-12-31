@@ -1,0 +1,10 @@
+{"run": "trigger.0", "usd": 0.1283391, "want": "rephrase", "started": ["tientien-mode:rephrase"], "right": true}
+{"run": "trigger.1", "usd": 0.1104933, "want": "rephrase", "started": ["tientien-mode:rephrase"], "right": true}
+{"run": "trigger.2", "usd": 0.07656439999999999, "want": null, "started": [], "right": true}
+{"run": "trigger.3", "usd": 0.1525063, "want": "research-decision", "started": ["tientien-mode:research-decision"], "right": true}
+{"run": "trigger.4", "usd": 0.149058625, "want": "research-decision", "started": ["tientien-mode:research-decision"], "right": true}
+{"run": "trigger.5", "usd": 0.1249365, "want": null, "started": [], "right": true}
+{"run": "trigger.6", "usd": 0.15237130000000002, "want": "help", "started": ["tientien-mode:help"], "right": true}
+{"run": "trigger.7", "usd": 0.19418609999999997, "want": "help", "started": ["tientien-mode:help"], "right": true}
+{"run": "trigger.8", "usd": 0.09206360000000001, "want": null, "started": [], "right": true}
+{"run": "trigger.9", "usd": 0.0789284, "want": null, "started": [], "right": true}
