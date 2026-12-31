@@ -210,8 +210,8 @@ T004 needs T003. T007 needs T006.
 - [x] 2026-12-30: CP4 rewritten: the host's prompt plus a refusal.
 - [x] 2026-12-30: T001 on `fix/d33-codex-fallbacks`. In a temporary copy
   `codex debug prompt-input` lists none of the 19. The router still starts
-  when named and stays off otherwise ([runs](../active/codex-acceptance.md#result)).
-- [x] 2026-12-30: H0 finished ([runs](../active/codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
+  when named and stays off otherwise ([runs](codex-acceptance.md#result)).
+- [x] 2026-12-30: H0 finished ([runs](codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
 - [x] 2026-12-30: T002 to T005. Measured with Codex 0.171.0 on Windows, in a
   temporary `CODEX_HOME` or with the user's config off: the plugin installs and lists the
   skill; hooks start from Windows PowerShell; the state text arrives; one live
@@ -277,5 +277,5 @@ Limits: no context budget on Codex; the hooks work only after the user trusts th
 of commands is partial; `git -C . push` was refused with a sample event, not live; the packaging fix
 (D47) had no independent review.
 
-Follow-up: the remaining [acceptance runs](../active/codex-acceptance.md) before `SPEC.md` 5.1 can
+Follow-up: the remaining [acceptance runs](codex-acceptance.md) before `SPEC.md` 5.1 can
 call Codex full.

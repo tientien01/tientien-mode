@@ -23,7 +23,7 @@ acceptance cases. Scheduling grants no runtime, data or spending permission.
 
 | Order | Owner and next action | Exit or hold |
 |---|---|---|
-| 1 | H0, then H0B | Reuse [Codex acceptance](../active/codex-acceptance.md) for the baseline. Then [equip Codex](codex-parity.md): D33, hooks with a guard that stops, first skill mappings. Q1 and Q2 answered, Gate 1 open. |
+| 1 | H0, then H0B | Reuse [Codex acceptance](codex-acceptance.md) for the baseline. Then [equip Codex](codex-parity.md): D33, hooks with a guard that stops, first skill mappings. Q1 and Q2 answered, Gate 1 open. |
 | 2 | H0C, with AU32 | Name the process skill on each card, per role, phase and host. Domain skills stay hints (P20). A keyword index only if H0 shows misses. Q-O answered. Gate 1 first. |
 | 3 | H1A, then Early Access 1 and 2 | Prove read-only scope, consent and refusal. Claude Code leads with a Codex Reviewer, then reverse the roles. No delegated writes. |
 | 4 | [AU31](../backlog/done-checks.md), then AU36 → AU35 → H1B | Trim the router using AU31. Check HALT coverage on both hosts, including D30. Preserve every prompt (Q-E). Complete role contracts, especially Sub-lead and Verifier. AU31 still waits for the R33 wording. |

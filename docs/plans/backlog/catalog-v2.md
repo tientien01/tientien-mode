@@ -176,7 +176,7 @@ skill or a whole plugin does worse than the fallback.
 - **CV7 — R32 change.** Suggestions from cards and evidence; the shipped
   allowlist stays as reviewed cards with pinned commits, not the only
   source; still never installed by the agent.
-- **CV8 — Codex.** Use the [Codex checklist](../active/codex-acceptance.md)
+- **CV8 — Codex.** Use the [Codex checklist](../completed/codex-acceptance.md)
   to verify actual availability and invocation for ECC, Superpowers and
   Spec Kit before proposing mappings. Keep pstack as AU32's unmapped
   test case per the roadmap. No automatic catalog entry.

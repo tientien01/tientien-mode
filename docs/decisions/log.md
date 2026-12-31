@@ -464,3 +464,7 @@ a requirement also changes `SPEC.md` in the same commit.
   remaining items; `profile-v2`, superseded, moves to `docs/plans/completed/`. Answer: "đưa tôi
   đồng ý với đề xuất, rồi làm luôn plancodex-acceptance luôn đi". (auto): `SPEC.md` 7 changes only the
   path of the moved plan.
+- 2026-12-31 (user): Codex stays "Partial" in `SPEC.md` 5.1, now with the reasons that are left: no
+  context budget, and no push guard until the user trusts the hooks. `codex-acceptance` is closed.
+  Answer: "giữ Partial đi, rồi đóng plan codex-acceptance luôn". (auto): the v0.2 and v0.3 rows of
+  the milestone table say when they passed on Codex; v0.4 keeps "Codex runs open", those did not run.

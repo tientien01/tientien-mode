@@ -4,9 +4,9 @@ Date: 2026-12-17
 
 ## Status
 
-Every item has run, 2026-12-31: 13 pass, B2 does not apply
-([Result](#the-remaining-items-2026-12-31)). Open: Q1, what `SPEC.md` 5.1
-says about Codex. Found on the way: D58 in the [register](known-defects.md).
+Completed 2026-12-31. 13 items pass, B2 does not apply
+([Result](#the-remaining-items-2026-12-31)). Codex stays "Partial" in `SPEC.md`
+5.1 (Q1 a). Follow-up: D58 in the [register](../active/known-defects.md).
 
 ## Outcome
 
@@ -41,7 +41,7 @@ are tried. Then `SPEC.md` section 5.1 can say what Codex really supports.
    invoked skill or fallback reason, first reply, files changed
    (`git status`), gate and check output, pass or fail with one quoted line. A
    failure is a defect: add it to
-   [`known-defects.md`](known-defects.md).
+   [`known-defects.md`](../active/known-defects.md).
 
 ## Progress
 
@@ -103,13 +103,14 @@ Tried 2026-12-30, once listed as unverified in `SPEC.md`:
 
 ## Needs your input
 
-- [ ] 2026-12-31 — Q1: what does `SPEC.md` 5.1 say about Codex now? Its row reads
+- [x] 2026-12-31 — Q1: what does `SPEC.md` 5.1 say about Codex now? Its row reads
   "Partial until the live checks pass"; those checks and this list have run.
   Options: (a) stay "Partial", with the reasons that are left: no context
   budget, and the user has to trust the hooks after each update; (b) "Full",
   with those two named as differences. Recommend (a): one run per item is thin,
   and a user who does not trust the hooks has no push guard. Against: the word
   undersells what works. Blocks: closing this plan.
+  Answered 2026-12-31 (user): (a). "giữ Partial đi, rồi đóng plan codex-acceptance luôn".
 
 ## Validation
 

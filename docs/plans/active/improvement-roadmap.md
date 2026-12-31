@@ -344,8 +344,8 @@ The money for step E is asked when it is reached.
 - [x] 2026-12-31: work beside these steps, prepared as release 0.9.0: [two hosts](../completed/two-hosts.md)
   ([second half](../completed/two-hosts-2.md)), [steady and fast](../completed/steady-and-fast.md),
   [own skills](../completed/own-skills.md).
-- [x] 2026-12-31: the acceptance runs left on Codex ([runs](codex-acceptance.md#the-remaining-items-2026-12-31));
-  what `SPEC.md` 5.1 says about Codex waits for the user.
+- [x] 2026-12-31: the acceptance runs left on Codex ([runs](../completed/codex-acceptance.md#the-remaining-items-2026-12-31));
+  Codex stays "Partial" in `SPEC.md` 5.1 (user).
 
 ## Result
 
