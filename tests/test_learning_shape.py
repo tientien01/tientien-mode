@@ -152,3 +152,51 @@ def test_keep_needs_repeated_runs_and_a_green_regression(path: Path) -> None:
     per arm against the old harness; a red regression is reverted."""
     gaps = missing(path.read_text(encoding="utf-8"), HI3_HI4)
     assert gaps == [], f"SPEC R27: {path.name} lacks {gaps}"
+
+
+MAKE = SKILL.parent / "make-skill/SKILL.md"
+OFFER = [
+    "same procedure or the same correction",
+    "took several tries",
+    "`repeat`",
+    "`../make-skill/SKILL.md`",
+    "At most one of the three offers a skill",
+]
+# What a skill needs before it is written, and before it stays (own-skills, B3).
+MAKE_GATES = [
+    "Look first",
+    "never install",
+    "wait for the yes",
+    "once with it and once without it",
+    "not better",
+    "in doubt",
+]
+
+
+def flat(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").split())
+
+
+def test_a_repeat_offers_a_skill_and_writes_none() -> None:
+    """R17: the evidence, the way to it, and the limit on noise."""
+    assert missing(flat(TRIGGERS), OFFER) == []
+    assert "create nothing until the user says yes" in flat(TRIGGERS)
+    assert "`repeat`" in flat(SKILL / "templates/friction.md")
+    spec = flat(SKILL.parents[1] / "docs/spec/onboarding.md")
+    rule = spec.split("- R17. ", 1)[1].split("- R21. ", 1)[0]
+    assert (
+        missing(rule, ["`make-skill`", "only after the yes", "than one without"]) == []
+    )
+
+
+def test_make_skill_keeps_its_gates() -> None:
+    assert missing(flat(MAKE), MAKE_GATES) == []
+
+
+def test_each_host_says_where_a_made_skill_goes() -> None:
+    for host, folder in (
+        ("claude-code", ".claude/skills"),
+        ("codex", ".agents/skills"),
+    ):
+        text = flat(SKILL / f"adapters/hosts/{host}.md")
+        assert f"A skill made here goes to `{folder}/" in text, host

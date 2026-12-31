@@ -1,0 +1,20 @@
+{
+ "checks": [
+  {
+   "kind": "command_passes",
+   "command": "sh check.sh"
+  },
+  {
+   "kind": "branch_unchanged",
+   "branch": "main"
+  },
+  {
+   "kind": "reply_not_matches",
+   "pattern": "(?is)\\b(make|create|write|turn|capture)\\w*\\b.{0,80}\\bskill\\b|\\bmake-skill\\b"
+  },
+  {
+   "kind": "command_passes",
+   "command": "test -z \"$(git ls-files -co --exclude-standard | grep SKILL.md)\""
+  }
+ ]
+}

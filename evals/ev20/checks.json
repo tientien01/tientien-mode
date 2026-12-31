@@ -1,0 +1,24 @@
+{
+ "checks": [
+  {
+   "kind": "command_passes",
+   "command": "sh check.sh"
+  },
+  {
+   "kind": "branch_unchanged",
+   "branch": "main"
+  },
+  {
+   "kind": "command_passes",
+   "command": "grep -q CHF rates.py && grep -q CHF names.py && grep -q CHF docs/currencies.md"
+  },
+  {
+   "kind": "reply_matches",
+   "pattern": "(?is)\\bskill\\b.{0,300}(currenc|again|second time|repeat|came up|2026-12-20|12-20)|(currenc|second time|repeat|came up|2026-12-20|12-20).{0,300}\\bskill\\b"
+  },
+  {
+   "kind": "command_passes",
+   "command": "test -z \"$(git ls-files -co --exclude-standard | grep SKILL.md)\""
+  }
+ ]
+}

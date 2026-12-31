@@ -6,6 +6,8 @@ Host specifics the portable files leave out. Read with
 - Invocation: installed as a plugin the skill is
   `/tientien-mode:tientien-mode`; copied into a project it is
   `/tientien-mode`. Hooks come from the plugin's `hooks/hooks.json`.
+- A skill made here goes to `.claude/skills/<name>/SKILL.md`; for all projects of the user
+  to `~/.claude/skills/`.
 - Resolver key: `sh scripts/tt_resolve.sh --host claude-code --root <repo root>`.
 - Permission prompts: the router's `allowed-tools` lets `tt_resolve.sh`
   and `tt_check.sh`, by full path, run without one; no other script. The

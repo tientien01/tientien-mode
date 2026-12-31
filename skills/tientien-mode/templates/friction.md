@@ -8,7 +8,9 @@ overridden), `check failed` (a check or gate), `wrong approach`,
 `tool failed`, `hook denied`, `output too large`, `over budget` (turns,
 tokens, time, or a bounded loop at its limit), `no route fit`,
 `ask gate missed` (a question that should have passed the ask gate).
-Anything else counts as `other`. (A declined suggestion goes to
+Anything else counts as `other`. `repeat` is no friction: a procedure done for the first
+time that will come again (`- YYYY-MM-DD | repeat | <name>: <its steps> (<commit>) | -`), so that a
+later session can offer a skill for it (`core/triggers.md`). (A declined suggestion goes to
 `declined.md` beside this file: `core/triggers.md`.) An inbox review appends
 `- YYYY-MM-DD | reviewed | lines above | inbox`; lines after the last one are
 unreviewed. A failing done command is appended by the project's friction

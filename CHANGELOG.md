@@ -7,7 +7,12 @@
   that shows it in seconds. `tt_report.sh` fails when the code shown is not the code in the
   file, a link is dead, or a part has no check; later changes to the code do not
   make an old report wrong. Who did what and what it cost stays in the plan (R22).
-- `scripts/install.sh` copies `milestone-report` beside `tientien-mode`.
+- The agent notices what comes back. When a procedure or a correction is seen a second time,
+  or a fix took several tries, it offers a skill in one line, with where it was seen. After
+  your yes `make-skill` looks for an existing one, picks the smallest form that is enough,
+  shows the draft, and keeps a new skill only when a trial with it beats one without
+  (R17). Across sessions this needs the private friction log (`hooks: {friction: on}`).
+- `scripts/install.sh` copies `milestone-report` and `make-skill` beside `tientien-mode`.
 - A lost connection costs minutes. When Codex's or Claude's own log says that the network is
   gone, `tt_run.sh` stops the run within about 6 minutes ("connection lost", exit 4), keeps the
   unfinished files, and tries that vendor again after 5 minutes. Before, it waited for the time

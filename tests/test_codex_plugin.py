@@ -59,6 +59,7 @@ def test_codex_installs_only_what_ships() -> None:
         ".codex-plugin",
         "tientien-mode",
         "milestone-report",
+        "make-skill",
     }
     assert not (ROOT / ".codex-plugin").exists()
 

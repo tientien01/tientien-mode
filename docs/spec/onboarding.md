@@ -89,7 +89,11 @@ they were before the split (R51 step 4).
   one screen, same mistake twice, repeated procedure, a metric matters,
   second contributor), the agent suggests the matching artifact at the end
   of its reply (≤ 3). Declines are recorded and not repeated. "SPEC past
-  one screen" suggests the split in R52.
+  one screen" suggests the split in R52. The same procedure or correction
+  seen twice, or a proved fix that took several tries, suggests a skill: an
+  existing one, a change to one, or a new one through `make-skill`. It is
+  written only after the yes, and kept only when a trial with it is better
+  than one without.
 
 ## 6.7 Learning and understanding (S7, P10)
 
