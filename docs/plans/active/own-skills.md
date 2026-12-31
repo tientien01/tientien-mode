@@ -220,5 +220,6 @@ Claude sessions for A4 and B4, and none on Codex.
   [report 006](../../milestones/006-bao-cao-de-kiem-tra-va-de-nghi-skill.md).
 - [x] 2026-12-31: pushed, pull request 44 (the user: "đồng ý, push nhánh và mở PR vào main đi").
   CI: macOS and Windows green, Ubuntu red on one test this branch does not touch (D57).
-- [ ] Next: push the commit that shows the message of D57, CI green, then the user's word on the
-  merge.
+- [x] 2026-12-31: pushed again; the message named the cause of D57, a lock on `mkdir`. Repaired in
+  `tt_lead.sh` and `tt_run.sh`, outside this plan's file list, since CI cannot pass without it.
+- [ ] Next: push the repair, CI green, then the user's word on the merge.

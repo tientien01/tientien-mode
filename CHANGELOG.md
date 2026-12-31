@@ -13,6 +13,9 @@
   shows the draft, and keeps a new skill only when a trial with it beats one without
   (R17). Across sessions this needs the private friction log (`hooks: {friction: on}`), and
   keeps first times beside it in `.tientien/state/repeats.md`.
+- On Ubuntu 26.04, whose `mkdir` lets two who ask at once both win, two sessions could lead
+  and two writers start at the same moment. The locks of `tt_lead.sh` and `tt_run.sh` no
+  longer rest on `mkdir` alone (D57).
 - `scripts/install.sh` copies `milestone-report` and `make-skill` beside `tientien-mode`.
 - A lost connection costs minutes. When Codex's or Claude's own log says that the network is
   gone, `tt_run.sh` stops the run within about 6 minutes ("connection lost", exit 4), keeps the

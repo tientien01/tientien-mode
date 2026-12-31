@@ -147,3 +147,27 @@ def run_hook_raw() -> RunHookRaw:
         )
 
     return run
+
+
+def loose_mkdir(folder: Path) -> str:
+    """A PATH whose `mkdir` tells everyone who asks at the same time that they made the
+    folder, as uutils coreutils 0.8.0 does (Ubuntu 26.04, D57)."""
+    real = subprocess.run(
+        [find_sh(), "-c", "command -v mkdir"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    folder.mkdir()
+    (folder / "mkdir").write_text(
+        f"""#!/bin/sh
+case $1 in -*) exec {real} "$@" ;; esac
+[ ! -e "$1" ] || exit 1
+sleep 0.3
+{real} "$1" 2>/dev/null || [ -d "$1" ]
+""",
+        encoding="utf-8",
+        newline="\n",
+    )
+    (folder / "mkdir").chmod(0o755)
+    return f"{folder}{os.pathsep}{os.environ['PATH']}"

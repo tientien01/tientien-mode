@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 import pytest
-from conftest import find_sh
+from conftest import find_sh, loose_mkdir
 from test_tt_guard import SCRIPTS, _git, _repo
 
 ANSWER = "echo 'One look.' >\"$answer\"; echo '**findings: 0**' >>\"$answer\""
@@ -704,7 +704,12 @@ def test_a_writer_that_breaks_its_folder_leaves_a_receipt(tmp_path: Path) -> Non
     assert "tt-run: unchecked" in _receipt(root)
 
 
-def test_of_two_writers_at_once_one_starts(tmp_path: Path) -> None:
+@pytest.mark.parametrize("loose", [False, True])
+def test_of_two_writers_at_once_one_starts(
+    tmp_path: Path, loose: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if loose:
+        monkeypatch.setenv("PATH", loose_mkdir(tmp_path / "bin"))
     root = _repo(tmp_path)
     mark = root / ".tientien/state/writer"
     mark.mkdir(parents=True)  # left by a crash, so both also try to clear it

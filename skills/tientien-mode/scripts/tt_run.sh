@@ -433,8 +433,15 @@ watch_worker() {
   : >"$TEMP/$stop"
   stop_worker
 }
-# One writer at a time, in this repository. `mkdir` is one step: of two starts
-# at once, one gets it. `pids` names the launcher and the worker; when both are
+# A lock is a folder with the file `own` in it. `mkdir` alone does not decide: that of
+# uutils coreutils (Ubuntu 26.04) tells two who ask at once that both made it (D57).
+# With `set -C` the shell itself creates the file, and only for one of them.
+claim() { mkdir "$1" 2>/dev/null && (set -C && : >"$1/own") 2>/dev/null; }
+# Renamed first, in one step: nobody can claim a folder that is half removed.
+free() {
+  if mv "$1" "$1.gone.$$" 2>/dev/null; then rm -rf "$1.gone.$$"; else rm -rf "$1"; fi
+}
+# One writer at a time, in this repository: of two starts at once, one gets it. `pids` names the launcher and the worker; when both are
 # gone, the mark was left by a crash.
 MARK="$STATE/writer"
 OWN_MARK=""
@@ -452,20 +459,20 @@ at_work() {
 }
 take_mark() {
   mkdir -p "$STATE" || die "cannot write in $STATE"
-  if ! mkdir "$MARK" 2>/dev/null; then
+  if ! claim "$MARK"; then
     # Only one start clears an old mark, and it looks again while it may.
-    [ -z "$(find "$MARK.clear" -prune -mmin +1 2>/dev/null)" ] || rmdir "$MARK.clear" 2>/dev/null
-    if ! at_work && mkdir "$MARK.clear" 2>/dev/null; then
-      at_work || rm -rf "$MARK"
-      rmdir "$MARK.clear"
+    [ -z "$(find "$MARK.clear" -prune -mmin +1 2>/dev/null)" ] || free "$MARK.clear"
+    if ! at_work && claim "$MARK.clear"; then
+      at_work || free "$MARK"
+      free "$MARK.clear"
     fi
-    mkdir "$MARK" 2>/dev/null || die "another writer is at work, one at a time; if none is, remove $MARK and $MARK.clear"
+    claim "$MARK" || die "another writer is at work, one at a time; if none is, remove $MARK and $MARK.clear"
   fi
   OWN_MARK=1
   echo "$$" >"$MARK/pids"
 }
 cleanup() {
-  [ -z "$OWN_MARK" ] || rm -rf "$MARK"
+  [ -z "$OWN_MARK" ] || free "$MARK"
   [ -z "$watch" ] || kill "$watch" 2>/dev/null
   [ -n "$TEMP" ] || return 0
   [ ! -d "$TEMP/worktree" ] || git -C "$ROOT" worktree remove --force "$TEMP/worktree" >/dev/null 2>&1

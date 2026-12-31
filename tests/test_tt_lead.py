@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
-from conftest import find_sh
+from conftest import find_sh, loose_mkdir
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/tientien-mode/scripts/tt_lead.sh"
 
@@ -117,7 +117,16 @@ def test_taking_it_again_updates_the_plan(root: Path) -> None:
 
 
 @pytest.mark.parametrize("over", [[], ["--over", "old"]])
-def test_of_many_at_once_one_leads(root: Path, over: list[str]) -> None:
+@pytest.mark.parametrize("loose", [False, True])
+def test_of_many_at_once_one_leads(
+    root: Path,
+    over: list[str],
+    loose: bool,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if loose:
+        monkeypatch.setenv("PATH", loose_mkdir(tmp_path / "bin"))
     if over:
         _take(root, "codex", "old")
     names = [f"s{i}" for i in range(6)]

@@ -38,17 +38,25 @@ main=$(git -C "$root" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktr
 [ -n "$main" ] && [ -d "$main/.tientien" ] || die "no .tientien project here"
 state=$main/.tientien/state
 mark=$state/lead
+# A lock is a folder with the file `own` in it. `mkdir` alone does not decide: that of
+# uutils coreutils (Ubuntu 26.04) tells two who ask at once that both made it (D57).
+# With `set -C` the shell itself creates the file, and only for one of them.
+claim() { mkdir "$1" 2>/dev/null && (set -C && : >"$1/own") 2>/dev/null; }
+# Renamed first, in one step: nobody can claim a folder that is half removed.
+free() {
+  if mv "$1" "$1.gone.$$" 2>/dev/null; then rm -rf "$1.gone.$$"; else rm -rf "$1"; fi
+}
 if [ "$action" != show ]; then
   mkdir -p "$state" 2>/dev/null || die "cannot create state directory"
   # Serialize only the read/compare/replace, never the session's work.
   guard=$state/lead.tmp
   tries=0
-  until mkdir "$guard" 2>/dev/null; do
+  until claim "$guard"; do
     tries=$((tries + 1))
     [ "$tries" -lt 100 ] || die "cannot start lead update; if nothing else runs, remove $guard"
     sleep 0.1
   done
-  trap 'rm -f "$guard/new"; rmdir "$guard"' EXIT
+  trap 'free "$guard"' EXIT
   trap 'exit 2' HUP INT TERM
 fi
 
