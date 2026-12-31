@@ -576,9 +576,6 @@ personal_line() {
     '' | *[!A-Za-z-]* | ????????????????????*) ;;
     *) settings="language.chat=$v" ;;
   esac
-  own explain_level ""
-  v=$R
-  case $v in fresher | junior | senior) settings="$settings, explain_level=$v" ;; esac
   for key in context_window context_budget; do
     own "$key" ""
     val=$R

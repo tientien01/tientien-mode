@@ -16,8 +16,9 @@ they were before the split (R51 step 4).
   or why skipped), and what serves the route (`<brick skill>` or
   `fallback`, P18). Small size with low risk: one line with the route,
   the tiers and what serves it. A one-step answer (one read or listing,
-  no file changed, no phase run): no header. With `explain_level:
-  junior` the lines use plain words, no IDs.
+  no file changed, no phase run): no header. The lines use plain
+  words. The rule that a reply starts with what it means for the person (R23)
+  begins after them.
 - R4. Shortcut commands (`tt-start`, `tt-adopt`, `tt-next`, `tt-explain`,
   `tt-inbox`, ...) may exist, but no situation may require one. Total
   commands + skills ≤ 15.

@@ -28,7 +28,8 @@ Active | Blocked | Completed
 
 ## Outcome
 
-The observable result this work must produce.
+For a reader who knows nothing of this work: the problem today, what is different afterwards,
+and how to see it.
 
 ## Decisions
 

@@ -25,7 +25,7 @@ they were before the split (R51 step 4).
   required, and `done` may be empty; every other key has a documented
   default. An unknown key or value is a warning with the closest known
   word, never applied. A personal file, `.tientien/profile.local.yaml`,
-  never committed, may set the chat language, explain level, context limits,
+  never committed, may set the chat language, context limits,
   the halt guard and the friction log; it wins over the profile for these and for nothing
   else. The profile may carry a schema version (none means
   1); `tt_check.sh` reports an old schema and proposes the migration; an

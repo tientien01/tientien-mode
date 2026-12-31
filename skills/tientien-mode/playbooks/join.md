@@ -6,8 +6,7 @@ or give no task. SPEC R38. No onboarding rerun: the profile is the team's
 and stays as it is. Read-only until the yes in step 3.
 
 1. Read and summarize, one short block each, every claim labelled:
-   - the profile: done command, authority files, bricks, mode, roles,
-     explain level (`fallbacks/explain/FALLBACK.md` pitches to it);
+   - the profile: done command, authority files, bricks, mode, roles;
    - the active plans in the profile's `plans` folder: title, status,
      open steps, open "Needs your input" items;
    - `GLOSSARY.md` at the repo root, if it exists: its terms, one line
@@ -21,7 +20,7 @@ and stays as it is. Read-only until the yes in step 3.
 3. Ask which mode this person works in (`solo` or `team`, default the
    profile's `mode`). On the answer, write only the `mode` file in
    `.tientien/state/` (personal, never committed). Say in one line that
-   their own chat language, explain level, context limits and the switch of
+   their own chat language, context limits and the switch of
    the private friction log can go in
    `.tientien/profile.local.yaml` (`references/profile.md`); write it only
    when they ask.

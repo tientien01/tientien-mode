@@ -45,7 +45,7 @@ or, instead of the plugin and without hooks, as a skill in one repository:
 ```
 git clone https://github.com/tientien01/tientien-mode
 cd <your project>
-sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode, milestone-report, make-skill)
+sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode, milestone-report, make-skill, explain)
 ```
 
 **Cursor** (Agent Skill, personal): `sh <clone>/scripts/install.sh cursor`
@@ -59,6 +59,7 @@ Claude Code and Codex only in v0.
 | `tientien-mode` | The working mode. Only you start it |
 | `milestone-report` | Writes the report of a finished piece of work, in your chat language: what went wrong before, what happens now, the code that does it, and a command to check it. The working mode uses it at the end; you can also ask for it |
 | `make-skill` | When a procedure or a correction comes back, turns it into a skill or something smaller: looks for an existing one first, asks before it writes, tries it with and without. The working mode offers it; you can also ask for it |
+| `explain` | Explains a plan, a change, a piece of code or an earlier reply to someone who did not follow the work: what it is, one real example, why, what can go wrong, what you must do. Plans are explained this way without asking |
 
 ## First run
 
@@ -93,7 +94,7 @@ skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
 | Turn an engine on or off | `.tientien/profile.yaml` → `bricks` |
 | Allow a second model to receive your diffs | `.tientien/profile.yaml` → `data_consent` (empty by default) |
 | Turn one tientien-mode hook off | `.tientien/profile.yaml` → `hooks`; the push guard only in your personal file |
-| Your own chat language, explain level, context limits, friction log | `.tientien/profile.local.yaml` (yours, gitignored; see `references/profile.md` in the skill) |
+| Your own chat language, context limits, friction log | `.tientien/profile.local.yaml` (yours, gitignored; see `references/profile.md` in the skill) |
 | Which skill serves a capability | `skills/tientien-mode/catalog/bricks.yaml` |
 | Host specifics (Claude Code, Codex) | `skills/tientien-mode/adapters/` (`hosts/`, `second-model/`) |
 | Review, evidence and risk rules (all projects) | `skills/tientien-mode/references/agents.md` |

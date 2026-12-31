@@ -9,28 +9,28 @@ Waves 2 to 4 get their tasks with their own plans.
 - [x] T000 Consistency check of spec, plan, tasks and `SPEC.md` (`S/fallbacks/analyze/FALLBACK.md`);
   findings go to the user before the first edit.
 - [x] T001 Log the user's yes and the approved text in `docs/decisions/log.md`.
-- [ ] T002 [P] Write the trial cases and their questions with answers, before any skill text:
+- [x] T002 [P] Write the trial cases and their questions with answers, before any skill text:
   `evals/replies/` (ev24, ev25 and the runner that compares two texts), `evals/ev26/`.
 
 ## Phase 2: US1, replies a person can follow
 
-- [ ] T003a [US1] The approved text of `SPEC.md` 2, P10, 5.3, 9 and of R3, R21, R23, R37 in
+- [x] T003a [US1] The approved text of `SPEC.md` 2, P10, 5.3, 9 and of R3, R21, R23, R37 in
   `docs/spec/{routing,onboarding,hosts}.md`, with their lines in `GLOSSARY.md`. R22, R41 and R50 wait
   for phase 3.
-- [ ] T003 [US1] Tests: the rule is in the core and asks for each part; no file under `skills/` reads
+- [x] T003 [US1] Tests: the rule is in the core and asks for each part; no file under `skills/` reads
   the level; an old profile gets one note and passes (`tests/test_clear_replies.py`,
   `tests/test_personal_profile.py`, `tests/test_profile_minimal.py`, `tests/test_size_tier.py`).
-- [ ] T004 [US1] The rule in `S/core/principles.md`; the line in `S/SKILL.md`, still at most 100 lines.
-- [ ] T005 [US1] Remove the level: `S/scripts/tt_check.sh`, `S/hooks/scripts/tt_hook.sh`,
+- [x] T004 [US1] The rule in `S/core/principles.md`; the line in `S/SKILL.md`, still at most 100 lines.
+- [x] T005 [US1] Remove the level: `S/scripts/tt_check.sh`, `S/hooks/scripts/tt_hook.sh`,
   `S/references/profile.md`, `S/playbooks/join.md`, `skills/milestone-report/SKILL.md`,
   `.tientien/profile.yaml`.
-- [ ] T006 [US1] `skills/explain/SKILL.md`; `S/fallbacks/explain/FALLBACK.md` points to it and keeps
+- [x] T006 [US1] `skills/explain/SKILL.md`; `S/fallbacks/explain/FALLBACK.md` points to it and keeps
   its `## Done check`; register it in `skills/.codex-plugin/plugin.json`,
   `S/adapters/hosts/codex.md`, `tests/test_codex_plugin.py`, `tests/test_install.py`.
-- [ ] T007 [US1] Plans for people and agents: `S/templates/plan.md`, `S/fallbacks/plan/FALLBACK.md`,
+- [x] T007 [US1] Plans for people and agents: `S/templates/plan.md`, `S/fallbacks/plan/FALLBACK.md`,
   the Gate 1 message in `S/core/autonomy.md`.
 
-- [ ] T014 [US1] Trials ev24 and ev25 on the uncommitted text; results in the plan; the user reads one
+- [x] T014 [US1] Trials ev24 and ev25 on the uncommitted text; results in the plan; the user reads one
   pair of each. A lost trial: repair once and try again. `explain` lost twice is taken out, its
   `SPEC.md` text too; the reply rule lost twice stops the work for the user's decision.
 

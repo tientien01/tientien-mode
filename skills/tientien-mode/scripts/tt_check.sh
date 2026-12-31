@@ -268,7 +268,7 @@ if [ "$CMD" = profile ] || [ "$CMD" = read ]; then
 fi
 
 # Every key a profile may hold; references/profile.md has a row for each.
-KEYS="done authority language explain_level mode project plans decisions specs templates workflow tooling tests stack bricks overrides data_consent roles routes size_tiers default_branch context_window context_budget hooks schema"
+KEYS="done authority language mode project plans decisions specs templates workflow tooling tests stack bricks overrides data_consent roles routes size_tiers default_branch context_window context_budget hooks schema"
 CATALOG="$SKILL/catalog/bricks.yaml"
 
 # awk: closest(word, list, max) is the word of `list` nearest to `word` by
@@ -276,6 +276,7 @@ CATALOG="$SKILL/catalog/bricks.yaml"
 # max 0 the limit is 1 up to five letters, else 2: short words would match
 # anything. A guess for the reader, never applied.
 CLOSEST='
+  BEGIN { gone = "`explain_level` is no longer used, replies are clear by default; you can delete the line (SPEC R23)" }
   function dist(a, b,    i, j, la, lb, c, m) {
     la = length(a); lb = length(b)
     for (i = 0; i <= la; i++) D[i, 0] = i
@@ -351,7 +352,8 @@ scan_catalog() {
     }
     /^@/ {
       key = substr($0, 2); sub(/=.*$/, "", key)
-      if (key != "project_terms") warn("key", key, keys) # that one: tientien-mode itself
+      if (key == "explain_level") print "warning: profile: " gone
+      else if (key != "project_terms") warn("key", key, keys) # that one: tientien-mode itself
       next
     }
     {
@@ -374,7 +376,6 @@ scan_catalog() {
       print "warning: profile: `friction: on` has no effect here; the friction log is private, so only your own .tientien/profile.local.yaml turns it on (SPEC R24)"
     }
     path == "mode" { warn("`mode`", value, "solo team") }
-    path == "explain_level" { warn("`explain_level`", value, "fresher junior senior") }
     path == "data_consent" { warn("provider in `data_consent`", value, prov) }
     # any stack is legal: only a near miss of one the catalog matches
     path == "stack" && !has(stacks " javascript", value) && closest(value, stacks, 1) != "" { warn("`stack`", value, stacks) }
@@ -402,7 +403,7 @@ warnings() {
   prefixed 'warning: .tientien/state/friction.md: ' "${R%%"$NL@$NL"*}"
 }
 
-# The same for the personal file, which may hold six settings (SPEC R37).
+# The same for the personal file, which may hold five settings (SPEC R37).
 personal_warnings() {
   [ -f "$PERSONAL" ] || return 0
   if [ -n "$OWN_SLIP" ]; then
@@ -411,9 +412,10 @@ personal_warnings() {
   fi
   printf '%s\n' "$OWN" | awk -v keys="$KEYS" "$CLOSEST"'
     function say(s) { print "warning: .tientien/profile.local.yaml: " s }
-    BEGIN { mine = "language explain_level context_window context_budget hooks" }
+    BEGIN { mine = "language context_window context_budget hooks" }
     /^@/ {
       split(substr($0, 2), t, "=")
+      if (t[1] == "explain_level") { say(gone); next }
       if (index(" " mine " ", " " t[1] " ")) {
         map = (t[1] == "language" || t[1] == "hooks")
         if (map && t[2] != "map") say("`" t[1] "` must be a mapping")
@@ -431,7 +433,6 @@ personal_warnings() {
       say("`" path "` has no effect here; it may hold `language.chat`, `hooks.halt_guard` and `hooks.friction`")
     }
     path ~ /^hooks\.(halt_guard|friction)$/ && value !~ /^(on|off|true|false|yes|no)$/ { say("`" substr(path, 7) "` must be on or off, not `" value "`") }
-    path == "explain_level" && value !~ /^(fresher|junior|senior)$/ { say("unknown `explain_level` `" value "`" hint(value, "fresher junior senior")) }
     path ~ /^context_(window|budget)$/ && (value !~ /^[0-9][0-9_,]*[kKmM]?$/ || value !~ /[1-9]/) {
       say("`" path "` must be a token count above 0 like 200000 or 1m, not `" value "`")
     }

@@ -31,7 +31,7 @@ profile's `authority` files win over anything here.
   intent check (ran, or why skipped); what serves the route (the brick's skill, or `fallback`
   and what would serve it better); what was read from the specs (R52). Small and low risk: one
   line (route, tiers, what serves it). A one-step answer (one read or listing, nothing changed):
-  no header. `explain_level: junior`: plain words, no IDs.
+  no header. Plain words; the core's `Reply` begins after these lines.
 
 ## Mode
 

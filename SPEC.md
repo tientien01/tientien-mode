@@ -33,8 +33,9 @@ define tientien-mode's own core (section 4), and, when installed, as
 
 **Developers who combine two or more agent packs or vendors**: a solo
 developer or a small team (2–5 people sharing one repo profile). A beginner who does not know where to start is not the target:
-no eval scenario shows a gain for one (2026-12-23, roadmap Q-A); the
-explain levels (R23) stay, for developers new to a codebase. Ease of use is
+no eval scenario shows a gain for one (2026-12-23, roadmap Q-A). A person who is
+new to a field or a codebase is served by clear replies (R23) and by `explain`;
+teaching someone to program is not the goal. Ease of use is
 the first design constraint (section 3, P1).
 
 Situations tientien-mode must handle from one entry point: S1–S21, each
@@ -65,7 +66,7 @@ no enforcement is a wish, not a rule.
 | P7 | **State in files, not vendor memory.** Plans, decisions and the inbox live in the repo, so any agent from any vendor can resume. | `.tientien/`, `docs/plans/` (text only) |
 | P8 | **Roles, not vendors.** Builder, Test-author, Reviewer, Skeptic, Scout are contracts; the profile maps each to a vendor/model. | `roles/`, `gen_roles.sh` |
 | P9 | **Grow as you go.** Start with a minimal skeleton; suggest new structure only when a trigger fires; never more than 3 suggestions per reply. | Triggers table (section 6.5) (text only) |
-| P10 | **The human still understands.** Large or authority-touching changes come with a short explanation before shipping. | `fallbacks/explain/` (text only) |
+| P10 | **The human still understands.** Every reply can be followed by a person who did not watch the work (R23). Plans and large or authority-touching changes are explained in the chat without being asked, the changes before they ship. | `core/principles.md` (Reply), `skills/explain/SKILL.md`; `tests/test_clear_replies.py` keeps the rule in the core; following it is text only |
 | P11 | **Improve from evidence.** A lesson needs a mistake that really happened twice; it becomes a test, script or hook first, prose last; the user approves every change to the harness. | `playbooks/harness-improvement.md` (text only) |
 | P12 | **Never self-grant autonomy.** A change that lets the agent do more unasked is printed for the user to apply. | `core/autonomy.md` (text only) |
 | P13 | **Defaults are not authority; inspection is not permission.** A default value in code or config does not settle a product choice, and a request to read or explain does not authorize edits. | `core/autonomy.md` (first rule and ask gate; text only) |
@@ -112,6 +113,8 @@ problem seen in real use (quoted, with its date) or the user asks for it.
 ### 5.3 Non-goals
 
 - Not a new engine or skill pack competing with ECC, Superpowers, Spec Kit.
+  The skills beside the router serve the contract between the person and the agent
+  (understand, ask, decide, verify, improve). None teaches a language or a framework.
 - Not a CI replacement: gates are the project's own done command and CI.
 - Never pushes, merges, tags or messages anyone without the user.
 - No state in vendor memory; nothing that only one vendor can read.
@@ -183,9 +186,6 @@ commit.
   Confirm, or name the repo.
 - Which pstack candidates (C1–C6, [prior art 4.2](docs/research/prior-art.md)) to adopt, after the user
   finishes reviewing other repos.
-- Rule for promoting a fallback to a standalone registered skill (e.g.
-  `/tientien-explain`): proposed trigger is direct use requested more than
-  once; not decided.
 - OpenSpec, BMAD principles in section 4 are from memory; read their
   sources before adopting more from them. (Spec Kit was read 2026-12-10;
   its `clarify` and `converge` steps were read only in part.)

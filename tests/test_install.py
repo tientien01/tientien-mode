@@ -31,8 +31,9 @@ def test_copies_the_whole_skill(tmp_path: Path) -> None:
     ):
         assert (skill / rel).is_file(), rel
     assert not list(skill.rglob("__pycache__"))
-    # The router reads the skills beside it (SPEC R22).
-    assert (tmp_path / "milestone-report" / "SKILL.md").is_file()
+    # The router reads the skills beside it (SPEC R21, R22).
+    for name in ("milestone-report", "explain"):
+        assert (tmp_path / name / "SKILL.md").is_file(), name
 
 
 def test_a_skill_of_that_name_is_not_replaced_unasked(tmp_path: Path) -> None:

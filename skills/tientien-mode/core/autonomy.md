@@ -29,7 +29,8 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   exactly the authority already asks for the change: the yes covers how,
   not only what. Only small work skips it for that reason. Medium work
   asks once: one message
-  with goal, non-goals, acceptance scenarios, the plan, the choices the
+  that explains the plan (`../explain/SKILL.md`), with goal, non-goals,
+  acceptance scenarios, the plan, the choices the
   user would notice (data format, interface) and the assumptions. `clarify`
   and `specify` do not wait for an "ok" of their own there. Large work
   keeps those too. Log the yes in `## Decisions`. With no one to answer,

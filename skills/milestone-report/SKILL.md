@@ -21,7 +21,7 @@ changed and why, and to check any of it without asking you.
 ## 2. Write
 
 Start from `templates/milestone-report.md` in the folder of tientien-mode, beside this one
-(the profile's `templates` win). In the profile's `language.chat`, at its `explain_level`.
+(the profile's `templates` win). In the profile's `language.chat`.
 
 Each change is a part of its own, in this order:
 

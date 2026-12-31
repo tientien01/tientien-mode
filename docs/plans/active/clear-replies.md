@@ -243,6 +243,10 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   USD 12 for the trials. Answer: "duyệt phương án (a) của plan clear-replies, làm tiếp đi". No reason given.
 - 2026-12-31 (user): all six repairs of the consistency check, A2 and A3 included. Answer: "đồng ý cả 6
   cách sửa, làm tiếp đi".
+- 2026-12-31 (user): `explain` stays although the trial was a tie. Reason: "về explain thì là do trải nghiệm
+  của người đọc nữa, tôi sẽ cải thiện dần dần". They named no choice in the unlabelled pairs.
+- 2026-12-31 (auto): the reply rule stays too. The user did not speak of it; R23, which they approved,
+  asks for it, and the level it replaces is gone. No gain is claimed for either text.
 - 2026-12-31 (auto): the branch starts at `feat/codex-acceptance`, which holds the newest text.
 
 ## Needs your input
@@ -257,11 +261,12 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   trials prove nothing. Blocks: T001 and everything after it.
   Answered 2026-12-31 (user): (a).
 
-- [ ] 2026-12-31 — Q3 (after round 1): how is the new text judged, now that the written measure cannot
+- [x] 2026-12-31 — Q3 (after round 1): how is the new text judged, now that the written measure cannot
   decide? Options: (a) by the user's reading of the two unlabelled pairs: a text they find clearer stays,
   one they do not is taken out (`explain`) or talked over (the rule); (b) a harder case first, about USD 4
   of the 7.38 left; (c) the written rule to the letter: `explain` goes, the reply rule is
   decided by the user. Recommend (a). Blocks: the commit of US1, then phase 3.
+  Answered 2026-12-31 (user): `explain` stays; its text is improved from the reader's experience.
 
 ## Progress
 
@@ -281,6 +286,6 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
 - [x] 2026-12-31: T002 (c919a9c). T003a to T007 written, tests seen failing first; **not committed**, in
   the working tree of this branch.
 - [x] 2026-12-31: T014 round 1: a tie on every count.
-- [ ] Q3 answered.
-- Next: after the answer, commit US1 or take parts out, then T008a.
+- [x] 2026-12-31: Q3 answered; US1 committed.
+- Next: T008a.
   Branch `feat/clear-replies`; no open worktree.

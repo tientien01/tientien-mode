@@ -97,8 +97,10 @@ they were before the split (R51 step 4).
 
 ## 6.7 Learning and understanding (S7, P10)
 
-- R21. Explain route: a brief with what changed, why, the 3 places to read,
-  risks, rollback.
+- R21. Explain route: the `explain` skill. It says what the thing is, follows
+  one real example, gives the reason and what was rejected, what can go wrong,
+  and what the person must do. For a change it also names the places to read
+  and how to undo it.
 - R22. **Every finished piece of code work of medium or large size leaves a
   report** the user can read later: `docs/milestones/<NNN>-<name>.md`, in the
   profile's `language.chat`. A piece is a plan, one wave of a plan, or a
@@ -112,5 +114,8 @@ they were before the split (R51 step 4).
   an example, shows the code that does it, and gives a check the reader can
   run. `tt_report.sh` compares it with the code. How the agents worked stays
   in the plan.
-- R23. Explain level in the profile (`fresher | junior | senior`) and
-  optional teach-back questions.
+- R23. **Clear by default.** Each reply says first what the result means for
+  the person, gives the reason, and explains a special term where it first
+  appears. Lines a route puts first (guard, header, parked questions) come
+  before it. No setting makes this less. Teach-back questions only when the
+  person asks. An old profile's `explain_level` has no effect and gets one note.

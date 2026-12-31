@@ -71,7 +71,7 @@ exist. Add the line in the same commit as the term.
 | **security-review** | Added when a diff touches input, external calls, paths or secrets. | `S/catalog/bricks.yaml` |
 | **finish** | Close a branch: report, then HALT before push, PR, merge. | `S/fallbacks/finish/FALLBACK.md` |
 | **explore** | Map code read-only, every claim located. | `S/fallbacks/explore/FALLBACK.md` |
-| **explain** | A brief for the human, at the profile's explain level. | `S/fallbacks/explain/FALLBACK.md` |
+| **explain** | A plan, change, piece of code or reply told to a person who was not there: what it is, one real example, why, what can go wrong, what they must do. | `skills/explain/SKILL.md`, `SPEC.md` R21 |
 | **improve-metric** | Baseline, change, re-measure with the same method. | `S/fallbacks/measure/FALLBACK.md` |
 | **session** | Save or resume work through files. | `S/fallbacks/session/FALLBACK.md` |
 | **decide** | Options, criteria, a decision record for the user. | `S/fallbacks/decide/FALLBACK.md` |
@@ -84,7 +84,7 @@ exist. Add the line in the same commit as the term.
 | Term | Meaning | Defined in |
 |---|---|---|
 | **profile** | `.tientien/profile.yaml`: the project's settings (done command and authority required; the rest have defaults). | `S/references/profile.md` |
-| **personal file** | `.tientien/profile.local.yaml`: one person's chat language, explain level, context limits, push guard switch and friction log switch; never committed. | `SPEC.md` R26, R37, `S/references/profile.md` |
+| **personal file** | `.tientien/profile.local.yaml`: one person's chat language, context limits, push guard switch and friction log switch; never committed. | `SPEC.md` R26, R37, `S/references/profile.md` |
 | **mode** (also: solo, team) | Who plays the roles; a personal file under `.tientien/state/`, never changed by the agent. | `SPEC.md` R18–R20, `S/SKILL.md` |
 | **role** (also: Builder, Test-author, Reviewer, Skeptic, Scout) | A contract for one part of the work, mapped to a vendor by the profile. | `SPEC.md` P8, `S/roles/builder.md` |
 | **receipt** (of an outside run) | What `tt_run.sh` notes about one run: role, model, base commit, a hash of the change it read, and whether the answer counts; `valid`, `stale` or `unchecked`. | `SPEC.md` R19 |
@@ -114,8 +114,8 @@ exist. Add the line in the same commit as the term.
 | **trigger** (also: grow-as-you-go trigger) | A signal that suggests new structure, at most 3 per reply. | `SPEC.md` R17, P9, `S/core/triggers.md` |
 | **decline** (also: declined suggestion) | The user's no to a suggestion, one line in `declined.md` in `.tientien/state/`; never suggested again. | `S/core/triggers.md` |
 | **lesson check** | A mistake encoded as a test, script or hook, with a positive and a negative proof. | `SPEC.md` R28, P11 |
-| **explain level** (also: fresher, junior, senior) | The profile's `explain_level`: how the explain brief is pitched. | `SPEC.md` R23 |
-| **teach-back** | Optional questions after an explain brief that check the human understood. | `S/fallbacks/explain/FALLBACK.md` |
+| **clear by default** (also: clear replies) | Every reply starts with what the result means for the person, gives the reason and explains its terms; no setting makes this less. | `SPEC.md` R23, `S/core/principles.md` |
+| **teach-back** | Questions that check whether the human understood an explanation; only when they ask. | `SPEC.md` R23, `skills/explain/SKILL.md` |
 | **coverage matrix** | The user-story map traced to work types and situations. | `SPEC.md` R49 |
 | **glossary** | This file; in a user's project, `GLOSSARY.md` grown from settled terms. | `SPEC.md` R55 |
 | **doctor** | `scripts/doctor.py`: this repo's checks over the shipped files. | `SPEC.md` R40 |

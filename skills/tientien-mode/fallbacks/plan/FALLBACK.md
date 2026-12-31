@@ -29,7 +29,8 @@ change touches (read through `cap:explore` or a Scout for many files).
    question the plan first (`references/agents.md`, Second model). Prove or drop each
    point; the plan shown to the user names what changed. Not available: go on.
 8. Gate 1 when the size tier is medium or large, a security-sensitive
-   area is touched, or an authority file changes: show the plan, wait for
+   area is touched, or an authority file changes: explain the plan in the chat
+   as `../explain/SKILL.md` says for a plan, without being asked; wait for
    the yes, edit no code before it. Medium: this is the only approval, so
    one message holds goal, non-goals, acceptance scenarios, plan, the
    choices the user would notice and the assumptions. Small work without those

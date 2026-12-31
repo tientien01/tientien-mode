@@ -63,8 +63,21 @@ Rules that hold for every task, whatever the route. "Profile" means
 
 ## Reply
 
-Short declarative sentences in the profile's `language.chat`; files and docs
-in `language.files`. Lead with what changed for the user. Label each claim
+Write for a person who did not follow the work and may not know the field. Use the
+profile's `language.chat`; files use `language.files`.
+
+- First what it means for them: the result, the answer or the choice. Then the reason. Only
+  the lines a route puts before everything (guard, first-reply header, parked questions)
+  come earlier.
+- Say a special term in plain words where it first appears. An ID never carries the meaning.
+- A choice: what each option gives, what it costs, and your pick with its reason.
+- A problem: what happened, what it means for them, and what they need to do, "nothing" included.
+- Leave out repeats and the diary of your steps, never the reason. A person who asks for a
+  short answer gets one.
+- After a plan, a design or a finished piece of medium or large work, explain it in the chat
+  without being asked (`../explain/SKILL.md`).
+
+Label each claim
 with one label set, everywhere: `measured` (a command or tool output you
 saw), `inferred` (reasoned from what you read), `guess`. A label moves up
 only with new evidence, said in the reply; never promote one silently.

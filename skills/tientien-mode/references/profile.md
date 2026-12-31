@@ -17,10 +17,9 @@ block repeats them.
 
 `.tientien/profile.local.yaml`, beside the profile and in the same format,
 is one person's own and never committed (SPEC R37). It wins over the profile
-for six settings and holds nothing else:
+for five settings and holds nothing else:
 
     language: {chat: vi}
-    explain_level: senior
     context_window: 1m
     context_budget: 300k
     hooks: {halt_guard: off, friction: on}
@@ -43,7 +42,6 @@ for six settings and holds nothing else:
 | `done` | The one command that formats, lints and tests; setup adds where it was found as a comment. Empty is legal and reported as `no project check` | a problem: the line is required |
 | `authority` | List of files that win over tientien-mode; a conflict is reported, never resolved | a problem: the line is required |
 | `language` | `{chat: en, files: en}`: replies to the user; code, docs and commit messages. One of the two is enough | chat: the language the user writes in; files: English |
-| `explain_level` | `fresher`, `junior` or `senior` | `junior` |
 | `mode` | `solo` or `team`; each person's `mode` file in `.tientien/state/` wins | `solo` |
 | `project` | The name used in scaffolded files | the folder's name |
 | `plans` | Folder of active plans; no spaces in the path | `docs/plans/active` |

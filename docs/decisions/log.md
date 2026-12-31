@@ -481,3 +481,7 @@ a requirement also changes `SPEC.md` in the same commit.
 - 2026-12-31 (user): the six repairs of that plan's consistency check. P10 keeps "before they ship"; the
   reply rule, lost twice in its trial, stops the work for the user's decision. Answer: "đồng ý cả 6 cách sửa,
   làm tiếp đi".
+- 2026-12-31 (user): the skill `explain` stays although its trial was a tie (12 runs, 5 of 5 on both sides,
+  `evals/results/2026-12-31-replies/`): how clear it is shows in the reader's experience, and they improve it
+  step by step. Answer: "giữ lại explain đi, về explain thì là do trải nghiệm của người đọc nữa, tôi sẽ cải thiện
+  dần dần". (auto): the reply rule (R23) stays with it.

@@ -48,6 +48,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/templates/`, `S/scaffold/` | Files written into users' projects; `scaffold/manifest.txt` lists them |
 | `S/scripts/*.sh`, `S/hooks/scripts/tt_hook.sh` | What users run: POSIX `sh` only |
 | `skills/milestone-report/` | A skill of its own beside the router: writes a report; `S/scripts/tt_report.sh` checks it |
+| `skills/explain/` | The same: explains a plan, a change or a reply to the person |
 | `skills/make-skill/` | The same: makes a skill after the offer in `S/core/triggers.md` and the user's yes |
 | `hooks/`, `.claude-plugin/` | Plugin manifest and hook registration for Claude Code |
 | `skills/.codex-plugin/`, `.agents/plugins/` | The same for Codex, which installs `skills/` alone: it trusts a hook for the exact bytes of the folder, `.git` included |

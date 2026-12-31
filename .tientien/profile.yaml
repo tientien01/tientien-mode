@@ -4,7 +4,6 @@ project: tientien-mode
 language:
   chat: vi
   files: en
-explain_level: senior
 authority: # SPEC.md is the product authority (README: "this file wins")
   - SPEC.md
   - docs/spec/ # SPEC section 6 by area (R51 step 4)
