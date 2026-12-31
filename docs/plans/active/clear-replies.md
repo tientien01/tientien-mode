@@ -4,7 +4,8 @@ Date: 2026-12-31
 
 ## Status
 
-Active. Waiting for the user's yes (Q1 below). No skill, script or `SPEC.md` text has changed yet.
+Active. Approved 2026-12-31 (Q1). The consistency check (T000) found six points; the user decides on
+them (Q2 below). No skill, script or `SPEC.md` text has changed yet.
 
 Size: large (about 40 files). Risk: high (`SPEC.md` changes).
 
@@ -136,6 +137,20 @@ The tension with P3 and 5.3 is settled only when the user approves the sentence 
 - `S/core/principles.md` and `S/core/autonomy.md` together grow by at most 1,200 characters. They
   are read on every route, so each word there costs in every task.
 
+### Consistency check (T000, 2026-12-31)
+
+Spec, plan, tasks, `SPEC.md` and `GLOSSARY.md` were read. No critical finding. In wave 1 both stories
+have tasks, and so has each of the seven requirements except FR-005, which belongs to waves 2 to 4.
+
+| ID | Severity | Where | Finding | Proposed repair |
+|---|---|---|---|---|
+| A1 | high | Validation, T002 | A trial run gets a copy of this repository, and the copy holds this plan: the new rule and the five questions. The side without the new text can read it | Runs start from commit `d656c73`, which has neither (searched). Only the text under trial is laid over it. The answer key stays outside every copy |
+| A2 | high | Validation against FR-002 and R23 | A lost trial drops "that part, its `SPEC.md` text too". For the reply rule that leaves no rule for clear replies, while the spec says they MUST be the default and the old level is gone | A second loss of ev25 stops the work: the user sees both replies and decides. `explain` (ev24) is still dropped as written |
+| A3 | medium | P10, proposed text | Today's text says "before shipping"; the new one does not, so an explanation after the push would satisfy it | "Plans and large or authority-touching changes are explained in the chat without being asked, **the changes before they ship**." |
+| A4 | medium | T012 against T003a, T010 | `GLOSSARY.md` is changed in phase 4, but `tests/test_glossary.py` fails earlier: on the new bold title in R23, and on the renamed report skill | The glossary lines move into the commits of phase 2 and phase 3 |
+| A5 | medium | T002, T014 | `evals/run.sh` knows only "with the plugin" and "without it". Nothing here says how two texts are compared | T002 also writes a small runner that takes the folder of the text under trial, with the same model and isolation settings |
+| A6 | low | Trials | The profile here sets `explain_level: senior`, which the old text reads. In ev25 two things would then differ | The line is removed from every copy, on both sides |
+
 ## Validation
 
 ### Trials
@@ -205,13 +220,20 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
 - 2026-12-31 (user): notes in the plan during the work, reports in `docs/reports/`. Answer: "okk đồng ý a".
 - 2026-12-31 (user): a spec for all waves and the plan of wave 1 are shown together, since the user
   agreed to that step. The spec has no separate approval before the plan.
+- 2026-12-31 (user): Gate 1, option (a): wave 1 as written here, with the `SPEC.md` text above and up to
+  USD 12 for the trials. Answer: "duyệt phương án (a) của plan clear-replies, làm tiếp đi". No reason given.
 - 2026-12-31 (auto): the branch starts at `feat/codex-acceptance`, which holds the newest text.
 
 ## Needs your input
 
-- [ ] 2026-12-31 — Q1 (Gate 1): may wave 1 be built as written here, with the `SPEC.md` text above and
+- [x] 2026-12-31 — Q1 (Gate 1): may wave 1 be built as written here, with the `SPEC.md` text above and
   up to USD 12 for the trials? Options: (a) yes; (b) yes, with changes the user names; (c) only the
   reply rule and `explain` first, the rename later. Recommend (a). Blocks: everything.
+  Answered 2026-12-31 (user): (a).
+- [ ] 2026-12-31 — Q2 (after T000): may the six repairs under "Consistency check" be applied? Two of them
+  change what was approved: A2 (what happens when the reply rule loses its trial) and A3 (two words
+  in P10). Options: (a) all six; (b) all but the ones the user names. Recommend (a): without A1 the
+  trials prove nothing. Blocks: T001 and everything after it.
 
 ## Progress
 
@@ -224,5 +246,9 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   resume trial, this plan's own headings, the winning rule, one difference per trial, small work). One
   was half right: the consistency check was missing (now T000); the version bump is a rule for users'
   projects, not for this file.
-- [ ] Gate 1.
-- Next: after the yes, T000 in the tasks file.
+- [x] 2026-12-31: Gate 1, option (a).
+- [x] 2026-12-31: T000, served by fallbacks/analyze: six findings, none critical. Baseline before any
+  edit: `bash scripts/check.sh` exit 0.
+- [ ] Q2 answered.
+- Next: after the answer, put the repairs into this plan and the tasks file, mark T000, then T001.
+  Branch `feat/clear-replies`; no open worktree.
