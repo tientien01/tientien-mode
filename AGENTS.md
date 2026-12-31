@@ -27,9 +27,9 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   `skills/tientien-mode/references/work-types.md` for the W1–W8 and
   S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
-- Execution state: `docs/plans/active/` (now: `two-hosts-2.md`
-  in work, `improvement-roadmap.md` for the whole product; known defects: D19, D30,
-  D44 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
+- Execution state: `docs/plans/active/` (now: `own-skills.md`
+  in work, `steady-and-fast.md` waits for its push, `improvement-roadmap.md` for the whole product; known defects: D19, D30,
+  D44, D56, D57 open); not started or blocked: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
   and the installed skill differ, this repo's files are the ones to edit.
@@ -48,6 +48,8 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/adapters/` | `hosts/<host>.md`, `second-model/<provider>.md`: the only files besides the catalog that name a host or engine |
 | `S/templates/`, `S/scaffold/` | Files written into users' projects; `scaffold/manifest.txt` lists them |
 | `S/scripts/*.sh`, `S/hooks/scripts/tt_hook.sh` | What users run: POSIX `sh` only |
+| `skills/milestone-report/` | A skill of its own beside the router: writes a report; `S/scripts/tt_report.sh` checks it |
+| `skills/make-skill/` | The same: makes a skill after the offer in `S/core/triggers.md` and the user's yes |
 | `hooks/`, `.claude-plugin/` | Plugin manifest and hook registration for Claude Code |
 | `skills/.codex-plugin/`, `.agents/plugins/` | The same for Codex, which installs `skills/` alone: it trusts a hook for the exact bytes of the folder, `.git` included |
 | `scripts/` | Dev tooling for this repo: `check.sh` (only the doc tests when nothing but notes changed), `check_quick.sh` (while editing), `doctor.py`, `common.py`, `install.sh` |

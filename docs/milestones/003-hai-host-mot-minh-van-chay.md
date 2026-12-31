@@ -1,7 +1,7 @@
 # 003: Claude và Codex góp ý cho nhau, và một mình host nào cũng chạy đủ
 
 Ngày: 2026-12-31. Từ `b6bb01b` đến `85188a5`: 30 file, thêm 1.805 dòng, bớt 142.
-Đây là đợt 0 và đợt 1 của [plan hai host](../plans/active/two-hosts.md), trên nhánh
+Đây là đợt 0 và đợt 1 của [plan hai host](../plans/completed/two-hosts.md), trên nhánh
 `feat/two-hosts`, chưa push. Đọc khoảng 12 phút.
 
 ## 1. Trong một phút

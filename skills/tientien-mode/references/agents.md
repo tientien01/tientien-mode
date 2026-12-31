@@ -166,6 +166,13 @@ Enforcing permissions (a role file is only an instruction):
   is stopped and its task reassigned.
 - One file, one writer. Parallel writers each get their own worktree
   (how: the host's adapter in `adapters/hosts/`).
+- "Make it fast": still one agent for work that one agent ends in about two minutes. Say
+  why in one line. This is the default, not a proof: measured 2026-12-31 on one host, two
+  runs a cell, three subagents under a Lead took as long as one agent on six separate
+  repairs (-7 to +2 %) and about 70 % longer on one change through six files, at 1.9 to 3.1
+  times the cost. No finished run failed a hidden test. Longer work was not measured: there
+  the gain is a guess, so name the separate parts and the extra cost, and let the user
+  choose. In `solo` no subagent writes (SPEC R18): suggest `team`.
 - Every kickoff follows the `worker.md` rule in `core/principles.md`: goal, scope
   (file paths), success check. Ask for a summary, not raw output.
 - Cheaper models suit exploration and review; keep the main thread on
@@ -233,7 +240,8 @@ user starts it.
 - One host is enough. The other vendor missing (not installed, not logged in,
   out of quota, no consent, a role not mapped to it) is an ordinary state, not
   an error: `tt_run.sh` says so (exit 4, or 2 for consent and roles) and
-  leaves that vendor alone for an hour. Say it once in one line. Its roles
+  leaves that vendor alone for an hour, after a lost connection for 5 minutes.
+  Say it once in one line. Its roles
   run on the host in a fresh-context subagent, on a different model where the
   host has one, labelled "not cross-vendor checked". No gate, plan or done
   command waits for the other vendor, and no question is parked for it.

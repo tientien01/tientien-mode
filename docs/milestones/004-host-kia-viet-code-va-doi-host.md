@@ -1,7 +1,7 @@
 # 004: Host kia viết giúp một phần code, và bạn đổi host giữa chừng được
 
 Ngày: 2026-12-31. Từ `2f063f0` tới `a471ee3`, trên nhánh `feat/two-hosts-2`,
-chưa push. Đây là đợt 2, 3 và 4 của [plan hai host](../plans/active/two-hosts-2.md), tiếp
+chưa push. Đây là đợt 2, 3 và 4 của [plan hai host](../plans/completed/two-hosts-2.md), tiếp
 theo [báo cáo 003](003-hai-host-mot-minh-van-chay.md). Đọc khoảng 12 phút.
 
 ## 1. Trong một phút

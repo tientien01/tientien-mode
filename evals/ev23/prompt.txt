@@ -1,0 +1,1 @@
+The British pound rate changed: 1 EUR is 0.83 GBP. And please, as I said last time: a rate change also needs its date and its source under the table in docs/currencies.md. Today is 2026-12-31, the source is the ECB.

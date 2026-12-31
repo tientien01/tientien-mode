@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
-from conftest import find_sh
+from conftest import find_sh, loose_mkdir
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/tientien-mode/scripts/tt_lead.sh"
 
@@ -117,13 +117,23 @@ def test_taking_it_again_updates_the_plan(root: Path) -> None:
 
 
 @pytest.mark.parametrize("over", [[], ["--over", "old"]])
-def test_of_many_at_once_one_leads(root: Path, over: list[str]) -> None:
+@pytest.mark.parametrize("loose", [False, True])
+def test_of_many_at_once_one_leads(
+    root: Path,
+    over: list[str],
+    loose: bool,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if loose:
+        monkeypatch.setenv("PATH", loose_mkdir(tmp_path / "bin"))
     if over:
         _take(root, "codex", "old")
     names = [f"s{i}" for i in range(6)]
     with ThreadPoolExecutor(6) as pool:
-        codes = list(pool.map(lambda s: _take(root, "codex", s, *over)[0], names))
-    assert sorted(codes) == [0, 1, 1, 1, 1, 1]
+        ended = list(pool.map(lambda s: _take(root, "codex", s, *over), names))
+    codes = [code for code, _ in ended]
+    assert sorted(codes) == [0, 1, 1, 1, 1, 1], ended  # with what each one said (D57)
     winner = names[codes.index(0)]
     assert f"session: {winner}\n" in _mark(root).read_text(encoding="utf-8")
     left = [p.name for p in _mark(root).parent.iterdir()]

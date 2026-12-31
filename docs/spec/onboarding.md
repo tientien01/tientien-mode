@@ -89,7 +89,11 @@ they were before the split (R51 step 4).
   one screen, same mistake twice, repeated procedure, a metric matters,
   second contributor), the agent suggests the matching artifact at the end
   of its reply (≤ 3). Declines are recorded and not repeated. "SPEC past
-  one screen" suggests the split in R52.
+  one screen" suggests the split in R52. The same procedure or correction
+  seen twice, or a proved fix that took several tries, suggests a skill: an
+  existing one, a change to one, or a new one through `make-skill`. It is
+  written only after the yes, and kept only when a trial with it is better
+  than one without.
 
 ## 6.7 Learning and understanding (S7, P10)
 
@@ -103,6 +107,10 @@ they were before the split (R51 step 4).
   Medium: one page (what works now, how the code works, the decisions, what
   was not checked). Large or authority-touching work and a milestone: every
   part of the template. Small work: the final reply says it, no file. Only
-  the user marks a report accepted, and an unread one blocks nothing.
+  the user marks a report accepted, and an unread one blocks nothing. The
+  report is written with the `milestone-report` skill: each change is told by
+  an example, shows the code that does it, and gives a check the reader can
+  run. `tt_report.sh` compares it with the code. How the agents worked stays
+  in the plan.
 - R23. Explain level in the profile (`fresher | junior | senior`) and
   optional teach-back questions.

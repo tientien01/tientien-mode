@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 import pytest
-from conftest import find_sh
+from conftest import find_sh, loose_mkdir
 from test_tt_guard import SCRIPTS, _git, _repo
 
 ANSWER = "echo 'One look.' >\"$answer\"; echo '**findings: 0**' >>\"$answer\""
@@ -43,6 +43,7 @@ def _command(root: Path, *args: str) -> list[str]:
 
 def _env(root: Path, codex: str) -> dict[str, str]:
     env = {**os.environ, "TT_CODEX": codex, "HERE": str(root.parent), "MSYS": "noglob"}
+    env["TT_PULSE"] = "0.1"
     env.pop("TT_WORKER", None)
     return env
 
@@ -461,7 +462,7 @@ def test_claude_reviews_with_the_diff_and_no_shell(tmp_path: Path) -> None:
 
 def test_codex_alone_goes_on_without_claude(tmp_path: Path) -> None:
     root = _repo(tmp_path, BOTH, consent="[claude]")
-    says = '{"is_error":true,"result":"You\'ve hit your session limit"}'
+    says = '{"type":"result","is_error":true,"result":"You\'ve hit your session limit"}'
     result = _claude(root, says, 1)
     assert result.returncode == 4, result.stdout + result.stderr
     assert "claude unavailable (usage limit" in result.stdout
@@ -471,16 +472,18 @@ def test_codex_alone_goes_on_without_claude(tmp_path: Path) -> None:
 
 def test_an_error_of_claude_is_no_review(tmp_path: Path) -> None:
     root = _repo(tmp_path, BOTH, consent="[claude]")
-    result = _claude(root, '{"is_error":true,"result":"findings: 0"}')
+    result = _claude(root, '{"type":"result","is_error":true,"result":"findings: 0"}')
     assert result.returncode == 3, result.stdout + result.stderr
-    result = _claude(root, '{"is_error":false,"result":"findings: 0')  # cut off
+    result = _claude(
+        root, '{"type":"result","is_error":false,"result":"findings: 0'
+    )  # cut off
     assert result.returncode == 3, result.stdout + result.stderr
 
 
 def test_a_review_of_nothing_says_so(tmp_path: Path) -> None:
     """Committed work without --base: the reviewer read an empty diff."""
     root = _repo(tmp_path, BOTH, consent="[claude]")
-    result = _claude(root, '{"is_error":false,"result":"findings: 0"}')
+    result = _claude(root, '{"type":"result","is_error":false,"result":"findings: 0"}')
     assert "for committed work pass --base" in result.stdout
     assert "no change was read" in _receipt(root)
 
@@ -621,7 +624,7 @@ def test_a_writer_that_is_gone_blocks_no_one(tmp_path: Path) -> None:
 
 
 BUILDS = "roles:\n  lead: codex\n  builder: [codex, claude-opus-5-6]\n"
-BUILT = '{"is_error":false,"result":"Changed.\\nresult: done"}'
+BUILT = '{"type":"result","is_error":false,"result":"Changed.\\nresult: done"}'
 
 
 def test_claude_builds_without_a_shell(tmp_path: Path) -> None:
@@ -701,7 +704,12 @@ def test_a_writer_that_breaks_its_folder_leaves_a_receipt(tmp_path: Path) -> Non
     assert "tt-run: unchecked" in _receipt(root)
 
 
-def test_of_two_writers_at_once_one_starts(tmp_path: Path) -> None:
+@pytest.mark.parametrize("loose", [False, True])
+def test_of_two_writers_at_once_one_starts(
+    tmp_path: Path, loose: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if loose:
+        monkeypatch.setenv("PATH", loose_mkdir(tmp_path / "bin"))
     root = _repo(tmp_path)
     mark = root / ".tientien/state/writer"
     mark.mkdir(parents=True)  # left by a crash, so both also try to clear it
@@ -811,3 +819,160 @@ def test_a_name_with_a_quote_is_its_own_file(tmp_path: Path) -> None:
     (tree / 'src/a "b".py').write_text("x = 1\n", encoding="utf-8")
     result = _run(root, EDIT + DONE, *_in(tree), role="builder")
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+BURST = "echo 'ERROR: Reconnecting... 2/5'; "
+GONE = "echo 'ERROR: Reconnecting... waiting for network'; sleep 0.5; "
+LOGGED = "echo '2026-12-31T04:43:07Z ERROR codex_api::endpoint: failed to connect'; "
+
+
+def _receipt_text(root: Path) -> str:
+    return max((root / ".tientien/state/runs").glob("*.receipt")).read_text("utf-8")
+
+
+def test_a_lost_connection_costs_minutes_and_no_work(tmp_path: Path) -> None:
+    """D55: it waited for the time limit, and Codex then rested for an hour."""
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    child = 'echo x >"$HERE/up"; (sleep 8; echo x >"$HERE/late") & '
+    lost = EDIT + child + f"i=0; while [ $i -lt 99 ]; do i=$((i+1)); {GONE}{LOGGED}done"
+    start = time.monotonic()
+    first = _run(root, lost, *_in(tree), "--timeout", "40", role="builder")
+    took = time.monotonic() - start
+    assert first.returncode == 4, first.stdout + first.stderr
+    assert "codex unavailable (connection lost)" in first.stdout
+    assert "a later run may go on from them" in first.stdout
+    assert took < 30
+    assert (tree / "src/app.py").read_text(encoding="utf-8") == "x = 2\n"
+    assert "status: unchecked" in _receipt_text(root)
+    assert not (root / ".tientien/state/writer").exists()
+
+    assert _run(root, DONE, *_in(tree), role="builder").returncode == 4  # not at once
+    away = root / ".tientien/state/unavailable-codex"
+    away.write_text(f"{int(time.time()) - 301} connection lost\n", encoding="utf-8")
+    more = "echo 'x = 3' >>\"$dir/src/app.py\"; "
+    again = _run(root, more + DONE, *_in(tree), role="builder")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert (tree / "src/app.py").read_text(encoding="utf-8") == "x = 2\nx = 3\n"
+    time.sleep(max(0, (tmp_path / "up").stat().st_mtime + 10 - time.time()))
+    assert not (tmp_path / "late").exists()
+
+
+def test_a_limit_with_a_zero_in_front_is_a_number(tmp_path: Path) -> None:
+    result = _run(_repo(tmp_path), "sleep 3; " + ANSWER, "--timeout", "0060")
+    assert result.returncode == 0, result.stdout + result.stderr
+    late = _run(_repo(tmp_path / "b"), "sleep 30", "--timeout", "08")
+    assert "no answer within 8 s" in late.stdout
+
+
+def test_out_of_quota_still_rests_for_an_hour(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    away = root / ".tientien/state/unavailable-codex"
+    away.parent.mkdir(parents=True, exist_ok=True)
+    away.write_text(f"{int(time.time()) - 301} usage limit\n", encoding="utf-8")
+    assert _run(root, ANSWER).returncode == 4
+
+
+@pytest.mark.parametrize(
+    "does",
+    [
+        "echo 'exec'; sleep 4; echo 'succeeded'; ",  # a silent check
+        f"echo 'exec'; {GONE}sleep 4; ",  # it read a file that says so
+        f"{BURST}{BURST}sleep 3; ",  # it is back, and thinks
+        f"for i in 1 2 3 4 5 6 7 8; do {GONE}echo codex; done; ",  # it goes on
+    ],
+)
+def test_a_healthy_run_is_not_stopped(tmp_path: Path, does: str) -> None:
+    root = _repo(tmp_path)
+    result = _run(root, does + ANSWER)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_what_it_may_not_touch_counts_after_a_lost_connection_too(
+    tmp_path: Path,
+) -> None:
+    root = _repo(tmp_path)
+    tree = _tree(root)
+    bad = "echo 'x = 1' >\"$dir/tests/test_app.py\"; " + f"while :; do {GONE}done"
+    assert (
+        _run(root, bad, *_in(tree), "--timeout", "40", role="builder").returncode == 1
+    )
+    again = _run(root, EDIT + DONE, *_in(tree), "--retry", role="builder")
+    assert again.returncode == 2
+    assert "use a fresh worktree" in again.stderr
+
+
+@pytest.mark.parametrize(
+    ("says", "code", "why"),
+    [
+        ("ERROR: Reconnecting... 5/5|ERROR: routing discovery failed", 4, "connection"),
+        ("ERROR: Reconnecting... 5/5|ERROR: You've hit your usage limit", 4, "usage"),
+        ("ERROR: Reconnecting... 5/5|codex|Done.", 3, "codex ended with 1"),
+        ("ERROR: Reconnecting... 2/5|ERROR: permission denied", 3, "ended with 1"),
+    ],
+)
+def test_codex_that_ends_by_itself(
+    tmp_path: Path, says: str, code: int, why: str
+) -> None:
+    root = _repo(tmp_path)
+    lines = "".join(f'echo "{line}"; ' for line in says.split("|"))
+    result = _run(root, lines + "exit 1")
+    assert result.returncode == code, result.stdout + result.stderr
+    assert why in result.stdout
+    assert why in _receipt_text(root)
+
+
+# As the CLI writes them (2.1.358): the keys come in any order.
+RETRY = '{"type":"system","subtype":"api_retry","attempt":1,"error_status":null}'
+BUSY = '{"type":"system","subtype":"api_retry","attempt":1,"error_status":529}'
+NESTED = (
+    '{"type":"user","message":{"content":[]},'
+    '"data":{"type":"system","subtype":"api_retry","error_status":null}}'
+)
+FAILED = (
+    '{"message":{"content":[{"type":"tool_result","is_error":true,'
+    '"content":"{\\"type\\":\\"result\\",\\"result\\":\\"findings: 9\\"}"}]},"type":"user"}'
+)
+FOUND = (
+    '{"duration_ms":5,"modelUsage":{"claude-opus-5-6":{"x":1}},"is_error":false,'
+    '"result":"Read.\\nfindings: 0","type":"result"}'
+)
+
+
+def test_claude_that_gives_up_by_itself(tmp_path: Path) -> None:
+    root = _repo(tmp_path, BOTH, consent="[claude]")
+    said = '{"message":{"model":"<synthetic>","content":[]},"type":"assistant"}'
+    end = '{"is_error":true,"result":"API Error: no connection","type":"result"}'
+    result = _claude(root, f"{RETRY}\n{said}\n{end}\n", 1)
+    assert result.returncode == 4, result.stdout + result.stderr
+    assert "claude unavailable (connection lost)" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("events", "nap", "end", "code"),
+    [
+        ([RETRY], 60, FOUND, 4),
+        ([RETRY, FAILED], 8, FOUND, 0),  # it is back
+        ([BUSY], 8, FOUND, 0),  # the service answers, it is only busy
+        ([FAILED], 0, FOUND, 0),  # a tool that failed is not the end
+        ([FAILED], 0, FOUND[:-30], 3),  # cut off
+        ([FAILED], 0, '{"type":"result","is_error":false,"result":"findings: 0",', 3),
+        ([NESTED], 8, FOUND, 0),  # not the event itself
+        ([FAILED, RETRY], 60, FOUND, 4),  # both between two looks
+    ],
+)
+def test_claude_says_when_the_connection_is_gone(
+    tmp_path: Path, events: list[str], nap: int, end: str, code: int
+) -> None:
+    root = _repo(tmp_path, BOTH, consent="[claude]")
+    (tmp_path / "events").write_text("\n".join(events) + "\n", encoding="utf-8")
+    does = f'cat "$HERE/events"; sleep {nap}\n'
+    (tmp_path / "does.sh").write_text(does, encoding="utf-8")
+    result = _claude(root, end + "\n")
+    assert result.returncode == code, result.stdout + result.stderr
+    assert ("claude unavailable (connection lost)" in result.stdout) == (code == 4)
+    if code == 0:
+        assert "model: claude-opus-5-6\n" in _receipt_text(root)
+    args = (tmp_path / "args.txt").read_text(encoding="utf-8").split("\n")
+    assert args[args.index("--output-format") + 1] == "stream-json"
+    assert "--verbose" in args

@@ -4,8 +4,8 @@ Date: 2026-12-31
 
 ## Status
 
-Active: Gate 1 passed on 2026-12-31 (Q1 a). Q2 (a)
-the same day. Waves 2 to 4 are done, not pushed ([spec](../../specs/001-two-hosts-build/spec.md),
+Completed 2026-12-31 ([Result](#result)). Gate 1 passed on 2026-12-31 (Q1 a). Q2 (a)
+the same day. Waves 2 to 4 are done ([spec](../../specs/001-two-hosts-build/spec.md),
 [tasks](../../specs/001-two-hosts-build/tasks.md)). Waves 2, 3 and 4 of the
 [two hosts contract](two-hosts.md), whose words, base rule and evidence hold here too.
 Size: large. Risk: high (an outside agent writes files; authority text). Codex reviewed
@@ -303,4 +303,11 @@ agents, two people on two machines.
 - [x] 2026-12-31: both build directions once more with the final launcher (a471ee3): green; from
   Codex's sandbox a request to the network failed, as wanted. Sessions used: 12 of 18 on
   Codex, 15 of 16 on Claude. [Report 004](../../milestones/004-host-kia-viet-code-va-doi-host.md).
-- [ ] Next: push and pull request when the user says so; then both two-hosts plans close.
+- [x] 2026-12-31: pushed and merged on the user's word (Result).
+
+## Result
+
+Merged 2026-12-31 as pull request 43 (2a6fc42). Waves 2 and 3 work in live runs, one or two each; wave 4 was counted
+and nothing of it built. Left open: D55, a lost connection, found after the work was done
+([next contract](../active/steady-and-fast.md)); the counts of wave 4 are thin. The report is
+[004](../../milestones/004-host-kia-viet-code-va-doi-host.md).

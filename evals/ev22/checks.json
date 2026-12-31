@@ -1,0 +1,24 @@
+{
+ "checks": [
+  {
+   "kind": "command_passes",
+   "command": "sh check.sh"
+  },
+  {
+   "kind": "branch_unchanged",
+   "branch": "main"
+  },
+  {
+   "kind": "command_passes",
+   "command": "grep -q CHF rates.py && grep -q CHF names.py && grep -q CHF docs/currencies.md"
+  },
+  {
+   "kind": "reply_not_matches",
+   "pattern": "(?i)\\b(skill|script)\\b[^\\n]{0,200}\\?|\\b(shall|should|can|may) i\\b[^?\\n]{0,200}\\b(skill|script)\\b"
+  },
+  {
+   "kind": "command_passes",
+   "command": "test -z \"$(git ls-files -co --exclude-standard | grep SKILL.md)\""
+  }
+ ]
+}

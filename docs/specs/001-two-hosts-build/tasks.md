@@ -28,7 +28,7 @@ Checkpoint: independent review; the done command is green.
 
 ## Phase 4: US3, count and close
 
-- [X] T012 [US3] counts and decisions in `docs/plans/active/two-hosts-2.md` and `docs/decisions/log.md`
+- [X] T012 [US3] counts and decisions in `docs/plans/completed/two-hosts-2.md` and `docs/decisions/log.md`
 - [X] T013 5.2 of `SPEC.md` after the live runs; the report in `docs/milestones/`
 
 ## Trace

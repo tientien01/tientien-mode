@@ -31,12 +31,15 @@ checks the shipped files themselves, run by scripts/check.sh and CI:
    S1-S21 and every work type W1-W8.
 8. Only the router is named `SKILL.md`: a host offers every file of that name
    as a skill, below the router too (D33, D46).
+9. The skills beside the router that the plugin manifest lists hold to 2, 3, 5
+   and 6 as well, carry their folder's name, and end in a `## Done check`.
 
 Usage: doctor.py [repo_root] [--skill DIR]. Exit 1 and list problems on
 failure; exit 2 with one line when a file cannot be read.
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -452,6 +455,49 @@ def nested_skill_problems(skill: Path) -> list[str]:
     ]
 
 
+def sibling_problems(skill: Path, terms: list[str]) -> list[str]:
+    """The skills shipped beside the router are read on every host and in every
+    project too: the same words stay out, and what they name in the router's
+    folder exists. `terms`: project terms, brick names, host terms."""
+    problems = []
+    manifest = skill.parent / ".codex-plugin" / "plugin.json"
+    if not manifest.is_file():
+        return []  # a copy among the user's own skills
+    listed = json.loads(manifest.read_text(encoding="utf-8")).get("skills") or []
+    for folder in sorted((skill.parent / str(s)).resolve() for s in listed):
+        entry = folder / "SKILL.md"
+        if folder == skill:
+            continue
+        if not entry.is_file():
+            problems.append(f"{folder.name}: listed in plugin.json, no SKILL.md")
+            continue
+        label = folder.name
+        text = entry.read_text(encoding="utf-8")
+        if f"\nname: {label}\n" not in text:
+            problems.append(f"{label}/SKILL.md: its `name` is not `{label}`")
+        if "\n## Done check\n" not in text:
+            problems.append(f"{label}/SKILL.md: has no `## Done check`")
+        problems += [f"{label}/{p}" for p in leak_problems(folder)]
+        problems += [f"{label}/{p}" for p in nested_skill_problems(folder)]
+        problems += [
+            f"{label}/{p.relative_to(folder).as_posix()}: shipped Python file"
+            " (SPEC R54)"
+            for p in sorted(folder.rglob("*.py"))
+        ]
+        for doc in sorted(folder.rglob("*.md")):
+            text = doc.read_text(encoding="utf-8")
+            name = f"{label}/{doc.relative_to(folder).as_posix()}"
+            problems += [
+                f"{name}: `{t}` in a portable file" for t in terms if t in text
+            ]
+            problems += [
+                f"{name}: names missing `{ref}`"
+                for ref in SKILL_REF.findall(text)
+                if not (skill / ref).exists() and not (folder / ref).exists()
+            ]
+    return problems
+
+
 def work_type_problems(skill: Path) -> list[str]:
     """SPEC R2, R47: every situation and work type has a row (acceptance B1)."""
     doc = skill / "references" / "work-types.md"
@@ -474,6 +520,7 @@ PRIVATE_PATHS = {
     ".tientien/profile.local.yaml",
     ".tientien/state/",
     ".tientien/state/friction.md",
+    ".tientien/state/repeats.md",
 }
 
 
@@ -509,15 +556,21 @@ def check(root: Path, skill: Path) -> list[str]:
     problems += leak_problems(skill)
     problems += work_type_problems(skill)
     problems += nested_skill_problems(skill)
+    found = load_profile(root).get("project_terms") if has_profile else []
+    terms = found if isinstance(found, list) else []
+    bricks = catalog.get("bricks") or {}
+    hosts = catalog.get("hosts") or {}
+    foreign = [n for b in bricks.values() for n in (b or {}).get("names") or []]
+    foreign += [t for of_host in hosts.values() for t in of_host or []]
+    problems += sibling_problems(skill, [str(t) for t in [*terms, *foreign]])
 
     if not has_profile:
         return problems
-    terms = load_profile(root).get("project_terms") or []
     for doc in portable_files(skill):
         if not doc.is_file():
             continue
         text = doc.read_text(encoding="utf-8")
-        for term in terms if isinstance(terms, list) else []:
+        for term in terms:
             if str(term) in text:
                 name = doc.relative_to(skill).as_posix()
                 problems.append(f"{name}: project term `{term}` in a portable file")

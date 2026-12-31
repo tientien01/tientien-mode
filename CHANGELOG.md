@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- Reports are written to be read and checked. A skill of its own, `milestone-report`, tells each
+  change by a case, shows the code that does it with a link to the line, and gives a command
+  that shows it in seconds. `tt_report.sh` fails when the code shown is not the code in the
+  file, a link is dead, or a part has no check; later changes to the code do not
+  make an old report wrong. Who did what and what it cost stays in the plan (R22).
+- The agent notices what comes back. When a procedure or a correction is seen a second time,
+  or a fix took several tries, it offers a skill in one line, with where it was seen. After
+  your yes `make-skill` looks for an existing one, picks the smallest form that is enough,
+  shows the draft, and keeps a new skill only when a trial with it beats one without
+  (R17). Across sessions this needs the private friction log (`hooks: {friction: on}`), and
+  keeps first times beside it in `.tientien/state/repeats.md`.
+- On Ubuntu 26.04, whose `mkdir` lets two who ask at once both win, two sessions could lead
+  and two writers start at the same moment. The locks of `tt_lead.sh` and `tt_run.sh` no
+  longer rest on `mkdir` alone (D57).
+- `scripts/install.sh` copies `milestone-report` and `make-skill` beside `tientien-mode`.
+- A lost connection costs minutes. When Codex's or Claude's own log says that the network is
+  gone, `tt_run.sh` stops the run within about 6 minutes ("connection lost", exit 4), keeps the
+  unfinished files, and tries that vendor again after 5 minutes. Before, it waited for the time
+  limit of 30 minutes and left the vendor alone for an hour (D55). A check that is silent for
+  long is not stopped.
+- "Make it fast" does not mean several agents: on small jobs three subagents saved at most
+  7 % of the time, took up to 72 % more, and cost 1.9 to 3.1 times as much (`docs/research/prior-art.md` 4.18).
+- Before the first write of medium or large work, the plan holds what you said and why, in
+  your words, so a session that dies takes no reason with it.
 - The other host can build one separate part (`tt_run.sh builder`), in its own worktree:
   Codex in its sandbox, Claude (new, `--on claude`) without a shell. One writer at a time;
   a card's files, commit and acceptance check are required (`--allow`, `--base`, `--protect`); the acceptance check is protected.

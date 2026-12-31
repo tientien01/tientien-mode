@@ -589,6 +589,36 @@ def test_a_second_skill_file_fails(tmp_path: Path, where: str) -> None:
     assert f"{where}/SKILL.md: offered as a skill of its own" in result.stdout
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "says"),
+    [
+        ("Write.", "Write.", ""),
+        ("name: report", "name: other", "its `name` is not `report`"),
+        ("## Done check", "## End", "has no `## Done check`"),
+        ("`core/principles.md`", "`core/gone.md`", "names missing `core/gone.md`"),
+        ("Write.", "Use isolation: worktree.", "`isolation:` in a portable"),
+        ("Write.", "Start from `main`.", "default branch written as"),
+    ],
+)
+def test_a_skill_beside_the_router_is_checked(
+    tmp_path: Path, old: str, new: str, says: str
+) -> None:
+    root, skill = _fixture(tmp_path)
+    good = (
+        "---\nname: report\ndescription: x\n---\n\nWrite. See `core/principles.md`.\n"
+        "\n## Done check\n\nOk.\n"
+    )
+    assert old in good
+    _write(tmp_path / "report/SKILL.md", good.replace(old, new))
+    assert _run(root, skill).returncode == 0  # somebody's own skill, not shipped
+    _write(
+        tmp_path / ".codex-plugin/plugin.json", '{"skills": ["./skill", "./report"]}'
+    )
+    result = _run(root, skill)
+    assert result.returncode == (1 if says else 0), result.stdout
+    assert says in result.stdout
+
+
 def test_fallback_without_done_check_fails(tmp_path: Path) -> None:
     """SPEC R33: a fallback is a file with steps and its own done check."""
     root, skill = _fixture(tmp_path)

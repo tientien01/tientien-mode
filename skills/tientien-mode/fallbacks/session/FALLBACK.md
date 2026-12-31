@@ -7,6 +7,9 @@ description: Save or resume work through the active plan file, so any agent from
 
 State lives in the repo, never in vendor memory.
 
+A session can also end without a pause (a crash, a lost connection). What the user said
+and why is in the plan before the first write (`core/autonomy.md`, Reasons first).
+
 Save:
 
 1. In the active plan (the profile's `plans` folder; none for medium or
@@ -28,7 +31,8 @@ Resume:
 1. Take the lead (`core/autonomy.md`, One session leads); when another session holds it,
    ask first. Then read the active plan for the task, `git status` and the current
    branch; an interrupted interview resumes from `.tientien/state/`
-   (`fallbacks/clarify/FALLBACK.md`).
+   (`fallbacks/clarify/FALLBACK.md`). Changes no step of the plan names were left by a session
+   that broke off: read them against the plan before you go on from them.
 2. Say in three lines where the work stands: done, next, open questions
    (parked questions first). Done comes from Progress and ticked tasks,
    never from which headings exist: an absent section is a phase not run,

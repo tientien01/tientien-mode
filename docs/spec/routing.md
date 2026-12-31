@@ -80,7 +80,9 @@ they were before the split (R51 step 4).
   phases the profile cannot serve. Each recommendation shows what the
   plugin adds (hooks, MCP servers, `npx` packages, network hosts) and the
   install command for the user to run. tientien-mode never installs a
-  plugin (P12, HALT).
+  plugin (P12, HALT). A public skill outside the allowlist is only shown to
+  the user, by `make-skill`, with its link, license and what it would run or
+  send out; it is never installed by the agent.
 - R33. **Every fallback is a file** (`fallbacks/<phase>/FALLBACK.md`) with
   steps and its own done check; no fallback is a one-line table cell. A
   fallback is the minimum floor, and the reply says when it runs (P18).

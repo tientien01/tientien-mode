@@ -439,3 +439,19 @@ a requirement also changes `SPEC.md` in the same commit.
   shell and in its own worktree; the Builder in this repository's profile may be Claude or
   Codex; the spec folder is `docs/specs/001-two-hosts-build/`. Answer: "đồng ý cả hai, cho
   Claude viết code luôn, làm tiếp đi".
+- 2026-12-31 (user): Gate 1 of `docs/plans/active/steady-and-fast.md`, both plans, at most 14
+  Codex and 14 Claude sessions and USD 22. Answer: "duyệt (a), làm plan steady-and-fas[t]".
+- 2026-12-31 (auto): a lost connection is read from the vendor's own log lines, never from
+  silence, and Codex keeps its plain log: with `--json` it names no model, which the receipt
+  needs (R19). Rejected: a lower time limit, which would stop a long check.
+- 2026-12-31 (user): Gate 1 of `docs/plans/active/own-skills.md`, both plans, with the text
+  written there: `SPEC.md` R17 and R22, and two skills beside the router (`milestone-report`,
+  `make-skill`), which replaces for these two the decision of 2026-12-30 that Codex's `$` menu
+  shows the router alone. At most 12 Claude sessions. Report 005 is rewritten first and
+  read by the user before any skill is built. Answer: "duyệt làm cả hai skill, viết lại báo
+  cáo 005 trước đi".
+- 2026-12-31 (user): `SPEC.md` R32 gets one sentence: a public skill outside the allowlist is
+  only shown to the user, never installed by the agent. And 12 more Claude sessions to run
+  ev20 to ev23 on the repaired text of `make-skill` (Q3 of
+  `docs/plans/active/own-skills.md`). Answer: "đồng ý, chạy thêm 12 phiên và thêm câu đó vào
+  R32".

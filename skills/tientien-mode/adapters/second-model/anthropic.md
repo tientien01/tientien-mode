@@ -27,6 +27,8 @@ the Anthropic specifics. Claude Code as the host the user works in is
   refused connection. Ask to run this one command outside the sandbox; the user
   approves it each time. Never full access, and no standing permission by yourself
   (seen 2026-12-31, Codex 0.180.0).
+- Lost connection: Claude says it once, about 3 minutes after the cut, and would wait 10 more;
+  the launcher stops it after 2 without a word (exit 4, "connection lost").
 - Cost: `--budget` stops a run at that many USD as the CLI counts it (default 2).
 - Not installed, not logged in or out of quota: exit 4 with the line to go on. Codex
   alone is enough.

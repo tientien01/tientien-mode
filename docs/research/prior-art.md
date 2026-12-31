@@ -755,7 +755,7 @@ Index and graph, read the same day (README or abstract only):
 
 ## 4.16 Two vendors together
 
-2026-12-31. Feeds the [contract](../plans/active/two-hosts.md). Read: the first study
+2026-12-31. Feeds the [contract](../plans/completed/two-hosts.md). Read: the first study
 (method, results, limits), both company posts and the JetBrains post in full; abstracts or
 READMEs for the rest. Nothing installed or run.
 
@@ -769,3 +769,74 @@ READMEs for the rest. Nothing installed or run.
 | [Cursor, scaling agents](https://cursor.com/en/blog/scaling-agents) | Equal agents with a shared file and locks failed; planners and workers scaled. An integrator role made things slower | Large greenfield projects | No locks, no agents dividing work among themselves |
 | [claude-codex-pair](https://github.com/hyj28/claude-codex-pair), MIT | Claude plans and reviews, Codex builds; fixed checks; at most two rounds; only Claude commits. macOS and Linux, Python | No measurement in the README | Wave 2, and who commits |
 | [rex-pair](https://github.com/holtonma/rex-pair), [check-loop](https://github.com/novacon/check-loop) | The other vendor reviews the plan before code | Search excerpt only, no measurement | Tried in wave 1 |
+
+## 4.17 More agents at once
+
+2026-12-31. Feeds the [contract](../plans/active/steady-and-fast.md): is wave 4 of the two
+hosts work worth building? Read: "Solo or Spawn" and the benchmark post in full; of the
+other papers the abstract, the introduction and, for the first, the conclusion.
+Preprints. Nothing installed.
+
+| Source | What it reports | Limit | Use here |
+|---|---|---|---|
+| [When Are Parallel Subagents Effective for Coding?](https://arxiv.org/abs/2611.33893) | Whole programs: 1 to 5 points more hidden tests at up to 3.8 times the cost, more on hard tasks. Fresh sessions progress faster early on. The gain shrinks with newer models | Mostly Codex; the part on Claude Code has one run per cell | Large work: fresh sessions through files first |
+| [What Do Additional Agents Buy?](https://arxiv.org/abs/2612.28759) | With the newest models a tuned single agent matched or beat every group, usually cheaper and quicker | Few coding tasks | No sub-leads |
+| [Solo or Spawn](https://arxiv.org/abs/2612.41716) | A fixed split about halved the time on ten separate bugs for some systems. Asking for subagents shortened the wait clearly on one task of three | 15 repair tasks, four Python projects; time partly estimated | Split only separate work, by a plan |
+| [1, 2, 4, 8 agents](https://hardnumbers.dev/articles/multi-agent-coding-1-vs-4-vs-8-parallel-agents-a-real-benchmark) | Four agents: 2.71 times faster at 3.74 times the cost on separate files. Eight on coupled files: slower than one | One author, an older model, raw data gone, two cells that cannot be right | A tendency only |
+| [How Does Communication Fail](https://arxiv.org/abs/2612.43804) | 845 team runs: messages not delivered are the most common failure; failures cost more than they harm, 87 % repairable in coding | Teams without a leader | No messages |
+| [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams) | Built in, experimental, off by default, no nested teams. For same-file or dependent work the docs prefer one session or subagents | The host's own docs | Nothing to build here |
+| [Codex issue 31376](https://github.com/openai/codex/issues/31376) | A dead connection is not noticed; users add a watchdog outside | Search excerpt | D55 |
+
+## 4.18 One agent against three, measured here
+
+2026-12-31, `evals/split/run.py`, rows in `evals/results/2026-12-31-split/runs.jsonl`. Claude
+Code 2.1.358 with claude-opus-5-6, Codex 0.180.0 with gpt-6.3-astra, effort medium, native
+Windows. The tasks, the hidden tests and the rule for reading the result were fixed before the
+first run. A pair ran at the same time from the same start. Time is the wall clock until the
+agent ended; the hidden tests ran once on what it left.
+
+| Task | Host | One agent | Lead and three subagents | Time | Cost |
+|---|---|---|---|---|---|
+| Six repairs, six modules, run 1 | Claude Code | 94 s, USD 0.43 | 96 s, USD 1.12 | +2 % | 2.6 times |
+| The same, run 2 | Claude Code | 100 s, USD 0.45 | 93 s, USD 0.93 | -7 % | 2.1 times |
+| One change through six files, run 1 | Claude Code | 71 s, USD 0.34 | 122 s, USD 1.05 | +72 % | 3.1 times |
+| The same, run 2 | Claude Code | 76 s, USD 0.57 | 128 s, USD 1.07 | +68 % | 1.9 times |
+| Six repairs, run 1 | Codex | 127 s, 220 k tokens in, 4 k out | 118 s, 1,119 k in, 9 k out | -7 % | 5.1 times in (mostly cached), 2.1 times out |
+| The same, run 2 | Codex | broke off, out of credits | broke off, out of credits | - | - |
+
+Hidden tests failed in finished runs: none, of 24 and 10. Files changed again by the Lead after
+the merge: two and four in run 1 of the two tasks on Claude Code, none elsewhere.
+
+Rule fixed before: split when it takes at least 30 % less time with no more defects in both
+runs. No pair comes near it. Strictly, the Claude pairs decide nothing, since the log does not
+name the effort (one flag for the whole session), and Codex has one pair. Either way the default
+stands, one agent, and the numbers are a tendency.
+
+What limits it:
+
+- Jobs of one to two minutes. The subagents started 13 to 63 s after the start, once the Lead had read
+  and prepared, and after the last one ended it merged and repaired for 15 to 23 s. Nothing here
+  speaks about work of an hour.
+- Every finished run was free of defects, so the tasks show no difference in quality. Two
+  promises of the coupled task have no test (entry and tax converted together; no `int`
+  between the modules), and one test asks `subtract` to join touching spans, which its issue
+  does not say. No run failed on it. Repair both before a rerun.
+- Six runs went at once in each of two batches, not in alternating order as planned. A pair shared
+  the load, but the times may include it.
+- The cost ratios depend on the prompt cache: the two single runs of the coupled task cost
+  USD 0.34 and 0.57 for about the same output.
+- Reviewed by another Claude model, not by Codex, which was out of credits.
+
+## 4.19 Reports for the person who owns the code
+
+Read 2026-12-31, nothing installed or run. For
+[own-skills](../plans/active/own-skills.md#prior-art-read-2026-12-31-nothing-installed-or-run), whose table
+holds the sources: showboat, explain-diff, the walkthrough of Antigravity. Adopted: code
+copied by a command and compared by a script, the problem told on an example before the
+code, links to lines, empty parts left out. Not adopted: running every block of a report
+again (slow ones too, and a new dependency), HTML, video.
+
+Measured here: report 001 named four lines of `tt_check.sh`, and a day later all four held other
+code; the five reports had no link to a line; the one "try it" command of report 005 took 192 s.
+Codex 0.180.0 takes a list of folders for `skills` in a plugin manifest (seen with
+`codex debug prompt-input` in a temporary `CODEX_HOME`).
