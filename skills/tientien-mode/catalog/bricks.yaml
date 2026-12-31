@@ -164,6 +164,8 @@ bricks:
 runtimes:
   codex:
     provider: openai
+  claude:
+    provider: anthropic
 
 hosts:
   claude-code: ["isolation:", "run_in_background", "~/.claude/", ".claude/", "CLAUDE_PLUGIN_ROOT", "CLAUDE_PROJECT_DIR"]

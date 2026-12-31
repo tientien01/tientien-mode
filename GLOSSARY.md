@@ -87,6 +87,7 @@ exist. Add the line in the same commit as the term.
 | **personal file** | `.tientien/profile.local.yaml`: one person's chat language, explain level, context limits, push guard switch and friction log switch; never committed. | `SPEC.md` R26, R37, `S/references/profile.md` |
 | **mode** (also: solo, team) | Who plays the roles; a personal file under `.tientien/state/`, never changed by the agent. | `SPEC.md` R18–R20, `S/SKILL.md` |
 | **role** (also: Builder, Test-author, Reviewer, Skeptic, Scout) | A contract for one part of the work, mapped to a vendor by the profile. | `SPEC.md` P8, `S/roles/builder.md` |
+| **receipt** (of an outside run) | What `tt_run.sh` notes about one run: role, model, base commit, a hash of the change it read, and whether the answer counts; `valid`, `stale` or `unchecked`. | `SPEC.md` R19 |
 | **Lead** | The session that assigns roles, merges workers' worktrees and commits. | `S/core/autonomy.md`, `SPEC.md` R19 |
 | **init** | Detect setup values, confirm them in one "ok?" line, write the profile. | `S/playbooks/init.md`, `SPEC.md` R5 |
 | **intent interview** (also: interview) | One question at a time over a coverage list until the user or the agent says enough. | `SPEC.md` R29 |
@@ -99,7 +100,7 @@ exist. Add the line in the same commit as the term.
 | **spec folder** | `<specs>/<NNN-short-name>/` for a `large` feature. | `SPEC.md` R41 |
 | **milestone** (also: roadmap, MVP) | A slice of the project `SPEC.md` with stories, `Done when`, size and dependencies; the MVP comes first. | `SPEC.md` R50 |
 | **milestone contract** | One approval for the plans a milestone lists, with the files each may change; never for push, PR, merge or a tag. | `SPEC.md` R30, R50, `S/core/autonomy.md` |
-| **milestone report** | What a milestone changed, how it works and what was decided, for the user to read; only the user marks it accepted. | `SPEC.md` R50, `S/templates/milestone-report.md` |
+| **milestone report** (also: report) | What a finished plan, wave or milestone changed, how it works and what was decided, for the user to read later; only the user marks it accepted. | `SPEC.md` R22, R50, `S/templates/milestone-report.md` |
 | **user story** (also: US1, P1 story) | A story with priority and an independent test. | `SPEC.md` R41 |
 | **acceptance scenario** | Given / When / Then; verify shows each one passing. | `SPEC.md` R41, R46 |
 | **checkpoint** | The end of a task phase or plan phase, where the done command passes. | `SPEC.md` R43, R45 |

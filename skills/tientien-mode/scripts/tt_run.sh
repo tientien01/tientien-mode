@@ -1,23 +1,45 @@
 #!/bin/sh
-# tt-run: run one tientien-mode role on Codex with a sandbox fit for its level.
-# POSIX sh with git (SPEC R54). Codex agent files cannot set a sandbox, so:
+# tt-run: run one tientien-mode role on the other vendor, Codex or Claude, and
+# say whether its answer can be used. POSIX sh with git and awk (SPEC R54).
 #
-#   read-only        codex exec -s read-only, in the repo root
-#   run-only         a throwaway detached worktree at HEAD with the
-#                    uncommitted work copied in (SPEC R19), -s workspace-write,
-#                    removed afterwards (commands run, writes are discarded)
-#   tests-only       -s workspace-write in --cwd, which must be a linked
-#   write-own-scope  worktree (git worktree add), never the main working tree
+# On Codex:
 #
-# Runs only when the profile's `data_consent` lists the codex runtime's
-# provider (SPEC R35). Model and effort come from the profile's `roles`
-# (`codex:<model>@<effort>`). After the run, tt_guard.sh checks what the
-# role touched; exit 1 on a violation, 2 with one line on bad input.
+#   read-only, run-only   a throwaway worktree holding the change as it is now,
+#                         uncommitted work included, removed afterwards; codex
+#                         exec -s read-only, or workspace-write for run-only
+#   tests-only            -s workspace-write in --cwd, which must be a linked
+#   write-own-scope       worktree (git worktree add), never the main one
+# On Claude (`--on claude`): the reviewer only, in the same kind of copy, with
+# tools that read files and nothing else: no shell, no edit, no plugin. It gets
+# the diff in its prompt.
 #
-#   sh tt_run.sh <role> <task-card.md> [--cwd DIR] [--skill DIR]
-#       [--allow GLOB]... [--protect GLOB]... [--dry-run]
+# The throwaway copy holds no file git ignores, no `.env*` and no link that
+# leaves it (SPEC R35). An absolute path still reaches the rest of the disk, and
+# git still holds every version of a file that was ever committed. A role that
+# may write works in the folder you give: one with such files is refused.
 #
-# TT_CODEX overrides the codex command (tests use a stand-in).
+# Starts only when the profile's `data_consent` lists the provider (SPEC R35),
+# the profile maps the role to it, and, in solo mode, the user asked for it
+# (`--user-asked`, SPEC R18). Model and effort come from the profile's `roles`
+# (`codex:<model>@<effort>`). A worker cannot start another one.
+#
+#   sh tt_run.sh <role> <task-card.md> [--on codex|claude] [--cwd DIR]
+#       [--skill DIR] [--base REF] [--budget USD (Claude, default 2)]
+#       [--allow GLOB]... [--protect GLOB]... [--timeout SECONDS]
+#       [--user-asked] [--retry] [--dry-run]
+#   sh tt_run.sh receipt [ID]      valid, stale or unchecked (the last run)
+#
+# Exit codes:
+#   0  a usable answer, and tt_guard.sh found nothing wrong
+#   1  the role touched what it may not: discard the result
+#   2  not started: bad input, or not allowed
+#   3  unchecked: no usable answer (empty, cut off, over the time limit)
+#   4  unavailable: not installed, not logged in, or out of quota
+# 3 and 4 never block the work: the Lead gives the role to its own host in a
+# fresh context and labels it "not cross-vendor checked". After a 4 the vendor
+# is left alone for an hour, unless --retry.
+#
+# TT_CODEX and TT_CLAUDE override the commands (tests use a stand-in).
 
 ME=tt-run
 die() {
@@ -41,13 +63,32 @@ ROLE=""
 CARD=""
 DRY=""
 GUARD_ARGS=""
+SNAP_ARGS=""
+BASE=HEAD
+ON=codex
+BUDGET=2
+LIMIT=1800
+ASKED=""
+RETRY=""
+ONLY_LOOK=""
 NL='
 '
 while [ $# -gt 0 ]; do
   case $1 in
     --cwd) CWD=${2:?--cwd needs a folder} && shift ;;
     --skill) SKILL=${2:?--skill needs a folder} && shift ;;
-    --allow | --protect) GUARD_ARGS="$GUARD_ARGS$1$NL${2:?$1 needs a glob}$NL" && shift ;;
+    --allow) GUARD_ARGS="$GUARD_ARGS$1$NL${2:?$1 needs a glob}$NL" && shift ;;
+    --protect)
+      GUARD_ARGS="$GUARD_ARGS$1$NL${2:?$1 needs a glob}$NL"
+      SNAP_ARGS="$SNAP_ARGS$1$NL$2$NL"
+      shift
+      ;;
+    --base) BASE=${2:?--base needs a commit} && shift ;;
+    --on) ON=${2:?--on needs codex or claude} && shift ;;
+    --budget) BUDGET=${2:?--budget needs an amount} && shift ;;
+    --timeout) LIMIT=${2:?--timeout needs seconds} && shift ;;
+    --user-asked) ASKED=1 ;;
+    --retry) RETRY=1 ;;
     --dry-run) DRY=1 ;;
     -*) die "unknown option \`$1\`" ;;
     *)
@@ -62,69 +103,210 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-[ -n "$ROLE" ] && [ -n "$CARD" ] || die "usage: tt_run.sh <role> <task-card.md> [--cwd DIR] [--dry-run]"
-[ -f "$CARD" ] || die "no task card $CARD"
+case $ON in codex | claude) ;; *) die "--on is codex or claude, not \`$ON\`" ;; esac
+case $BUDGET in '' | *[!0-9.]*) die "--budget needs an amount in USD" ;; esac
+case $LIMIT in '' | *[!0-9]*) die "--timeout needs a number of seconds" ;; esac
+[ -z "${TT_WORKER:-}" ] || die "a worker does not start another agent; report back to the Lead"
 slashes "$SKILL"
 SKILL=$R
 
 ROOT=$(git -C "${CWD:-.}" rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repository: ${CWD:-.}"
 common=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir) || die "git too old for --path-format"
-MAIN=$(git -C "$(dirname "$common")" rev-parse --show-toplevel)
+MAIN=$(git -C "$ROOT" worktree list --porcelain | sed -n '1s/^worktree //p')
+gitdir=$(git -C "$ROOT" rev-parse --path-format=absolute --git-dir)
+STATE="$MAIN/.tientien/state"
+
+# The change as it is now, as a git tree in R: tracked and new files, without
+# ignored ones, `.env*`, our own state and repositories inside this one (NESTED,
+# one per line). Uses an index of its own. Anything git cannot read stops us: a
+# part left out in silence would be reviewed as "no change".
+tree_now() {
+  NESTED=$(git -C "$ROOT" -c core.quotepath=off ls-files --others --exclude-standard | sed -n 's/^"\(.*\)"$/\1/; s,/$,,p')
+  idx=$(mktemp) || die "cannot make a temporary file"
+  cp "$(git -C "$ROOT" rev-parse --path-format=absolute --git-path index)" "$idx" 2>/dev/null || rm -f "$idx"
+  (
+    set -- . ':(exclude,icase).env*' ':(exclude,icase)*/.env*'
+    while IFS= read -r inner; do
+      [ -z "$inner" ] || set -- "$@" ":(exclude,literal)$inner"
+    done <<EOF
+$NESTED
+EOF
+    export GIT_INDEX_FILE="$idx"
+    if [ -n "$ONLY_LOOK" ]; then # a host's sandbox may keep .git read-only
+      mkdir "$idx.objects"
+      export GIT_OBJECT_DIRECTORY="$idx.objects" GIT_ALTERNATE_OBJECT_DIRECTORIES="$common/objects"
+    fi
+    # Files git was told not to look at are looked at, where they are there.
+    git -C "$ROOT" -c core.quotepath=off ls-files -v | sed -n 's/^[a-zS] //p' |
+      while IFS= read -r path; do
+        [ ! -f "$ROOT/$path" ] || printf '%s\n' "$path"
+      done >"$idx.hidden"
+    [ ! -s "$idx.hidden" ] || git -C "$ROOT" update-index --no-assume-unchanged --stdin <"$idx.hidden"
+    [ ! -s "$idx.hidden" ] || git -C "$ROOT" update-index --no-skip-worktree --stdin <"$idx.hidden"
+    git -C "$ROOT" -c core.safecrlf=false add -A -- "$@" &&
+      git -C "$ROOT" rm -r -q -f --cached --ignore-unmatch -- ':(icase).env*' ':(icase)*/.env*' .tientien/state &&
+      git -C "$ROOT" write-tree >"$idx.tree"
+  ) >"$idx.err" 2>&1 || {
+    why=$(grep -v '^warning: ' "$idx.err" | sed 1q)
+    rm -rf "$idx" "$idx".*
+    die "cannot read the change as it is now: ${why:-git gives no reason}"
+  }
+  R=$(cat "$idx.tree")
+  rm -rf "$idx" "$idx".*
+}
+
+# A line `key: value` of the receipt $1, in R.
+field() { R=$(sed -n "s/^$2: //p" "$1" | sed 1q); }
+
+if [ "$ROLE" = receipt ]; then
+  if [ -n "$CARD" ]; then
+    receipt="$STATE/runs/$CARD.receipt"
+  else
+    receipt=
+    for f in "$STATE"/runs/*.receipt; do [ ! -f "$f" ] || receipt=$f; done
+  fi
+  [ -f "$receipt" ] || die "no receipt ${CARD:-of any run}"
+  field "$receipt" status
+  if [ "$R" = usable ]; then
+    field "$receipt" tree
+    was=$R
+    ONLY_LOOK=1
+    tree_now
+    if [ "$was" = "$R" ]; then R=valid; else R=stale; fi
+  fi
+  id=${receipt##*/}
+  grep -q '^result: .*(no change was read)$' "$receipt" && [ "$R" = valid ] && R="unchecked, no change was read"
+  printf '%s: %s (%s)\n' "$ME" "$R" "${id%.receipt}"
+  [ "$R" = valid ] || exit 1
+  exit 0
+fi
+[ -n "$ROLE" ] && [ -n "$CARD" ] || die "usage: tt_run.sh <role> <task-card.md> [--cwd DIR] [--dry-run]"
+[ -f "$CARD" ] || die "no task card $CARD"
+[ ! -L "$CARD" ] || die "the task card is a link; give the file itself"
+case ${CARD##*[/\\]} in .[eE][nN][vV]*) die "the task card is sent out, so it cannot be a \`.env*\` file" ;; esac
+BASE=$(git -C "$ROOT" rev-parse -q --verify "$BASE^{commit}") || die "no commit to compare with"
 
 role_file="$SKILL/roles/$ROLE.md"
 [ -f "$role_file" ] || die "unknown role \`$ROLE\`"
 LEVEL=$(awk '{ sub(/\r$/, "") } NR > 1 && $0 == "---" { exit } /^tools:/ { sub(/^tools:[ \t]*/, ""); print; exit }' "$role_file")
 
-# SPEC R35: the codex runtime's provider must be in the profile's data_consent.
-provider=$(awk '
+[ "$ON" = codex ] || [ "$ROLE" = reviewer ] ||
+  die "on claude only the reviewer runs: it has no shell there, so \`$ROLE\` runs on the host"
+
+# SPEC R35: the runtime's provider must be in the profile's data_consent.
+provider=$(awk -v on="$ON" '
   { sub(/\r$/, "") }
   /^[^ \t#]/ { inside = ($0 ~ /^runtimes:/) }
-  inside && /^  codex:/ { codex = 1; next }
-  inside && /^  [A-Za-z0-9_-]+:/ { codex = 0 }
-  codex && /^    provider:/ { v = $0; sub(/^    provider:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); print v; exit }
+  inside && /^  [A-Za-z0-9_-]+:/ { ours = (index($0, "  " on ":") == 1); next }
+  ours && /^    provider:/ { v = $0; sub(/^    provider:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); print v; exit }
 ' "$SKILL/catalog/bricks.yaml" 2>/dev/null)
-provider=${provider:-codex}
+provider=${provider:-$ON}
 profile=$(sh "$here/tt_check.sh" profile --root "$ROOT") || exit 2
 case $NL$profile$NL in
   *"$NL""data_consent[]=$provider$NL"*) ;;
   *) die "\`$provider\` is not in the profile's \`data_consent\`, so no diff is sent to it; add \`data_consent: [$provider]\` to .tientien/profile.yaml if you allow it" ;;
 esac
 
-rt=$(sh "$here/gen_roles.sh" runtime "$ROLE" codex --root "$ROOT" --skill "$SKILL") || exit 2
+rt=$(sh "$here/gen_roles.sh" runtime "$ROLE" "$ON" --root "$ROOT" --skill "$SKILL") || exit 2
+[ -n "$rt" ] || die "the profile's \`roles\` does not map \`$ROLE\` to $ON, so it runs on the host"
+mode=
+[ ! -f "$STATE/mode" ] || read -r mode <"$STATE/mode" || :
+mode=${mode%[[:cntrl:]]}
+[ -n "$mode" ] || mode=$(printf '%s\n' "$profile" | sed -n 's/^mode=//p')
+[ "${mode:-solo}" = team ] || [ -n "$ASKED" ] ||
+  die "solo mode: a second model runs only when the user asked for it (SPEC R18); then add --user-asked"
 model=${rt%% *}
 effort=${rt#* }
-[ -n "$rt" ] || model=- effort=-
 
 native() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 
+# What to do instead, the same on every way out that brings no answer.
+instead() {
+  printf '%s: %s\n' "$ME" "$1"
+  printf '%s: go on without it: run `%s` on this host in a fresh context, labelled "not cross-vendor checked"\n' "$ME" "$ROLE"
+}
+AWAY="$STATE/unavailable-$ON"
+if [ "$ON" = codex ]; then PROGRAM=${TT_CODEX:-codex}; else PROGRAM=${TT_CLAUDE:-claude}; fi
+if [ -z "$DRY" ]; then
+  now=$(date +%s)
+  if [ -z "$RETRY" ] && [ -f "$AWAY" ]; then
+    read -r since why <"$AWAY" || :
+    case $since in '' | *[!0-9]*) since=0 ;; esac
+    if [ $((now - since)) -lt 3600 ] && [ "$now" -ge "$since" ]; then
+      instead "$ON unavailable ($why; seen $(((now - since) / 60)) min ago, --retry asks again)"
+      exit 4
+    fi
+  fi
+  if ! command -v "$PROGRAM" >/dev/null 2>&1; then
+    instead "$ON unavailable (not installed)"
+    exit 4
+  fi
+fi
+
 TEMP=""
 WORKDIR=$ROOT
+OWN_COPY=""
 case $LEVEL in
-  run-only)
-    TEMP=$(mktemp -d "${TMPDIR:-/tmp}/tt-run-XXXXXX") || die "cannot make a temporary folder"
-    WORKDIR="$TEMP/worktree"
-    ;;
-  read-only) ;;
+  read-only | run-only) OWN_COPY=1 ;;
   *)
-    if [ -z "$CWD" ] || [ "$ROOT" = "$MAIN" ]; then
+    if [ -z "$CWD" ] || [ "$ROOT" = "$MAIN" ] || [ "$gitdir" = "$common" ]; then
       die "a $LEVEL role runs in a linked worktree, not the main working tree; create one (git worktree add <dir> -b <branch>) and pass --cwd <dir>"
     fi
+    here_too=$(git -C "$ROOT" -c core.quotepath=off ls-files --others --ignored --exclude-standard --directory | sed 1q)
+    here_too=${here_too:-$(find "$ROOT" -name .git -prune -o -iname '.env*' -print | sed 1q)}
+    [ -z "$here_too" ] || die "the worktree holds \`$here_too\`, which a second provider does not get (SPEC R35); use a fresh one"
     ;;
 esac
+pid=""
+watch=""
+# The processes under $1, itself included.
+family() {
+  { ps -A -o pid= -o ppid= 2>/dev/null || ps | sed '1d; s/^[^0-9]*//'; } |
+    awk -v root="$1" '{ up[$1] = $2 }
+      END { in_it[root] = 1
+        do { more = 0; for (p in up) if (!(p in in_it) && (up[p] in in_it)) { in_it[p] = 1; more = 1 } } while (more)
+        for (p in in_it) print p }'
+}
+# Stops the worker and all it started. On Windows a program started from sh has
+# children only Windows knows, so taskkill goes first there.
+stop_worker() {
+  [ -n "$pid" ] || return 0
+  all=$(family "$pid")
+  for p in $all; do
+    [ ! -r "/proc/$p/winpid" ] || MSYS_NO_PATHCONV=1 taskkill /F /T /PID "$(cat "/proc/$p/winpid")" >/dev/null 2>&1
+  done
+  # shellcheck disable=SC2086
+  kill -TERM $all 2>/dev/null
+  sleep 1
+  # shellcheck disable=SC2086
+  kill -KILL $all 2>/dev/null
+  return 0
+}
 cleanup() {
+  [ -z "$watch" ] || kill "$watch" 2>/dev/null
   [ -n "$TEMP" ] || return 0
-  [ -d "$WORKDIR" ] && git -C "$ROOT" worktree remove --force "$WORKDIR" >/dev/null 2>&1
+  [ ! -d "$TEMP/worktree" ] || git -C "$ROOT" worktree remove --force "$TEMP/worktree" >/dev/null 2>&1
   rm -rf "$TEMP"
 }
 trap cleanup EXIT
+trap 'exit 143' INT TERM HUP
+TEMP=$(mktemp -d "${TMPDIR:-/tmp}/tt-run-XXXXXX") || die "cannot make a temporary folder"
+[ -z "$OWN_COPY" ] || WORKDIR="$TEMP/worktree"
 
-sandbox=workspace-write
-[ "$LEVEL" = read-only ] && sandbox=read-only
-CODEX=${TT_CODEX:-$(command -v codex || echo codex)}
-set -- "$CODEX" exec -s "$sandbox" -C "$(native "$WORKDIR")"
-[ "$model" = - ] || set -- "$@" -m "$model"
-[ "$effort" = - ] || set -- "$@" -c "model_reasoning_effort=\"$effort\""
-set -- "$@" -
+if [ "$ON" = codex ]; then
+  sandbox=workspace-write
+  [ "$LEVEL" = read-only ] && sandbox=read-only
+  set -- "$PROGRAM" exec -s "$sandbox" -C "$(native "$WORKDIR")"
+  [ "$model" = - ] || set -- "$@" -m "$model"
+  [ "$effort" = - ] || set -- "$@" -c "model_reasoning_effort=\"$effort\""
+  set -- "$@" -c features.multi_agent=false -o "$(native "$TEMP/answer")" -
+else
+  # Safe mode: no project settings, hooks, plugins, skills or connected tools.
+  set -- "$PROGRAM" -p --safe-mode --strict-mcp-config --tools "Read,Grep,Glob" \
+    --no-session-persistence --output-format json --max-budget-usd "$BUDGET"
+  [ "$model" = - ] || set -- "$@" --model "$model"
+  case $effort in - | none | minimal) ;; *) set -- "$@" --effort "$effort" ;; esac
+fi
 
 if [ -n "$DRY" ]; then
   json() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
@@ -138,39 +320,197 @@ if [ -n "$DRY" ]; then
   exit 0
 fi
 
+tree_now
+TREE=$R
+NOTHING=""
+if [ "$TREE" = "$(git -C "$ROOT" rev-parse "$BASE^{tree}")" ]; then
+  NOTHING=" (no change was read)"
+  printf '%s: note: nothing changed since %s; for committed work pass --base\n' "$ME" "$BASE"
+fi
+left_out=""
+if [ -n "$OWN_COPY" ]; then
+  # The copy is written from the tree the receipt names, so the two cannot differ.
+  copy() { git -C "$WORKDIR" "$@" >/dev/null 2>"$TEMP/err" || die "cannot copy the change: $(sed 1q "$TEMP/err")"; }
+  git -C "$ROOT" -c core.hooksPath=/dev/null worktree add --detach --no-checkout "$WORKDIR" HEAD >/dev/null 2>"$TEMP/err" ||
+    die "cannot add a worktree at $WORKDIR: $(sed 1q "$TEMP/err")"
+  copy read-tree "$TREE"
+  copy checkout-index -a -f
+  copy read-tree HEAD
+  # Out of the copy on purpose: git must not show them as deleted.
+  git -C "$WORKDIR" ls-files -z -- ':(icase).env*' ':(icase)*/.env*' >"$TEMP/env"
+  [ ! -s "$TEMP/env" ] || copy update-index -z --skip-worktree --stdin <"$TEMP/env"
+  # Links that leave the copy.
+  top=$(cd "$WORKDIR" && pwd -P)
+  # `find` hands each name over whole: one may hold a new line.
+  # shellcheck disable=SC2016
+  find "$WORKDIR" -type l -exec sh -c '
+    top=$1 copy=$2 && shift 2
+    for link; do
+      to=$(readlink "$link")
+      case $to in /* | [A-Za-z]:*) at= ;; *) at=$(cd "$(dirname "$link")" && { cd "$to" || cd "$(dirname "$to")"; } 2>/dev/null && pwd -P) ;; esac
+      case $at/ in "$top"/*) continue ;; esac
+      rm -f "$link"
+      git -C "$copy" update-index --skip-worktree -- "${link#"$copy"/}" 2>/dev/null
+      printf "%s\n" "- ${link#"$copy"/} (a link to outside)"
+    done' sh "$top" "$WORKDIR" {} + >"$TEMP/links"
+  [ ! -s "$TEMP/links" ] || left_out="$(cat "$TEMP/links")$NL"
+  while IFS= read -r inner; do
+    [ -z "$inner" ] || left_out="$left_out- $inner (a repository of its own)$NL"
+  done <<EOF
+$NESTED
+$(git -C "$ROOT" -c core.quotepath=off ls-tree -r "$TREE" | sed -n 's/^160000 [^	]*	//p')
+EOF
+  [ ! -s "$TEMP/env" ] || left_out="$left_out- the \`.env*\` files$NL"
+  [ -z "$left_out" ] || printf '%s: not in the copy:\n%s\n' "$ME" "$left_out"
+fi
+
 # The prompt: role text (relative paths hold in every worktree of the main
 # one; a plugin install outside it gets the worker rules copied in) + card.
-prompt=$(mktemp) || die "cannot make a temporary file"
-before=$(mktemp) || die "cannot make a temporary file"
-trap 'cleanup; rm -f "$prompt" "$before"' EXIT
 {
   sh "$here/gen_roles.sh" role-text "$ROLE" --root "$MAIN" --skill "$SKILL" || exit 2
+  printf '\nStart no other agent and no other model.\n'
+  case $ROLE in
+    reviewer | skeptic) printf '\nThe last line of your answer is `findings: <number>`, 0 when there are none.\n' ;;
+    *) printf '\nThe last line of your answer is `result: done` or `result: blocked`.\n' ;;
+  esac
+  printf 'Without that line the answer is thrown away.\n'
+  printf "\nThe change is what these show here; the first leaves out the \`.env*\` files, which you do not read, not in the history either:\n"
+  printf "git diff %s -- . ':(exclude,icase).env*' ':(exclude,icase)*/.env*'\ngit status --short\n" "$BASE"
+  [ -z "$left_out" ] || printf '\nNot in this copy:\n%s\n' "$left_out"
   printf '\n## Task card\n\n'
   cat "$CARD"
-} >"$prompt" || exit 2
-
-if [ -n "$TEMP" ]; then
-  git -C "$ROOT" worktree add --detach "$WORKDIR" HEAD >/dev/null 2>&1 || die "cannot add a worktree at $WORKDIR"
-  # uncommitted work: the tracked diff, then untracked files git does not ignore
-  git -C "$ROOT" diff HEAD --binary >"$before"
-  if [ -s "$before" ]; then
-    git -C "$WORKDIR" apply --whitespace=nowarn "$before" || die "cannot copy uncommitted changes into $WORKDIR"
+  if [ "$ON" = claude ]; then
+    printf '\n## The change\n\nYou have no shell. This is that `git diff`; new files are in it.\n\n'
+    git -C "$ROOT" diff --no-ext-diff --no-color "$BASE" "$TREE" -- . ':(exclude,icase).env*' ':(exclude,icase)*/.env*' || exit 2
   fi
-  git -C "$ROOT" -c core.quotepath=off ls-files --others --exclude-standard |
-    while IFS= read -r rel; do
-      mkdir -p "$(dirname "$WORKDIR/$rel")" && cp -p "$ROOT/$rel" "$WORKDIR/$rel"
-    done
-fi
-sh "$here/tt_guard.sh" --cwd "$WORKDIR" snapshot >"$before" || exit 2
+} >"$TEMP/prompt" || exit 2
 
-"$@" <"$prompt"
-status=$?
-
+# Kept in a variable: a role that may write can reach temporary files.
 old_ifs=$IFS
 IFS=$NL
 # shellcheck disable=SC2086
-sh "$here/tt_guard.sh" --cwd "$WORKDIR" --skill "$SKILL" check "$ROLE" "$before" $GUARD_ARGS
-guard=$?
+before=$(set -f && sh "$here/tt_guard.sh" --cwd "$WORKDIR" --worker $SNAP_ARGS snapshot) || exit 2
 IFS=$old_ifs
-[ "$status" -eq 0 ] || exit "$status"
-exit "$guard"
+
+id="$(date +%Y%m%d-%H%M%S)-$$-$ROLE"
+# Writes the receipt; $1 is usable or unchecked, $2 why.
+receipt() {
+  mkdir -p "$STATE/runs" || return 0
+  if [ "$ON" = codex ]; then
+    used=$(sed -n 's/^model: *//p' "$TEMP/log" 2>/dev/null | sed 1q)
+  else # a small model does side work; the other one answered
+    used=$(tr '{,' '\n\n' <"$TEMP/log" 2>/dev/null | sed -n 's/^"\(claude-[^"]*\)":$/\1/p' | awk '!/haiku/ { print; done = 1; exit } { last = $0 } END { if (!done) print last }')
+  fi
+  used=${used%[[:cntrl:]]}
+  [ -n "$used" ] || { [ "$model" = - ] && used="not reported" || used="$model (asked for)"; }
+  printf 'role: %s\nvendor: %s\nmodel: %s\nbase: %s\ntree: %s\nstatus: %s\nresult: %s\n' \
+    "$ROLE" "$ON" "$used" "$BASE" "$TREE" "$1" "$2" >"$STATE/runs/$id.receipt"
+}
+stopped() {
+  trap '' INT TERM HUP
+  stop_worker
+  receipt unchecked "stopped"
+  instead "stopped, and the worker with it; its result is unchecked"
+  exit 143
+}
+trap stopped INT TERM HUP
+
+(cd "$WORKDIR" && TT_WORKER=1 exec "$@") <"$TEMP/prompt" >"$TEMP/log" 2>&1 &
+pid=$!
+(
+  trap 'kill "$nap" 2>/dev/null; exit 0' TERM
+  sleep "$LIMIT" &
+  nap=$!
+  wait "$nap"
+  trap '' TERM # the launcher wakes up when the worker ends, and would stop us halfway
+  : >"$TEMP/late"
+  stop_worker
+) </dev/null >/dev/null 2>&1 &
+watch=$!
+wait "$pid"
+status=$?
+kill "$watch" 2>/dev/null
+wait "$watch" 2>/dev/null
+watch=""
+pid=""
+
+printf '%s\n' "$before" >"$TEMP/before"
+IFS=$NL
+set -f # the globs are for the guard, not for this shell
+# shellcheck disable=SC2086
+sh "$here/tt_guard.sh" --cwd "$WORKDIR" --skill "$SKILL" check "$ROLE" "$TEMP/before" $GUARD_ARGS
+guard=$?
+set +f
+IFS=$old_ifs
+
+# Claude answers in JSON: the text of its "result".
+[ "$ON" = codex ] || awk '
+  { text = text $0 "\n" }
+  END {
+    if (!(i = index(text, "\"result\":\""))) exit
+    for (i += 10; i <= length(text); i++) {
+      c = substr(text, i, 1)
+      if (c == "\"") { printf "%s", out; exit }
+      if (c == "\\") {
+        c = substr(text, ++i, 1)
+        if (c == "n") c = "\n"; else if (c == "t") c = "\t"; else if (c == "r") c = ""
+        else if (c == "u") { c = "\\u" substr(text, i + 1, 4); i += 4 }
+      }
+      out = out c
+    }
+  }' "$TEMP/log" >"$TEMP/answer"
+
+# The last line that is not empty, without Markdown around it.
+ending=$(sed 's/[[:cntrl:]]//g; s/[*`]//g; s/^[ 	]*//; s/[ 	.]*$//; /^$/d' "$TEMP/answer" 2>/dev/null | tail -n 1 | tr '[:upper:]' '[:lower:]')
+case $ROLE in
+  reviewer | skeptic) printf '%s\n' "$ending" | grep -qE '^findings: [0-9]+$' || ending= ;;
+  *) printf '%s\n' "$ending" | grep -qE '^result: (done|blocked)$' || ending= ;;
+esac
+# Unescaped, so it is the program's word and not a quote in the answer.
+[ "$ON" = codex ] || ! grep -qE '"is_error": *true' "$TEMP/log" || ending=
+if [ -s "$TEMP/answer" ]; then
+  cat "$TEMP/answer"
+  echo
+fi
+if [ "$guard" -eq 1 ]; then
+  receipt unchecked "touched what it may not"
+  exit 1
+fi
+if [ -f "$TEMP/late" ]; then
+  why="over the time limit of $LIMIT s"
+elif [ "$status" -ne 0 ]; then
+  why="$ON ended with $status"
+elif [ "$guard" -ne 0 ]; then
+  why="the guard could not compare"
+elif [ -z "$ending" ]; then
+  why="no usable answer"
+else
+  ending=$ending$NOTHING
+  receipt usable "$ending"
+  rm -f "$AWAY"
+  printf '%s: ok (%s, receipt %s)\n' "$ME" "$ending" "$id"
+  [ -n "$OWN_COPY" ] || printf '%s: next: read the diff in %s, commit it there, then merge its branch\n' "$ME" "$WORKDIR"
+  exit 0
+fi
+receipt unchecked "$why"
+gone=
+if [ -f "$TEMP/late" ]; then
+  gone="no answer within $LIMIT s"
+elif [ "$guard" -eq 0 ]; then
+  # What the program said last, not the code it read: whole phrases only.
+  # A quote or `=` before the phrase means code.
+  { tail -n 20 "$TEMP/log" && echo && cat "$TEMP/answer"; } 2>/dev/null | sed 's/["`=].*//' >"$TEMP/end"
+  if grep -qiE "(hit|reached|exceeded) (your|the) ([a-z0-9-]+ )?(usage |rate |session |weekly |current )?(limit|quota)|usage limit (reached|exceeded)|rate limit (reached|exceeded)|insufficient_quota|429 too many requests|out of credits|credit balance is too low|(no|without an?) active subscription|subscription (has )?(expired|ended)" "$TEMP/end"; then
+    gone="usage limit or no subscription"
+  elif grep -qiE "not logged in|please (log|sign) in|run .?(codex|claude)( auth)? login|401 unauthorized|invalid api key|(token|session|login) (has )?expired" "$TEMP/end"; then
+    gone="not logged in"
+  fi
+fi
+if [ -n "$gone" ]; then
+  mkdir -p "$STATE" && printf '%s %s\n' "$(date +%s)" "$gone" >"$AWAY"
+  instead "$ON unavailable ($gone)"
+  exit 4
+fi
+[ "$status" -eq 0 ] || tail -n 5 "$TEMP/log" >&2
+instead "unchecked: $why"
+exit 3

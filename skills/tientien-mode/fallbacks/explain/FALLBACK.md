@@ -22,7 +22,8 @@ if X changes?" questions answerable from the brief. A wrong answer gets a
 re-explanation of that part only, not a lecture.
 
 Save the brief to a file only when the user asks; otherwise answer in chat.
-A whole milestone gets its report instead (`templates/milestone-report.md`).
+Finished medium or large code work gets its report instead
+(`fallbacks/finish/FALLBACK.md`, step 3).
 
 ## Done check
 

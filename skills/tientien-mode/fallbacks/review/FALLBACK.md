@@ -10,7 +10,8 @@ risk tier (`references/agents.md`), the spec or task it serves.
 
 1. Roles by risk tier: low, self-review; medium, one independent
    reviewer; high, a Test-author first and a cross-model review when the
-   profile allows a second model (`data_consent`). Solo: no role of its
+   profile allows a second model (`data_consent`) and it is available; it runs
+   beside the reviewer on the host, never in its place. Solo: no role of its
    own runs; self-review, plus the read-only `cap:review` candidates that
    resolve (high: all, medium: the first, low: none). None does: the report says `no independent review (solo)`
    (`references/agents.md`, Risk tiers).

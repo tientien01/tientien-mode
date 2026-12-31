@@ -12,8 +12,14 @@ description: Close a task or milestone - final report with Done evidence, plan R
    `inferred` or `guess`. A missing item makes the status
    `not done: <gap>`, never "done". Medium or large: name the change that is
    hardest to undo and how to undo it.
-3. Large or authority-touching diff: the brief from
-   `fallbacks/explain/FALLBACK.md` before asking to ship.
+3. Report (SPEC R22), for code work of medium or large size, once per plan, wave or
+   milestone, as soon as that piece is finished: from `templates/milestone-report.md` to
+   `docs/milestones/<NNN>-<name>.md`, the next free number, in `language.chat`.
+   Medium: one page, parts 1, 3, 4 and 6. Large, authority-touching, or a milestone:
+   every part. Take it from the plan's Decisions and Progress and from `git log`, not
+   from memory; open every `file:line` you cite. Commit it, and give its path in the
+   final reply. Small work: the reply says what changed and why, no file. An older
+   report is not rewritten for new work.
 4. A milestone: `playbooks/milestone-ship.md`. A task inside one: report
    and stop; the branch stays for the milestone's PR.
 5. Push, PR, merge and tags are HALT: say what would run and wait for the
@@ -21,5 +27,5 @@ description: Close a task or milestone - final report with Done evidence, plan R
 
 ## Done check
 
-The report ends in Done evidence with every required item, or states
+Medium or large code work has its report, committed. The final reply ends in Done evidence with every required item, or states
 `not done` and the gap; nothing was pushed without the user's OK.

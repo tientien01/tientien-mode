@@ -55,6 +55,11 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   user that command for their own terminal. It is a guardrail, not a wall: it
   reads shell commands, not connected tools, and Codex goes on when a hook
   fails (its hooks page, read 2026-12-30).
+- Claude as a second opinion: `sh scripts/tt_run.sh reviewer <card> --on claude
+  --base <commit>`, run
+  outside the sandbox with the user's approval (`adapters/second-model/anthropic.md`).
+  On Windows its PowerShell wrapper turns every exit code but 0 into 1: go by the line
+  `tt_run.sh` prints. Codex alone is enough: without Claude the reviewer is a fresh Codex subagent.
 - Skills on a task card: name it as `$<plugin>:<skill>` with its path (not tried
   yet). An override in the profile alone was not enough: one run resolved `verify` to a skill and never
   opened it (2026-12-30).

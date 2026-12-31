@@ -25,7 +25,10 @@ change touches (read through `cap:explore` or a Scout for many files).
 5. Principles check after design. A violation is removed, or justified in
    the complexity table (why needed, simpler option rejected because).
 6. Risks with rollback, and Unknowns with how each is found out.
-7. Gate 1 when the size tier is medium or large, a security-sensitive
+7. Large or high risk, in team mode, with a second model the profile allows: let it
+   question the plan first (`references/agents.md`, Second model). Prove or drop each
+   point; the plan shown to the user names what changed. Not available: go on.
+8. Gate 1 when the size tier is medium or large, a security-sensitive
    area is touched, or an authority file changes: show the plan, wait for
    the yes, edit no code before it. Medium: this is the only approval, so
    one message holds goal, non-goals, acceptance scenarios, plan, the

@@ -11,9 +11,8 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
    `cap:review` on the branch diff (`fallbacks/review/FALLBACK.md`; it says
    what runs in solo and in team). Act only on findings
    with evidence; stop per `references/agents.md` (Stopping a review loop).
-3. Checks: the profile's `done` command passes; paste the result lines. If the
-   milestone has a contract, or its diff is large or touches the profile's
-   `authority` files, write its report from
+3. Checks: the profile's `done` command passes; paste the result lines. Write the
+   milestone's report, linking the ones its plans or waves already have, from
    `templates/milestone-report.md` to `docs/milestones/<NNN>-<name>.md` in
    `language.chat`, and commit it (SPEC R22, R50). Take it from the plans'
    Decisions and Progress and from `git log`, not from memory: every commit and

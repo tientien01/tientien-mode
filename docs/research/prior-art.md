@@ -752,3 +752,20 @@ Index and graph, read the same day (README or abstract only):
 | [hussi9/skill-router](https://github.com/hussi9/skill-router), MIT | Index cached by file hash. The project's route wins. The choice follows each subagent. | Same order of priority. |
 | [skills-at-scale report](https://github.com/garrytan/g-harness-evals/blob/main/docs/benchmarks/2026-11-skills-at-scale/report.md) | A resolver raised opens of the right skill by 12 to 16 points at 1,500 skills, opened unneeded ones too, and changed no task result it could measure. | Count wrong and unneeded skills as well. |
 | [SkillSeek](https://arxiv.org/abs/2609.38822) | Standard search matched a model-driven search loop at almost no extra cost. | Keyword search first. |
+
+## 4.16 Two vendors together
+
+2026-12-31. Feeds the [contract](../plans/active/two-hosts.md). Read: the first study
+(method, results, limits), both company posts and the JetBrains post in full; abstracts or
+READMEs for the rest. Nothing installed or run.
+
+| Source | What it reports | Limit | Use here |
+|---|---|---|---|
+| [Cross-Model LLM Code Review](https://arxiv.org/html/2607.21656) | Claude reviewing Codex drafts: 71.6% to 89.7% solved. Codex reviewing Claude drafts: 91.4% to 82.8%. Claude alone was best | 116 contest problems, one file each, Opus 4.7 and GPT-5.5, no tests run, and the reviewer always wrote the final program | Findings only, never a rewrite. The order matters; measure with today's models |
+| [JetBrains, mixing providers](https://blog.jetbrains.com/research/2026/12/multi-code-review/) | About 100 hard tasks: a cross-vendor reviewer repaired more and broke more, net zero. With bad comments filtered out, the two strongest models gained 11.1 points against 6.3 with one vendor. No difference on simpler tasks | The filter was simulated and perfect; private tasks | Prove each finding before applying it. Use it for hard work |
+| [When Does a Second Model Help?](https://arxiv.org/abs/2610.01471) | 150 planted errors: a cross-vendor review was not significantly better than a fresh session of the same model; one of each found more than two of the same | One author, preprint, abstract read | Compare with a fresh session of the same vendor |
+| [Review Rarely Beats the Stronger Model](https://arxiv.org/abs/2610.15897) | Review beat the stronger model alone in 9 of 96 pairings | Open models up to 72B, abstract read | Do not claim a gain without that baseline |
+| [Cognition, multi-agents](https://cognition.com/blog/multi-agents-working) | Works: one writer, others add intelligence; a reviewer with a clean context; Claude and GPT as each other's adviser, by strength | Their own experience, no numbers for the pairing | The base rule, and the adviser use |
+| [Cursor, scaling agents](https://cursor.com/en/blog/scaling-agents) | Equal agents with a shared file and locks failed; planners and workers scaled. An integrator role made things slower | Large greenfield projects | No locks, no agents dividing work among themselves |
+| [claude-codex-pair](https://github.com/hyj28/claude-codex-pair), MIT | Claude plans and reviews, Codex builds; fixed checks; at most two rounds; only Claude commits. macOS and Linux, Python | No measurement in the README | Wave 2, and who commits |
+| [rex-pair](https://github.com/holtonma/rex-pair), [check-loop](https://github.com/novacon/check-loop) | The other vendor reviews the plan before code | Search excerpt only, no measurement | Tried in wave 1 |

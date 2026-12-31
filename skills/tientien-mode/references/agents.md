@@ -130,18 +130,19 @@ Enforcing permissions (a role file is only an instruction):
   worktree; writers only in a linked worktree) and the model and effort
   from the profile.
 - Every role on any vendor ends with `scripts/tt_guard.sh`: take
-  `snapshot` before the kickoff, run `check <role> <snapshot>` after
+  `--worker snapshot` before the kickoff, run `check <role> <snapshot>` after
   (`--allow` the card's scope, `--protect` the Test-author's tests). A
   violation discards the result; the guard only reports, the Lead reverts.
 - Writers (Test-author, Builder) work in their own worktree
   (`git worktree add <dir> -b <branch>`). Merge rule, one for all files:
-  the Lead reads the worker's diff and merges its branch into the feature
-  branch after the guard and the done command pass; merging into the
+  the guard passes, the Lead reads the worker's diff, commits it in that
+  worktree and merges its branch into the feature branch, and the done
+  command passes there; merging into the
   default branch is always HALT (`core/autonomy.md`).
 - Read-only roles (Scout, Reviewer) may run read-only commands such as
   `git diff`; the Reviewer and Skeptic review the working-tree diff,
-  uncommitted changes included. A run-only role's throwaway worktree gets
-  those changes copied in by the launcher.
+  uncommitted changes included. The launcher gives both a throwaway copy
+  without files git ignores and without `.env*`, and names what it left out.
 
 ## By phase
 
@@ -180,6 +181,22 @@ independent model pays off, never as a blocker; in solo mode only when the
 user starts it.
 
 - Not for low-risk tasks, docs, or answering questions.
+- Three uses, all read-only, through the vendor's launcher:
+
+  | Use | When | Card asks for |
+  |---|---|---|
+  | Question the plan | large or high risk, before the user's Gate 1 | gaps and wrong assumptions, each with the file or rule it rests on |
+  | Review the change | high risk, beside the review on the host | findings with evidence, never a patch |
+  | Diagnose | after two failed fixes, when the user says yes | a cause, and how to prove it |
+
+  Elsewhere a fresh context on the host is the default, and the other vendor
+  runs when the user asks. Measured 2026-12-31: on two small changes with
+  seeded defects both found all of them; on one large real change each found
+  about seven defects the other missed. So it adds to a hard review and
+  replaces none.
+- A finding changes nothing until the Lead has proved it: a failing test, or
+  the broken rule with its code path. Apply one, rerun the check, then the
+  next. What cannot be proved is listed for the user.
 - One writer per working tree: the Lead edits the feature branch; every
   other writer (Builder or Test-author, either vendor) works in its own
   worktree (a sibling folder) on its own branch.
@@ -203,12 +220,17 @@ user starts it.
   "<vendor>: X (verified | not verified)".
 - Integration: the merge rule in Enforcing permissions holds for every
   vendor; push, PR and any merge into the default branch are HALT.
-- Quota: there is no quota query on either vendor. On a usage-limit or
-  rate-limit error, treat that vendor as exhausted for the session, do not
-  retry, and tell the user in one line. Its roles move to the other
-  vendor; Test-author, Reviewer and Skeptic then run in a fresh-context
-  subagent of a different model, labelled "not cross-vendor checked", with
-  a cross check parked under the plan's `## Needs your input`.
+- One host is enough. The other vendor missing (not installed, not logged in,
+  out of quota, no consent, a role not mapped to it) is an ordinary state, not
+  an error: `tt_run.sh` says so (exit 4, or 2 for consent and roles) and
+  leaves that vendor alone for an hour. Say it once in one line. Its roles
+  run on the host in a fresh-context subagent, on a different model where the
+  host has one, labelled "not cross-vendor checked". No gate, plan or done
+  command waits for the other vendor, and no question is parked for it.
+- An answer counts only with exit 0. Exit 3 (nothing usable came back) is
+  handled like 4 for that task. `tt_run.sh receipt` tells whether a review
+  still fits the change (`valid`, `stale`, `unchecked`); a stale one is not
+  quoted as a check.
 - Lead out of quota: keep the active plan's Progress current after every
   step, so the user can resume with the other vendor as Lead (its
   adapter). Both out → HALT; state is already in files and git.

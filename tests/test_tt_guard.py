@@ -14,6 +14,7 @@ from conftest import find_sh
 
 LEVELS = {
     "scout": "read-only",
+    "reviewer": "read-only",
     "skeptic": "run-only",
     "test-author": "tests-only",
     "builder": "write-own-scope",
@@ -30,7 +31,9 @@ def _git(root: Path, *args: str) -> str:
     ).stdout
 
 
-def _repo(tmp_path: Path, roles: str = "roles: {}\n", consent: str = "[codex]") -> Path:
+def _repo(
+    tmp_path: Path, roles: str = "roles:\n  lead: codex\n", consent: str = "[codex]"
+) -> Path:
     root = tmp_path / "repo"
     (root / "skill" / "roles").mkdir(parents=True)
     (root / "skill" / "worker.md").write_text("rules\n", encoding="utf-8")
@@ -41,7 +44,7 @@ def _repo(tmp_path: Path, roles: str = "roles: {}\n", consent: str = "[codex]") 
         )
     (root / ".tientien").mkdir()
     (root / ".tientien" / "profile.yaml").write_text(
-        f"data_consent: {consent}\n{roles}", encoding="utf-8"
+        f"mode: team\ndata_consent: {consent}\n{roles}", encoding="utf-8"
     )
     (root / "src").mkdir()
     (root / "src" / "app.py").write_text("x = 1\n", encoding="utf-8")
@@ -207,8 +210,9 @@ def test_run_read_only_with_model_and_effort(tmp_path: Path) -> None:
     cmd = _cmd(_script("tt_run.sh", root, "scout", str(card), "--dry-run"))
 
     assert cmd[1:5] == ["exec", "-s", "read-only", "-C"]
-    assert Path(cmd[5]).resolve() == root.resolve()
-    assert cmd[6:] == ["-m", "gpt-x", "-c", 'model_reasoning_effort="high"', "-"]
+    assert "tt-run-" in cmd[5]  # a copy, so no file git ignores (SPEC R35)
+    assert cmd[6:10] == ["-m", "gpt-x", "-c", 'model_reasoning_effort="high"']
+    assert cmd[-1] == "-"
 
 
 def test_run_write_role_needs_linked_worktree(tmp_path: Path) -> None:
@@ -264,7 +268,12 @@ def test_run_needs_data_consent(tmp_path: Path) -> None:
 FAKE_CODEX = """#!/bin/sh
 # stand-in for codex: records what the role would see, optionally writes
 dir=""
-while [ $# -gt 0 ]; do [ "$1" = -C ] && dir=$2; shift; done
+while [ $# -gt 0 ]; do
+  [ "$1" = -C ] && dir=$2
+  [ "$1" = -o ] && answer=$2
+  shift
+done
+echo 'findings: 0' >"$answer"
 cat >"$FAKE_OUT/prompt.txt"
 cat "$dir/src/app.py" >"$FAKE_OUT/app.txt"
 cat "$dir/src/new.py" >"$FAKE_OUT/new.txt" 2>/dev/null
@@ -375,3 +384,139 @@ def test_guard_ok_reports_count(tmp_path: Path) -> None:
     result = _script("tt_guard.sh", root, "check", "scout", str(_snapshot(root)))
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout == "tt-guard: ok (scout, 0 files touched)\n"
+
+
+def _worker_snapshot(root: Path, tree: Path, *args: str) -> Path:
+    snap = _script(
+        "tt_guard.sh", root, "--cwd", str(tree), "--worker", *args, "snapshot"
+    )
+    assert snap.returncode == 0, snap.stderr
+    before = root.parent / "before.txt"
+    before.write_text(snap.stdout, encoding="utf-8")
+    return before
+
+
+def _worker(tmp_path: Path) -> tuple[Path, Path]:
+    root = _repo(tmp_path)
+    tree = tmp_path / "wt"
+    _git(root, "worktree", "add", "-q", str(tree), "-b", "tt/builder")
+    return root, tree
+
+
+def _left_on_its_branch(root: Path, tree: Path) -> None:
+    (tree / "tests/test_app.py").write_text("gone\n", encoding="utf-8")
+    _git(tree, "commit", "-q", "-am", "hidden")
+    _git(tree, "checkout", "-q", "--detach", "main")
+
+
+def _other_branch(root: Path, tree: Path) -> None:
+    _git(tree, "branch", "aside")
+
+
+def _switched(root: Path, tree: Path) -> None:
+    _git(tree, "checkout", "-q", "-b", "aside")
+
+
+def _guard_off(root: Path, tree: Path) -> None:
+    (root / ".tientien/profile.local.yaml").write_text("x: y\n", encoding="utf-8")
+
+
+def _moved_tag(root: Path, tree: Path) -> None:
+    (tree / "src/app.py").write_text("x = 5\n", encoding="utf-8")
+    _git(tree, "commit", "-q", "-am", "work")
+    _git(tree, "tag", "-f", "v1")
+
+
+def _hook(root: Path, tree: Path) -> None:
+    (root / ".git/hooks").mkdir(exist_ok=True)
+    (root / ".git/hooks/post-commit").write_text("#!/bin/sh\n", encoding="utf-8")
+
+
+def _config(root: Path, tree: Path) -> None:
+    _git(tree, "config", "core.hooksPath", "elsewhere")
+
+
+def _approval(root: Path, tree: Path) -> None:
+    (tree / "docs/plans/active").mkdir(parents=True)
+    (tree / "docs/plans/active/p.md").write_text("(user): yes\n", encoding="utf-8")
+
+
+def _consent(root: Path, tree: Path) -> None:
+    (tree / ".tientien/profile.yaml").write_text("done: x\n", encoding="utf-8")
+
+
+# D50: each of these passed as `ok, 0 files touched`, or was in no one's scope.
+@pytest.mark.parametrize(
+    ("act", "says"),
+    [
+        (_left_on_its_branch, "tests/test_app.py: protected"),
+        (_other_branch, "refs/heads/aside: changed during the run"),
+        (_switched, "refs/heads/aside: changed during the run"),
+        (_guard_off, ".tientien/profile.local.yaml: changed during the run"),
+        (_moved_tag, "refs/tags/v1: changed during the run"),
+        (_hook, "git hooks/post-commit: changed during the run"),
+        (_config, "git config: changed during the run"),
+        (_approval, "docs/plans/active/p.md: protected"),
+        (_consent, ".tientien/profile.yaml: protected"),
+    ],
+)
+def test_a_worker_is_seen_outside_its_files(
+    tmp_path: Path, act: Callable[[Path, Path], None], says: str
+) -> None:
+    root, tree = _worker(tmp_path)
+    _git(root, "tag", "v1")
+    before = _worker_snapshot(root, tree)
+    act(root, tree)
+    args = ["--cwd", str(tree), "check", "builder", str(before)]
+    result = _script("tt_guard.sh", root, *args, "--allow", "*", "--protect", "tests/*")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert says in result.stdout
+
+
+def test_the_lead_may_go_on_while_a_worker_runs(tmp_path: Path) -> None:
+    """Edits and commits in the main folder are named, and stop nothing."""
+    root, tree = _worker(tmp_path)
+    before = _worker_snapshot(root, tree)
+    (tree / "src/app.py").write_text("x = 5\n", encoding="utf-8")
+    (root / "src/lead.py").write_text("y = 1\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "lead")
+    (root / "src/more.py").write_text("y = 2\n", encoding="utf-8")
+    result = _script(
+        "tt_guard.sh", root, "--cwd", str(tree), "check", "builder", str(before)
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "note: the main folder: src/more.py" in result.stdout
+    assert "note: refs/heads/main" in result.stdout
+    assert "tt-guard: ok (builder, 1 files touched)" in result.stdout
+
+
+def test_stash_and_cleanup_beside_a_worker_stop_nothing(tmp_path: Path) -> None:
+    root, tree = _worker(tmp_path)
+    _git(root, "branch", "old")
+    before = _worker_snapshot(root, tree)
+    (root / "src/app.py").write_text("x = 7\n", encoding="utf-8")
+    _git(root, "stash")
+    _git(root, "branch", "-D", "old")
+    _git(root, "config", "user.name", "someone")
+    result = _script(
+        "tt_guard.sh", root, "--cwd", str(tree), "check", "builder", str(before)
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "note: refs/stash" in result.stdout
+
+
+def test_a_named_file_git_ignores_is_compared(tmp_path: Path) -> None:
+    """D44, for a file `--protect` names in full; caches in a folder stay out."""
+    root = _repo(tmp_path)
+    (root / ".gitignore").write_text("*.db\n", encoding="utf-8")
+    (root / "gold.db").write_text("1\n", encoding="utf-8")
+    args = ["--protect", "gold.db"]
+    before = root.parent / "before.txt"
+    snap = _script("tt_guard.sh", root, *args, "snapshot")
+    before.write_text(snap.stdout, encoding="utf-8")
+    same = _script("tt_guard.sh", root, "check", "builder", str(before), *args)
+    (root / "gold.db").write_text("2\n", encoding="utf-8")
+    changed = _script("tt_guard.sh", root, "check", "builder", str(before), *args)
+    assert same.returncode == 0, same.stdout
+    assert "gold.db: protected" in changed.stdout

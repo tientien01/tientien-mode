@@ -3,7 +3,8 @@
 # POSIX sh with git, awk and sed (SPEC R54). Works for any vendor, because it
 # looks at git, not at the agent:
 #
-#   sh tt_guard.sh [--cwd DIR] snapshot > ../before.txt  before the role
+#   sh tt_guard.sh [--cwd DIR] [--worker] [--protect GLOB]... snapshot \
+#       > ../before.txt                                   before the role
 #   sh tt_guard.sh [--cwd DIR] [--skill DIR] check <role> ../before.txt \
 #       [--allow GLOB]... [--protect GLOB]...            after it finishes
 #
@@ -16,11 +17,21 @@
 # `--protect` globs are never allowed. Reports only, never reverts: the Lead
 # decides. Exit 1 on a violation, 2 with one line on bad input.
 #
+# `snapshot --worker` is for one agent beside the Lead. The check then also
+# reports what it did outside its files: branches, tags, stash, git hooks and
+# config; commits left on its branch; and the plans, decisions, `.tientien/`
+# and authority files, which no worker may change whatever `--allow` says. The
+# main folder is the Lead's and the user's to edit meanwhile, so a change there
+# is a `note:`, not a violation; so are a stash, a deleted branch, a new tag and a
+# move of a branch checked out elsewhere.
+#
 # Snapshot format: `head <sha>` then one `<blob sha or missing> <path>` per
-# modified, staged or untracked file, and per file git was told not to look at
-# (assume-unchanged, skip-worktree).
-# Not seen: files git ignores, and edits inside a submodule or a nested repo
-# that was already changed at the snapshot.
+# modified, staged or untracked file, per file git was told not to look at
+# (assume-unchanged, skip-worktree), and per `--protect` that is a plain path,
+# also when git ignores it; then the `@` lines of `--worker`.
+# Not seen: other files git ignores, edits inside a submodule or a nested repo
+# that was already changed at the snapshot, anything outside the repository,
+# and a change that was undone before the check.
 
 ME=tt-guard
 die() {
@@ -45,6 +56,7 @@ ROLE=""
 BEFORE=""
 ALLOW=""
 PROTECT=""
+WORKER=""
 NL='
 '
 while [ $# -gt 0 ]; do
@@ -53,6 +65,7 @@ while [ $# -gt 0 ]; do
     --skill) SKILL=${2:?--skill needs a folder} && shift ;;
     --allow) ALLOW="$ALLOW${2:?--allow needs a glob}$NL" && shift ;;
     --protect) PROTECT="$PROTECT${2:?--protect needs a glob}$NL" && shift ;;
+    --worker) WORKER=1 ;;
     snapshot | check) CMD=$1 ;;
     *)
       if [ "$CMD" = check ] && [ -z "$ROLE" ]; then
@@ -74,20 +87,54 @@ TOP=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null) || die "not inside a 
 # git puts a path with a space, a quote or a backslash in quotes.
 unquote() { sed '/^".*"$/{ s/^"//; s/"$//; s/\\\(["\\]\)/\1/g; }'; }
 
-snapshot() {
-  printf 'head %s\n' "$(git -C "$TOP" rev-parse -q --verify HEAD || echo none)"
+# The changed files of the folder $1; $2: paths to list in any case.
+files_of() {
   {
     # --no-renames: a moved file is two entries, its old name one of them
-    git -C "$TOP" -c core.quotepath=off status --porcelain=v1 --no-renames --untracked-files=all | sed 's/^...//'
-    git -C "$TOP" -c core.quotepath=off ls-files -v | sed -n 's/^[a-zS] //p'
-  } | unquote |
+    git -C "$1" -c core.quotepath=off status --porcelain=v1 --no-renames --untracked-files=all | sed 's/^...//'
+    git -C "$1" -c core.quotepath=off ls-files -v | sed -n 's/^[a-zS] //p'
+    printf '%s' "$2" | sed '/[][*?]/d'
+  } | unquote | awk '!seen[$0]++' |
     while IFS= read -r path; do
-      if [ -f "$TOP/$path" ]; then
-        printf '%s %s\n' "$(git -C "$TOP" hash-object -- "$path")" "$path"
+      if [ -f "$1/$path" ]; then
+        printf '%s %s\n' "$(git -C "$1" hash-object -- "$path")" "$path"
       else
         printf 'missing %s\n' "$path"
       fi
     done
+}
+snapshot() {
+  printf 'head %s\n' "$(git -C "$TOP" rev-parse -q --verify HEAD || echo none)"
+  files_of "$TOP" "$PROTECT"
+}
+# What a worker shares with everyone else in this repository.
+shared() {
+  common=$(git -C "$TOP" rev-parse --path-format=absolute --git-common-dir)
+  hooks=$(git -C "$TOP" rev-parse --path-format=absolute --git-path hooks)
+  printf '@branch %s\n' "$(git -C "$TOP" symbolic-ref -q HEAD)"
+  git -C "$TOP" for-each-ref --format='@ref %(objectname) %(refname)' refs/heads refs/tags refs/replace refs/stash
+  for f in "$hooks"/* "$common"/info/* "$common/config.worktree"; do
+    case $f in *.sample) continue ;; esac
+    [ ! -f "$f" ] || printf '@git %s %s\n' "$(git hash-object --no-filters -- "$f")" "${f#"$common"/}"
+  done
+  # branch.* is written by git and editors for each new branch; a name harms no one
+  printf '@git %s config\n' "$(git -C "$TOP" config --local --list | grep -vE '^(branch\.|user\.(name|email)=)' | git hash-object --stdin)"
+  main=$(git -C "$TOP" worktree list --porcelain | sed -n '1s/^worktree //p')
+  # Git ignores these two, and they switch the guard and the mode.
+  for f in .tientien/profile.local.yaml .tientien/state/mode; do
+    [ ! -f "$main/$f" ] || printf '@own %s %s\n' "$(git hash-object --no-filters -- "$main/$f")" "$f"
+  done
+  [ "$main" = "$TOP" ] || [ ! -d "$main" ] || files_of "$main" "" | sed 's/^/@main /'
+}
+# Files no worker may change, whatever its card allows.
+kept() {
+  echo '@keep .tientien/*'
+  sh "$here/tt_check.sh" profile --root "$TOP" 2>/dev/null | awk '
+    /^authority\[\]=/ || /^authority=/ { v = $0; sub(/^[^=]*=/, "", v); sub(/\/$/, "", v)
+      if (v != "" && v != "[]") { print "@keep " v; print "@keep " v "/*" } }
+    /^(plans|decisions)=/ { k = $0; sub(/=.*/, "", k); v = $0; sub(/^[^=]*=/, "", v); sub(/\/$/, "", v); if (v != "") at[k] = v }
+    END { print "@keep " (at["plans"] ? at["plans"] : "docs/plans/active") "/*"
+      print "@keep " (at["decisions"] ? at["decisions"] : "docs/decisions") "/*" }'
 }
 
 # One glob per line in $2; true when $1 matches any (case: `*` crosses `/`).
@@ -105,6 +152,10 @@ matches() {
 
 if [ "$CMD" = snapshot ]; then
   snapshot
+  if [ -n "$WORKER" ]; then
+    shared
+    kept
+  fi
   exit 0
 fi
 [ "$CMD" = check ] || die "usage: tt_guard.sh snapshot | check <role> <before>"
@@ -135,7 +186,7 @@ new_head=${now%%"$NL"*}
 new_head=${new_head#head }
 touched=$(
   printf '%s\n' "$now" | awk '
-    FNR == 1 { next }
+    FNR == 1 || /^@/ { next }
     { if (side == "O") gsub(/\r/, "")
       sha = $1; path = substr($0, length(sha) + 2)
       if (side == "N") n[path] = sha; else o[path] = sha; all[path] = 1 }
@@ -150,9 +201,51 @@ touched=$(
     printf '%s\n' "$commits" | unquote
   fi
 ) || die "cannot compare with commit $old_head of the snapshot, so nothing is proved"
-case $touched in *"$NL"*) touched=$(printf '%s\n' "$touched" | sed '/^$/d' | sort -u) ;; esac
 
 bad=""
+notes=""
+if grep -q '^@' "$BEFORE"; then
+  PROTECT=$PROTECT$(sed -n 's/[[:cntrl:]]*$//; s/^@keep //p' "$BEFORE")$NL
+  branch=$(sed -n 's/[[:cntrl:]]*$//; s/^@branch //p' "$BEFORE")
+  # Commits left on its branch while HEAD stands elsewhere.
+  if [ -n "$branch" ] && [ "$old_head" != none ] && tip=$(git -C "$TOP" rev-parse -q --verify "$branch"); then
+    left=$(git -C "$TOP" -c core.quotepath=off diff --no-renames --name-only "$old_head" "$tip" | unquote)
+    touched=$touched$NL$left
+  fi
+  # The branches the other folders have checked out are theirs to move.
+  elsewhere=$(git -C "$TOP" worktree list --porcelain |
+    awk -v here="worktree $TOP" '/^worktree / { ours = ($0 == here) } !ours && sub(/^branch /, "")')
+  outside=$(shared | OTHERS=$elsewhere awk -v was="$branch" '
+    BEGIN { n = split(ENVIRON["OTHERS"], o, "\n"); for (i = 1; i <= n; i++) theirs[o[i]] = 1 }
+    { gsub(/\r/, "") }
+    !/^@(ref|git|own|main) / { next }
+    { kind = $1; sha = $2; name = substr($0, length(kind) + length(sha) + 3)
+      if (side == "N") now[kind " " name] = sha; else old[kind " " name] = sha
+      all[kind " " name] = 1 }
+    END {
+      for (k in all) {
+        if (now[k] == old[k]) continue
+        kind = k; sub(/ .*/, "", kind); name = substr(k, length(kind) + 2)
+        if (kind == "@main") print "note the main folder: " name
+        else if (kind == "@own") print "bad " name
+        else if (kind == "@git") print "bad the repository\047s git " name
+        else if (name == was) continue
+        else if (theirs[name] || name == "refs/stash" || now[k] == "") print "note " name
+        else if (name ~ /^refs\/tags\// && old[k] == "") print "note " name
+        else print "bad " name
+      } }' side=N - side=O "$BEFORE" | sort)
+  while IFS= read -r line; do
+    case $line in
+      'bad '*) bad="$bad${line#bad }: changed during the run, outside the worker's files$NL" ;;
+      'note '*) notes="$notes$ME: note: ${line#note } changed during the run, by the worker or by someone else$NL" ;;
+    esac
+  done <<EOF
+$outside
+EOF
+fi
+
+case $touched in *"$NL"*) touched=$(printf '%s\n' "$touched" | sed '/^$/d' | sort -u) ;; esac
+
 count=0
 while IFS= read -r path; do
   [ -n "$path" ] || continue
@@ -168,6 +261,7 @@ done <<EOF
 $touched
 EOF
 
+printf '%s' "$notes"
 if [ -n "$bad" ]; then
   while [ -n "$bad" ]; do
     printf '%s: %s\n' "$ME" "${bad%%"$NL"*}"

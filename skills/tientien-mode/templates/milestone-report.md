@@ -1,6 +1,8 @@
 # <NNN>: <what works now, in one line>
 
-<!-- For the person who owns the code. In the profile's `language.chat`,
+<!-- One per finished plan, wave or milestone (SPEC R22). Medium work: parts 1, 3,
+4 and 6 on one page; else every part.
+For the person who owns the code. In the profile's `language.chat`,
 pitched at `explain_level`, 10 to 20 minutes to read. Sources: the plans'
 Decisions and Progress, and git; no fact from memory. What no record holds is
 listed as missing, not guessed. -->

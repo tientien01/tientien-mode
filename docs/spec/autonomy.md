@@ -50,6 +50,15 @@ they were before the split (R51 step 4).
   before its first edit and reports the skills it used. A domain skill on
   the card is a hint. A role on a host that needs a tool to start skills is
   given it; its other permissions do not change.
+  When a role's list in the profile names both vendors, the Reviewer uses
+  the vendor that is not the Lead's, if consent and the wave's measurement
+  allow it; otherwise it runs on the host in a fresh context, labelled "not
+  cross-vendor checked". A worker started on another vendor starts no agent
+  itself. Its run leaves a receipt with the model, the base commit and a
+  hash of what it read; without a usable result it counts as unchecked, and
+  when the change differs it no longer counts. The Lead commits a writer's
+  change after the guard passes. No worker changes the plan, the profile,
+  the decisions or an authority file.
 - R20. The agent never changes mode itself; in solo it may suggest, in
   one line, `team` when a team trigger fires, or a second-model review
   the user starts when the risk tier is high.

@@ -25,16 +25,18 @@ works in is `adapters/hosts/codex.md`.
 - Role runtime: a role mapped to `codex` in the profile starts through
   `sh scripts/tt_run.sh <role> <card>`, never a bare `codex exec`: it sets
   the sandbox from the role's level and the model and effort from the
-  profile. `scripts/gen_roles.sh` writes `.codex/agents/tt-<role>.toml`.
+  profile, stops the run after 30 minutes (`--timeout`), and says whether the
+  answer counts (exit codes: head of the script). In solo mode add
+  `--user-asked`, only when the user did. `scripts/gen_roles.sh` writes `.codex/agents/tt-<role>.toml`.
 - Background: start the plugin's companion with `--wait` inside a
   background shell call (the host adapter says how) and keep working
   until its completion notice. Never `task --background` (detached
   worker) on Windows. `/codex:review --background` is fine: the companion
   ignores the flag for reviews, and the command itself uses a background
   shell call.
-- Availability: the first time a session needs Codex, check readiness
-  (`/codex:setup`). Not installed or not logged in → note "Codex
-  unavailable" and continue with the other vendor.
+- Availability: no check beforehand. `tt_run.sh` ends with 4 when Codex is not
+  installed, not logged in or out of quota, and with the line to go on; for the
+  plugin's commands `/codex:setup` tells. Go on with the host alone.
 - Hand-over: when the main model is out of quota, the user can open Codex
   in the repo as Lead and resume from the active plan, or run
   `/codex:transfer` while the main model still answers.

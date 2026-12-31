@@ -112,3 +112,17 @@ def test_auto_decision_without_a_plan_goes_in_the_commit() -> None:
     assert "commit message" in text(AUTONOMY).split("**PROCEED**", 1)[1][:500]
     finish = text(SKILL / "fallbacks" / "finish" / "FALLBACK.md")
     assert "hardest to undo" in finish
+
+
+def test_every_finished_piece_of_code_work_leaves_a_report() -> None:
+    """R22: two merged steps had nothing to read about them."""
+    spec = text(ROOT / "docs" / "spec" / "onboarding.md").split("- R22. ", 1)[1]
+    rule = spec.split("- R23. ", 1)[0]
+    finish = text(SKILL / "fallbacks" / "finish" / "FALLBACK.md")
+    for where in (rule, finish):
+        wanted = ["medium or large", "wave", "docs/milestones/<NNN>-<name>.md"]
+        assert lacks(where, [*wanted, "one page", "Small work"]) == []
+    # read on every route, so a pack that serves the phase cannot skip it
+    assert "fallbacks/finish/FALLBACK.md" in text(AUTONOMY)
+    evidence = text(SKILL / "references" / "work-types.md")
+    assert "path of its report" in evidence

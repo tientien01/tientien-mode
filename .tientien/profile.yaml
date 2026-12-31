@@ -17,14 +17,14 @@ tooling: ["Use uv; never pip install"]
 bricks: [ecc]
 stack: [python] # pyproject.toml, as init detects it (playbooks/init.md)
 mode: solo
-data_consent: []
+data_consent: [openai, anthropic] # the user, 2026-12-31 (docs/decisions/log.md)
 tests: ["tests/*"]
 roles:
   lead: claude
   builder: claude
   test-author: claude
-  reviewer: claude
-  skeptic: claude
+  reviewer: [codex, claude]
+  skeptic: [codex, claude]
   scout: claude
 routes: []
 context_window: 1000000

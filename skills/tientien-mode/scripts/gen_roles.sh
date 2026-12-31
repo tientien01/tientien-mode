@@ -95,6 +95,8 @@ RUNTIME='
       if (effort != "-" && effort !~ /^(none|minimal|low|medium|high|xhigh)$/)
         return "!profile roles: effort in `" entry "` not in none, minimal, low, medium, high, xhigh"
       model = (rest == "") ? "-" : substr(rest, 2)
+      # `claude-opus` is the alias, `claude-opus-5-6` a full name
+      if (v == "claude" && model ~ /^[a-z]+-[0-9]/) model = "claude-" model
       if (v == vendor) return model " " effort
     }
     return ""

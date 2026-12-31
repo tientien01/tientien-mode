@@ -174,3 +174,13 @@ def test_no_front_matter_is_one_line(tmp_path: Path) -> None:
     assert result.returncode == 2
     assert "no front matter" in result.stderr
     assert len(result.stderr.strip().splitlines()) == 1
+
+
+def test_a_full_model_name_stays_whole(tmp_path: Path) -> None:
+    """D54: `claude-opus-5-6` came out as `opus-5-6`, which is no model."""
+    skill = _fixture(
+        tmp_path, {"scout": "read-only"}, "roles:\n  scout: claude-opus-5-6@high\n"
+    )
+    assert _run(tmp_path, skill=skill).returncode == 0
+    scout = (tmp_path / ".claude/agents/tt-scout.md").read_text(encoding="utf-8")
+    assert "model: claude-opus-5-6\n" in scout
