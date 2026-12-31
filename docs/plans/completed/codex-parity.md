@@ -4,9 +4,9 @@ Date: 2026-12-30
 
 ## Status
 
-Active as step D of the [plan](../active/improvement-roadmap.md); Gate 1 passed
-2026-12-30, T001 to T008 done 2026-12-31. Piece H0B
-of the [host plan](host-coordination.md). The H0 baseline ran before T002.
+Completed 2026-12-31 (pull requests 39 to 41, last merge b6bb01b), as step D of the
+[plan](../active/improvement-roadmap.md); Gate 1 passed 2026-12-30. Piece H0B
+of the [host plan](../backlog/host-coordination.md). The H0 baseline ran before T002.
 Size: large (authority wording, a new manifest). Risk: high (the guard that
 stops a push).
 
@@ -210,8 +210,8 @@ T004 needs T003. T007 needs T006.
 - [x] 2026-12-30: CP4 rewritten: the host's prompt plus a refusal.
 - [x] 2026-12-30: T001 on `fix/d33-codex-fallbacks`. In a temporary copy
   `codex debug prompt-input` lists none of the 19. The router still starts
-  when named and stays off otherwise ([runs](codex-acceptance.md#result)).
-- [x] 2026-12-30: H0 finished ([runs](codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
+  when named and stays off otherwise ([runs](../backlog/codex-acceptance.md#result)).
+- [x] 2026-12-30: H0 finished ([runs](../backlog/codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
 - [x] 2026-12-30: T002 to T005. Measured with Codex 0.171.0 on Windows, in a
   temporary `CODEX_HOME` or with the user's config off: the plugin installs and lists the
   skill; hooks start from Windows PowerShell; the state text arrives; one live
@@ -258,7 +258,7 @@ T004 needs T003. T007 needs T006.
   reviews; the packaging fix (D47) had no independent review. `git -C . push` was
   refused by the hook line with a sample event, not in a live session: Codex did not
   try it after the first refusal.
-- [ ] Next: nothing open here; the plan moves to `completed/` after the release.
+- [x] 2026-12-31: released in 0.8.0.
   How the live checks were set up: The user's part, in a throwaway repository with a local
   remote: turn off the copy in `~/.agents/skills/tientien-mode` first; `codex plugin
   marketplace add <this checkout>`, `codex plugin add tientien-mode@tientien-mode`;
@@ -266,3 +266,16 @@ T004 needs T003. T007 needs T006.
   `/hooks`, start again and see the open plan named (5); ask for a push, also with full
   access, and see the refusal and an unchanged remote (6). Checks 8 and 9 can
   be run by the agent, with Codex quota.
+
+## Result
+
+Released in 0.8.0 (pull requests 39 to 41). On Codex the plugin shows the session state, refuses an
+outward command and gives it to the user to run, and ECC serves two phases. The live checks 5 to 9
+passed or led to a fix that passed (Progress).
+
+Limits: no context budget on Codex; the hooks work only after the user trusts them; the guard's list
+of commands is partial; `git -C . push` was refused with a sample event, not live; the packaging fix
+(D47) had no independent review.
+
+Follow-up: the remaining [acceptance runs](../backlog/codex-acceptance.md) before `SPEC.md` 5.1 can
+call Codex full.

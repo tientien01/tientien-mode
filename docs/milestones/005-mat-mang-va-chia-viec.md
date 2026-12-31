@@ -229,7 +229,7 @@ Mình đã thử hai lệnh trong một bản sao tạm, nhưng chưa chạy l�
 
 ## Muốn xem kỹ hơn
 
-- [Kế hoạch của đợt này](../plans/active/steady-and-fast.md): agent nào làm gì, người đọc lại code
+- [Kế hoạch của đợt này](../plans/completed/steady-and-fast.md): agent nào làm gì, người đọc lại code
   tìm ra lỗi gì, tốn bao nhiêu.
 - [Cách đo và giới hạn của phép đo](../research/prior-art.md#418-one-agent-against-three-measured-here).
 - Bốn commit: `b3fab49` bạn duyệt, `ec882e3` thay đổi 1 và 2, `d724224` viết sẵn bài đo trước khi chạy, `6f83b5f` kết quả đo.

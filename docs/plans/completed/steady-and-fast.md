@@ -4,9 +4,9 @@ Date: 2026-12-31
 
 ## Status
 
-Both plans done on 2026-12-31, except CI, which waits for a push. Gate 1 passed the same day (Q1 a). Two medium plans, one approval. Risk: medium for
+Completed 2026-12-31 (pull request 44, merge 5b69e4f). Gate 1 passed the same day (Q1 a). Two medium plans, one approval. Risk: medium for
 A (the launcher), high for B (reported numbers). It follows the
-[two hosts work](../completed/two-hosts-2.md); the terms are defined there. Written by one
+[two hosts work](two-hosts-2.md); the terms are defined there. Written by one
 agent and questioned by Codex ([step 0](#step-0-results)).
 
 ## Outcome
@@ -16,7 +16,7 @@ hour, and not the reasons behind a decision. When the user wants something fast,
 knows from a number whether splitting it helps.
 
 **Non-goals:** two hosts writing at once, sub-leads, messages between agents, a skill index
-(each keeps its trigger in [wave 4](../completed/two-hosts-2.md#wave-4--count-then-decide));
+(each keeps its trigger in [wave 4](two-hosts-2.md#wave-4--count-then-decide));
 resuming a vendor's own session; a change of `SPEC.md`; a release.
 
 **Done when**
@@ -216,4 +216,18 @@ with the real message, macOS and Linux with real agents.
 - [x] 2026-12-31, plan B (results above) and
   [report 005](../../milestones/005-mat-mang-va-chia-viec.md). Sessions used: 13 of 14 on Codex,
   14 of 14 on Claude, about USD 7.2 where a cost was reported (two killed sessions had none).
-- [ ] Next: the user's word on push and pull request (branch `docs/steady-and-fast`), then CI.
+- [x] 2026-12-31: pushed and merged with [own-skills](own-skills.md) in pull request 44 on the
+  user's word; CI green on all three systems.
+
+## Result
+
+Merged 2026-12-31 as pull request 44 (5b69e4f), released in 0.9.0. A lost connection ends a run
+within about 6 minutes, keeps the files and is tried again after 5 minutes (D55). A session killed in
+the middle was resumed by the other host with ten of ten facts, both ways. Small work stays with
+one agent, by the table in [prior art 4.18](../../research/prior-art.md#418-one-agent-against-three-measured-here).
+The report is [005](../../milestones/005-mat-mang-va-chia-viec.md).
+
+Limits: one live run per case, on Windows; exit 4 for Claude is tested with a stand-in only; Codex
+has one pair of the measurement, not two; a long task was not measured.
+
+Follow-up: D56, found here, stays in the [register](../active/known-defects.md).

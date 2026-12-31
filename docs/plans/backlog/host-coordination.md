@@ -7,7 +7,7 @@ Date: 2026-12-29
 The study behind the [milestone contract](../completed/two-hosts.md), which
 holds the order and state of H1A to H5. H0 has run on both hosts;
 one difference is left (S10: a plan with no logged yes). H0B and H0C part 1 are
-done ([codex-parity.md](codex-parity.md)). H0C part 2 waits for its count.
+done ([codex-parity.md](../completed/codex-parity.md)). H0C part 2 waits for its count.
 
 ## Outcome
 
@@ -101,7 +101,7 @@ evidence requirements even when the hosts use different plugins or skills.
 
 ### H0B — Equip Codex like Claude Code (large, Gate 1)
 
-Spec, tasks and open questions: [codex-parity.md](codex-parity.md). In
+Spec, tasks and open questions: [codex-parity.md](../completed/codex-parity.md). In
 short: hide the fallbacks (D33), ship a Codex plugin with the session state
 and a guard that refuses, map four skills after a live use, and check the
 role files. The context budget hook stays on Claude Code.

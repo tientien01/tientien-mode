@@ -153,7 +153,7 @@ The script is `tt_guard.sh check` with `--allow`, which exists. Why this shape
 ### Step D — Codex reaches the same floor (large, own approvals)
 
 1. Finish H0: both hosts with one candidate, as the "before".
-2. [H0B](../backlog/codex-parity.md), guard first, with AU35 in the same
+2. [H0B](../completed/codex-parity.md), guard first, with AU35 in the same
    Gate 1, since both change P5: publishing commands, `gh api` that merges or
    opens a pull request, `gh repo create --push`, `gh pr review`, other
    forges, the other ways to move the default branch (D36), and the notes on
@@ -171,7 +171,7 @@ This step does not run under the step B contract: it is security work with
 live checks only the user can run.
 
 Text to approve (Q4): the four changes in
-[codex-parity.md](../backlog/codex-parity.md) (R26, R34, section 5.1, P5), and:
+[codex-parity.md](../completed/codex-parity.md) (R26, R34, section 5.1, P5), and:
 
 - P5, "Enforced by", added: "The guard also asks before package publishing, a
   comment, review or issue on a forge, other forges' commands, and any command
@@ -225,7 +225,7 @@ Held means kept, with the event that reopens it. Nothing is deleted.
 | HI8 | Review of harness lessons | 2027-01-23 |
 | M2, M4 to M6 | Leftovers of the modes plan | A named need |
 | Codex A1, A2, A7, B2, B4 to B7 | Remaining acceptance runs | Before SPEC 5.1 calls Codex full |
-| D28, D30, D39, D42 | Small defects | The next change to that script |
+| D30 | Small defect | The next change to that script |
 
 AU40 and Q-S are replaced by the screen and the harder cases. AU32 is H0C;
 CV8 is part of H0B.
@@ -297,7 +297,7 @@ CV8 is part of H0B.
   no "before"; (c) no. Recommend (a). Against: more questions. On Codex every outward
   command is refused and the user runs it, which changes the user's answer of the
   same day (Codex's own prompt for the plain form): see
-  [why](../backlog/codex-parity.md#needs-your-input). Blocks: step D.
+  [why](../completed/codex-parity.md#needs-your-input). Blocks: step D.
   Both answered 2026-12-30 (user): (a). "đồng ý, sửa SPEC rồi làm tiếp C và D".
 
 The money for step E is asked when it is reached.
@@ -342,6 +342,9 @@ The money for step E is asked when it is reached.
   skills mapped (T007), D46 fixed. Check 6 under full access failed on 2026-12-31
   (the guard was off, D47); fixed, and passed on the rerun the same day.
 - [x] 2026-12-31: release 0.8.0 on the user's word (steps B, C, D and D47).
+- [x] 2026-12-31: work beside these steps, prepared as release 0.9.0: [two hosts](../completed/two-hosts.md)
+  ([second half](../completed/two-hosts-2.md)), [steady and fast](../completed/steady-and-fast.md),
+  [own skills](../completed/own-skills.md).
 
 ## Result
 

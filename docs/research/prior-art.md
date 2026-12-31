@@ -772,7 +772,7 @@ READMEs for the rest. Nothing installed or run.
 
 ## 4.17 More agents at once
 
-2026-12-31. Feeds the [contract](../plans/active/steady-and-fast.md): is wave 4 of the two
+2026-12-31. Feeds the [contract](../plans/completed/steady-and-fast.md): is wave 4 of the two
 hosts work worth building? Read: "Solo or Spawn" and the benchmark post in full; of the
 other papers the abstract, the introduction and, for the first, the conclusion.
 Preprints. Nothing installed.
@@ -830,7 +830,7 @@ What limits it:
 ## 4.19 Reports for the person who owns the code
 
 Read 2026-12-31, nothing installed or run. For
-[own-skills](../plans/active/own-skills.md#prior-art-read-2026-12-31-nothing-installed-or-run), whose table
+[own-skills](../plans/completed/own-skills.md#prior-art-read-2026-12-31-nothing-installed-or-run), whose table
 holds the sources: showboat, explain-diff, the walkthrough of Antigravity. Adopted: code
 copied by a command and compared by a script, the problem told on an example before the
 code, links to lines, empty parts left out. Not adopted: running every block of a report
