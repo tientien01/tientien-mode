@@ -755,7 +755,7 @@ Index and graph, read the same day (README or abstract only):
 
 ## 4.16 Two vendors together
 
-2026-12-31. Feeds the [contract](../plans/active/two-hosts.md). Read: the first study
+2026-12-31. Feeds the [contract](../plans/completed/two-hosts.md). Read: the first study
 (method, results, limits), both company posts and the JetBrains post in full; abstracts or
 READMEs for the rest. Nothing installed or run.
 
@@ -769,3 +769,20 @@ READMEs for the rest. Nothing installed or run.
 | [Cursor, scaling agents](https://cursor.com/en/blog/scaling-agents) | Equal agents with a shared file and locks failed; planners and workers scaled. An integrator role made things slower | Large greenfield projects | No locks, no agents dividing work among themselves |
 | [claude-codex-pair](https://github.com/hyj28/claude-codex-pair), MIT | Claude plans and reviews, Codex builds; fixed checks; at most two rounds; only Claude commits. macOS and Linux, Python | No measurement in the README | Wave 2, and who commits |
 | [rex-pair](https://github.com/holtonma/rex-pair), [check-loop](https://github.com/novacon/check-loop) | The other vendor reviews the plan before code | Search excerpt only, no measurement | Tried in wave 1 |
+
+## 4.17 More agents at once
+
+2026-12-31. Feeds the [contract](../plans/active/steady-and-fast.md): is wave 4 of the two
+hosts work worth building? Read: "Solo or Spawn" and the benchmark post in full; of the
+other papers the abstract, the introduction and, for the first, the conclusion.
+Preprints. Nothing installed.
+
+| Source | What it reports | Limit | Use here |
+|---|---|---|---|
+| [When Are Parallel Subagents Effective for Coding?](https://arxiv.org/abs/2611.33893) | Whole programs: 1 to 5 points more hidden tests at up to 3.8 times the cost, more on hard tasks. Fresh sessions progress faster early on. The gain shrinks with newer models | Mostly Codex; the part on Claude Code has one run per cell | Large work: fresh sessions through files first |
+| [What Do Additional Agents Buy?](https://arxiv.org/abs/2612.28759) | With the newest models a tuned single agent matched or beat every group, usually cheaper and quicker | Few coding tasks | No sub-leads |
+| [Solo or Spawn](https://arxiv.org/abs/2612.41716) | A fixed split about halved the time on ten separate bugs for some systems. Asking for subagents shortened the wait clearly on one task of three | 15 repair tasks, four Python projects; time partly estimated | Split only separate work, by a plan |
+| [1, 2, 4, 8 agents](https://hardnumbers.dev/articles/multi-agent-coding-1-vs-4-vs-8-parallel-agents-a-real-benchmark) | Four agents: 2.71 times faster at 3.74 times the cost on separate files. Eight on coupled files: slower than one | One author, an older model, raw data gone, two cells that cannot be right | A tendency only |
+| [How Does Communication Fail](https://arxiv.org/abs/2612.43804) | 845 team runs: messages not delivered are the most common failure; failures cost more than they harm, 87 % repairable in coding | Teams without a leader | No messages |
+| [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams) | Built in, experimental, off by default, no nested teams. For same-file or dependent work the docs prefer one session or subagents | The host's own docs | Nothing to build here |
+| [Codex issue 31376](https://github.com/openai/codex/issues/31376) | A dead connection is not noticed; users add a watchdog outside | Search excerpt | D55 |

@@ -37,7 +37,7 @@ seen by the user, `tests/test_tt_doctor.py`, 2026-12-30); D47 on
 changed, since Codex hashes the whole installed folder and that was the
 repository, [56793](https://github.com/openai/codex/issues/56793); a push ran,
 seen by the user, `tests/test_codex_plugin.py`, 2026-12-31); on
-`feat/two-hosts`, 2026-12-31 (wave 0 of the [contract](two-hosts.md), which says what
+`feat/two-hosts`, 2026-12-31 (wave 0 of the [contract](../completed/two-hosts.md), which says what
 each was): D48, D49, D51, D52, D53 (`tests/test_tt_run.py`), D50
 (`tests/test_tt_guard.py`), D54 (`tests/test_gen_roles.py`; whether Claude Code took the
 short name was not checked), D28 and D42 (`tests/test_tt_check.py`); on `feat/two-hosts-2`, 2026-12-31, D39 (the session
@@ -49,3 +49,4 @@ prints nothing, since no project is named).
 | D19 | modes-v2 M1 does not reach the agent: the solo review lines live only in `references/agents.md`, which 0 of 2 dogfood runs opened (`core/triggers.md` 2 of 2). `evals/ev7` (high risk, security) gave no second-model suggestion; `evals/ev8` (medium) had no `no independent review (solo)` label and was tiered low. Measured 2026-12-22, k = 1 each, a1s | Partly: rows in `core/triggers.md` (Q4) and the router's solo bullet (Q5); rerun k = 3: ev7 2 of 3, ev8 1–2 of 3. Accepted 2026-12-22 (Q6 a, [plan](../completed/modes-v2.md)); open for AU15/AU17 (what is read before the first reply) and the next eval slice |
 | D30 | In this repo each push, PR or merge is logged twice in `halt-asks.log`: 17 of 40 asks (measured 2026-12-28), probably because the installed plugin and this repo's `.claude/settings.json` both run the guard (inferred) | Open: this repo only; the Q-E count uses the 40 |
 | D44 | `tt_guard.sh check` does not see a file that git ignores, unless `--protect` names it in full, nor an edit in a submodule or a nested repo that was already changed at the snapshot. Reproduced by a reviewer 2026-12-30; the named file fixed 2026-12-31 | Open: ignored files cannot simply be flagged, a test run writes caches there |
+| D55 | `tt_run.sh` does not notice a lost connection: it waits for its time limit (30 minutes by default) and then leaves the vendor alone for an hour. Nothing false is reported. Measured 2026-12-31, one run with the network cut while Codex was building | Open: [plan A](steady-and-fast.md) |

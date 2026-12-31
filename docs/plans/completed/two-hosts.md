@@ -4,7 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Active: waves 0 and 1 are merged; waves 2 to 4 go on in
+Completed 2026-12-31 ([Result](#result)); waves 2 to 4 have
 [their own contract](two-hosts-2.md). Approved by the user on 2026-12-31 (Q1). It turns
 the [host coordination study](../backlog/host-coordination.md) into work; the study keeps
 the reasons and the detailed cases. Size: large. Risk: high (code goes to a
@@ -308,3 +308,9 @@ sandboxes. Not part of this plan: D19 (step E) and D30 (this repository's log on
 - [x] 2026-12-31: pull request 42 merged (2f063f0) on the user's word, CI green on all
   three systems.
 - Next: Q1 of the [contract for waves 2 to 4](two-hosts-2.md). This plan closes with it.
+
+## Result
+
+Merged 2026-12-31 as pull request 43 (2a6fc42). Waves 0 and 1 came with pull request 42 (2f063f0); waves 2 to 4 in
+[their own contract](two-hosts-2.md). The report is
+[003](../../milestones/003-hai-host-mot-minh-van-chay.md).

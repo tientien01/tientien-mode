@@ -4,7 +4,7 @@ Date: 2026-12-29
 
 ## Status
 
-The study behind the [milestone contract](../active/two-hosts.md), which
+The study behind the [milestone contract](../completed/two-hosts.md), which
 holds the order and state of H1A to H5. H0 has run on both hosts;
 one difference is left (S10: a plan with no logged yes). H0B and H0C part 1 are
 done ([codex-parity.md](codex-parity.md)). H0C part 2 waits for its count.
@@ -497,4 +497,4 @@ permissions, cost or data sharing returns to the user before that step.
   of three each ([runs](../completed/one-approval.md#validation)).
 - [x] 2026-12-30: both hosts with one candidate
   ([runs](codex-acceptance.md#h0-with-one-candidate-both-hosts-2026-12-30)).
-- [ ] Next: see the [contract](../active/two-hosts.md).
+- [ ] Next: see the [contract](../completed/two-hosts.md).

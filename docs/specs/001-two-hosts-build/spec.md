@@ -1,6 +1,6 @@
 # Feature: the other host builds a part, and the Lead can change host
 
-Spec folder of the [contract](../../plans/active/two-hosts-2.md), which holds the choices,
+Spec folder of the [contract](../../plans/completed/two-hosts-2.md), which holds the choices,
 the evidence and the limits. What and why only.
 
 | Status | Created | Milestone |
