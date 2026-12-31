@@ -6,7 +6,8 @@ description: Write or update docs, guides and diagrams that match the code - eve
 # Document (W6, SPEC R47)
 
 1. Reader and purpose: who reads it (a newcomer, a user, an operator)
-   and what they must be able to do after; that sets length and terms.
+   and what they must be able to do after; that sets length and terms. A README
+   and the text of a pull request have a reader too: name them.
 2. Read the code first (`cap:explore` or a Scout for many files); every
    claim comes from a location, a command run or a commit.
 3. Write in the profile's `language.files`; one doc per purpose; link,

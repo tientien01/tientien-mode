@@ -61,6 +61,14 @@ def test_codex_installs_only_what_ships() -> None:
         "work-report",
         "make-skill",
         "explain",
+        "rephrase",
+        "research-decision",
+        "help",
+        "choose-model",
+        "write-agents-md",
+        "make-verifier",
+        "improve-skill",
+        "review-workflow",
     }
     assert not (ROOT / ".codex-plugin").exists()
 

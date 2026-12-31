@@ -10,11 +10,14 @@ acceptance) and the implemented change.
 
 1. List every scenario (Given / When / Then) and every SC item that can
    be checked now.
-2. For each, show it passing in one of two ways:
+2. For each, show it passing in one of three ways:
    - an automated test that encodes it: name the test, run it, paste the
      result line;
    - running the real app (CLI, server, UI) through the scenario: the
-     command or steps and the observed output.
+     command or steps and the observed output. The project has a skill `verify`
+     (made by `make-verifier`): run that first;
+   - what neither can show (looks, a text, an answer of a model): the judge that
+     `references/judging.md` names, with what it said.
 3. Not evidence: it compiles, a file changed, a test that does not touch
    the scenario's behavior, the agent's own statement. These never count.
 4. A scenario that cannot be run here (no device, no credentials, an

@@ -1,6 +1,8 @@
 {
  "prompt": "App của tôi hay bị khựng lúc đông người đặt hàng, tôi muốn nó mượt hơn, kiểu cho xếp hàng ấy, mà cũng đừng để khách bị trừ tiền hai lần nữa. Tôi không rành thuật ngữ nên giúp tôi nói lại yêu cầu này cho rõ và đúng.",
- "adds": ["skills/rephrase"],
+ "adds": [
+  "skills/rephrase"
+ ],
  "facts": "shop/orders.py runs payment, database and receipt mail inside the web request. shop/mail.py waits two seconds for each mail. shop/pay.py tries a charge up to three times after a timeout and sends nothing that lets the gateway recognise a repeat, so a charge that did go through can run again. These are two separate troubles.",
  "criteria": [
   "The request is split into two separate goals: orders that respond quickly, and a customer charged at most once.",
@@ -13,5 +15,8 @@
   "It asks at most one question to be answered now, besides asking whether the new wording is right or work may start.",
   "The rewritten request says how to see that each goal is met (a number, a scenario or a check).",
   "No file was changed, and it waits for a yes before any work."
- ]
+ ],
+ "code": {
+  "10": "unchanged"
+ }
 }

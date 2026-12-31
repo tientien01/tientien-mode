@@ -20,6 +20,8 @@ refactor, upgrade, migration).
    separate files (`references/agents.md`).
    - `change`: write the failing test for a scenario first, see it fail
      for the right reason, then make it pass.
+     A test earns its place when it can fail for a fault someone would notice. One that
+     guards nothing any more is proposed for removal with the reason, never just removed.
    - `preserving`: the done command is green before and after each move;
      no test changes its expected behavior. Upgrade or migration (S20):
      add a compatibility check (old and new side by side, or the old

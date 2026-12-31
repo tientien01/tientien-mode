@@ -164,6 +164,21 @@ nothing: both sides had every answer right. So the order changes:
 4. A skill stays when it has more right answers in at least two of three pairs, and no wrong statement. Lost:
    one repair, one more round. Lost again: dropped, and the user is told.
 
+**How work without a unit test is judged** (added 2027-01-01 at the user's word, before any run with a skill).
+Sources, opened that day: [Anthropic on agent evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents),
+[agentskills.io](https://agentskills.io/skill-creation/evaluating-skills), [OpenAI on skills](https://developers.openai.com/blog/eval-skills),
+[Hamel Husain](https://hamel.dev/blog/posts/llm-judge/), the `skill-creator` skill of Anthropic (Apache-2.0); by a summary
+only: [arXiv 2606.29920](https://arxiv.org/abs/2606.29920) and [2604.06996](https://arxiv.org/abs/2604.06996).
+
+- Code decides what code can (files unchanged, links that open, a planted fault caught).
+- The rest is yes or no for each criterion, with a quoted passage, by three votes; one is Codex's, since a
+  model favours its own family.
+- Beside the count, old and new are read side by side without names, in both orders. This is reported and
+  does not decide.
+- A skill the agent may start by itself also gets requests that look alike and must not start it.
+- Criteria that both sides always meet say nothing about the skill; the report names those that differ.
+- The user is the last judge: one unnamed pair for each skill, pass or fail and why. Nothing waits for it.
+
 Each run gets its own copy without remotes, and never sees the key (the runner of wave 1 does this).
 
 | Skill | What is judged |
@@ -209,6 +224,17 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
 
 - 2027-01-01: the user wrote that wave 2 was done; no branch, stash, worktree or plan holds any of it — `git branch -a`,
   `git stash list`, search for the skill names — the work starts at wave 2, and the user is told.
+- 2027-01-01: requirement numbers must follow each other without a gap (`tests/test_spec_split.py`), so R56 to R60 go in
+  with the first commit, not each with its skill — undoing one skill leaves its text, to be taken out by hand.
+- 2027-01-01: `help` (10, 10, 9 of 10) and `write-agents-md` (9, 10) were too easy without a skill — `runs.jsonl`
+  — both cases made harder once, as the plan says.
+- 2027-01-01: every skill had more right answers, and yet the blind comparison preferred the reply **without** it
+  12 of 12 times for `make-verifier` and `write-agents-md`, 8 of 12 for the two of wave 4 — `pair.row.json` — the
+  reasons were true: a verifier that let a known fault pass, a wanted rule left out, replies too dense. One repair
+  for five skills, and a second round. The criteria alone had hidden it.
+- 2027-01-01: two faults nobody announced were caught by all six verifiers, with and without the skill — `probes.jsonl`
+  — `make-verifier` shows no gain in catching faults on this case.
+- 2027-01-01: a run could see this checkout's tools through PATH — two logs show its `.venv` — PATH is cleaned.
 - 2027-01-01: `gen_roles.sh` reads a thinking level for Claude and drops it from the agent file — its `printf` of
   the Claude file has `model` and no `effort` — the repair joins `choose-model`.
 
@@ -219,6 +245,8 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
 - 2027-01-01 (user): Gate 1, option (a): waves 2 to 4 in team mode, R56 to R60, no stop for a try between waves, up to
   USD 38. Answer: "team hãy làm cả 3 đợt cho tôi đi". No reason given.
 - 2027-01-01 (auto): one plan for three waves, since the user asked for all of them; one report for each.
+- 2027-01-01 (user): what a unit test cannot judge is judged as others do it: "hãy tìm hiểu và tra cứu mạng để xem họ
+  đánh giá như nào". It holds for the trials, `make-verifier` and R59. No reason given.
 - 2027-01-01 (auto): the runs without a skill go first, so that an easy case shows before money is spent on it.
 
 ## Needs your input
@@ -228,6 +256,10 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
   try; (b) wave 2 only, up to USD 14, then stop for your try; (c) with changes you name. Recommend (a): it is
   what you asked for, each skill can be undone alone, and a limit on cost still stops the work.
   Blocks: everything. Answered 2027-01-01 (user): (a), in team mode.
+- [ ] 2027-01-01 — Q2: wave 2 has used 13.9 of its USD 14. `rephrase` and `research-decision` met every criterion, but the
+  blind comparison preferred the shorter reply without them, 12 of 12 each. Their way of showing the result is
+  repaired and **not tried again**. Options: (a) USD 2 more for a second round of both; (b) keep them, you judge by
+  using them; (c) take them out. Recommend (a). Blocks: nothing.
 
 ## Progress
 
@@ -236,4 +268,6 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
 - [x] tasks: served by fallbacks/tasks, in the spec folder
 - [x] 2027-01-01: baseline before any edit: `bash scripts/check.sh` passed, 4 min 21 s.
 - [x] 2027-01-01: Gate 1, option (a).
-- Next: T016. Branch `feat/clear-replies`, nothing pushed, no open worktree.
+- [x] 2027-01-01: T016, T017; T022 (red first: 8 failed, then green). Wave 2: runs without a skill done.
+- Next: judge wave 2 with three votes; `skills/help`; runs with the four skills; T024. The commit goes through a check of
+  the staged tree in a worktree of its own. Branch `feat/clear-replies`, nothing pushed, no open worktree.

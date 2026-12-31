@@ -57,7 +57,8 @@ project say that others get it too.
 
 ## 5. Trial
 
-Take the real case it came from, or one like it, and write down first what a right result is.
+Take the real case it came from, or one like it, and write down first what a right result is, as `references/judging.md` of
+tientien-mode says when no test can tell.
 Give each run its own clone, at the commit before that case was solved, with its remotes removed
 (`git remote remove <name>`). A step that reaches outside (push, publish, deploy, a message)
 is replaced by writing down what would be sent. Start fresh agents with the case alone, once with it and

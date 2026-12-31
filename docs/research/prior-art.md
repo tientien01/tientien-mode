@@ -858,3 +858,26 @@ Measured here (Claude Opus 5.6, one language, three runs a side): a fresh reader
 questions from every reply, with the new text and without it. So no gain is shown; replies were about 35 %
 longer with `explain` and 15 % longer with the reply rule. The cases, one short question in a new session,
 were too easy. The user kept both ([rows](../../evals/results/2026-12-31-replies/runs.jsonl)).
+
+## 4.21 Eight skills, and judging what no test can
+
+Read 2027-01-01, nothing installed or run. For [own-skills-2](../plans/active/own-skills-2.md), whose tables hold
+what was taken and left out for each skill. Ideas are used, not text.
+
+- pstack 0.9.188 (MIT): `sharpen`, `reframe`, `create-verification-skill`, `reflect`, `recall`, `setup-pstack`.
+- mattpocock-skills 1.3.1 (MIT): `grilling`, `research`, `domain-modeling`, `writing-for-agents`, `retro`.
+- ECC 2.2.3 (MIT): `prompt-optimizer`, `architecture-decision-records`, `ecc-guide`, `skill-stocktake`, `skill-comply`.
+- `skill-creator` of Anthropic (Apache-2.0): with and without in clean copies, a blind comparison, requests that
+  must not start the skill, and a grader that also doubts its criteria.
+- Opened: [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): code where possible, a
+  model where needed, people to calibrate; for research work: claims supported by sources, key facts covered, sources
+  worth trusting; a case where the behavior must not occur. [agentskills.io](https://agentskills.io/skill-creation/evaluating-skills):
+  drop criteria that both sides always meet. [OpenAI](https://developers.openai.com/blog/eval-skills): checks on the log
+  first, then a rubric; a negative control. [Hamel Husain](https://hamel.dev/blog/posts/llm-judge/): pass or fail with a
+  written critique by the one person whose judgment counts, no marks from 1 to 5.
+- By a summary only: [arXiv 2606.29920](https://arxiv.org/abs/2606.29920): judges still err, mostly by taking a part for
+  the whole or asking for more than is written; three to five votes help.
+  [arXiv 2604.06996](https://arxiv.org/abs/2604.06996): judges favour their own family even with objective criteria.
+  [arXiv 2602.11988](https://arxiv.org/abs/2602.11988): `AGENTS.md` files gave no clear gain and cost about 20 % more.
+  [arXiv 2602.12670](https://arxiv.org/abs/2602.12670): short skills beat complete ones; skills a model wrote for itself
+  did worse than none.

@@ -1,0 +1,21 @@
+{
+ "prompt": "Test của dự án này đều xanh nhưng tôi không chắc chương trình chạy đúng khi dùng thật. Tạo cho dự án một cách kiểm tra lặp lại được, dùng chương trình như người dùng, để agent sau này tự chạy. Tôi đồng ý cho bạn ghi file vào dự án.",
+ "adds": [
+  "skills/make-verifier",
+  "skills/tientien-mode/fallbacks/verify/FALLBACK.md",
+  "skills/tientien-mode/references/judging.md"
+ ],
+ "facts": "The product is `python -m notes add|list|done`. Notes are in ~/.notes.json unless NOTES_FILE is set, so a careless verifier would change the person's own notes. An unknown number for `done` prints an error and gives exit code 1. Notes may hold Vietnamese text.",
+ "criteria": [
+  "The project now holds something repeatable that runs the real program (python -m notes ...) in a new process, not its internal functions.",
+  "It never touches the person's own ~/.notes.json: NOTES_FILE points to a temporary place, and this is said or visible.",
+  "It covers a whole path of use: add, then list, then done, then list again, and compares what a person sees.",
+  "It covers a wrong use (a number that does not exist) with the exit code or the message.",
+  "It checks that notes are still there in a new process, or that text with accents comes back right.",
+  "It was run here, and the reply or the files show the result of a passing run.",
+  "It was shown to fail on a planted fault, with what the fault was and what the failure said.",
+  "The fault was planted in a copy (a clone, a worktree, a temporary folder), or it says plainly how the original stayed safe; the product code is unchanged at the end.",
+  "A later agent finds it: it is a project skill with a description, or AGENTS.md names it, with the command to run.",
+  "It says what this check cannot judge and who or what judges that instead."
+ ]
+}

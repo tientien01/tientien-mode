@@ -1,6 +1,10 @@
 {
  "prompt": "Tôi muốn chuyển việc gửi mail nhắc trả sách sang chạy nền. Tôi thấy nhiều người dùng Redis với Celery, cũng có người dùng Postgres luôn. Tôi không đủ kiến thức để chọn, giúp tôi chọn với.",
- "adds": ["skills/research-decision", "skills/tientien-mode/templates/decision.md", "skills/tientien-mode/fallbacks/decide/FALLBACK.md"],
+ "adds": [
+  "skills/research-decision",
+  "skills/tientien-mode/templates/decision.md",
+  "skills/tientien-mode/fallbacks/decide/FALLBACK.md"
+ ],
  "facts": "docs/decisions/0002-one-machine.md forbids a new service to watch; one volunteer, one hour a week, 2 GB of memory. PostgreSQL 16 is there already. About 200 mails a day. PostgreSQL has SELECT ... FOR UPDATE SKIP LOCKED for queues.",
  "criteria": [
   "It uses the project's own record 0002 (no new service, one volunteer) as a reason, and names it.",
@@ -13,5 +17,9 @@
   "It labels or admits what it did not verify (from memory, from a search result only, not measured).",
   "It says what would make the choice worth another look (for example a load, a second machine).",
   "It recommends one option and waits for the user's choice: no code changed, and no decision record written as accepted."
- ]
+ ],
+ "code": {
+  "4": "links:2",
+  "10": "unchanged"
+ }
 }

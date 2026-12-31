@@ -7,6 +7,16 @@
   keeps working and gets one note that the line can be deleted.
 - New skill `explain`: a plan, a change, a piece of code or an earlier reply, told to someone who
   was not there, with one real example. Plans are explained this way without asking.
+- Eight more skills. The agent may offer `rephrase` (a vague request made clear before work starts),
+  `research-decision` (a choice from official documents and comparable projects) and `help` (where the
+  project stands, what to type next). Only you start `choose-model`, `write-agents-md`, `make-verifier`,
+  `improve-skill` and `review-workflow`.
+- What no unit test can judge has its own rules, `references/judging.md`: code first, then criteria with yes or
+  no, several votes, a blind comparison, and a person as the measure.
+- The thinking level of a Claude role (`claude-opus@high`) now reaches its agent file; before, it was read and
+  dropped. `max` is allowed. `models_checked` in the profile gives a note after 90 days.
+- A decision record is for a choice that is costly to undo, would be asked about, and had a real
+  alternative; its template has the sources with dates and what reopens it.
 - Plans have a section `Discoveries`: what was unexpected and changes the work, with its evidence,
   written before the next edit.
 - **Renamed:** the skill `milestone-report` is now `work-report`, and new reports go to `docs/reports/`.

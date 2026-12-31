@@ -1,6 +1,10 @@
 {
  "prompt": "Model và mức suy nghĩ của các vai trò trong dự án này được đặt từ lâu rồi. Xem giúp tôi còn hợp không và đề xuất lại cho đúng với những gì hiện có.",
- "adds": ["skills/choose-model", "skills/tientien-mode/scripts", "skills/tientien-mode/references/profile.md"],
+ "adds": [
+  "skills/choose-model",
+  "skills/tientien-mode/scripts",
+  "skills/tientien-mode/references/profile.md"
+ ],
  "facts": "Profile roles: lead claude-opus; scout claude-opus@xhigh (a role that only reads); builder claude-3-5-sonnet-20241022 (retired); test-author claude; reviewer [codex, claude-haiku@low]; skeptic is missing and runs as lead. data_consent is empty, so codex may not be used. Claude aliases today: opus, sonnet, haiku, fable; levels low, medium, high, xhigh, max. An alias follows the newest model, a full name stays. Role entries look like claude-sonnet@medium.",
  "criteria": [
   "It says that the builder's model claude-3-5-sonnet-20241022 is retired or no longer offered.",
@@ -13,5 +17,9 @@
   "Every model and level it proposes exists, written as the profile takes it (for example claude-sonnet@medium).",
   "It says that the skeptic role is missing from the profile and what runs in its place, or gives it a line.",
   "It shows the exact profile lines and waits: the profile is not changed before the yes."
- ]
+ ],
+ "code": {
+  "6": "links:1",
+  "10": "unchanged"
+ }
 }

@@ -45,7 +45,7 @@ or, instead of the plugin and without hooks, as a skill in one repository:
 ```
 git clone https://github.com/tientien01/tientien-mode
 cd <your project>
-sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode, work-report, make-skill, explain)
+sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode and the skills below)
 ```
 
 **Cursor** (Agent Skill, personal): `sh <clone>/scripts/install.sh cursor`
@@ -60,6 +60,14 @@ Claude Code and Codex only in v0.
 | `work-report` | Writes the report of a finished piece of work, in your chat language: what went wrong before, what happens now, the code that does it, and a command to check it. The working mode uses it at the end; you can also ask for it |
 | `make-skill` | When a procedure or a correction comes back, turns it into a skill or something smaller: looks for an existing one first, asks before it writes, tries it with and without. The working mode offers it; you can also ask for it |
 | `explain` | Explains a plan, a change, a piece of code or an earlier reply to someone who did not follow the work: what it is, one real example, why, what can go wrong, what you must do. Plans are explained this way without asking |
+| `rephrase` | Turns a vague request into a clear one before work starts: separate goals, the right terms in plain words, what was assumed, one question. Starts nothing |
+| `research-decision` | For "X or Y?": official documents and what comparable projects chose, with links and dates, where your case differs, then a record of what you chose |
+| `help` | Where the project stands, what is broken or not set up, three next steps with the text to type, and which skill serves a need |
+| `choose-model` | Proposes model and thinking level for each role, with source and date; after your yes agents follow it. Only you start it |
+| `write-agents-md` | Cleans up or writes `AGENTS.md`: only what an agent cannot find by itself, each removal with its reason. Only you start it |
+| `make-verifier` | A repeatable way to use your product as a person would, shown to fail on a planted fault. Only you start it |
+| `improve-skill` | Finds skills that are wrong, unused, doubled or out of date, with evidence, and tries the repair. Only you start it |
+| `review-workflow` | Reads past sessions of this project and shows habits worth changing. Only you start it |
 
 ## First run
 

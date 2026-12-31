@@ -41,8 +41,8 @@ Rules that hold for every task, whatever the route. "Profile" means
 - Never read `.env*` or credentials. Follow the profile's `tooling` rules.
 - Attack the premise: after two failed fixes that share one assumption, write
   the assumption down and test it directly before a third fix.
-- Explain the number: every eval or benchmark result comes with its baseline
-  and what limits it. No baseline, no "better" claim.
+- Explain the number: every eval or benchmark result comes with its baseline,
+  what limits it, and how hard and real its case was. No baseline, no "better" claim.
 - Token budget: every turn re-reads the whole context, so fewer, fuller turns.
   Send independent edits and reads in one turn; never re-read a range already
   in context. When the context-budget hook warns, finish the step, update the

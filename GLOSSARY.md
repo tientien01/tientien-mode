@@ -119,6 +119,8 @@ exist. Add the line in the same commit as the term.
 | **teach-back** | Questions that check whether the human understood an explanation; only when they ask. | `SPEC.md` R23, `skills/explain/SKILL.md` |
 | **decision record** | A file in the decisions folder for a choice that is costly to undo, would be asked about again and had a real alternative; other choices are a line in the plan. | `SPEC.md` R56, `S/templates/decision.md` |
 | **models are proposed, then followed** (also: model table) | Model and thinking level per role, proposed with source and date, used after one yes. | `SPEC.md` R57 |
+| **verifier** | A script and a project skill `verify` that use the product as a person would, shown to fail on a planted fault. | `skills/make-verifier/SKILL.md` |
+| **judge** (also: vote) | Who or what decides on work no unit test can check: code, the product in use, sources, repetition, a model, a person. | `S/references/judging.md` |
 | **past sessions are private** | A skill reads this project's sessions only, when the person calls it. | `SPEC.md` R58 |
 | **tests, numbers and documents earn their place** | A test can fail for a fault someone would notice, a number says how hard its case was, a document names its reader. | `SPEC.md` R59 |
 | **rephrase and help** | Two skills: a request put into clear terms before work starts; where the project stands and what to do next. | `SPEC.md` R60 |
