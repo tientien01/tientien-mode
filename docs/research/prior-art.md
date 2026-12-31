@@ -826,3 +826,17 @@ What limits it:
 - The cost ratios depend on the prompt cache: the two single runs of the coupled task cost
   USD 0.34 and 0.57 for about the same output.
 - Reviewed by another Claude model, not by Codex, which was out of credits.
+
+## 4.19 Reports for the person who owns the code
+
+Read 2026-12-31, nothing installed or run. For
+[own-skills](../plans/active/own-skills.md#prior-art-read-2026-12-31-nothing-installed-or-run), whose table
+holds the sources: showboat, explain-diff, the walkthrough of Antigravity. Adopted: code
+copied by a command and compared by a script, the problem told on an example before the
+code, links to lines, empty parts left out. Not adopted: running every block of a report
+again (slow ones too, and a new dependency), HTML, video.
+
+Measured here: report 001 named four lines of `tt_check.sh`, and a day later all four held other
+code; the five reports had no link to a line; the one "try it" command of report 005 took 192 s.
+Codex 0.180.0 takes a list of folders for `skills` in a plugin manifest (seen with
+`codex debug prompt-input` in a temporary `CODEX_HOME`).

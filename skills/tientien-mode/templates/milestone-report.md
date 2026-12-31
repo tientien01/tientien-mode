@@ -1,49 +1,49 @@
-# <NNN>: <what works now, in one line>
+# <NNN>: <what is different now, in one line>
 
-<!-- One per finished plan, wave or milestone (SPEC R22). Medium work: parts 1, 3,
-4 and 6 on one page; else every part.
-For the person who owns the code. In the profile's `language.chat`,
-pitched at `explain_level`, 10 to 20 minutes to read. Sources: the plans'
-Decisions and Progress, and git; no fact from memory. What no record holds is
-listed as missing, not guessed. -->
+<!-- One per finished plan, wave or milestone (SPEC R22). How to write it: the
+`milestone-report` skill, beside this one. In the profile's `language.chat`. Medium work:
+the summary, the changes, decisions, what is not certain; leave out what is empty. -->
 
-Date: YYYY-MM-DD. From `<commit>` to `<commit>`: <n> files, <n> lines added.
+YYYY-MM-DD · <n> minutes to read · **not accepted yet** (only the user changes this)
 
-## 1. In one minute
+## Summary
 
-What works that did not before, what does not yet, and how to try it.
+The two to four changes, one or two sentences each, in the reader's words. What is not
+installed or released yet. Which shell and folder the commands below need.
 
-## 2. Before and after
+## 1. <The first change>
 
-A small diagram of the parts that changed.
+### What went wrong before
 
-## 3. How the code works
+### What happens now
 
-One real input followed through the code, step by step with `file:line`. Then
-the 3 to 5 pieces of code worth reading, shown and explained.
+### The code that does it
 
-## 4. Decisions
+[<file>, line <n>](../../<path>#L<n>)
 
-Every one, the ones the user would most likely question first.
+```text
+<the lines, copied by a command>
+```
 
-| Decision | Who | Why, and what was rejected | Cost if wrong | Commit | Undo |
-|---|---|---|---|---|---|
+### Check it yourself
 
-Name the change that is hardest to undo. Then the remaining commits, so that
-every commit of the milestone appears.
+<How long it takes, and what it prints.>
 
-## 5. How the agents worked
+### Tried for real?
 
-Per plan: who did what, what a review found, what failed and was redone.
+## Decisions worth knowing
 
-## 6. Differences from the contract, and what was not checked
+One or two sentences each: the choice, why, what it costs. Then how to undo the work, tried
+in a temporary clone, and what cannot be undone.
 
-## 7. Check yourself
+## What is not certain
 
-3 to 5 questions of the form "what happens if", answers folded away
-(`<details>`) with `file:line`. One small exercise: a function to rewrite by
-hand against its existing tests.
+Not tried, not measured, different from what was agreed, defects left open.
 
-## 8. What is missing?
+## Check yourself
 
-Status: **not accepted yet**. Only the user changes this line.
+Two or three questions of the form "what happens if", answers folded away (`<details>`).
+
+## To read more
+
+The plan (who did what, reviews, cost), measurements, and every commit in one line.

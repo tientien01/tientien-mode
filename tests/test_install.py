@@ -31,6 +31,41 @@ def test_copies_the_whole_skill(tmp_path: Path) -> None:
     ):
         assert (skill / rel).is_file(), rel
     assert not list(skill.rglob("__pycache__"))
+    # The router reads the skills beside it (SPEC R22).
+    assert (tmp_path / "milestone-report" / "SKILL.md").is_file()
+
+
+def test_a_skill_of_that_name_is_not_replaced_unasked(tmp_path: Path) -> None:
+    (tmp_path / "milestone-report").mkdir()
+    (tmp_path / "milestone-report" / "SKILL.md").write_text("mine", encoding="utf-8")
+    result = _install("codex", "--dest", str(tmp_path))
+    assert result.returncode == 1
+    assert "milestone-report exists" in result.stderr
+    # An upgrade needs --force for the router; it must not take this one along.
+    forced = _install("codex", "--dest", str(tmp_path), "--force")
+    assert forced.returncode == 1
+    assert "is not from tientien-mode" in forced.stderr
+    assert (tmp_path / "milestone-report/SKILL.md").read_text("utf-8") == "mine"
+    assert not (tmp_path / "tientien-mode").exists()
+
+
+def test_the_source_is_not_copied_onto_itself(tmp_path: Path) -> None:
+    clone = tmp_path / "clone"
+    for name in ("tientien-mode", "milestone-report"):
+        (clone / "skills" / name).mkdir(parents=True)
+        (clone / "skills" / name / "SKILL.md").write_text("tientien-mode\n", "utf-8")
+    (clone / "scripts").mkdir()
+    script = clone / "scripts/install.sh"
+    script.write_bytes(INSTALL.read_bytes())
+    result = subprocess.run(
+        [find_sh(), str(script), "codex", "--dest", str(clone / "skills"), "--force"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert result.returncode == 2, result.stdout
+    assert (clone / "skills/tientien-mode/SKILL.md").is_file()
 
 
 def test_refuses_to_overwrite_without_force(tmp_path: Path) -> None:

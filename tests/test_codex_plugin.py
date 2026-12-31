@@ -40,8 +40,12 @@ def test_the_manifests_agree() -> None:
 def test_the_manifest_names_files_that_exist() -> None:
     codex = _load(MANIFEST)
     assert (PLUGIN / str(codex["hooks"])).resolve() == HOOKS
-    # "./" is accepted and loads no skill (Codex 0.180.0, 2026-12-31).
-    assert (PLUGIN / str(codex["skills"]) / "SKILL.md").is_file()
+    # "./" is accepted and loads no skill; a list loads each (Codex 0.180.0, 2026-12-31).
+    skills = codex["skills"]
+    assert isinstance(skills, list)
+    shipped = {p.parent.name for p in PLUGIN.glob("*/SKILL.md")}
+    assert {(PLUGIN / s).name for s in skills} == shipped
+    assert len(skills) == len(shipped)
 
 
 def test_codex_installs_only_what_ships() -> None:
@@ -51,7 +55,11 @@ def test_codex_installs_only_what_ships() -> None:
     (entry,) = json.loads(MARKETPLACE.read_text("utf-8"))["plugins"]
     assert entry["name"] == _load(MANIFEST)["name"]
     assert (ROOT / entry["source"]["path"]).resolve() == PLUGIN
-    assert {p.name for p in PLUGIN.iterdir()} == {".codex-plugin", "tientien-mode"}
+    assert {p.name for p in PLUGIN.iterdir()} == {
+        ".codex-plugin",
+        "tientien-mode",
+        "milestone-report",
+    }
     assert not (ROOT / ".codex-plugin").exists()
 
 

@@ -45,12 +45,19 @@ or, instead of the plugin and without hooks, as a skill in one repository:
 ```
 git clone https://github.com/tientien01/tientien-mode
 cd <your project>
-sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/tientien-mode
+sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode, milestone-report)
 ```
 
 **Cursor** (Agent Skill, personal): `sh <clone>/scripts/install.sh cursor`
-(copies to `~/.cursor/skills/tientien-mode`). Hooks and role launchers are
+(copies to `~/.cursor/skills/`). Hooks and role launchers are
 Claude Code and Codex only in v0.
+
+## Skills
+
+| Skill | What it does |
+|---|---|
+| `tientien-mode` | The working mode. Only you start it |
+| `milestone-report` | Writes the report of a finished piece of work, in your chat language: what went wrong before, what happens now, the code that does it, and a command to check it. The working mode uses it at the end; you can also ask for it |
 
 ## First run
 

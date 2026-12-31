@@ -12,11 +12,10 @@ open its PR. Copy the steps into the todo list; a skipped step keeps
    what runs in solo and in team). Act only on findings
    with evidence; stop per `references/agents.md` (Stopping a review loop).
 3. Checks: the profile's `done` command passes; paste the result lines. Write the
-   milestone's report, linking the ones its plans or waves already have, from
-   `templates/milestone-report.md` to `docs/milestones/<NNN>-<name>.md` in
-   `language.chat`, and commit it (SPEC R22, R50). Take it from the plans'
-   Decisions and Progress and from `git log`, not from memory: every commit and
-   every logged decision is in it, every cited `file:line` was opened. Only the user
+   milestone's report, linking the ones its plans or waves already have, as
+   `fallbacks/finish/FALLBACK.md` step 3 says, from `templates/milestone-report.md`,
+   and commit it (SPEC R22, R50). Every commit is named in it; every logged decision
+   is told or stands in a plan it links. Only the user
    marks it accepted; an unread report blocks no merge they ask for.
 4. No remote (`git remote` prints nothing): there is no push and no PR. HALT for
    the user's OK, then merge into the default branch locally, run step 3's

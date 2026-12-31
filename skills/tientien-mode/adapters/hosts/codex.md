@@ -20,8 +20,9 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   model (seen with `codex debug prompt-input`, 0.171.0) and starts it only when named
   (seen in two sessions). That setting does not hide a skill from the user's `$` menu,
   and Codex takes every file named `SKILL.md` for a skill, so the fallbacks are named
-  `FALLBACK.md`: the menu shows `tientien-mode` alone (seen with `skills/list` of
-  `codex app-server`). The router reads them itself.
+  `FALLBACK.md` and stay out of the menu (seen with `skills/list` of `codex
+  app-server`). The router reads them itself. Beside it the plugin offers
+  `milestone-report`, which the model may start: it passes no gate.
 - The list Codex gives the model has a size limit. With a pack of some 300 skills it
   left 43 out, and a skill left out was not started although the resolver named it
   (one run). Named by the user as `$<plugin>:<skill>` it is loaded all the same.

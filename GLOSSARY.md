@@ -101,7 +101,7 @@ exist. Add the line in the same commit as the term.
 | **spec folder** | `<specs>/<NNN-short-name>/` for a `large` feature. | `SPEC.md` R41 |
 | **milestone** (also: roadmap, MVP) | A slice of the project `SPEC.md` with stories, `Done when`, size and dependencies; the MVP comes first. | `SPEC.md` R50 |
 | **milestone contract** | One approval for the plans a milestone lists, with the files each may change; never for push, PR, merge or a tag. | `SPEC.md` R30, R50, `S/core/autonomy.md` |
-| **milestone report** (also: report) | What a finished plan, wave or milestone changed, how it works and what was decided, for the user to read later; only the user marks it accepted. | `SPEC.md` R22, R50, `S/templates/milestone-report.md` |
+| **milestone report** (also: report) | What a finished plan, wave or milestone changed, how it works and what was decided, for the user to read later; only the user marks it accepted. | `SPEC.md` R22, R50, `skills/milestone-report/SKILL.md` |
 | **user story** (also: US1, P1 story) | A story with priority and an independent test. | `SPEC.md` R41 |
 | **acceptance scenario** | Given / When / Then; verify shows each one passing. | `SPEC.md` R41, R46 |
 | **checkpoint** | The end of a task phase or plan phase, where the done command passes. | `SPEC.md` R43, R45 |

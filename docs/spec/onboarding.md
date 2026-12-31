@@ -103,6 +103,10 @@ they were before the split (R51 step 4).
   Medium: one page (what works now, how the code works, the decisions, what
   was not checked). Large or authority-touching work and a milestone: every
   part of the template. Small work: the final reply says it, no file. Only
-  the user marks a report accepted, and an unread one blocks nothing.
+  the user marks a report accepted, and an unread one blocks nothing. The
+  report is written with the `milestone-report` skill: each change is told by
+  an example, shows the code that does it, and gives a check the reader can
+  run. `tt_report.sh` compares it with the code. How the agents worked stays
+  in the plan.
 - R23. Explain level in the profile (`fresher | junior | senior`) and
   optional teach-back questions.

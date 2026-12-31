@@ -104,7 +104,11 @@ def test_report_template_has_every_part() -> None:
     parts = [
         line for line in REPORT.read_text("utf-8").splitlines() if line[:3] == "## "
     ]
-    assert len(parts) == 8, parts
+    assert parts[0] == "## Summary"
+    for part in ("Decisions", "What is not certain", "Check yourself", "To read more"):
+        assert any(part in p for p in parts), part
+    steps = ["What went wrong before", "The code that does it", "Check it yourself"]
+    assert lacks(text(REPORT), steps) == []
     assert "not accepted yet" in text(REPORT)
 
 
@@ -119,6 +123,9 @@ def test_every_finished_piece_of_code_work_leaves_a_report() -> None:
     spec = text(ROOT / "docs" / "spec" / "onboarding.md").split("- R22. ", 1)[1]
     rule = spec.split("- R23. ", 1)[0]
     finish = text(SKILL / "fallbacks" / "finish" / "FALLBACK.md")
+    assert lacks(rule, ["`milestone-report` skill", "tt_report.sh"]) == []
+    assert lacks(finish, ["../milestone-report/SKILL.md", "tt_report.sh"]) == []
+    assert (SKILL / "../milestone-report/SKILL.md").is_file()
     for where in (rule, finish):
         wanted = ["medium or large", "wave", "docs/milestones/<NNN>-<name>.md"]
         assert lacks(where, [*wanted, "one page", "Small work"]) == []
