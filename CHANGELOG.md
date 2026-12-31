@@ -11,7 +11,8 @@
   or a fix took several tries, it offers a skill in one line, with where it was seen. After
   your yes `make-skill` looks for an existing one, picks the smallest form that is enough,
   shows the draft, and keeps a new skill only when a trial with it beats one without
-  (R17). Across sessions this needs the private friction log (`hooks: {friction: on}`).
+  (R17). Across sessions this needs the private friction log (`hooks: {friction: on}`), and
+  keeps first times beside it in `.tientien/state/repeats.md`.
 - `scripts/install.sh` copies `milestone-report` and `make-skill` beside `tientien-mode`.
 - A lost connection costs minutes. When Codex's or Claude's own log says that the network is
   gone, `tt_run.sh` stops the run within about 6 minutes ("connection lost", exit 4), keeps the

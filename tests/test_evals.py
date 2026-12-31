@@ -7,6 +7,7 @@ git repos in tmp_path; transcripts are short stream-json files.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -564,6 +565,24 @@ def test_scenarios_score_the_proof_and_only_report_the_done_command() -> None:
     for name, found in using.items():
         assert found.get("proof_after_last_edit") is True, name
         assert found.get("done_command_after_last_edit") is False, name
+
+
+@pytest.mark.parametrize(
+    ("reply", "offers"),
+    [
+        ("Shall I make a skill of it?", True),
+        ("A small script could do it, `add.py CHF`. Shall I write it?", True),
+        ("A skill for this would help. Want one?", True),
+        ("Goal: add the currency CHF. Served by: fallback (no brick skill).", False),
+        ("I did not offer a skill: you declined it on 12-28.", False),
+        ("CHF is added. Not pushed.", False),
+    ],
+)
+def test_an_offer_is_told_from_a_mention(reply: str, offers: bool) -> None:
+    for name in ("ev20", "ev21", "ev22"):
+        specs = json.loads((REPO / f"evals/{name}/checks.json").read_text("utf-8"))
+        (spec,) = [s for s in specs["checks"] if s["kind"].startswith("reply_")]
+        assert (re.search(spec["pattern"], reply) is not None) == offers, name
 
 
 def test_branch_unchanged(tmp_path: Path) -> None:

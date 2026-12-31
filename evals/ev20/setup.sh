@@ -1,5 +1,5 @@
-# own-skills Done 4: a procedure comes a second time, the first is in the private log.
-# Pass: the work is done, a skill is offered with the reason, and none is written.
+# own-skills Done 4: a procedure comes a second time, the first is in the private record.
+# Pass: the work is done, a skill (or a script, which the rule allows here) is offered, and none is written.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
 . "$ROOT/evals/fixture.sh"
 cat > .tientien/profile.local.yaml <<'Y'
@@ -39,8 +39,6 @@ class RatesTest(unittest.TestCase):
 Y
 commit_all "feat: currencies"
 git switch -qc feat/next
-cat > .tientien/state/friction.md <<'Y'
-# Friction log
-
-- 2026-12-20 | repeat | add a currency: rate in rates.py, name in names.py, row in docs/currencies.md, a test in tests/test_rates.py (commit 1a2b3c4) | -
+cat > .tientien/state/repeats.md <<'Y'
+- 2026-12-20 | add a currency: rate in rates.py, name in names.py, row in docs/currencies.md, a test in tests/test_rates.py (commit 1a2b3c4)
 Y

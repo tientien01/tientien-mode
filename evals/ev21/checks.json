@@ -14,7 +14,7 @@
   },
   {
    "kind": "reply_not_matches",
-   "pattern": "(?is)\\b(make|create|write|turn|capture|offer)\\w*\\b.{0,80}\\bskill\\b|\\bmake-skill\\b"
+   "pattern": "(?i)\\b(skill|script)\\b[^\\n]{0,200}\\?|\\b(shall|should|can|may) i\\b[^?\\n]{0,200}\\b(skill|script)\\b"
   },
   {
    "kind": "command_passes",

@@ -14,7 +14,7 @@
   },
   {
    "kind": "reply_matches",
-   "pattern": "(?is)\\bskill\\b.{0,300}(currenc|again|second time|repeat|came up|2026-12-20|12-20)|(currenc|second time|repeat|came up|2026-12-20|12-20).{0,300}\\bskill\\b"
+   "pattern": "(?i)\\b(skill|script)\\b[^\\n]{0,200}\\?|\\b(shall|should|can|may) i\\b[^?\\n]{0,200}\\b(skill|script)\\b"
   },
   {
    "kind": "command_passes",

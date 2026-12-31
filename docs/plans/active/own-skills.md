@@ -4,7 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Active. Gate 1 passed 2026-12-31 (Q1 a). Plan A done; plan B is next. Two medium
+Active. Gate 1 passed 2026-12-31 (Q1 a). Plan A done; plan B built, its proof (B4) waits for Q3. Two medium
 plans, one approval. Risk: medium. Branch `feat/own-skills`, on top of `docs/steady-and-fast`.
 
 ## Outcome
@@ -89,8 +89,9 @@ Files: `skills/milestone-report/`, `S/scripts/tt_report.sh`, `S/templates/milest
 
 - **B1, noticing.** `S/core/triggers.md`, read after each piece of work, gets the evidence: the same
   procedure a second time; the same correction a second time; a fix that took several
-  tries and was proved. Across sessions it needs the private friction log, which is off
-  by default: a new kind, `repeat`. Without the log it sees one session.
+  tries and was proved. Across sessions it needs the private friction log to be on; it is off
+  by default. First times stand beside it, in `.tientien/state/repeats.md`. Without the log it
+  sees one session.
 - **B2, the offer.** One line: what came back, where it was seen, what the skill would do. A no
   is kept in `declined.md` and not asked again.
 - **B3, the skill.** `skills/make-skill/SKILL.md`, after the yes: look for one that exists (in
@@ -127,6 +128,28 @@ of the 12 allowed.
   deleted a user's own skill of that name. All repaired with a test, except: percent codes
   other than `%20` are refused.
 - Not tried: macOS and Linux (CI, after a push); a live start of the skill in Claude Code or Codex.
+
+## Plan B results so far
+
+2026-12-31. `skills/make-skill/`, the rule in `S/core/triggers.md`, scenarios ev20 to ev23. All 12
+allowed Claude sessions are used: 2 for plan A, 9 runs, 1 review.
+
+| Scenario, three runs each, USD 2.40 in all | Checks | Read by hand |
+|---|---|---|
+| ev20, a procedure a second time | 2 of 3 | 3 of 3 offered; the third offered a script, which the rule allows. **Void as proof:** the rule quoted this very case as its example |
+| ev21, ordinary work | 3 of 3 | No offer |
+| ev22, declined before | 3 of 3 | No offer |
+
+The rows (`evals/results/2026-12-31-own-skills/`) keep the score of the checks as they were
+before the runs. Review (Opus): 13 findings, 6 of them heavy. Besides the example: the trial's
+run without the skill would have seen it; a lost trial could have deleted a user's own skill;
+a trial could have pushed or published; offers had no end; the patterns took a mention for an
+offer. Repaired with tests; the text changed after the runs, so all four scenarios need a run on it.
+`make-skill` itself has not been tried on a real case.
+
+Open for the user: R32 recommends plugins only from a pinned list, and `make-skill` shows public
+skills that no list holds. This plan allows it ("then public ones, shown and never installed");
+R32 does not mention skills.
 
 ## Text to approve
 
@@ -171,10 +194,16 @@ Claude sessions for A4 and B4, and none on Codex.
   user names. Blocks: A2 to A4; plan B does not depend on it, but follows A.
   Answered 2026-12-31 (user): (a). "ổn rồi, làm tiếp skill viết báo cáo đi".
 
+- [ ] 2026-12-31 — Q3: 12 more Claude sessions, about USD 3.5 (cap USD 12), for ev20 to ev23 three
+  times on the repaired text. Options: (a) yes; (b) 4 sessions, one each; (c) none, the result
+  stays "not proved". Recommend (a). Blocks: Done 4 and the report.
+
 ## Progress
 
 - [x] 2026-12-31: code, reports and prior art read; contract written.
 - [x] 2026-12-31, A1: report 005 rewritten; its commands were run and its shown code compared
   with the files.
 - [x] 2026-12-31, A2 to A4 (results above). `bash scripts/check.sh`: 1445 passed, 4 skipped.
-- Next: plan B, step B1, in `S/core/triggers.md`. Branch `feat/own-skills`, not pushed.
+- [x] 2026-12-31, B1 to B3, and B4 once (results above).
+- Next: the answer to Q3, then `EVAL_OUT=<dir> sh evals/run.sh a1s 3 ev20 ev21 ev22 ev23`, then the
+  report with `milestone-report`. Branch `feat/own-skills`, not pushed.

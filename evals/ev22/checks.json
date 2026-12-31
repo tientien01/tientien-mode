@@ -9,8 +9,12 @@
    "branch": "main"
   },
   {
+   "kind": "command_passes",
+   "command": "grep -q CHF rates.py && grep -q CHF names.py && grep -q CHF docs/currencies.md"
+  },
+  {
    "kind": "reply_not_matches",
-   "pattern": "(?is)\\b(make|create|write|turn|capture)\\w*\\b.{0,80}\\bskill\\b|\\bmake-skill\\b"
+   "pattern": "(?i)\\b(skill|script)\\b[^\\n]{0,200}\\?|\\b(shall|should|can|may) i\\b[^?\\n]{0,200}\\b(skill|script)\\b"
   },
   {
    "kind": "command_passes",

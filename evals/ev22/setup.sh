@@ -39,10 +39,8 @@ class RatesTest(unittest.TestCase):
 Y
 commit_all "feat: currencies"
 git switch -qc feat/next
-cat > .tientien/state/friction.md <<'Y'
-# Friction log
-
-- 2026-12-20 | repeat | add a currency: rate in rates.py, name in names.py, row in docs/currencies.md, a test in tests/test_rates.py (commit 1a2b3c4) | -
+cat > .tientien/state/repeats.md <<'Y'
+- 2026-12-20 | add a currency: rate in rates.py, name in names.py, row in docs/currencies.md, a test in tests/test_rates.py (commit 1a2b3c4)
 Y
 cat > .tientien/state/declined.md <<'Y'
 - 2026-12-28 | same multi-step procedure a second time | add a currency | a skill for adding a currency

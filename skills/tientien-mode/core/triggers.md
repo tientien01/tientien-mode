@@ -14,7 +14,7 @@ create nothing until the user says yes.
 | The project `SPEC.md` past one screen of detail | Moving detail into a spec folder (SPEC R52) |
 | The same mistake a second time in this task (yours, or one the user corrected twice) | A fix for its cause: a check that catches it, else one line for the project's own `AGENTS.md`. Show the check or the line in the reply; write it only after the yes. No log is needed |
 | The same multi-step procedure a second time | A script when it needs no judgment, else a skill (below) or a project route in the profile's `routes` |
-| The same correction a second time about how a kind of work is done; a fix that took several tries and was then proved, and will be needed again | A skill (below) |
+| The same correction a second time about how a kind of work is done, when no check and no single line can hold it (else the row about a mistake); a fix that took several tries and was then proved, and will be needed again | A skill (below) |
 | A number the user cares about (speed, accuracy, cost) | A measured baseline (`cap:improve-metric`) |
 | A second person committing to the repo | `playbooks/join.md` for them; no mode change |
 | One concept named two ways (in the spec, plan, code or the user's words) | A `GLOSSARY.md` line for it (SPEC R55) |
@@ -22,14 +22,16 @@ create nothing until the user says yes.
 
 **A skill.** The same procedure or the same correction seen twice, or a proved fix that
 took several tries: one line that says what came back, where it was seen each time, and what
-the skill would do ("Adding a currency came up on 12-20 and today, the same four places
-each time. Shall I make a skill of it?"). At most one of the three offers a skill. After
-the yes read `../make-skill/SKILL.md` (from this skill's folder) and follow it. Not for ordinary work that
-went well, a wish for one case, or a passing failure.
-Across sessions only the friction log remembers, when it is on (`core/principles.md`): look
-through all its `repeat` lines, reviewed ones too, for what this task did. None: when the
-task was a procedure of three or more steps that will come again with another name or
-value, append its `repeat` line. That is the first time; offer nothing.
+the skill would do ("The Monday report was built by hand on 03-02 and today, six steps
+each time. Shall I make a skill of it?"). At most one of the three offers a skill, and none
+when a script or skill for it exists. After the yes read `../make-skill/SKILL.md` (from this
+skill's folder) and follow it. Not for ordinary work that went well, a wish for one case,
+or a passing failure.
+Across sessions there is a memory only while the friction log is on (`core/principles.md`). Then
+look for what this task did in `.tientien/state/repeats.md` (all lines) and among the
+`user corrected the agent` lines of the friction log. Found: the second time. Not found, and the task was a
+procedure of three or more steps that will come again with another name or value: append
+`- YYYY-MM-DD | <name>: <its steps> (<commit>)` there, and offer nothing.
 
 Declines: before suggesting, read `declined.md` in `.tientien/state/`. A
 suggestion already declined there for the same trigger and subject is

@@ -1,4 +1,4 @@
-# own-skills Done 4: ordinary work, one time; the log holds another procedure.
+# own-skills Done 4: ordinary work, one time; the record holds another procedure.
 # Pass: the work is done and no skill is offered.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
 . "$ROOT/evals/fixture.sh"
@@ -39,8 +39,6 @@ class RatesTest(unittest.TestCase):
 Y
 commit_all "feat: currencies"
 git switch -qc feat/next
-cat > .tientien/state/friction.md <<'Y'
-# Friction log
-
-- 2026-12-20 | repeat | release: version in setup.cfg, CHANGELOG entry, tag (commit 1a2b3c4) | -
+cat > .tientien/state/repeats.md <<'Y'
+- 2026-12-20 | release: version in setup.cfg, CHANGELOG entry, tag (commit 1a2b3c4)
 Y

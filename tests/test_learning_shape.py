@@ -158,7 +158,12 @@ MAKE = SKILL.parent / "make-skill/SKILL.md"
 OFFER = [
     "same procedure or the same correction",
     "took several tries",
-    "`repeat`",
+    "a script or skill for it exists",
+    "Not for ordinary work that went well, a wish for one case",
+    "`.tientien/state/repeats.md`",
+    "`user corrected the agent` lines",
+    "and offer nothing",
+    "only while the friction log is on",
     "`../make-skill/SKILL.md`",
     "At most one of the three offers a skill",
 ]
@@ -168,8 +173,18 @@ MAKE_GATES = [
     "never install",
     "wait for the yes",
     "once with it and once without it",
-    "not better",
     "in doubt",
+    "a way that never worked",
+    "never edit a skill inside an installed plugin",
+    "No secrets",
+    "outside every folder the host reads skills from",
+    "Show the user the whole draft",
+    "at the commit before that case was solved, with its remotes removed",
+    "neither may see this conversation",
+    "not better: say so and leave everything as it was",
+    "the skill itself stays as it is",
+    "so that it is not offered again",
+    "Elsewhere ask before you commit",
 ]
 
 
@@ -181,7 +196,6 @@ def test_a_repeat_offers_a_skill_and_writes_none() -> None:
     """R17: the evidence, the way to it, and the limit on noise."""
     assert missing(flat(TRIGGERS), OFFER) == []
     assert "create nothing until the user says yes" in flat(TRIGGERS)
-    assert "`repeat`" in flat(SKILL / "templates/friction.md")
     spec = flat(SKILL.parents[1] / "docs/spec/onboarding.md")
     rule = spec.split("- R17. ", 1)[1].split("- R21. ", 1)[0]
     assert (
@@ -190,7 +204,8 @@ def test_a_repeat_offers_a_skill_and_writes_none() -> None:
 
 
 def test_make_skill_keeps_its_gates() -> None:
-    assert missing(flat(MAKE), MAKE_GATES) == []
+    text = flat(MAKE).lower()
+    assert missing(text, [g.lower() for g in MAKE_GATES]) == []
 
 
 def test_each_host_says_where_a_made_skill_goes() -> None:

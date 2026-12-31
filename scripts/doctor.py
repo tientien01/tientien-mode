@@ -520,6 +520,7 @@ PRIVATE_PATHS = {
     ".tientien/profile.local.yaml",
     ".tientien/state/",
     ".tientien/state/friction.md",
+    ".tientien/state/repeats.md",
 }
 
 
