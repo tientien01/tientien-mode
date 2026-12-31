@@ -218,5 +218,7 @@ Claude sessions for A4 and B4, and none on Codex.
 - [x] 2026-12-31, B1 to B3, and B4 once (results above).
 - [x] 2026-12-31, B4 again (12 of 12 sessions, results above) and
   [report 006](../../milestones/006-bao-cao-de-kiem-tra-va-de-nghi-skill.md).
-- [ ] Next: the user's word on push and pull request (branch `feat/own-skills`, which holds
-  `docs/steady-and-fast` too), then CI.
+- [x] 2026-12-31: pushed, pull request 44 (the user: "đồng ý, push nhánh và mở PR vào main đi").
+  CI: macOS and Windows green, Ubuntu red on one test this branch does not touch (D57).
+- [ ] Next: push the commit that shows the message of D57, CI green, then the user's word on the
+  merge.

@@ -122,8 +122,9 @@ def test_of_many_at_once_one_leads(root: Path, over: list[str]) -> None:
         _take(root, "codex", "old")
     names = [f"s{i}" for i in range(6)]
     with ThreadPoolExecutor(6) as pool:
-        codes = list(pool.map(lambda s: _take(root, "codex", s, *over)[0], names))
-    assert sorted(codes) == [0, 1, 1, 1, 1, 1]
+        ended = list(pool.map(lambda s: _take(root, "codex", s, *over), names))
+    codes = [code for code, _ in ended]
+    assert sorted(codes) == [0, 1, 1, 1, 1, 1], ended  # with what each one said (D57)
     winner = names[codes.index(0)]
     assert f"session: {winner}\n" in _mark(root).read_text(encoding="utf-8")
     left = [p.name for p in _mark(root).parent.iterdir()]
