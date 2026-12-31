@@ -16,6 +16,7 @@ of the run. Same model and effort for all: MODEL, EFFORT below.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -131,15 +132,41 @@ def command(host, arm, repo):
     ]
 
 
+def shared(host, top):
+    """Files more than one agent wrote, the Lead's repairs after the merge included. Claude's
+    agents commit in worktrees of their own; Codex's patches are in its session files."""
+    writers = defaultdict(set)
+    if host == "claude":
+        git = ["git", "-C", str(top / "repo")]
+        log = [*git, "log", "--no-merges", "--name-only", "--format=> %H", "work"]
+        commits = subprocess.run(log, capture_output=True, text=True, check=True).stdout
+        for part in commits.split("> ")[1:-1]:  # the last one is the start
+            commit, *names = part.split()
+            for name in names:
+                writers[name].add(commit)
+        dirty = subprocess.run(
+            [*git, "status", "--porcelain", "-uall"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        for line in dirty.stdout.splitlines():
+            writers[line[3:]].add("not committed")
+    for path in top.glob("rollout-*.jsonl"):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for name in re.findall(r"\*\*\* (?:Add|Update) File: ([^\\\"]+)", text):
+            writers[Path(name).name].add(path.name)
+    return sorted(name for name, who in writers.items() if len(who) > 1)
+
+
 def seen_claude(log, repo):
-    agents, efforts, files = {"lead"}, set(), defaultdict(set)
+    agents = {"lead"}
     models, cost, tokens, ok = set(), None, None, False
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             event = json.loads(line)
         except ValueError:
             continue
-        who = event.get("parent_tool_use_id") or "lead"
         message = event.get("message") or {}
         if event.get("type") == "assistant" and message.get("model") != "<synthetic>":
             models.add(message.get("model"))
@@ -148,28 +175,24 @@ def seen_claude(log, repo):
                     continue
                 if block["name"] in ("Task", "Agent"):
                     agents.add(block["id"])
-                if block["name"] in ("Edit", "Write", "MultiEdit"):
-                    files[Path(block["input"].get("file_path", "")).name].add(who)
         if event.get("type") == "result":
             cost, usage = event.get("total_cost_usd"), event.get("modelUsage") or {}
             ok = not event.get("is_error")
             tokens = sum(u.get("outputTokens", 0) for u in usage.values())
-    shared = sorted(f for f, who in files.items() if len(who) > 1)
     return {
         "ok": ok,
         "agents": len(agents),
         "models": sorted(models),
-        "efforts": sorted(efforts) or None,
+        "efforts": None,  # its log does not say; the flag is the same for all
         "usd": cost,
         "output_tokens": tokens,
-        "shared": shared,
     }
 
 
 def seen_codex(log, repo):
     """From the session files Codex keeps, one per agent, found by the folder."""
     home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "sessions"
-    models, efforts, files, sums = set(), set(), defaultdict(set), defaultdict(int)
+    models, efforts, sums = set(), set(), defaultdict(int)
     agents = 0
     for path in home.rglob("*.jsonl"):
         if path.stat().st_mtime < log.stat().st_ctime - 5:
@@ -189,9 +212,6 @@ def seen_codex(log, repo):
                 efforts.add(body.get("effort"))
             if body.get("type") == "token_count":
                 usage = (body.get("info") or {}).get("total_token_usage") or usage
-            if body.get("type") == "patch_apply_end":
-                for name in body.get("changes") or {}:
-                    files[Path(name).name].add(meta.get("id"))
         for key in ("input_tokens", "cached_input_tokens", "output_tokens"):
             sums[key] += usage.get(key, 0)
         shutil.copy(path, log.parent)
@@ -203,7 +223,6 @@ def seen_codex(log, repo):
         "efforts": sorted(map(str, efforts)),
         "usd": None,
         **sums,
-        "shared": sorted(f for f, who in files.items() if len(who) > 1),
     }
 
 
@@ -249,6 +268,7 @@ def run(out, name):
     seconds = round(time.time() - start)
     row = {"run": name, "exit": code, "seconds": seconds}
     row |= (seen_claude if host == "claude" else seen_codex)(log, repo)
+    row["shared"] = shared(host, top) if arm == "three" else []
     row["hidden"], row["failed"] = hidden(task, repo)
     (top / "row.json").write_text(json.dumps(row, indent=1), encoding="utf-8")
     return row

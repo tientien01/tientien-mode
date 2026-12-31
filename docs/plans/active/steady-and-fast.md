@@ -4,7 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Active. Gate 1 passed on 2026-12-31 (Q1 a). Two medium plans, one approval. Risk: medium for
+Both plans done on 2026-12-31, except CI, which waits for a push. Gate 1 passed the same day (Q1 a). Two medium plans, one approval. Risk: medium for
 A (the launcher), high for B (reported numbers). It follows the
 [two hosts work](../completed/two-hosts-2.md); the terms are defined there. Written by one
 agent and questioned by Codex ([step 0](#step-0-results)).
@@ -149,6 +149,17 @@ check without proof that it can happen. The heaviest: a cut-off answer could cou
 time limit written `08` left no limit at all. No second round: the fixes are covered by
 tests that were red before, except the race at the end of a run.
 
+## Plan B results
+
+2026-12-31. Table, limits and reading: [prior art 4.18](../../research/prior-art.md#418-one-agent-against-three-measured-here).
+On six separate repairs three subagents were as fast as one agent, on the coupled change about
+70 % slower, at 1.9 to 3.1 times the cost. So one agent stays the default for small work
+(`S/references/agents.md`).
+
+Different from the plan: Codex ran out of credits in its second pair, so it has one pair, and
+could not review B; another Claude model did (ten findings, all on the wording, worked in).
+Six runs went at once in each batch, not in alternating order. The adapters needed no change.
+
 ## What the user would notice
 
 | Choice | Chosen here | Instead of |
@@ -202,4 +213,7 @@ with the real message, macOS and Linux with real agents.
   Claude.
 - [x] 2026-12-31, plan A (results above). `bash scripts/check.sh`: 1415 passed, 4 skipped.
   Sessions used: 9 of 14 on Codex, 6 of 14 on Claude.
-- [ ] Next: plan B, the runs with `evals/split/run.py`.
+- [x] 2026-12-31, plan B (results above) and
+  [report 005](../../milestones/005-mat-mang-va-chia-viec.md). Sessions used: 13 of 14 on Codex,
+  14 of 14 on Claude, about USD 7.2 where a cost was reported (two killed sessions had none).
+- [ ] Next: the user's word on push and pull request (branch `docs/steady-and-fast`), then CI.

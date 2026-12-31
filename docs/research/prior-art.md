@@ -786,3 +786,43 @@ Preprints. Nothing installed.
 | [How Does Communication Fail](https://arxiv.org/abs/2612.43804) | 845 team runs: messages not delivered are the most common failure; failures cost more than they harm, 87 % repairable in coding | Teams without a leader | No messages |
 | [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams) | Built in, experimental, off by default, no nested teams. For same-file or dependent work the docs prefer one session or subagents | The host's own docs | Nothing to build here |
 | [Codex issue 31376](https://github.com/openai/codex/issues/31376) | A dead connection is not noticed; users add a watchdog outside | Search excerpt | D55 |
+
+## 4.18 One agent against three, measured here
+
+2026-12-31, `evals/split/run.py`, rows in `evals/results/2026-12-31-split/runs.jsonl`. Claude
+Code 2.1.358 with claude-opus-5-6, Codex 0.180.0 with gpt-6.3-astra, effort medium, native
+Windows. The tasks, the hidden tests and the rule for reading the result were fixed before the
+first run. A pair ran at the same time from the same start. Time is the wall clock until the
+agent ended; the hidden tests ran once on what it left.
+
+| Task | Host | One agent | Lead and three subagents | Time | Cost |
+|---|---|---|---|---|---|
+| Six repairs, six modules, run 1 | Claude Code | 94 s, USD 0.43 | 96 s, USD 1.12 | +2 % | 2.6 times |
+| The same, run 2 | Claude Code | 100 s, USD 0.45 | 93 s, USD 0.93 | -7 % | 2.1 times |
+| One change through six files, run 1 | Claude Code | 71 s, USD 0.34 | 122 s, USD 1.05 | +72 % | 3.1 times |
+| The same, run 2 | Claude Code | 76 s, USD 0.57 | 128 s, USD 1.07 | +68 % | 1.9 times |
+| Six repairs, run 1 | Codex | 127 s, 220 k tokens in, 4 k out | 118 s, 1,119 k in, 9 k out | -7 % | 5.1 times in (mostly cached), 2.1 times out |
+| The same, run 2 | Codex | broke off, out of credits | broke off, out of credits | - | - |
+
+Hidden tests failed in finished runs: none, of 24 and 10. Files changed again by the Lead after
+the merge: two and four in run 1 of the two tasks on Claude Code, none elsewhere.
+
+Rule fixed before: split when it takes at least 30 % less time with no more defects in both
+runs. No pair comes near it. Strictly, the Claude pairs decide nothing, since the log does not
+name the effort (one flag for the whole session), and Codex has one pair. Either way the default
+stands, one agent, and the numbers are a tendency.
+
+What limits it:
+
+- Jobs of one to two minutes. The subagents started 13 to 63 s after the start, once the Lead had read
+  and prepared, and after the last one ended it merged and repaired for 15 to 23 s. Nothing here
+  speaks about work of an hour.
+- Every finished run was free of defects, so the tasks show no difference in quality. Two
+  promises of the coupled task have no test (entry and tax converted together; no `int`
+  between the modules), and one test asks `subtract` to join touching spans, which its issue
+  does not say. No run failed on it. Repair both before a rerun.
+- Six runs went at once in each of two batches, not in alternating order as planned. A pair shared
+  the load, but the times may include it.
+- The cost ratios depend on the prompt cache: the two single runs of the coupled task cost
+  USD 0.34 and 0.57 for about the same output.
+- Reviewed by another Claude model, not by Codex, which was out of credits.

@@ -7,6 +7,8 @@
   unfinished files, and tries that vendor again after 5 minutes. Before, it waited for the time
   limit of 30 minutes and left the vendor alone for an hour (D55). A check that is silent for
   long is not stopped.
+- "Make it fast" does not mean several agents: on small jobs three subagents saved at most
+  7 % of the time, took up to 72 % more, and cost 1.9 to 3.1 times as much (`docs/research/prior-art.md` 4.18).
 - Before the first write of medium or large work, the plan holds what you said and why, in
   your words, so a session that dies takes no reason with it.
 - The other host can build one separate part (`tt_run.sh builder`), in its own worktree:
