@@ -5,7 +5,7 @@ Date: 2026-12-31
 ## Status
 
 Active: Gate 1 passed on 2026-12-31 (Q1 a). Q2 (a)
-the same day. Waves 2 to 4 are at work ([spec](../../specs/001-two-hosts-build/spec.md),
+the same day. Waves 2 to 4 are done, not pushed ([spec](../../specs/001-two-hosts-build/spec.md),
 [tasks](../../specs/001-two-hosts-build/tasks.md)). Waves 2, 3 and 4 of the
 [two hosts contract](two-hosts.md), whose words, base rule and evidence hold here too.
 Size: large. Risk: high (an outside agent writes files; authority text). Codex reviewed
@@ -269,7 +269,7 @@ agents, two people on two machines.
   principle conflict.
 - [x] 2026-12-31, wave 2 (2c7c10c and the fixes after its review). Nine findings by a fresh
   Claude agent, all fixed but one half: the Codex sandbox settings are now passed, and that
-  they hold was not tried. The worst: a second run in the same worktree took what a
+  they hold was tried later (below). The worst: a second run in the same worktree took what a
   discarded run had left for its own work.
 - [x] 2026-12-31, wave 3: `tt_lead.sh` built by Codex as the real part (160 s, one round,
   merged as 066a1a8; the Lead changed one message), D39, the texts.
@@ -300,4 +300,7 @@ agents, two people on two machines.
   fixed, nine of them with a test that was red before. None weakens the push guard. The
   heaviest: a writer could start without its check, or with one a stopped run had changed;
   "ok" without a receipt. No third review.
-- [ ] Next: the report, then ask for the push.
+- [x] 2026-12-31: both build directions once more with the final launcher (a471ee3): green; from
+  Codex's sandbox a request to the network failed, as wanted. Sessions used: 12 of 18 on
+  Codex, 15 of 16 on Claude. [Report 004](../../milestones/004-host-kia-viet-code-va-doi-host.md).
+- [ ] Next: push and pull request when the user says so; then both two-hosts plans close.
