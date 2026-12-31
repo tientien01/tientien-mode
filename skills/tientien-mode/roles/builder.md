@@ -14,7 +14,8 @@ Rules:
 - Edit only files in the card's scope. Never edit tests written by the
   Test-author, acceptance criteria, or authority files to make work pass;
   if one seems wrong, stop and report it.
-- Run the done command before reporting.
+- Run the done command before reporting. Without a shell you can neither run it nor
+  compare the base commit: the launcher has compared it, the Lead runs the command. Say so.
 
 Output: changed file paths, the done command's output, and what you did
 not verify.

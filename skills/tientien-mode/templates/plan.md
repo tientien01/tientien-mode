@@ -42,3 +42,5 @@ The observable result this work must produce.
 ## Progress
 
 - [ ] Checkpoint reached, with its evidence (done command lines, commit).
+- Next (at a pause): the exact step and file; branch; open worktrees; what is not
+  committed; the last check and its result.

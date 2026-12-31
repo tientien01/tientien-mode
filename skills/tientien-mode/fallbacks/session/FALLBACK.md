@@ -18,10 +18,15 @@ Save:
    starts in.
 3. Uncommitted work: commit it per Gate 2 when the done command passes;
    otherwise say in the plan what is uncommitted and why.
+4. For whoever goes on, perhaps on another host, the plan names under "Next": the
+   branch, every worktree still open and what is in it, and the last check with its
+   result. Nothing that only this conversation knows may be needed.
+5. Release the lead: `sh <skill folder>/scripts/tt_lead.sh release --session <id>`.
 
 Resume:
 
-1. Read the active plan for the task, `git status` and the current
+1. Take the lead (`core/autonomy.md`, One session leads); when another session holds it,
+   ask first. Then read the active plan for the task, `git status` and the current
    branch; an interrupted interview resumes from `.tientien/state/`
    (`fallbacks/clarify/FALLBACK.md`).
 2. Say in three lines where the work stands: done, next, open questions
@@ -32,9 +37,14 @@ Resume:
    without its Spec, Plan or Tasks section runs that phase first, before
    any code, whatever the "Next" line says (the session state names it),
    unless Progress has `- [x] <phase>: served by <use>`.
+4. Medium or large work with finished steps but no yes of the user in `## Decisions` or
+   under Needs your input: ask once whether the plan was approved, log the answer, then
+   go on. Do not ask again for a yes that is logged.
+5. A check or review noted by the last session counts only while the change is the same:
+   run the check again, and `tt_run.sh receipt` for an outside review.
 
 ## Done check
 
 Save: the plan holds the next step and every decision made; nothing is
-lost if the session ends now. Resume: the next step came from the plan,
+lost if the session ends now; the lead is released. Resume: the next step came from the plan,
 not from memory.

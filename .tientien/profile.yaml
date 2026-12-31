@@ -21,7 +21,7 @@ data_consent: [openai, anthropic] # the user, 2026-12-31 (docs/decisions/log.md)
 tests: ["tests/*"]
 roles:
   lead: claude
-  builder: claude
+  builder: [claude, codex]
   test-author: claude
   reviewer: [codex, claude]
   skeptic: [codex, claude]

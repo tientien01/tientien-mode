@@ -431,3 +431,11 @@ a requirement also changes `SPEC.md` in the same commit.
   làm những gì". (auto): small work gets no file, medium one page, the folder keeps its
   name `docs/milestones/`. Rejected: a file for every small fix (noise), a second
   folder (links and numbers would split).
+- 2026-12-31 (user): Gate 1 of `docs/plans/active/two-hosts-2.md` (waves 2 to 4), with
+  the text written there: `SPEC.md` R19 and R14 (5.2 only after Q2 and the live runs), at
+  most 18 Codex and 16 Claude sessions, and a stop after the probe before Claude may
+  write. Answer: "duyệt cả bản, có điểm dừng sau phép đo, làm đi".
+- 2026-12-31 (user): Q2 of the same plan: Claude may build a part for Codex, without a
+  shell and in its own worktree; the Builder in this repository's profile may be Claude or
+  Codex; the spec folder is `docs/specs/001-two-hosts-build/`. Answer: "đồng ý cả hai, cho
+  Claude viết code luôn, làm tiếp đi".

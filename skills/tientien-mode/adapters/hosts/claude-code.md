@@ -37,6 +37,8 @@ Host specifics the portable files leave out. Read with
   off every hook. A new hook starts in `.claude/settings.json` (SPEC R53). Copied into a project, the project's
   `.claude/settings.json` runs them through `$CLAUDE_PROJECT_DIR`, and
   `scripts/tt_check.sh` checks that those paths exist.
+- Lead mark: `--host claude-code`; the session-state line `- lead:` gives this session's
+  id and says when another session leads.
 - HALT guard: `tt_hook.sh halt-guard` as a `PreToolUse` hook with
   matcher `Bash|PowerShell` in the plugin's `hooks/hooks.json` (since
   2026-12-22, the user's yes under R53), so it runs in every folder; this plugin's own repo also keeps the entry in its

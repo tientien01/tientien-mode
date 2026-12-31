@@ -166,6 +166,12 @@ if [ "${1:-}" = halt-guard ]; then
     PROFILE="$ROOT/.tientien/profile.yaml"
   fi
 fi
+# A session may start in a subfolder (D39). A folder with its own `.tientien/`
+# stays the project, with a profile or without.
+if [ "${1:-}" = session-state ] && [ ! -d "$ROOT/.tientien" ] && find_up "$ROOT"; then
+  ROOT=$UP
+  PROFILE="$ROOT/.tientien/profile.yaml"
+fi
 # Errors go to a temporary file, kept in hook.log only when there were any.
 if [ -d "$ROOT/.tientien/state" ]; then
   ERRTMP="${TMPDIR:-/tmp}/tt_hook.$$"
@@ -681,6 +687,25 @@ $settings"
     text="$text
 $line"
   done
+  # Who leads (SPEC R14): tt_lead.sh knows; without it, no line.
+  slashes "$0"
+  lead="${R%/*}/../../scripts/tt_lead.sh"
+  if [ -f "$lead" ]; then
+    field session_id
+    case $R in *[!A-Za-z0-9._-]*) R= ;; esac
+    session=$R
+    if [ -n "$session" ]; then
+      said=$(sh "$lead" show --root "$ROOT" --session "$session" 2>/dev/null)
+    else
+      said=$(sh "$lead" show --root "$ROOT" 2>/dev/null)
+    fi
+    case $said in
+      'tt-lead: another'*) said="${said#tt-lead: }; ask the user before your first write" ;;
+      *) said=${said#tt-lead: } ;;
+    esac
+    [ -z "$said" ] || text="$text
+- lead: $said${session:+ (this session: $session)}"
+  fi
   friction="$ROOT/.tientien/state/friction.md"
   if [ -f "$friction" ] && friction_on; then
     text="$text

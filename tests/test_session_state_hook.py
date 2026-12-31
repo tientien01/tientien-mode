@@ -348,3 +348,42 @@ def test_reviewed_line_resets_the_kinds(tmp_path: Path, run_hook: RunHook) -> No
         "- 2026-12-02 | reviewed | lines above | inbox\n",
     )
     assert "friction kinds" not in _context(run_hook, tmp_path)
+
+
+def test_a_session_in_a_subfolder_sees_the_state(
+    tmp_path: Path, run_hook: RunHook
+) -> None:
+    """D39: it printed nothing there."""
+    (tmp_path / ".tientien").mkdir()
+    (tmp_path / ".tientien/profile.yaml").write_text("plans: p\n", "utf-8")
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p/demo.md").write_text(PLAN, encoding="utf-8")
+    deep = tmp_path / "src/deep"
+    deep.mkdir(parents=True)
+    assert "p/demo.md: Execution Plan: Demo" in _context(run_hook, deep)
+    (deep / ".git").mkdir()  # a repository of its own is another project
+    assert run_hook("session-state", _event(deep)) == ""
+
+
+def test_the_start_names_who_leads(tmp_path: Path, run_hook: RunHook) -> None:
+    subprocess.run(["git", "init", "-q", "-b", "feat/x"], cwd=tmp_path, check=True)
+    (tmp_path / ".tientien/state").mkdir(parents=True)
+    (tmp_path / ".tientien/profile.yaml").write_text("mode: solo\n", "utf-8")
+    event = {**_event(tmp_path), "session_id": "s-2"}
+
+    def lead_line() -> str:
+        said = json.loads(run_hook("session-state", event))["hookSpecificOutput"]
+        lines = str(said["additionalContext"]).splitlines()
+        [line] = [x for x in lines if x.startswith("- lead: ")]
+        return line
+
+    assert lead_line() == "- lead: none (this session: s-2)"
+    mark = "host: codex\nsession: {}\nbranch: feat/x\nplan: p.md\nsince: 2026-12-31 10:00\n"
+    file = tmp_path / ".tientien/state/lead"
+    file.write_bytes(mark.format("s-1").encode())
+    line = lead_line()
+    for part in ("another session leads", "codex", "s-1", "ask the user before"):
+        assert part in line
+    file.write_bytes(mark.format("s-2").encode())
+    assert "this session leads" in lead_line()
+    assert "ask the user" not in lead_line()
