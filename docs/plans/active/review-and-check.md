@@ -534,10 +534,12 @@ R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement 
   (b) in two parts, first `review-work`, `fact-check` and the ten repairs, up to USD 29 (guess), then the other six after you have used them; (c) with changes you name. Recommend (b): eight skills at
   once are hard to judge, and the first two have the best evidence. Blocks: everything.
   Answered 2027-01-01 (user): (b), up to USD 29.
-- [ ] 2027-01-01 — Q3: `fact-check` finds the same faults as the agent alone, and shows them better for a text (blind 5 of 6), worse for a whole project (0 of 6,
+- [x] 2027-01-01 — Q3: `fact-check` finds the same faults as the agent alone, and shows them better for a text (blind 5 of 6), worse for a whole project (0 of 6,
   repaired since, not tried). Options: (a) keep it, you judge by using it; (b) keep it for texts only; (c) take it out. Recommend (a). Blocks: nothing.
-- [ ] 2027-01-01 — Q4: the yardstick costs about 20 % more for a run (1.16 to 1.58 against 0.94 to 1.45 USD) and did not make the product clearly better, but lets you see what is met.
+  Answered 2027-01-01 (user): (a), it stays: "giữ cả fact-check và thước đo nhé". No reason given.
+- [x] 2027-01-01 — Q4: the yardstick costs about 20 % more for a run (1.16 to 1.58 against 0.94 to 1.45 USD) and did not make the product clearly better, but lets you see what is met.
   Options: (a) keep it; (b) only when you ask for it; (c) take it out. Recommend (a): the web case, the kind you cannot judge, won every blind vote. Blocks: nothing.
+  Answered 2027-01-01 (user): (a), it stays, in the same answer.
 - [x] 2027-01-01 — Q2: what to do about the limit of 15 skills? Answered 2027-01-01 (user): it goes.
 
 ## Progress
@@ -549,4 +551,5 @@ R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement 
 - [x] 2027-01-01: T002 to T008 written; **not committed**, in the working tree. Round 1 of the trials done, round 2 of `review-work` run.
 - [x] 2027-01-01: T009, T010: results above; repairs after the review.
 - [x] T011: README, CHANGELOG, GLOSSARY, prior art, [report 011](../../reports/011-viec-da-xong-co-that-khong.md).
-- Next: the user answers Q3 and Q4 and uses part 1; then part 2. Branch `feat/clear-replies`, nothing pushed, no open worktree.
+- [x] 2027-01-01: Q3 and Q4 answered: both stay.
+- Next: the user uses part 1; then part 2, after their word. Branch `feat/clear-replies`, nothing pushed, no open worktree.

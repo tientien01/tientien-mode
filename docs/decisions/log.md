@@ -509,3 +509,5 @@ a requirement also changes `SPEC.md` in the same commit.
 - 2027-01-01 (user): Gate 1 of `docs/plans/active/review-and-check.md`, option (b): `review-work`, `fact-check` and the ten repairs, with R61 and R62,
   S8 and the line under "Done evidence" in `references/work-types.md`; up to USD 29 for the trials. Answer: "okee đồng ý". (auto): R61
   names only the two skills that exist; the other six bring their own sentences with part 2.
+- 2027-01-01 (user): `fact-check` and the yardstick (R62) stay, although the trial showed no more faults found by the first and no clearly better
+  product by the second (report 011); the user judges both by using them. Answer: "giữ cả fact-check và thước đo nhé". No reason given.
