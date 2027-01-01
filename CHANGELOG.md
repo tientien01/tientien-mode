@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 — 2027-01-01
 
 - Replies are clear by default: each says first what the result means for you, gives the reason
   and explains special terms. The setting `explain_level` is gone; an old profile that has it
