@@ -497,3 +497,7 @@ a requirement also changes `SPEC.md` in the same commit.
   `specs`): one letter apart from `docs/spec/`, the requirements, they were taken for the same thing. Answer: "đổi
   docs/specs thành docs/features đi". Older entries keep the old path. (auto): the default for users' projects stays
   `docs/specs/` (R41): they have no `docs/spec/`.
+- 2027-01-01 (user): R4, the limit of 15 commands and skills goes. In its place: each skill serves a need no other one
+  serves, says when not to use it, and stays only after a trial. Reason: "tôi không muốn bị giới hạn". Answer: "đồng ý, bỏ
+  giới hạn 15 và tách challenge-plan thành skill riêng". The number stood in the first `SPEC.md` without a recorded reason; what
+  does harm is skills that resemble each other (`docs/research/prior-art.md` 4.15), not their number.

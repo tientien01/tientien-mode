@@ -27,7 +27,7 @@ speaks of.
 
 - Spec: [US12](../../features/002-own-skills/spec.md); steps: [tasks](../../features/002-own-skills/tasks.md), T039 to T047.
 - Authority touched: `docs/spec/harness.md` (R61, new) and the index of `SPEC.md`.
-- Skills now: 12. Afterwards: 13. The limit is 15 (R4).
+- Skills now: 12. Afterwards: 13. R4 sets no number since 2027-01-01.
 
 ### What was read before the design
 
@@ -107,7 +107,7 @@ they typed in two sessions or answered when asked. Each line says when it holds.
 question before an action. The page is private and never committed; the request at hand, the project's rules and the
 authority win over it. It is saved, changed or removed only after a yes."
 
-`SPEC.md` section 6 gets the number in its index; `AGENTS.md` says R1–R61; SC-003 of the feature spec says 13 skills.
+`SPEC.md` section 6 gets the number in its index; `AGENTS.md` says R1–R61.
 
 ### Rejected
 

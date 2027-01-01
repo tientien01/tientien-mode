@@ -119,8 +119,8 @@ Checkpoint: as in phase 5; SC-003 (12 skills).
   Codex page. Then the private place in `S/adapters/hosts/claude-code.md` and `codex.md`.
 - [ ] T041 [US12] Made-up sessions, requests, criteria and key of both trials in `evals/own-skills/`, the limit in `run.py`;
   runs without.
-- [ ] T042 [US12] R61 in `docs/spec/harness.md`, the index of `SPEC.md`, `AGENTS.md`; SC-003 says 13.
-- [ ] T043 [US12] Tests first, red: `tests/test_own_skills.py` (person only, 13 skills), `tests/test_codex_plugin.py`.
+- [ ] T042 [US12] R61 in `docs/spec/harness.md`, the index of `SPEC.md`, `AGENTS.md`.
+- [ ] T043 [US12] Tests first, red: `tests/test_own_skills.py` (person only), `tests/test_codex_plugin.py`.
 - [ ] T044 [US12] `skills/work-like-me/SKILL.md`, `agents/openai.yaml`, `skills/.codex-plugin/plugin.json`; green.
 - [ ] T045 [US12] Trial 1 with, then trial 2; one repair and one more round at most.
 - [ ] T046 [P] [US12] `README.md`, `CHANGELOG.md`, `docs/research/prior-art.md`; one line in `skills/review-workflow/SKILL.md` that

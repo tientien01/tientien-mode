@@ -155,7 +155,7 @@ Waits for the yes in [its plan](../../plans/active/work-like-me.md).
 - SC-001: A fresh reader who sees only the reply answers at least 4 of 5 questions about it, in at
   least 5 of the 6 runs that use the new text in wave 1.
 - SC-002: The user says, after each wave, that they could follow it without asking again.
-- SC-003: The number of skills and commands stays at or under 15 (12 after wave 4).
+- SC-003: Each skill serves a need no other skill serves (R4; until 2027-01-01 a limit of 15 stood here).
 - SC-004: The project's own check passes after every commit.
 
 ## Edge cases

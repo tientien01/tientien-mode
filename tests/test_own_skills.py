@@ -67,11 +67,6 @@ def test_tests_numbers_and_documents_earn_their_place(rel: str) -> None:
     assert RULES[rel] in " ".join(text.split())
 
 
-def test_the_number_of_skills_stays_small() -> None:
-    """R4: 15 at most; 12 planned for the four waves (SC-003)."""
-    assert len(NAMES) <= 12
-
-
 def test_codex_lists_each() -> None:
     manifest = json.loads((SKILLS / ".codex-plugin/plugin.json").read_text("utf-8"))
     assert sorted(s.removeprefix("./") for s in manifest["skills"]) == NAMES

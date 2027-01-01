@@ -20,8 +20,10 @@ they were before the split (R51 step 4).
   words. The rule that a reply starts with what it means for the person (R23)
   begins after them.
 - R4. Shortcut commands (`tt-start`, `tt-adopt`, `tt-next`, `tt-explain`,
-  `tt-inbox`, ...) may exist, but no situation may require one. Total
-  commands + skills ≤ 15.
+  `tt-inbox`, ...) may exist, but no situation may require one.
+  There is no fixed number of skills. Each one serves a need no other skill
+  serves, says in its description when not to use it, and stays only after a
+  trial shows that it helps.
 - R5. No `.tientien/profile.yaml` → init runs before the work it guards.
   A small, low-risk task (R30) may run first: init's "ok?" then comes
   before any commit, push or PR in that repo, else as one line in the
