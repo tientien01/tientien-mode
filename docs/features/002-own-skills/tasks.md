@@ -111,6 +111,24 @@ Checkpoint: as in phase 5.
 
 Checkpoint: as in phase 5; SC-003 (12 skills).
 
+## Phase 8: `work-like-me` (proposed, waits for Gate 1 of its plan)
+
+- [ ] T039 [US12] Consistency check of spec, plan, tasks and authority; the user's yes and the approved text in
+  `docs/decisions/log.md`.
+- [ ] T040 [US12] Try by hand: does the host load a git-excluded file of `.claude/rules/` beside `AGENTS.md`; open the
+  Codex page. Then the private place in `S/adapters/hosts/claude-code.md` and `codex.md`.
+- [ ] T041 [US12] Made-up sessions, requests, criteria and key of both trials in `evals/own-skills/`, the limit in `run.py`;
+  runs without.
+- [ ] T042 [US12] R61 in `docs/spec/harness.md`, the index of `SPEC.md`, `AGENTS.md`; SC-003 says 13.
+- [ ] T043 [US12] Tests first, red: `tests/test_own_skills.py` (person only, 13 skills), `tests/test_codex_plugin.py`.
+- [ ] T044 [US12] `skills/work-like-me/SKILL.md`, `agents/openai.yaml`, `skills/.codex-plugin/plugin.json`; green.
+- [ ] T045 [US12] Trial 1 with, then trial 2; one repair and one more round at most.
+- [ ] T046 [P] [US12] `README.md`, `CHANGELOG.md`, `docs/research/prior-art.md`; one line in `skills/review-workflow/SKILL.md` that
+  says which of the two serves which question.
+- [ ] T047 [US12] Security review by a fresh agent, repairs, report in `docs/reports/`, the user's own try; the plan's Result.
+
+Checkpoint: both trials meet the plan's measure; the done command is green.
+
 ## Trace
 
 | Story or requirement | Tasks |
@@ -126,3 +144,4 @@ Checkpoint: as in phase 5; SC-003 (12 skills).
 | US7 to US9 | T026 to T031 |
 | US10, US11 | T032 to T038 |
 | FR-005 | T023, T034, T036 |
+| US12 | T039 to T047 |

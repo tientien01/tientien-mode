@@ -122,6 +122,20 @@ Independent test: stop a piece of work halfway; a new session names what was dis
 2. Given a task came back and no route fits it, Then the skill proposes one.
 3. Given a finding, Then it shows the sessions it rests on and changes nothing without a yes.
 
+### US12 (P2, proposed 2027-01-01): `work-like-me` learns how I like to work
+
+Waits for the yes in [its plan](../../plans/active/work-like-me.md).
+
+1. Given the person calls it, Then it reads only what they typed in past sessions of this project, and says how many
+   and from when to when.
+2. Given a wish seen in two sessions, Then the page has a line for it that says when it holds; one seen once is left out.
+3. Given a wish that would loosen a gate, a check or a question before an action, Then it is named and not written.
+4. Given something the sessions leave open that would change a line, Then it asks, one question at a time, until nothing of
+   that kind is left or the person says it is enough.
+5. Given the whole page was shown, When the person says yes, Then it is saved in a private place that the host reads in
+   every session, never committed, and the reply says how to remove it.
+6. Given a page exists, When it is called again, Then it updates that page and shows what changed.
+
 ## Requirements
 
 - FR-001: Every skill MUST work in any project, on both supported hosts, with no pack installed.
