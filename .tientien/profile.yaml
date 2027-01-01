@@ -11,7 +11,7 @@ authority: # SPEC.md is the product authority (README: "this file wins")
 done: bash scripts/check.sh
 plans: docs/plans/active
 decisions: docs/decisions
-specs: docs/specs # large features (SPEC R41); this repo plans in docs/plans
+specs: docs/features # large features (SPEC R41); this repo plans in docs/plans
 tooling: ["Use uv; never pip install"]
 bricks: [ecc]
 stack: [python] # pyproject.toml, as init detects it (playbooks/init.md)

@@ -5,8 +5,8 @@ Date: 2026-12-31
 ## Status
 
 Completed 2026-12-31 ([Result](#result)). Gate 1 passed on 2026-12-31 (Q1 a). Q2 (a)
-the same day. Waves 2 to 4 are done ([spec](../../specs/001-two-hosts-build/spec.md),
-[tasks](../../specs/001-two-hosts-build/tasks.md)). Waves 2, 3 and 4 of the
+the same day. Waves 2 to 4 are done ([spec](../../features/001-two-hosts-build/spec.md),
+[tasks](../../features/001-two-hosts-build/tasks.md)). Waves 2, 3 and 4 of the
 [two hosts contract](two-hosts.md), whose words, base rule and evidence hold here too.
 Size: large. Risk: high (an outside agent writes files; authority text). Codex reviewed
 the text in step 1; what changed is under [Step 1 results](#step-1-results).

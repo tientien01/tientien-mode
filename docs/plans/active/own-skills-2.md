@@ -35,8 +35,8 @@ a document is written.
 
 ## Context
 
-- What and why: [spec](../../specs/002-own-skills/spec.md), US3 to US11. Steps:
-  [tasks](../../specs/002-own-skills/tasks.md), T016 to T038. Wave 1: [clear-replies](clear-replies.md).
+- What and why: [spec](../../features/002-own-skills/spec.md), US3 to US11. Steps:
+  [tasks](../../features/002-own-skills/tasks.md), T016 to T038. Wave 1: [clear-replies](clear-replies.md).
 - Skills now: 4. After wave 4: 12. The limit is 15 (R4).
 - `S/` stands for `skills/tientien-mode/`.
 

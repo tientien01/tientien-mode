@@ -29,8 +29,8 @@ replies, old and new, without being told which is which.
 
 ## Context
 
-- What and why for all four waves: [spec](../../specs/002-own-skills/spec.md). The steps:
-  [tasks](../../specs/002-own-skills/tasks.md).
+- What and why for all four waves: [spec](../../features/002-own-skills/spec.md). The steps:
+  [tasks](../../features/002-own-skills/tasks.md).
 - Authority this touches: `SPEC.md` sections 2, 3 (P10), 5.3 and 9; R3, R21, R22, R23, R37, R41, R50.
 - `S/` stands for `skills/tientien-mode/`.
 - Two older plans touch the same text. [less-to-read](../backlog/less-to-read.md) wants fewer words

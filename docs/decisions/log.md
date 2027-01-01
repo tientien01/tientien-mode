@@ -493,3 +493,7 @@ a requirement also changes `SPEC.md` in the same commit.
   terse to follow. Answer: "giới hạn 1800 thì cũng hơi ít, tôi cần dài hơn, đọc dễ hiểu hơn (nhưng đừng dài quá)", then
   "sửa tài liệu gốc cho khớp" (typing slips corrected). (auto): the lengths, 1000 to 1500 words and 2000 to 3000, are a
   guide in the `work-report` skill, not in R22.
+- 2027-01-01 (user): in this repo the folders of large features move from `docs/specs/` to `docs/features/` (profile key
+  `specs`): one letter apart from `docs/spec/`, the requirements, they were taken for the same thing. Answer: "đổi
+  docs/specs thành docs/features đi". Older entries keep the old path. (auto): the default for users' projects stays
+  `docs/specs/` (R41): they have no `docs/spec/`.
