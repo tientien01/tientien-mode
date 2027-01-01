@@ -156,5 +156,5 @@ Chưa. Điều đó chỉ nói rằng 15 ca ấy không làm nó hỏng. Quyền
 
 ## Đọc thêm
 
-- [Kế hoạch](../plans/active/review-and-check.md): kết quả đầy đủ, 14 điểm soát, mọi quyết định.
+- [Kế hoạch](../plans/completed/review-and-check.md): kết quả đầy đủ, 14 điểm soát, mọi quyết định.
 - [Số liệu từng lượt](../../evals/results/2027-01-01-review-and-check-2/runs.jsonl) và [phiếu so mù](../../evals/results/2027-01-01-review-and-check-2/pairs.jsonl).

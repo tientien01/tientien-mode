@@ -15,6 +15,7 @@ Kept, with the event that reopens it. Nothing is deleted. What an id means is in
 |---|---|---|
 | Own agents | Agents a person makes for themselves, for one project or all, under the same guard ([plan](own-agents.md)) | The user answers its Q1 and Q2 |
 | Brief for agents | A skill for what an agent is told when work is handed over, and how to measure it ([plan](brief-agent.md)) | The user answers its Q1 |
+| T037 | A try by hand of the new skills on Codex ([plan](../completed/own-skills-2.md)) | The user has an hour on Codex, with credits |
 | H0C part 2 | Searchable index of installed skills | A fitting skill is missed on two task cards (0 of 4 so far) |
 | H1B | What is left of the role contracts: a verifier and a sub-lead | A part below is opened, or a wrong "accepted" in real use |
 | H2B, H3 | Parallel writers. One writer on the other host at a time works since 0.9.0 | A ready part waits more than 10 minutes for the writer before it |

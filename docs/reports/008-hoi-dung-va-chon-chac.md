@@ -119,5 +119,5 @@ Có test, trượt trước khi sửa và đạt sau khi sửa. Tôi chưa chạ
 
 ## Muốn xem kỹ hơn
 
-[Kế hoạch](../plans/active/own-skills-2.md) · [từng lượt thử](../../evals/results/2027-01-01-own-skills/runs.jsonl) ·
+[Kế hoạch](../plans/completed/own-skills-2.md) · [từng lượt thử](../../evals/results/2027-01-01-own-skills/runs.jsonl) ·
 [lý do của từng phiếu so mù](../../evals/results/2027-01-01-own-skills/pairs.jsonl)

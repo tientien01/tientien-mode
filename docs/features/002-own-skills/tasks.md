@@ -2,7 +2,7 @@
 
 Format: `- [ ] T001 [P] [US1] description with file path`. `[P]` marks tasks that share no file with
 another open one. `S/` is `skills/tientien-mode/`. Tests come first and are seen failing.
-Waves 2 to 4 (T016 on) belong to [own-skills-2](../../plans/active/own-skills-2.md) and wait for its Gate 1.
+Waves 2 to 4 (T016 on) belong to [own-skills-2](../../plans/completed/own-skills-2.md) and wait for its Gate 1.
 
 ## Phase 1: Setup
 

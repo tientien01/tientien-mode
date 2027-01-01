@@ -38,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BASE = "09051f9"
 # USD, the user's limits of 2027-01-01; "review" and "review2" are the two parts of
-# docs/plans/active/review-and-check.md
+# docs/plans/completed/review-and-check.md
 BUDGET = {"2": 14.0, "3": 14.0, "4": 10.0, "review": 29.0, "review2": 31.0}
 SHIPS = ("skills", "hooks", ".claude-plugin")
 CODEX_ONLY = bool(os.environ.get("CODEX_ONLY"))  # near a limit: one vote, no USD

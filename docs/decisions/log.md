@@ -473,7 +473,7 @@ a requirement also changes `SPEC.md` in the same commit.
   moves to `docs/plans/backlog/README.md` without what is done (H1A, Early Access, H2). `SPEC.md` 7
   changes only the path. Then D56 is fixed. (auto): D30 left that table too, the register of
   defects has it.
-- 2026-12-31 (user): Gate 1 of `docs/plans/active/clear-replies.md`, option (a), with the text written
+- 2026-12-31 (user): Gate 1 of `docs/plans/completed/clear-replies.md`, option (a), with the text written
   there: `SPEC.md` 2, P10, 5.3 and 9; R3, R21, R22, R23, R37, R41 and R50; up to USD 12 for the trials.
   The explain level goes, since clear replies are the default for everyone. The open question of
   `SPEC.md` 9 is answered: a fallback becomes a skill of its own when the user asks for it by name and
@@ -485,7 +485,7 @@ a requirement also changes `SPEC.md` in the same commit.
   `evals/results/2026-12-31-replies/`): how clear it is shows in the reader's experience, and they improve it
   step by step. Answer: "giữ lại explain đi, về explain thì là do trải nghiệm của người đọc nữa, tôi sẽ cải thiện
   dần dần". (auto): the reply rule (R23) stays with it.
-- 2027-01-01 (user): Gate 1 of `docs/plans/active/own-skills-2.md`, option (a), with the text written there: R56
+- 2027-01-01 (user): Gate 1 of `docs/plans/completed/own-skills-2.md`, option (a), with the text written there: R56
   to R60, and FR-007 of `docs/specs/002-own-skills/spec.md` (with a yes to several waves at once, the next one does
   not wait for their try); up to USD 38 for the trials. Answer: "team hãy làm cả 3 đợt cho tôi đi".
 - 2027-01-01 (user): R22, reports are longer and give the context: background, what was done (like the method section of
@@ -506,12 +506,12 @@ a requirement also changes `SPEC.md` in the same commit.
   contradicted each other. Unchanged: `install.sh` stops at a user's own skill of the same name, and reports of large work
   keep their "what happens if" questions (R23 is about replies). The eight skills of own-skills-2 stay without another
   trial. Answers: "tôi đã chốt 8 skill rồi, không cần thử lại đâu", "đồng ý cả 4 theo khuyến nghị, làm đi".
-- 2027-01-01 (user): Gate 1 of `docs/plans/active/review-and-check.md`, option (b): `review-work`, `fact-check` and the ten repairs, with R61 and R62,
+- 2027-01-01 (user): Gate 1 of `docs/plans/completed/review-and-check.md`, option (b): `review-work`, `fact-check` and the ten repairs, with R61 and R62,
   S8 and the line under "Done evidence" in `references/work-types.md`; up to USD 29 for the trials. Answer: "okee đồng ý". (auto): R61
   names only the two skills that exist; the other six bring their own sentences with part 2.
 - 2027-01-01 (user): `fact-check` and the yardstick (R62) stay, although the trial showed no more faults found by the first and no clearly better
   product by the second (report 011); the user judges both by using them. Answer: "giữ cả fact-check và thước đo nhé". No reason given.
-- 2027-01-01 (user): part 2 of `docs/plans/active/review-and-check.md` goes on: `challenge-plan`, `red-team`, `recover-task`, `postmortem`,
+- 2027-01-01 (user): part 2 of `docs/plans/completed/review-and-check.md` goes on: `challenge-plan`, `red-team`, `recover-task`, `postmortem`,
   `capture-knowledge`, `evaluate-skill`, with their sentences in R61 as approved at Gate 1. "muốn làm review-and-check, hãy làm phần 2 cho hoàn thành
   đi". On the trials: "mỗi skill khoảng 3 cặp, có thử lại, không tự ý bỏ skill, hãy nói với tôi trước". So three pairs and one second round, and a skill
   that loses stays until the user has decided; the rule "then it is dropped" no longer holds for part 2. Limit USD 31, what is left of the 60 in

@@ -4,7 +4,7 @@ Date: 2027-01-01
 
 ## Status
 
-Active. Approved 2027-01-01 (Q1, option a).
+Completed 2027-01-01 ([Result](#result)), pull request 46 (e6abfa9), version 0.10.0. The yes of the user stands under Decisions and Needs your input.
 
 Size: large (about 45 files in three waves). Risk: high (`docs/spec/` changes; two skills read past
 sessions). Mode: team, asked for by the user with the yes.
@@ -306,6 +306,11 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
 - [x] 2027-01-01: reports [008](../../reports/008-hoi-dung-va-chon-chac.md),
   [009](../../reports/009-kiem-tra-thu-test-khong-thay.md), [010](../../reports/010-cham-skill-va-nhin-lai-cach-lam.md).
 - [x] 2027-01-01: a fresh agent read the reports and ran their commands (all matched); 15 statements and 12 places repaired.
-- [ ] T037: a try by hand on Codex, when it has credits again.
+- [x] T037: **not done**, held in the backlog: a try by hand on Codex. Reason: it was out of credits, and nothing else waits for it.
 - [x] 2027-01-01: Q2 to Q4 answered; R58, W3 and `improve-skill` changed.
-- Next: T037, when Codex has credits. Branch `feat/clear-replies`, nothing pushed.
+
+## Result
+
+Merged 2027-01-01 as pull request 46 (e6abfa9), released as 0.10.0. The eight skills are in use, by the user's word without a second round (Q2).
+Not done: T037, a try by hand on Codex; it is held in the [backlog](../backlog/README.md#held). Not cross-vendor checked. The reports are
+[008](../../reports/008-hoi-dung-va-chon-chac.md), [009](../../reports/009-kiem-tra-thu-test-khong-thay.md) and [010](../../reports/010-cham-skill-va-nhin-lai-cach-lam.md).
