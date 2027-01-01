@@ -501,3 +501,8 @@ a requirement also changes `SPEC.md` in the same commit.
   serves, says when not to use it, and stays only after a trial. Reason: "tôi không muốn bị giới hạn". Answer: "đồng ý, bỏ
   giới hạn 15 và tách challenge-plan thành skill riêng". The number stood in the first `SPEC.md` without a recorded reason; what
   does harm is skills that resemble each other (`docs/research/prior-art.md` 4.15), not their number.
+- 2027-01-01 (user): R58 also leaves out personal matters and keeps what a session holds from web searches and other vendors.
+  W3 in `references/work-types.md` takes the line in the plan as proof where R56 asks for no decision record; the two
+  contradicted each other. Unchanged: `install.sh` stops at a user's own skill of the same name, and reports of large work
+  keep their "what happens if" questions (R23 is about replies). The eight skills of own-skills-2 stay without another
+  trial. Answers: "tôi đã chốt 8 skill rồi, không cần thử lại đâu", "đồng ý cả 4 theo khuyến nghị, làm đi".

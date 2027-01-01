@@ -67,6 +67,15 @@ def test_tests_numbers_and_documents_earn_their_place(rel: str) -> None:
     assert RULES[rel] in " ".join(text.split())
 
 
+@pytest.mark.parametrize("name", ["improve-skill", "review-workflow"])
+def test_past_sessions_stay_private(name: str) -> None:
+    text = " ".join(_parts(name)[1].split())  # R58
+    assert "nothing from a session goes into a web search or to another vendor" in (
+        text.lower()
+    )
+    assert "personal matter" in text.lower()
+
+
 def test_codex_lists_each() -> None:
     manifest = json.loads((SKILLS / ".codex-plugin/plugin.json").read_text("utf-8"))
     assert sorted(s.removeprefix("./") for s in manifest["skills"]) == NAMES

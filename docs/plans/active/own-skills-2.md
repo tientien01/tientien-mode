@@ -277,16 +277,20 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
   try; (b) wave 2 only, up to USD 14, then stop for your try; (c) with changes you name. Recommend (a): it is
   what you asked for, each skill can be undone alone, and a limit on cost still stops the work.
   Blocks: everything. Answered 2027-01-01 (user): (a), in team mode.
-- [ ] 2027-01-01 — Q2: wave 2 has used 13.9 of its USD 14. `rephrase` and `research-decision` met every criterion, but the
+- [x] 2027-01-01 — Q2: wave 2 has used 13.9 of its USD 14. `rephrase` and `research-decision` met every criterion, but the
   blind comparison preferred the shorter reply without them, 12 of 12 each. Their way of showing the result is
   repaired and **not tried again**. Options: (a) USD 2 more for a second round of both; (b) keep them, you judge by
   using them; (c) take them out. Recommend (a). Blocks: nothing.
-- [ ] 2027-01-01 — Q3: the security review asks for one more sentence in R58: "Personal matters are left out, and
+  Answered 2027-01-01 (user): (b), all eight skills stay, no second round: "tôi đã chốt 8 skill rồi, không cần thử lại đâu".
+- [x] 2027-01-01 — Q3: the security review asks for one more sentence in R58: "Personal matters are left out, and
   nothing from a session goes into a web search or to another vendor." The two skills say it already; the authority
   text does not. Options: (a) add it; (b) leave it to the skills. Recommend (a). Blocks: nothing.
-- [ ] 2027-01-01 — Q4: `references/work-types.md` (authority) asks for "a decision record" as the proof of every choice (W3);
+  Answered 2027-01-01 (user): (a). Only `review-workflow` said it in full; `improve-skill` lacked the part on web search and
+  other vendors, and has it now.
+- [x] 2027-01-01 — Q4: `references/work-types.md` (authority) asks for "a decision record" as the proof of every choice (W3);
   R56, approved here, asks for one only when all three conditions hold. Options: (a) W3 says "a decision record, or
   the line in the plan (R56)"; (b) a record every time, and R56 changes. Recommend (a). Blocks: nothing.
+  Answered 2027-01-01 (user): (a).
 
 ## Progress
 
@@ -303,4 +307,5 @@ Undo: one commit for each skill, with its own part of the authority text, so `gi
   [009](../../reports/009-kiem-tra-thu-test-khong-thay.md), [010](../../reports/010-cham-skill-va-nhin-lai-cach-lam.md).
 - [x] 2027-01-01: a fresh agent read the reports and ran their commands (all matched); 15 statements and 12 places repaired.
 - [ ] T037: a try by hand on Codex, when it has credits again.
-- Next: the user answers Q2 to Q4 and tries the skills. Branch `feat/clear-replies`, nothing pushed.
+- [x] 2027-01-01: Q2 to Q4 answered; R58, W3 and `improve-skill` changed.
+- Next: T037, when Codex has credits. Branch `feat/clear-replies`, nothing pushed.

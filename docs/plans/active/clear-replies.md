@@ -285,13 +285,15 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   decided by the user. Recommend (a). Blocks: the commit of US1, then phase 3.
   Answered 2026-12-31 (user): `explain` stays; its text is improved from the reader's experience.
 
-- [ ] 2027-01-01 — Q4: a user who already has a skill of their own named `explain` and installs by copying is
+- [x] 2027-01-01 — Q4: a user who already has a skill of their own named `explain` and installs by copying is
   stopped by `install.sh`, with or without `--force`, until they move it. Options: (a) keep that, the
   message names the folder; (b) install the rest and leave theirs in place, then the working mode reads
   their `explain` in place of ours. Recommend (a): nothing is overwritten or mixed up. Blocks: nothing.
-- [ ] 2027-01-01 — Q5: a report of large work ends in two or three "what happens if" questions with folded
+  Answered 2027-01-01 (user): (a).
+- [x] 2027-01-01 — Q5: a report of large work ends in two or three "what happens if" questions with folded
   answers; R23 now says questions of this kind only when the person asks. Options: (a) keep them, R23
   is about replies and nobody has to answer; (b) drop the part. Recommend (a). Blocks: nothing.
+  Answered 2027-01-01 (user): (a).
 
 ## Progress
 
@@ -319,6 +321,7 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
   in one spelling of the path only (searched again: no run looked); Q2 stood open. Left for the user: Q4, Q5.
 - [x] 2027-01-01: T015, [report 007](../../reports/007-cau-tra-loi-de-hieu.md). A fresh agent read it and ran its
   commands: all matched; one wrong sentence and nine unclear places repaired.
-- Next: the user tries wave 1 and answers Q4 and Q5; then the plan of wave 2. Branch `feat/clear-replies`,
+- [x] 2027-01-01: Q4 and Q5 answered, both (a): nothing to change.
+- Next: the user tries wave 1. Branch `feat/clear-replies`,
   nothing pushed, no open worktree.
   Branch `feat/clear-replies`; no open worktree.
