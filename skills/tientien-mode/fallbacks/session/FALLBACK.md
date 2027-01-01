@@ -1,6 +1,6 @@
 ---
 name: session
-description: Save or resume work through the active plan file, so any agent from any vendor can continue. Use when pausing or stopping mid-task, and for "continue where we left off".
+description: Save or resume work through the active plan file, so any agent from any vendor can continue. Use when pausing, stopping mid-task or handing over, and for "continue where we left off".
 ---
 
 # Session (save and resume, P7)
@@ -23,7 +23,8 @@ Save:
    otherwise say in the plan what is uncommitted and why.
 4. For whoever goes on, perhaps on another host, the plan names under "Next": the
    branch, every worktree still open and what is in it, and the last check with its
-   result. Nothing that only this conversation knows may be needed.
+   result; and what was tried and failed, with the reason, so that nobody tries it again.
+   Nothing that only this conversation knows may be needed.
 5. Release the lead: `sh <skill folder>/scripts/tt_lead.sh release --session <id>`.
 
 Resume:

@@ -35,7 +35,9 @@ are for intent, not setup.
      the setup line names those checks. None found:
      `done` stays empty and the setup line says `no project check`; in an
      empty repo a stack's scaffold sets it. Never invent one, and run
-     nothing yet;
+     nothing yet. Files of a field with a scanner or dry run of its own (infrastructure, containers,
+     database changes): name it in one line as a proposal for the check command; its points then
+     serve the yardstick (`references/yardstick.md`). Install nothing unasked;
    - tool rules, for `tooling`: a lock file names the package manager
      (`pnpm-lock.yaml` → `Use pnpm; never npm`; the same for `yarn.lock`,
      `bun.lock`, `uv.lock`, `poetry.lock`), or the docs state the rule. Two

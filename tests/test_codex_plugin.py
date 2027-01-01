@@ -69,6 +69,8 @@ def test_codex_installs_only_what_ships() -> None:
         "make-verifier",
         "improve-skill",
         "review-workflow",
+        "review-work",
+        "fact-check",
     }
     assert not (ROOT / ".codex-plugin").exists()
 

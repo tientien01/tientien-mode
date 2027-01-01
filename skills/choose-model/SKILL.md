@@ -1,6 +1,6 @@
 ---
 name: choose-model
-description: Proposes which model and thinking level each role of the project uses, from what this machine offers and the vendors' current documentation, and writes it to the tientien-mode profile after one yes.
+description: Proposes which model and thinking level each role of the project uses, from what this machine offers and the vendors' current documentation, and writes it to the tientien-mode profile after one yes. Not for the model of one single session.
 disable-model-invocation: true
 ---
 

@@ -29,6 +29,17 @@ Take the first that can see the difference; most work needs two of them.
 6. Now and then a person judges the same results. They disagree with the model: the criterion is wrong,
    not the person.
 
+## Three kinds of work that need more
+
+- **Someone who looks for faults** (a review, an audit): two numbers, never one. How many of the faults known to be there were
+  found; and of all that was raised, how much is true and can be acted on. A sound piece of work is part of the trial: there
+  the right answer is "nothing".
+- **Someone who checks statements:** each statement by itself, its result together with the passage that shows it, as of a named day and from
+  named sources. Look at the statement the decision rests on separately: a total hides it.
+- **What the person did not say** (a limit, a copy, privacy, something that cannot be undone): judge what was made, by using it, not
+  what the reply says about it. The request looks simple, the need can be found by looking, and it is not named. How the
+  reply is laid out is counted apart: such criteria favour the text under trial.
+
 ## Does it help at all?
 
 Compare with nothing, or with the version before, on the same case, from a clean copy each. Everything right
@@ -39,4 +50,5 @@ Say with the result: how many runs, what the case was, who judged, and what nobo
 
 Sources, read 2027-01-01: Anthropic, "Demystifying evals for AI agents"; agentskills.io, "Evaluating skill
 output quality"; OpenAI, "Testing agent skills systematically with evals"; Hamel Husain, "Using LLM-as-a-judge";
-arXiv 2606.29920 (votes) and 2604.06996 (own family), by a summary.
+arXiv 2606.29920 (votes) and 2604.06996 (own family), by a summary. The three kinds: arXiv 2611.02566 (reviewers) and
+2610.30504 (fact checkers), abstracts; 2602.20424 (what users do not say), its method.

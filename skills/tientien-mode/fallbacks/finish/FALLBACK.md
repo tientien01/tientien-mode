@@ -6,12 +6,14 @@ description: Close a task or milestone - final report with Done evidence, plan R
 # Finish
 
 1. Plan: every task `[X]` or marked with a reason; the plan's `## Result`
-   drafted (verified outcome, limits, follow-up).
+   drafted (verified outcome, limits, follow-up). A Discovery that still holds after this plan: a rule for
+   agents is offered as a test, else one line in `AGENTS.md`, written after the yes; anything else is named in the reply.
 2. Done evidence: the final report ends with it, one item per evidence
    the work type requires (`references/work-types.md`), each labelled `measured`,
    `inferred` or `guess`. A missing item makes the status
    `not done: <gap>`, never "done". Medium or large: name the change that is
-   hardest to undo and how to undo it.
+   hardest to undo and how to undo it. Any size: the shortcuts, or "no shortcuts". With a yardstick: the three
+   answers of `references/yardstick.md`, At the end.
 3. Report (SPEC R22), for code work of medium or large size, once per plan, wave or
    milestone, as soon as that piece is finished: `docs/reports/<NNN>-<name>.md` (a project that
    has only `docs/milestones/` keeps that folder), the next free number, in `language.chat`.

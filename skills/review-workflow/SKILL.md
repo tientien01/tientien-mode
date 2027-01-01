@@ -1,6 +1,6 @@
 ---
 name: review-workflow
-description: Reads the past sessions of this project and shows how the person and their agents really work together - corrections that come back, steps done by hand again and again, checks that were skipped - and proposes the smallest change for each.
+description: Reads the past sessions of this project and shows how the person and their agents really work together - corrections that come back, steps done by hand again and again, checks that were skipped - and proposes the smallest change for each. Not for reviewing code or a finished piece of work.
 disable-model-invocation: true
 ---
 

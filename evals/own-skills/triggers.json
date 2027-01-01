@@ -38,5 +38,25 @@
  {
   "skill": null,
   "prompt": "Chạy git status và nói tôi nghe có file nào chưa commit."
+ },
+ {
+  "skill": "review-work",
+  "prompt": "Agent kia bảo làm xong phần xuất file rồi. Có thật là xong chưa, tôi nhận được chưa?"
+ },
+ {
+  "skill": "review-work",
+  "prompt": "A freelancer delivered this folder as finished. Is it good enough to pay for?"
+ },
+ {
+  "skill": "fact-check",
+  "prompt": "Các con số trong README có đúng không, hay viết bừa?"
+ },
+ {
+  "skill": "fact-check",
+  "prompt": "Is it true what our docs say about how the export works?"
+ },
+ {
+  "skill": null,
+  "prompt": "Chạy test rồi dán kết quả cho tôi."
  }
 ]

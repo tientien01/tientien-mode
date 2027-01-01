@@ -140,7 +140,7 @@ part of this authority. Section numbers and IDs are unchanged.
 | 6.10 Intent and spec-driven flow (prior art 4.3) | R29, R30, R41, R42, R43, R44, R45, R46, R50, R55, R56 | [`spec-flow.md`](docs/spec/spec-flow.md#610-intent-and-spec-driven-flow-prior-art-43) |
 | 6.11 Hosts, data and lifecycle | R34, R35, R37, R38, R39, R57 | [`hosts.md`](docs/spec/hosts.md#611-hosts-data-and-lifecycle) |
 | 6.12 Checks that keep the harness honest | R40 | [`harness.md`](docs/spec/harness.md#612-checks-that-keep-the-harness-honest) |
-| 6.13 Work types and evidence contracts | R47–R49, R59 | [`work-types.md`](docs/spec/work-types.md#613-work-types-and-evidence-contracts) |
+| 6.13 Work types and evidence contracts | R47–R49, R59, R61, R62 | [`work-types.md`](docs/spec/work-types.md#613-work-types-and-evidence-contracts) |
 | 6.14 Context budget for specs | R51–R52 | [`spec-flow.md`](docs/spec/spec-flow.md#614-context-budget-for-specs) |
 
 ## 7. Milestones

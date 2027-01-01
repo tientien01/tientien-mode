@@ -12,12 +12,16 @@ refactor, upgrade, migration).
 1. Medium or large: `## Decisions` holds the user's yes to the plan, or to a
    milestone contract that lists it (`core/autonomy.md`), or
    stop and ask for it (`fallbacks/plan/FALLBACK.md` step 7); an `(auto)`
-   line is not a yes. Then the branch: on the default branch, create a
+   line is not a yes. Small work that is hard to undo, costs money, holds data that matters or is used by
+   others: its yardstick of at most three points goes into the reply before the first edit, with no new gate
+   (`references/yardstick.md`). Then the branch: on the default branch, create a
    feature branch first (`core/autonomy.md`, Gate 2).
 2. Baseline: run the done command before the first edit and keep its
    result lines; a red baseline is reported, not fixed silently.
 3. Task by task in phase order; `[P]` tasks may run in parallel only on
-   separate files (`references/agents.md`).
+   separate files (`references/agents.md`). Only what the task needs: a clean-up, a new
+   name, a dependency or another interface that would also be good is listed in the reply as "seen, not done".
+   What the task cannot do without is a Discovery, or Gate 1 again.
    - `change`: write the failing test for a scenario first, see it fail
      for the right reason, then make it pass.
      A test earns its place when it can fail for a fault someone would notice. One that
@@ -26,7 +30,9 @@ refactor, upgrade, migration).
      no test changes its expected behavior. Upgrade or migration (S20):
      add a compatibility check (old and new side by side, or the old
      data read by the new code) before switching.
-4. Mark the task `[X]` when its check passes. Something unexpected that changes the work: a
+4. A shortcut is said when it is taken, and kept for the report (`references/yardstick.md`, Shortcuts;
+   its "While it is built" holds where there is a yardstick).
+   Mark the task `[X]` when its check passes. Something unexpected that changes the work: a
    line in the plan's `Discoveries` before the next edit (`core/autonomy.md`).
 5. Fix loop: a failing check gets at most three attempts; after two
    failed fixes that share an assumption, `fallbacks/root-cause/FALLBACK.md`.

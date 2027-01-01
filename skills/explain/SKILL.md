@@ -50,6 +50,12 @@ Ask which part, or take that part again with another example or a comparison fro
 shorter version of the same words does not help. No quiz, unless they ask for one: then two
 questions of the kind "what happens if X changes?".
 
+## When they want to learn it
+
+Only when they ask to. After the explanation: the principle behind it, in a sentence that also holds outside this
+project (the formula too, each letter explained); one thing they can try now that shows it, with what they
+will see; then two questions, and wait for the answers.
+
 ## Done check
 
 Read the answer once as the reader. It says what they must do, or that there is nothing; each claim

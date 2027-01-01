@@ -14,6 +14,8 @@ phase has not run; resume reads Progress, never the headings.
 - Plan: `fallbacks/plan/FALLBACK.md` (technical context, principles check
   before and after design, complexity table). Data model, Contracts,
   Research: only on their signal (R41), as subsections here.
+- Yardstick: what work in this field has to meet, from official documents, and the shortcuts taken
+  (`references/yardstick.md`); added by plan when one of its signs holds.
 - Tasks: `fallbacks/tasks/FALLBACK.md`, shape of `templates/tasks.md`;
   large work: one line linking `tasks.md`.
 - Risks And Recovery, Unknowns: added by plan.

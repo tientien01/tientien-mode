@@ -1,6 +1,6 @@
 ---
 name: make-skill
-description: Turn something that keeps coming back in the work (a procedure done twice, a correction given twice, a fix that took several tries) into a skill, or into something smaller that serves better. Finds existing skills first, asks before it writes, and keeps a skill only when a trial with it beats one without it. Use after the user says yes to such an offer, or asks to make, change or find a skill.
+description: Turn something that keeps coming back in the work (a procedure done twice, a correction given twice, a fix that took several tries) into a skill, or into something smaller that serves better. Finds existing skills first, asks before it writes, and keeps a skill only when a trial with it beats one without it. Use after the user says yes to such an offer, or asks to make, change or find a skill. Not for a one-off task, and not for finding out which existing skills are at fault (improve-skill).
 ---
 
 # Make a skill

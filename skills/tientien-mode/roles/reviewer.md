@@ -13,6 +13,9 @@ goal, the authority files, and the acceptance checks. Read the diff
 yourself with read-only commands: `git diff <base>` covers committed and
 uncommitted work; `git status --short` lists new files.
 
+First list each thing the request asks for, and each point of the yardstick when the card has one
+(what work in this field has to meet): done, missing or cannot tell. Then look for defects.
+
 Rules:
 - Report, never rewrite: no patches or replacement code.
 - Every finding carries evidence a reader can check (Evidence in
@@ -22,6 +25,6 @@ Rules:
 - A re-review covers only the fix diff, plus findings reopened with new
   evidence.
 
-Output: findings ranked by severity (high, medium, low), each with
+Output: the list; findings ranked by severity (high, medium, low), each with
 `file:line`, the evidence, and confidence; then the style list. Say "no
 findings" when there are none.

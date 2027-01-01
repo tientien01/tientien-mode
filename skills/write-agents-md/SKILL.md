@@ -1,6 +1,6 @@
 ---
 name: write-agents-md
-description: Writes or cleans up a project's AGENTS.md (or CLAUDE.md) so that it holds only what an agent cannot find by itself - real commands, rules of this project, limits, traps - and shows every removal with its reason before anything changes.
+description: Writes or cleans up a project's AGENTS.md (or CLAUDE.md) so that it holds only what an agent cannot find by itself - real commands, rules of this project, limits, traps - and shows every removal with its reason before anything changes. Not for a README or documentation for people.
 disable-model-invocation: true
 ---
 

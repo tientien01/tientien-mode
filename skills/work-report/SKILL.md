@@ -52,6 +52,9 @@ Each change is a part of its own, in this order:
    counts, against what, and what it means; a lost point says what was missed. Several changes tried the same way
    may share one part for this.
 
+The work has a yardstick (`references/yardstick.md` of tientien-mode): a part that answers its three questions, each
+point met, not met or not checked with its proof, then the shortcuts and who should look at it.
+
 Then the decisions the reader would question, each in a sentence or two with what it costs,
 and how to undo the work (a command you tried in a temporary clone, conflicts included); **limits to know**, those of the trial and those in use, left out when there are none; for large work and milestones two or
 three "what happens if" questions with folded answers. A part that has nothing: left out of

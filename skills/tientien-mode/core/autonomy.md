@@ -34,7 +34,8 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   asks once: one message
   that explains the plan (`../explain/SKILL.md`), with goal, non-goals,
   acceptance scenarios, the plan, the choices the
-  user would notice (data format, interface) and the assumptions. `clarify`
+  user would notice (data format, interface) and the assumptions. Hard to undo, costs money,
+  holds data that matters or is used by others: also its yardstick (`references/yardstick.md`). `clarify`
   and `specify` do not wait for an "ok" of their own there. Large work
   keeps those too. Log the yes in `## Decisions`. With no one to answer,
   write the plan, ask and stop. An authority edit the user dictated in so many

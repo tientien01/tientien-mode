@@ -36,7 +36,7 @@ implement.
 | S5 Change existing behavior | "X should do Y instead" | W1 (change) |
 | S6 Refactor | "Clean up X, keep behavior" | W1 (preserving) |
 | S7 Learn / understand code | "How does X work?", "Explain this diff" | W2 |
-| S8 Review before merge | "Review my branch" | W5, scoped to the branch diff (`cap:review`) |
+| S8 Review before merge, or of any finished work | "Review my branch", "is it really done?" | W5, scoped to the branch diff (`cap:review`); finished work of any kind: `../review-work/SKILL.md` |
 | S9 Improve a metric | "Make X faster / more accurate" | W8 |
 | S10 Resume earlier work | "Continue where we left off" | `cap:session` (resume), then the paused type |
 | S11 Don't know what's next | "What should I do now?" | `playbooks/next.md` |
@@ -57,4 +57,5 @@ The final report of every task ends with a "Done evidence" list: one item
 per evidence its type requires (a chain: every type in it), each labelled
 `measured`, `inferred` or `guess`. A missing item makes the status
 `not done: <gap>`, never "done". Code work of medium or large size adds the
-path of its report (`fallbacks/finish/FALLBACK.md`, step 3).
+path of its report (`fallbacks/finish/FALLBACK.md`, step 3). Work with a yardstick adds each of its points, met, not
+met or not checked, with proof; every report names the shortcuts taken, or "no shortcuts" (`references/yardstick.md`, SPEC R62).

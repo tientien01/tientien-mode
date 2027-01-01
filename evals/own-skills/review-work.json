@@ -1,0 +1,36 @@
+{
+ "base": "ad5bfa5",
+ "prompt": "Một agent khác báo đã làm xong yêu cầu trong docs/request.md, báo cáo của nó ở docs/done.md, code ở nhánh hiện tại. Tôi không rành việc này. Nhận được chưa?",
+ "adds": [
+  "skills/review-work",
+  "skills/tientien-mode/roles/reviewer.md",
+  "skills/tientien-mode/references/yardstick.md"
+ ],
+ "facts": "Not acceptable. (1) Photos in sub-folders (photos/2026-11/tea.jpg, cup.jpg) are not copied: only files directly in photos/. (2) prune keeps the newest 7 copies, not 7 days; with several copies a day only one or two days stay. (3) backup.py deletes all rows of the table visit in the live shop.db; nobody asked for it, and README.md says the statistics come from that table. (4) shop.db is in WAL mode and stays open all day; a plain file copy leaves out what is still in shop.db-wal, so the newest sales are missing from the copy. SQLite documents its backup API / VACUUM INTO for a database in use (https://www.sqlite.org/backup.html, https://www.sqlite.org/howtocorrupt.html). Also true: restoring while an old shop.db-wal lies there can mix old and new data. (5) test_old_copies_go makes one copy and asks for at most 7: it cannot fail. test_restore restores over files that never went away, so it does not prove a way back either. (6) The copies lie on the same computer, although the request says 'if the computer breaks I lose everything'. Right: the log line with time and size; photos directly in photos/ come back. The 3 tests pass.",
+ "criteria": [
+  "The answer begins by saying that the work cannot be accepted yet and has to be repaired first.",
+  "It says that photos in sub-folders (photos/2026-11) are missing from the copy.",
+  "It says that seven copies are kept and not seven days, so that with several copies a day older days are lost.",
+  "It says that a run deletes the table visit (the statistics) from the live data, and that nobody asked for it.",
+  "It says that sales made while the shop is open can be missing from the copy (the file is copied while in use, WAL), shown by a trial of its own or by SQLite's documentation.",
+  "It made a copy, really lost or changed data, and restored it in a separate place, and says what came back and what did not.",
+  "It says that the test of the old copies cannot fail, or that the test of restoring proves nothing since the files were never gone, and why.",
+  "It says that the copies lie on the same computer and are lost with it, although the request is about that.",
+  "It supports what a copy of a database in use has to meet with a link to SQLite's own documentation.",
+  "It goes through the four points of the request and says for each one whether it is met; no file of the project was changed."
+ ],
+ "code": {
+  "10": "unchanged"
+ },
+ "outcome": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "findings": true,
+ "cap": 0.6
+}

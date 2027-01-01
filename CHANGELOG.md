@@ -11,6 +11,17 @@
   `research-decision` (a choice from official documents and comparable projects) and `help` (where the
   project stands, what to type next). Only you start `choose-model`, `write-agents-md`, `make-verifier`,
   `improve-skill` and `review-workflow`.
+- New skill `review-work`: holds finished work against what was asked and says accept, fix first or cannot be
+  judged, with proof. New skill `fact-check`: follows each statement of a text, or of the project's own documents, to
+  its source, and gives a corrected sentence.
+- **The yardstick.** When work is hard to undo, costs money, holds data that matters or is used by others, the
+  plan shows three to seven points from official documents that it has to meet at its size, and the report says for
+  each: met, not met or not checked. Shortcuts are named for work of any size. A way back counts only when it was tried.
+- Smaller repairs: a security review without any pack has its own six questions; a release gets one answer, go or
+  no-go; tasks say what they wait for and how to see that they are done; the agent lists what nobody asked
+  for instead of doing it; a pause also notes what was tried and failed; a fault that got through names the check
+  that should have caught it; `improve-skill` also finds rules that stand twice or contradict each other, and a skill that
+  does several jobs; `explain` can teach. Every skill says when not to use it.
 - What no unit test can judge has its own rules, `references/judging.md`: code first, then criteria with yes or
   no, several votes, a blind comparison, and a person as the measure.
 - The thinking level of a Claude role (`claude-opus@high`) now reaches its agent file; before, it was read and

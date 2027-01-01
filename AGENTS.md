@@ -22,7 +22,7 @@ the human, and what evidence counts as done; *how* is delegated to
 installed packs (bricks), with a built-in fallback per phase. This repo
 develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 
-- Authority: `SPEC.md` (principles P1–P20; requirements R1–R60 by area
+- Authority: `SPEC.md` (principles P1–P20; requirements R1–R62 by area
   in `docs/spec/`, indexed in its section 6), and
   `skills/tientien-mode/references/work-types.md` for the W1–W8 and
   S1–S21 tables SPEC links there. They win over README and code. One line per
@@ -48,6 +48,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/templates/`, `S/scaffold/` | Files written into users' projects; `scaffold/manifest.txt` lists them |
 | `S/scripts/*.sh`, `S/hooks/scripts/tt_hook.sh` | What users run: POSIX `sh` only |
 | `skills/work-report/` | A skill of its own beside the router: writes a report; `S/scripts/tt_report.sh` checks it |
+| `skills/review-work/`, `skills/fact-check/` | The same: judges finished work; follows claims to their source |
 | `skills/explain/` | The same: explains a plan, a change or a reply to the person |
 | `skills/make-skill/` | The same: makes a skill after the offer in `S/core/triggers.md` and the user's yes |
 | `hooks/`, `.claude-plugin/` | Plugin manifest and hook registration for Claude Code |

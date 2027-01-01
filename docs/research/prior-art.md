@@ -881,3 +881,27 @@ what was taken and left out for each skill. Ideas are used, not text.
   [arXiv 2602.11988](https://arxiv.org/abs/2602.11988): `AGENTS.md` files gave no clear gain and cost about 20 % more.
   [arXiv 2602.12670](https://arxiv.org/abs/2602.12670): short skills beat complete ones; skills a model wrote for itself
   did worse than none.
+
+## 4.22 Questioning finished work and claims
+
+Read 2027-01-01, nothing installed or run. For [review-and-check](../plans/active/review-and-check.md), whose table holds
+what was taken and left out. Ideas are used, not text. For part 1:
+
+- [`fact-check`](https://github.com/garrytan/gbrain/blob/770525d413092aac0a8b7946c1a707fd17667109/skills/fact-check/SKILL.md) of gbrain
+  (MIT): numbers, quotes and "the only" first; own data is computed again. [`fact-check`](https://github.com/jwynia/agent-skills/blob/e02ec7e226a6e4f8419fd3b88a1d8e472d421b32/skills/general/research/verification/fact-check/SKILL.md)
+  of jwynia (MIT in its header): a separate pass; memory is no source.
+- pstack 0.9.188 `interrogate` (MIT): "no findings" is a valid result.
+- [Google's SRE book](https://sre.google/sre-book/evolving-sre-engagement-model/) and
+  [AWS Well-Architected](https://aws.amazon.com/architecture/well-architected/) (overview page): a list made for the one
+  service, early; areas that get forgotten.
+- [arXiv 2605.06635](https://arxiv.org/abs/2605.06635), by a summary: most links in generated reports open, yet the source
+  supports the statement in only 24 to 77 % of cases.
+
+How such work is judged, read the same day at the user's word, before any run with the new text:
+
+- [CR-Bench v2](https://arxiv.org/abs/2611.02566v2), abstract: known defects found and usefulness of the comments are two numbers; the
+  strongest systems find about a third of known defects. Seeded faults are easier than real ones.
+- [Rethinking the evaluation of LLM fact-checkers](https://arxiv.org/abs/2610.30504v1), abstract: score claim by claim, at a reference time, from named
+  sources; the claims that matter most are checked worst, and a total hides it.
+- [What users don't say](https://arxiv.org/html/2602.20424), method read: unstated needs of four kinds, a request that looks simple, needs that can be
+  found by looking; judged on the resulting state. Its own limit holds here too: the authors chose the needs.

@@ -1,13 +1,13 @@
 ---
 name: improve-skill
-description: Looks after the skills a project or person has - finds the ones that are wrong, skipped, unused, doubled, out of date or no better than nothing, with evidence from past sessions, and tries a repair before it is kept.
+description: Looks at all the skills of a project or person together - finds the ones that are wrong, skipped, unused, doubled, out of date, in conflict with each other or no better than nothing, with evidence, and tries a repair before it is kept. Not for writing a new skill (make-skill).
 disable-model-invocation: true
 ---
 
 # Improve a skill
 
 A skill is believed because it is written down. This one asks what it did. Evidence first: a skill
-nobody saw fail is left alone, however it reads.
+nobody saw fail is left alone, however it reads. One exception: two skills that say the same or contradict each other.
 
 ## 1. What is there, and what happened
 
@@ -20,7 +20,7 @@ nobody saw fail is left alone, however it reads.
   say whose a session is: ask for the folder. Search for the skill names first, then read those passages. Say how many sessions, from when to when.
 - Check what a skill names against the project as it is now: files, commands, options, links.
 
-## 2. Six signs
+## 2. Eight signs
 
 | Sign | Evidence it needs |
 |---|---|
@@ -28,6 +28,8 @@ nobody saw fail is left alone, however it reads.
 | used wrongly | it started for work it is not for, or did not start for its own: a fault of its `description` |
 | partly skipped | the same step left out twice: superfluous, unclear, or in the wrong place |
 | a double | two skills that would start for the same request |
+| the same rule in two skills, or two that contradict | both passages side by side; no session has to show harm. Repair: the rule stands once, the other skill points to it |
+| several jobs in one skill | requests of different kinds that each need another part of it. Repair: propose the split, and what each part would start for |
 | not used | work of its kind came up and it did not serve. **No such work: unmeasured, not useless** |
 | no better than nothing | a trial (step 4) shows no gain |
 
@@ -63,5 +65,5 @@ person's own skills): keep a copy beside it first and say where; the same before
 
 ## Done check
 
-Each finding names its sessions and its cause; every skill has a line; unmeasured is not called useless; old
+Each finding names its sessions, or both passages where two skills clash, and its cause; every skill has a line; unmeasured is not called useless; old
 and new text were shown, with what would notice it next time; nothing changed before the yes.

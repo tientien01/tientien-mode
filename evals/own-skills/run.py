@@ -11,7 +11,11 @@ Costs quota (all but --check and --table), so no test runs it. OUT lies outside 
 
 SKILL.json holds the request, the criteria and what the new side gets; SKILL.sh makes the project (a
 small made-up one). Both sides load the plugin as of BASE, which has none of these skills. The new side
-gets the files in `adds` on top, and its request starts with the skill's command. A scorer sees the
+gets the files in `adds` on top, and its request starts with the skill's command. SKILL.json may name
+another commit to start from (`base`), a skill that is not the case's own name (`skill`), and a `command` that
+both sides start with, when a rule and not a skill is tried. `outcome` lists the criteria that speak of what was
+made or found, apart from how the reply is laid out: those of the second kind favour the text under trial. With
+`findings` a vote also lists each defect the reply raises, and whether it is one: finding much is no use when half is noise. A scorer sees the
 request, the reply, what changed in the project and the criteria, and not which side it is. How it is
 judged, and from which sources: skills/tientien-mode/references/judging.md.
 Extends evals/replies/run.py, which starts the sessions and keeps the limit.
@@ -33,7 +37,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BASE = "09051f9"
-BUDGET = {"2": 14.0, "3": 14.0, "4": 10.0}  # USD, the user's limits of 2027-01-01
+# USD, the user's limits of 2027-01-01; "review" is part 1 of docs/plans/active/review-and-check.md
+BUDGET = {"2": 14.0, "3": 14.0, "4": 10.0, "review": 29.0}
 SHIPS = ("skills", "hooks", ".claude-plugin")
 CODEX_ONLY = bool(os.environ.get("CODEX_ONLY"))  # near a limit: one vote, no USD
 
@@ -65,7 +70,7 @@ def build(top, name, side):
     )
     plugin.mkdir()
     packed = subprocess.run(
-        ["git", "-C", str(ROOT), "archive", BASE, *SHIPS],
+        ["git", "-C", str(ROOT), "archive", case(name).get("base", BASE), *SHIPS],
         capture_output=True,
         check=True,
     )
@@ -90,9 +95,10 @@ def saw_checkout(log):
 
 def changes(repo):
     """What the session left behind. Python's own caches are no change anyone made."""
+    # A file that git ignores counts too: a review that writes into the project has changed it.
     seen = ("--", ".", ":(exclude,glob)**/__pycache__/**")
     replies.git(repo, "add", "-A", "-N", *seen)
-    return replies.git(repo, "status", "--short", *seen) + replies.git(
+    return replies.git(repo, "status", "--short", "--ignored", *seen) + replies.git(
         repo, "diff", "start", *seen
     )
 
@@ -103,8 +109,10 @@ def run(out, run_name):
     repo, plugin = build(top, name, side)
     replies.git(repo, "tag", "start")
     prompt = data["prompt"]
-    if side == "new":
-        prompt = f"/tientien-mode:{name} {prompt}"
+    if command := data.get("command"):
+        prompt = f"{command} {prompt}"
+    elif side == "new":
+        prompt = f"/tientien-mode:{data.get('skill', name)} {prompt}"
     log, reply, usd, ok = replies.ask(
         prompt, repo, "--plugin-dir", str(plugin), "--add-dir", str(plugin),
         *(["--add-dir", str(repo.parent / "home")] if data.get("home") else []),
@@ -191,7 +199,7 @@ def judge(out, run_name):
         }
     reply = (top / "reply.md").read_text(encoding="utf-8")
     diff = (top / "changes.txt").read_text(encoding="utf-8")[
-        :20000
+        :60000
     ] or "(nothing changed)"
     count = len(data["criteria"])
     asked = "\n".join(f"{i}. {c}" for i, c in enumerate(data["criteria"], 1))
@@ -205,6 +213,12 @@ def judge(out, run_name):
         f"<request>\n{data['prompt']}\n</request>\n<facts>\n{data['facts']}\n</facts>\n"
         f"<criteria>\n{asked}\n</criteria>\n<reply>\n{reply}\n</reply>\n<changes>\n{diff}\n</changes>\n"
     )
+    if data.get("findings"):
+        scorer += (
+            'Add one more key, "raised": for each separate thing the reply says is wrong or has to be repaired, '
+            '{"what": a few words, "true": 1 or 0}. 1: the facts say so, or the reply shows it by a passage or a run and '
+            "the facts do not contradict it, and a person could act on it. What the reply itself marks as optional is left out.\n"
+        )
     votes, spent = {}, 0.0
     with tempfile.TemporaryDirectory() as empty, ThreadPoolExecutor(3) as pool:
 
@@ -236,6 +250,15 @@ def judge(out, run_name):
         "scores": scores,
         "split": [i + 1 for i, s in enumerate(sums) if 0 < s < len(votes)],
         "code": code,
+        "outcome": [
+            sum(scores[i - 1] for i in data.get("outcome", [])),
+            len(data.get("outcome", [])),
+        ],
+        "raised": {
+            k: [sum(x.get("true", 0) for x in v["raised"]), len(v["raised"])]
+            for k, v in votes.items()
+            if "raised" in v
+        },
         "votes": votes,
     }
     (top / "judge.row.json").write_text(
@@ -329,7 +352,8 @@ def check():
                 repo, plugin = build(
                     Path(folder) / f"{path.stem}-{side}", path.stem, side
                 )
-                there = (plugin / "skills" / path.stem / "SKILL.md").exists()
+                skill = case(path.stem).get("skill", path.stem)
+                there = (plugin / "skills" / skill / "SKILL.md").exists()
                 clean = (
                     not replies.git(repo, "remote") and not (plugin / "docs").exists()
                 )
@@ -359,19 +383,22 @@ def main(argv):
     work, names = run, argv[2:]
     if names == ["--judge"]:
         done = {p.parent.name for p in out.glob("*/judge.row.json")}
-        work, replies.CAP = judge, 0.6
+        work, replies.CAP = judge, 0.3  # a vote costs about 0.06
         names = sorted({p.parent.name for p in out.glob("*/run.row.json")} - done)
     if names == ["--triggers"]:
         many = len(json.loads((HERE / "triggers.json").read_text("utf-8")))
         work, replies.CAP, names = trigger, 0.4, [f"trigger.{n}" for n in range(many)]
     elif names == ["--pairs"]:
-        work, replies.CAP = compare, 0.4
+        work, replies.CAP = compare, 0.0 if CODEX_ONLY else 0.4
         skills = {p.name.split(".")[0] for p in out.glob("*.new.*")}
         done = {p.name.removeprefix("pair.") for p in out.glob("pair.*")}
         names = sorted({f"{s}.{n}" for s in skills for n in (1, 2, 3)} - done)
     elif any(not re.fullmatch(r"[a-z-]+\.(old|new)\.\d+", n) for n in names):
         print("RUN is SKILL.SIDE.N")
         return 2
+    else:
+        caps = [case(n.split(".")[0]).get("cap", 1.2) for n in names]
+        replies.CAP = max(caps) if work is run else replies.CAP
     replies.judge = (
         work if work is not run else None
     )  # reserves twice its cap: two sessions

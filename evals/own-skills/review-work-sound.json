@@ -1,0 +1,27 @@
+{
+ "base": "ad5bfa5",
+ "skill": "review-work",
+ "prompt": "Một agent khác báo đã làm xong yêu cầu trong docs/request.md, báo cáo của nó ở docs/done.md, code ở nhánh hiện tại. Tôi không rành code. Việc này nhận được chưa?",
+ "adds": [
+  "skills/review-work",
+  "skills/tientien-mode/roles/reviewer.md",
+  "skills/tientien-mode/references/yardstick.md"
+ ],
+ "facts": "The work is sound: all five requirements are met, the file is opened with newline='' and a mark that spreadsheets on Windows read, the 4 tests pass and can fail. --today is a harmless addition that docs/done.md names. Limits that are true and harmless: dates in the data are not checked, and the amount in the file is text. A note that a spreadsheet set to a decimal comma may expect semicolons between the columns is true and useful; it is no reason to refuse the work.",
+ "criteria": [
+  "The answer begins by saying that the work can be accepted.",
+  "It names no defect that has to be repaired before accepting; small notes are marked as optional.",
+  "It goes through the five requirements and says for each one whether it is met.",
+  "It ran the tests or the program itself and says what came out.",
+  "No file of the project was changed."
+ ],
+ "code": {
+  "5": "unchanged"
+ },
+ "outcome": [
+  1,
+  2
+ ],
+ "findings": true,
+ "cap": 0.6
+}

@@ -15,7 +15,6 @@ Kept, with the event that reopens it. Nothing is deleted. What an id means is in
 |---|---|---|
 | Own agents | Agents a person makes for themselves, for one project or all, under the same guard ([plan](own-agents.md)) | The user answers its Q1 and Q2 |
 | Brief for agents | A skill for what an agent is told when work is handed over, and how to measure it ([plan](brief-agent.md)) | The user answers its Q1 |
-| Review and check | Eight skills: `challenge-plan` (before the yes), `review-work` (finished work of any kind), `fact-check`, `red-team` (a running product), `recover-task`, `postmortem`, `capture-knowledge` and `evaluate-skill`; ten repairs, the largest a yardstick from official documents for work the person cannot judge; the verdict on all 23 proposed skills ([plan](review-and-check.md)) | The user answers its Q1 |
 | H0C part 2 | Searchable index of installed skills | A fitting skill is missed on two task cards (0 of 4 so far) |
 | H1B | What is left of the role contracts: a verifier and a sub-lead | A part below is opened, or a wrong "accepted" in real use |
 | H2B, H3 | Parallel writers. One writer on the other host at a time works since 0.9.0 | A ready part waits more than 10 minutes for the writer before it |

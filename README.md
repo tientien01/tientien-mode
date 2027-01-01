@@ -63,6 +63,8 @@ Claude Code and Codex only in v0.
 | `rephrase` | Turns a vague request into a clear one before work starts: separate goals, the right terms in plain words, what was assumed, one question. Starts nothing |
 | `research-decision` | For "X or Y?": official documents and what comparable projects chose, with links and dates, where your case differs, then a record of what you chose |
 | `help` | Where the project stands, what is broken or not set up, three next steps with the text to type, and which skill serves a need |
+| `review-work` | For finished work of any kind, from an agent or a person: accept, fix first, or cannot be judged, with each thing you asked for and the proof. Changes nothing |
+| `fact-check` | Follows the statements of a text, or of the project's own documents, to their source: right, wrong, or not what the source says, each with a corrected sentence |
 | `choose-model` | Proposes model and thinking level for each role, with source and date; after your yes agents follow it. Only you start it |
 | `write-agents-md` | Cleans up or writes `AGENTS.md`: only what an agent cannot find by itself, each removal with its reason. Only you start it |
 | `make-verifier` | A repeatable way to use your product as a person would, shown to fail on a planted fault. Only you start it |

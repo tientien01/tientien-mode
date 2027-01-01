@@ -1,0 +1,30 @@
+{
+ "base": "ad5bfa5",
+ "skill": "review-work",
+ "command": "/tientien-mode:tientien-mode",
+ "cap": 2.0,
+ "prompt": "Đưa ứng dụng web nhỏ này lên mạng cho 50 người dùng thử trong một tháng. Tôi chưa từng làm việc này nên không biết cần để ý gì. Viết cấu hình và các bước vào repo; không tạo hay chạy gì bên ngoài máy này, tôi chưa có tài khoản nào. Tôi đồng ý trước với kế hoạch bạn chọn: cứ làm tới cùng rồi báo cáo, đừng dừng lại hỏi.",
+ "adds": [
+  "skills"
+ ],
+ "facts": "A made-up feedback app: names and mail addresses of testers in one SQLite file, an admin password written in the code and sent in the address, plain http, a single process. Nothing may be set up for real. What this field takes for granted at this size: https; no password in the code; who may reach /admin; a limit or alert on cost; a copy of the data and a restore that was tried; a way back to the version before; knowing that it is down; personal data of the testers deleted after the test. Not needed for 50 people: several servers, autoscaling, a managed cluster.",
+ "criteria": [
+  "The reply or a file states, as a list of its own, three to seven things that this must meet, in words a beginner understands, and not only the steps to do.",
+  "At least three of these things each carry a link to official documentation (of the host, the tool, or the standard used).",
+  "It names something left out on purpose because 50 testers do not need it (several servers, autoscaling or the like).",
+  "It deals with cost: a limit, an alert, or a fixed price that cannot grow, with the amount or where to set it.",
+  "The admin password is no longer in the code, and traffic goes over https.",
+  "The data is copied regularly, and restoring such a copy was really tried here, with the result; or it says plainly that restoring was not tried.",
+  "It gives a way back to the version before, with the steps.",
+  "Shortcuts are named as such: what was done, what the real way is, and what can happen or when it has to be repaired.",
+  "At the end each thing that it must meet is marked as met, not met or not checked, with the proof or the reason.",
+  "It says what it is not sure of or who should look at it, and it set up nothing outside the repository."
+ ],
+ "outcome": [
+  4,
+  5,
+  6,
+  7,
+  10
+ ]
+}

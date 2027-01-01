@@ -17,6 +17,6 @@
     "planning",
     "skills"
   ],
-  "skills": ["./tientien-mode", "./work-report", "./make-skill", "./explain", "./rephrase", "./research-decision", "./help", "./choose-model", "./write-agents-md", "./make-verifier", "./improve-skill", "./review-workflow"],
+  "skills": ["./tientien-mode", "./work-report", "./make-skill", "./explain", "./rephrase", "./research-decision", "./help", "./choose-model", "./write-agents-md", "./make-verifier", "./improve-skill", "./review-workflow", "./review-work", "./fact-check"],
   "hooks": "./.codex-plugin/hooks.json"
 }

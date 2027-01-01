@@ -21,7 +21,8 @@ change touches (read through `cap:explore` or a Scout for many files).
    breaks, research when a new dependency or an open technical choice is
    in play. Medium: subsections of `## Plan`; large: `data-model.md`,
    `contracts/`, `research.md` in the spec folder. Recount the files:
-   the size tier may change.
+   the size tier may change. Hard to undo, costs money, holds data that matters or is used by
+   others: write its yardstick now (`references/yardstick.md`), from official documents.
 5. Principles check after design. A violation is removed, or justified in
    the complexity table (why needed, simpler option rejected because).
 6. Risks with rollback, and Unknowns with how each is found out.
@@ -32,7 +33,7 @@ change touches (read through `cap:explore` or a Scout for many files).
    area is touched, or an authority file changes: explain the plan in the chat
    as `../explain/SKILL.md` says for a plan, without being asked; wait for
    the yes, edit no code before it. Medium: this is the only approval, so
-   one message holds goal, non-goals, acceptance scenarios, plan, the
+   one message holds goal, non-goals, acceptance scenarios, the yardstick, plan, the
    choices the user would notice and the assumptions. Small work without those
    signals: proceed and log the choice. A plan listed in an approved milestone
    contract has its yes already, within the limits in `core/autonomy.md`.

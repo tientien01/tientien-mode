@@ -4,8 +4,9 @@ Date: 2027-01-01
 
 ## Status
 
-Not started. Gate 1 is Q1. When it opens: move it to `../active/`, write `docs/features/<next number>-review-and-check/`
-(`spec.md`, `tasks.md`) from the sections below, and run the consistency check.
+Active: **part 1** (`review-work`, `fact-check`, the ten repairs), approved 2027-01-01 (Q1, option b), up to USD 29.
+Part 2 (`red-team`, `recover-task`, `postmortem`, `capture-knowledge`, `evaluate-skill`, `challenge-plan`) waits until the user has
+used part 1 and says go on.
 
 Size: large (about 60 files). Risk: medium; high for the text in `docs/spec/`.
 
@@ -45,6 +46,8 @@ For repair 10: ask for something in a field you do not know ("put this online fo
 
 ## Context
 
+- Spec: [003-review-and-check](../../features/003-review-and-check/spec.md); steps: [tasks](../../features/003-review-and-check/tasks.md).
+
 The user brought a list of 23 possible skills and asked which to keep. Each was compared with the files of this repo.
 The same day they brought a longer explanation of the 23 by another AI, which says itself that it had not read the skills here. Checked
 against the files, it changed five verdicts: `review-work`, `challenge-plan`, `postmortem`, `handoff` and `sync-context`.
@@ -72,7 +75,7 @@ but asks that each serves its own need, says when not to use it, and wins a tria
 | `sync-context` | Into `fact-check` | `S/fallbacks/analyze` reads spec, plan and tasks only. A README that says one database while the code uses another is a claim to check; the profile's `authority` says which file wins |
 | `resolve-conflict` | No | Three agents, three designs: `research-decision` and `S/fallbacks/decide` (criteria, sources, a prototype where it can be measured). Two reviewers: `S/references/agents.md`, evidence decides, never the majority |
 | `release-check` | **Repair 6** | `S/playbooks/milestone-ship.md` (tests, review, documents) and `S/fallbacks/operate` (rollback, health) each hold a half; nobody asks for settings, data migration, monitoring and open faults together |
-| `optimize-context` | No | It has to happen in every task: scouts read, specs are read by index (R52), the context-budget hook; part 2 of [less-to-read](less-to-read.md) |
+| `optimize-context` | No | It has to happen in every task: scouts read, specs are read by index (R52), the context-budget hook; part 2 of [less-to-read](../backlog/less-to-read.md) |
 | `cost-optimize` | No | Cost is one of the metrics of `cap:improve-metric`; code first, then a model, then a person stands in `S/references/judging.md`; `choose-model` for the models. K6 waits for a real cost problem |
 | `benchmark-workflow` | No | `S/playbooks/harness-improvement.md` step 4 and `cap:improve-metric`. One agent against three was measured that way here |
 | `automate-work` | No | `review-workflow` finds the habit, `make-skill` picks script or skill |
@@ -366,7 +369,7 @@ down 15 of 23 as skills and pointing to rules that exist.
 
 ## Validation
 
-As in [own-skills-2](../active/own-skills-2.md): case and key first, three runs without, then three with, in clean copies; the request
+As in [own-skills-2](own-skills-2.md): case and key first, three runs without, then three with, in clean copies; the request
 is the same on both sides, so that a plain "what is wrong with this plan?" has its fair chance.
 
 | Part | Case | Right |
@@ -395,6 +398,49 @@ is the same on both sides, so that a plain "what is wrong with this plan?" has i
   three pairs, the control with two), about USD 8 (guess: reading documents costs more than an ordinary run). Together about USD 41, with a second round up to USD 60 (guess). It stops and asks at 60.
 - `bash scripts/check.sh` before every commit; a review by a fresh agent at the end.
 
+### How it is judged (changed 2027-01-01, before any run with the new text)
+
+After reading how others judge reviewers, fact checkers and unstated needs (prior art 4.22):
+
+- `review-work` and `fact-check`: beside the criteria, each thing a reply raises is counted as true or not. More found with more noise is no win.
+- The yardstick: criteria on what was **made** (`outcome`) are counted apart from those on how the reply is laid out, since the latter favour the
+  rule. It is kept only when the outcome is better in two of three pairs in one case and not worse in the other. What the reply says about a second run, a bad
+  line and a restore is checked by running what was made.
+- Two cases were too easy without a skill (`review-work` and `fact-check-project`, 10 of 10) and were made harder, once, as agreed.
+
+### Results of part 1 (2027-01-01)
+
+[Rows and pairs](../../../evals/results/2027-01-01-review-and-check/runs.jsonl). USD 28.16 of 29 (measured). Three runs a side, two for the small script, one and two for
+the sound work. "Outcome" counts the criteria on what was found or made. "Blind": votes for the reply with the new text, Codex alone.
+
+| Part | Right, without | Right, with | Outcome, without | Outcome, with | Blind |
+|---|---|---|---|---|---|
+| `fact-check`, a text (of 10) | 8, 9, 9 | 10, 10, 10 | 5, 5, 5 of 5 | 5, 5, 5 | 5 of 6 |
+| `fact-check`, a project (of 10) | 7, 6, 9 | 10, 10, 10 | 6, 5, 6 of 6 | 6, 6, 6 | 0 of 6 |
+| `review-work`, round 1 (of 10) | 6, 6, 8 | 8, 8, 6 | 4, 5, 7 of 7 | 5, 5, 4 | - |
+| `review-work`, round 2 | the same | 9, 10, 9 | the same | 6, 7, 7 | 1 of 6 |
+| `review-work`, sound work (of 5) | 5 | 5, 5 | accepted | accepted | - |
+| Yardstick, a web app online (of 10) | 4, 5, 5 | 9, 9, 9 | 4, 3, 4 of 5 | 4, 4, 4 | 6 of 6 |
+| Yardstick, a nightly import (of 10) | 6, 7, 7 | 10, 10, 10 | 5, 6, 6 of 6 | 6, 6, 6 | 2 of 6 |
+| Yardstick, a small script (of 4) | 4, 4 | 4, 4 | no list, no question | the same | - |
+
+- **`review-work` is kept:** in round 2 it finds more in two of three pairs, without more false alarms.
+- **`fact-check` finds no more than the agent does alone;** what it adds is the place of each source, a corrected sentence and the order. By the
+  letter of the measure ("finds more") it did not win: Q3.
+- **The yardstick meets the measure of Gate 1** (more of the right points in two of three pairs in both cases; the small script is spared). It does not meet the
+  stricter one written before the runs (outcome better in two of three pairs in one case): the things made were about equally good. All six
+  imports were run by hand in copies: no doubles, C5 named, the discount kept, a missing file reported, with and without it. What differs: a restore was really
+  tried for the web app in 3 of 3 runs against 0 of 3, and the person sees what is met: Q4.
+- **Repaired after the last run and not tried again:** the limits on what a review may run, the Skeptic in place of the Reviewer, no overclaim and the warning first in
+  `review-work`; questions apart from faults in `fact-check`; the first run on a copy, and small work, in the yardstick.
+- **Limits:** one model, made-up projects, criteria by the author; the yardstick cases got the whole `skills/` folder, so repairs 1 to 9 took part; "shown before the work" could not
+  be seen, since the yes was given ahead. Requests that start the two skills are written and **not run** (limit). Repairs 1 to 9 are not tried.
+
+### Review by a fresh agent (2027-01-01)
+
+Claude, read only, 15 findings (4 high, 6 medium, 5 low), **not cross-vendor checked**. Repaired: 13, six of them in the trial. Noted, not changed: the
+runner takes the highest cap of a batch (12); the outcome counts hold two criteria on what a reply says (6), shown by the hand-run check above.
+
 ## Risks And Recovery
 
 | Risk | What limits it |
@@ -416,6 +462,30 @@ Undo: one commit for each part, `git revert`; the spec text by hand.
 - Whether an agent picks the right points in a field where the person cannot correct it. The trial shows it for two cases only.
 - Whether a fresh Scout may check a statement in solo by the letter of R18 ("read-only Scout subagents"): read so here, to be confirmed
   by the consistency check.
+
+## Consistency check (T001, 2027-01-01)
+
+Plan, spec, tasks, `SPEC.md`, `docs/spec/` and `GLOSSARY.md` were read. No critical finding. Each repair makes part 1 narrower than what was approved,
+never wider, so it is applied and told to the user.
+
+| ID | Severity | Finding | Repair |
+|---|---|---|---|
+| A1 | high | Repairs 1 and 7 offer `postmortem` and `capture-knowledge`, which come with part 2: a rule would name a skill that is not there | Part 1 writes both repairs without the names: repair 1 names the check that should have caught the fault; repair 7 offers a test or a line in `AGENTS.md` for a rule, and names any other lasting Discovery in the reply. Part 2 adds the skills |
+| A2 | high | The text for `docs/spec/` names all eight skills | R61 speaks of `review-work` and `fact-check` only; part 2 adds its sentences. R62 (the yardstick) is whole |
+| A3 | medium | `review-work` sends plans to `challenge-plan` | It says only that it is not for a plan nobody has carried out |
+| A4 | medium | `work-like-me` and the two plans in the backlog speak of R61 as the next free number | Theirs is the next one free when they open |
+| A5 | medium | The trial loads the plugin as of a commit without `research-decision`, which `fact-check` points to | These cases start from `ad5bfa5`: what exists today is the baseline |
+
+R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement only reads, so the reading in Unknowns holds.
+
+## Discoveries
+
+- 2027-01-01: without any skill the agent already found all planted faults in the first `review-work` and `fact-check-project` cases — `runs.jsonl` — both
+  were made harder; the skills may turn out to add little.
+- 2027-01-01: with the first text of `review-work` all three runs called copies on the same computer "not a fault, the request names the folder",
+  although the request begins with "if the computer breaks I lose everything"; without the skill all three saw it — criterion 8, 0 of 3 against 3 of
+  3 — "take the words literally" had hidden the purpose. One repair: the purpose is the first request.
+- 2027-01-01: repairs 1 and 7 lean on skills of part 2 — A1 above — they are written without them.
 
 ## Decisions
 
@@ -439,6 +509,8 @@ Undo: one commit for each part, `git revert`; the spec text by hand.
 - 2027-01-01 (user): `capture-knowledge` is worth having: "tôi sẽ học thêm những điều mới, thay vì khác với skill work-report"; and why `postmortem` is no
   skill of its own. (auto): both become skills. The first had been seen as a service to agents only; the second has no place
   for a single serious failure.
+- 2027-01-01 (auto): in team mode `review-work` goes to the Skeptic role where something has to be run, not to the Reviewer as written above: that role may only read.
+- 2027-01-01 (auto): part 1 is one commit, not one for each part: the tests and the spec text cover all of it together.
 - 2027-01-01 (auto): only the person starts `evaluate-skill`, and the trial text moves there instead of being copied.
 - 2027-01-01 (user): `audit-skills` stays a part of `improve-skill`, and repair 8 gets three points (passages as evidence, the split, the
   description): "đồng ý, ghi ba điểm đó vào plan đi". Reopens when `improve-skill`, used after the repair, still misses faults between skills
@@ -450,15 +522,31 @@ Undo: one commit for each part, `git revert`; the spec text by hand.
 - 2027-01-01 (auto): repair 10 is a rule and no skill, has one file of its own, and adds no gate for small work. Of all repairs only this one is
   tried, since it changes how every larger task begins.
 - 2027-01-01 (auto): into the backlog, as the two plans before it, until Gate 1.
+- 2027-01-01 (user): Gate 1, option (b): `review-work`, `fact-check` and the ten repairs, with the text for `docs/spec/`, up to USD 29 for the trials.
+  Answer: "okee đồng ý". No reason given.
+
+- 2027-01-01 (user): a skill that no unit test or ordinary check can judge: look up how others judge it. "nếu có skill nào không thể đánh giá bằng unit test hoặc đánh giá
+  thông thường thì hãy research thêm". Reason given: it was done so for the skills before.
 
 ## Needs your input
 
-- [ ] 2027-01-01 — Q1 (Gate 1): build it as written, with the text for `docs/spec/` and up to USD 60 for the trials? Options: (a) yes, all of it;
+- [x] 2027-01-01 — Q1 (Gate 1): build it as written, with the text for `docs/spec/` and up to USD 60 for the trials? Options: (a) yes, all of it;
   (b) in two parts, first `review-work`, `fact-check` and the ten repairs, up to USD 29 (guess), then the other six after you have used them; (c) with changes you name. Recommend (b): eight skills at
   once are hard to judge, and the first two have the best evidence. Blocks: everything.
+  Answered 2027-01-01 (user): (b), up to USD 29.
+- [ ] 2027-01-01 — Q3: `fact-check` finds the same faults as the agent alone, and shows them better for a text (blind 5 of 6), worse for a whole project (0 of 6,
+  repaired since, not tried). Options: (a) keep it, you judge by using it; (b) keep it for texts only; (c) take it out. Recommend (a). Blocks: nothing.
+- [ ] 2027-01-01 — Q4: the yardstick costs about 20 % more for a run (1.16 to 1.58 against 0.94 to 1.45 USD) and did not make the product clearly better, but lets you see what is met.
+  Options: (a) keep it; (b) only when you ask for it; (c) take it out. Recommend (a): the web case, the kind you cannot judge, won every blind vote. Blocks: nothing.
 - [x] 2027-01-01 — Q2: what to do about the limit of 15 skills? Answered 2027-01-01 (user): it goes.
 
 ## Progress
 
 - [x] plan: served by fallbacks/plan
-- Next: the answer to Q1. This file, `brief-agent.md`, `own-agents.md` and the change of the backlog's `README.md` are not committed.
+- [x] 2027-01-01: Gate 1, option (b), part 1.
+- [x] specify, tasks: served by fallbacks, in the spec folder
+- [x] analyze: served by fallbacks/analyze (T001), five findings, all repaired.
+- [x] 2027-01-01: T002 to T008 written; **not committed**, in the working tree. Round 1 of the trials done, round 2 of `review-work` run.
+- [x] 2027-01-01: T009, T010: results above; repairs after the review.
+- [x] T011: README, CHANGELOG, GLOSSARY, prior art, [report 011](../../reports/011-viec-da-xong-co-that-khong.md).
+- Next: the user answers Q3 and Q4 and uses part 1; then part 2. Branch `feat/clear-replies`, nothing pushed, no open worktree.

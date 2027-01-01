@@ -32,6 +32,17 @@ host's skills and installed bricks (P20).
   for a fault someone would notice; one that guards nothing any more is
   proposed for removal, never removed silently. A reported number says how
   hard and how real its case was. A document names its reader.
+- R61. **Work and claims can be questioned.** `review-work` holds finished
+  work of any kind against what was asked, and says accept, fix first or
+  cannot be judged. `fact-check` follows a statement to its source. Both give
+  proof for each finding, say what they could not check, and change nothing
+  before a yes.
+- R62. **Work is held against the standard of its field.** When work is hard
+  to undo, costs money, holds data that matters or is used by others, the
+  points it has to meet come from official documents, fit its size, and are
+  shown before the work. The report says for each: met, not met or not
+  checked, with proof. Every shortcut is named, whatever the size. A way
+  back counts as working only when it was tried.
 - R49. **Coverage matrix.** The developer user-story map (US-001–US-162,
   groups A–P, supplied by the user 2026-12-10, kept verbatim in
   `docs/user-stories.md`) traces to work types below. It is the scenario

@@ -1,6 +1,6 @@
 ---
 name: make-verifier
-description: Gives a project a repeatable way to use its product as a person would, kept as a skill any later agent can run, and proves on a planted fault that it catches what unit tests miss.
+description: Gives a project a repeatable way to use its product as a person would, kept as a skill any later agent can run, and proves on a planted fault that it catches what unit tests miss. Not for judging one finished piece of work (review-work).
 disable-model-invocation: true
 ---
 

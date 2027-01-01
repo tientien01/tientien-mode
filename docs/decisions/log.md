@@ -506,3 +506,6 @@ a requirement also changes `SPEC.md` in the same commit.
   contradicted each other. Unchanged: `install.sh` stops at a user's own skill of the same name, and reports of large work
   keep their "what happens if" questions (R23 is about replies). The eight skills of own-skills-2 stay without another
   trial. Answers: "tôi đã chốt 8 skill rồi, không cần thử lại đâu", "đồng ý cả 4 theo khuyến nghị, làm đi".
+- 2027-01-01 (user): Gate 1 of `docs/plans/active/review-and-check.md`, option (b): `review-work`, `fact-check` and the ten repairs, with R61 and R62,
+  S8 and the line under "Done evidence" in `references/work-types.md`; up to USD 29 for the trials. Answer: "okee đồng ý". (auto): R61
+  names only the two skills that exist; the other six bring their own sentences with part 2.
