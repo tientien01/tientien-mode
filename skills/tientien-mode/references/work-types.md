@@ -12,7 +12,7 @@ counts as done, and the gate (SPEC R47–R48). Each `cap:<id>` resolves in
 |---|---|---|---|---|---|
 | W1 Change | code that behaves as intended: build, fix, change, refactor, upgrade, migrate, add tests | `cap:clarify` (by size) → `cap:specify` → `cap:plan` → `cap:tasks` → `cap:analyze` (large) → `cap:implement` → `cap:verify` → `cap:review` → `cap:finish`; flag: behavior change or preserving | done command green, or `no project check` stated and the task's own checks run; each acceptance scenario passing; preserving work: same behavior before and after, plus a compatibility check for upgrades and migrations | "it compiles", a file changed, the agent says so | Gate 1 by size, Gate 2 |
 | W2 Understand | an answer: how it works, where it is used, what a change affects, why it was decided | `cap:explore` → `cap:explain` | every claim cites `file:line`, a command run or a commit, labelled; traces walked | plausible prose without a location | read-only |
-| W3 Decide | a choice: architecture, technology, trade-off, estimate | `cap:decide` | a decision record with alternatives, criteria and reasons, approved by the user | the agent's preference alone | always the user's call |
+| W3 Decide | a choice: architecture, technology, trade-off, estimate | `cap:decide` | a decision record, or the line in the plan's `Decisions` when R56 asks for no record, with alternatives, criteria and reasons, approved by the user | the agent's preference alone | always the user's call |
 | W4 Investigate | a proven cause: bug, incident, flaky test, regression commit, bottleneck | `cap:debug` → W1 | a reproduction, and an experiment showing the cause | a likely cause; a fix that hides the symptom | production access: HALT |
 | W5 Audit | findings: review, security, smells, duplication, conventions, vulnerable dependencies | `cap:audit` | each finding with location, evidence and severity; false positives checked; fixes go through W1 | a list of generic best practices | read-only |
 | W6 Document | docs, guides, diagrams that match the code | `cap:document` | every command in the doc ran; every name and path exists; diagram edges match real calls | docs that read well but were not checked | authority files: Gate 1, then the explain brief (`cap:explain`) before shipping |
@@ -36,7 +36,7 @@ implement.
 | S5 Change existing behavior | "X should do Y instead" | W1 (change) |
 | S6 Refactor | "Clean up X, keep behavior" | W1 (preserving) |
 | S7 Learn / understand code | "How does X work?", "Explain this diff" | W2 |
-| S8 Review before merge | "Review my branch" | W5, scoped to the branch diff (`cap:review`) |
+| S8 Review before merge, or of any finished work | "Review my branch", "is it really done?" | W5, scoped to the branch diff (`cap:review`); finished work of any kind: `../review-work/SKILL.md` |
 | S9 Improve a metric | "Make X faster / more accurate" | W8 |
 | S10 Resume earlier work | "Continue where we left off" | `cap:session` (resume), then the paused type |
 | S11 Don't know what's next | "What should I do now?" | `playbooks/next.md` |
@@ -57,4 +57,5 @@ The final report of every task ends with a "Done evidence" list: one item
 per evidence its type requires (a chain: every type in it), each labelled
 `measured`, `inferred` or `guess`. A missing item makes the status
 `not done: <gap>`, never "done". Code work of medium or large size adds the
-path of its report (`fallbacks/finish/FALLBACK.md`, step 3).
+path of its report (`fallbacks/finish/FALLBACK.md`, step 3). Work with a yardstick adds each of its points, met, not
+met or not checked, with proof; every report names the shortcuts taken, or "no shortcuts" (`references/yardstick.md`, SPEC R62).

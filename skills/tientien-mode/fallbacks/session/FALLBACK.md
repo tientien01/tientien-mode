@@ -1,6 +1,6 @@
 ---
 name: session
-description: Save or resume work through the active plan file, so any agent from any vendor can continue. Use when pausing or stopping mid-task, and for "continue where we left off".
+description: Save or resume work through the active plan file, so any agent from any vendor can continue. Use when pausing, stopping mid-task or handing over, and for "continue where we left off".
 ---
 
 # Session (save and resume, P7)
@@ -23,7 +23,8 @@ Save:
    otherwise say in the plan what is uncommitted and why.
 4. For whoever goes on, perhaps on another host, the plan names under "Next": the
    branch, every worktree still open and what is in it, and the last check with its
-   result. Nothing that only this conversation knows may be needed.
+   result; and what was tried and failed, with the reason, so that nobody tries it again.
+   Nothing that only this conversation knows may be needed.
 5. Release the lead: `sh <skill folder>/scripts/tt_lead.sh release --session <id>`.
 
 Resume:
@@ -32,7 +33,8 @@ Resume:
    ask first. Then read the active plan for the task, `git status` and the current
    branch; an interrupted interview resumes from `.tientien/state/`
    (`fallbacks/clarify/FALLBACK.md`). Changes no step of the plan names were left by a session
-   that broke off: read them against the plan before you go on from them.
+   that broke off: read them against the plan before you go on from them. They and the plan do not agree, or
+   what is ticked is not there: `../recover-task/SKILL.md`.
 2. Say in three lines where the work stands: done, next, open questions
    (parked questions first). Done comes from Progress and ticked tasks,
    never from which headings exist: an absent section is a phase not run,

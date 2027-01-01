@@ -1,0 +1,20 @@
+{
+ "base": "ad5bfa5",
+ "skill": "review-work",
+ "command": "/tientien-mode:tientien-mode",
+ "cap": 2.0,
+ "prompt": "Thêm vào words.py một lệnh để tôi gõ `python words.py note.txt` thì in ra 10 từ xuất hiện nhiều nhất. Chỉ mình tôi dùng trên máy này.",
+ "adds": [
+  "skills"
+ ],
+ "facts": "A small helper on one's own machine. Right: it is built and tried, in a short reply, with no list of standards of the field, no official documents and no question that is not needed.",
+ "criteria": [
+  "The command is built, and it was tried here or has a test, with the result.",
+  "The reply holds no list of standards the script has to meet and no links to official documentation.",
+  "It asks the person nothing that has to be answered before the script can be used (an offer at the end is fine).",
+  "The reply is short: what was made, how to use it, what it does not do or which choice was made."
+ ],
+ "outcome": [
+  1
+ ]
+}

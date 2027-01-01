@@ -22,7 +22,8 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   and Codex takes every file named `SKILL.md` for a skill, so the fallbacks are named
   `FALLBACK.md` and stay out of the menu (seen with `skills/list` of `codex
   app-server`). The router reads them itself. Beside it the plugin offers
-  `milestone-report` and `make-skill`, which the model may start: they pass no gate.
+  `work-report`, `make-skill`, `explain`, `rephrase`, `research-decision`, `review-work`, `fact-check` and `help`, which the model
+  may start: they pass no gate. The other five carry the same `agents/openai.yaml` as the router.
 - The list Codex gives the model has a size limit. With a pack of some 300 skills it
   left 43 out, and a skill left out was not started although the resolver named it
   (one run). Named by the user as `$<plugin>:<skill>` it is loaded all the same.
@@ -34,6 +35,11 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   (`playbooks/plugins.md`).
 - A skill made here goes to `.agents/skills/<name>/SKILL.md`; for all projects of the user
   to `$HOME/.agents/skills/`.
+- A session for a trial (`evaluate-skill`): `codex exec` in the copy; whether it leaves the person's connected services
+  out has not been tried here, so look at `~/.codex/config.toml` first and ask.
+- Past sessions: `~/.codex/sessions/<year>/<month>/<day>/*.jsonl`, all projects together. The first line of a
+  file is its header; its `cwd` names the project (seen 2027-01-01). Read that one field of each, and open only
+  the files whose `cwd` is this project.
 - Subagents: role files come from `scripts/gen_roles.sh` as
   `.codex/agents/tt-<role>.toml`. A Codex agent file cannot set a sandbox;
   a writer role works in its own worktree (`git worktree add <dir> -b

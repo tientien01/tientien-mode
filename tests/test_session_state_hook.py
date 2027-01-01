@@ -275,6 +275,10 @@ RESUME = "# Execution Plan: Greet\n\n## Status\n\nActive\n\n## Outcome\n\nX.\n"
             "## Needs your input\n\n- [ ] Q? Blocks: T001.\n",
             "specify (no Spec section)",
         ),
+        (
+            "## Spec\n\nS.\n\n## Discoveries\n\n- 2026-12-31: x — y — z\n",
+            "plan (no Plan section)",
+        ),
     ],
 )
 def test_names_the_next_phase_of_a_template_plan(

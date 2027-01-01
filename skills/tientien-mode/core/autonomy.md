@@ -20,6 +20,9 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   each thing the user said that decides something (a choice, a limit, a no), with the
   reason they gave, in their words; no reason given: say so, never make one up. A later
   one goes in before the next write.
+- **Discoveries.** Something unexpected that changes the work goes into the plan's
+  `Discoveries`, with its evidence, before the next edit; with no plan file, into the
+  commit message and the reply.
 - **Reversible work proceeds without asking**, after Gate 1 where it
   opens: edits, tests, evals, choosing
   between implementation options. Choose, then state what you chose and why.
@@ -29,8 +32,10 @@ its commit and plan-approval gates are replaced by Gate 1 and Gate 2 here.
   exactly the authority already asks for the change: the yes covers how,
   not only what. Only small work skips it for that reason. Medium work
   asks once: one message
-  with goal, non-goals, acceptance scenarios, the plan, the choices the
-  user would notice (data format, interface) and the assumptions. `clarify`
+  that explains the plan (`../explain/SKILL.md`), with goal, non-goals,
+  acceptance scenarios, the plan, the choices the
+  user would notice (data format, interface) and the assumptions. Hard to undo, costs money,
+  holds data that matters or is used by others: also its yardstick (`references/yardstick.md`). `clarify`
   and `specify` do not wait for an "ok" of their own there. Large work
   keeps those too. Log the yes in `## Decisions`. With no one to answer,
   write the plan, ask and stop. An authority edit the user dictated in so many

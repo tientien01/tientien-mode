@@ -18,7 +18,7 @@ numbers are made). `SPEC.md` does not change.
 
 ## Context
 
-- Roadmap: [`improvement-roadmap.md`](../active/improvement-roadmap.md) wave 8, AU39;
+- Roadmap: [`improvement-roadmap.md`](improvement-roadmap.md) wave 8, AU39;
   order and "no eval before it" answered by the user (Q-U, 2026-12-28).
 - Code: `evals/run.sh`, `scripts/evals.py`, `tests/test_evals.py`. Five
   scenarios use `ran_after_last_edit`: ev2, ev3, ev7, ev8, ev14.

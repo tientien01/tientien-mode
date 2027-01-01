@@ -66,6 +66,9 @@ Host specifics the portable files leave out. Read with
   no one can approve a read, so pass `--add-dir <skill folder>`; without
   it the router cannot read its own playbooks and stops (seen in the
   v0.2 acceptance run).
+- A session for a trial (`../evaluate-skill/SKILL.md` beside the router): `claude -p --strict-mcp-config --setting-sources project --no-session-persistence
+  --max-budget-usd <n>`, started in the copy. Without the first option it loads the person's claude.ai connectors, mail included (seen 2027-01-01; that one
+  session cost USD 1.38 in place of 0.05). `claude plugin eval` runs a whole plugin with and without, when it has cases of its own.
 - Installed plugins (`playbooks/plugins.md`): `claude plugin list --json`
   (checked on 2.1.340): each entry's `id` is `<name>@<marketplace>`; use
   the entries with `enabled: true` (a `local` scope one only for its
@@ -74,7 +77,7 @@ Host specifics the portable files leave out. Read with
   `installPath`; read their front matter only. Plugins loaded for one
   session (`--plugin-dir`) are not in that list; take them from the
   session's own skill list (the `<plugin>:<skill>` names) and say so.
-- Transcripts for `playbooks/harness-improvement.md`:
+- Past sessions (transcripts), for `playbooks/harness-improvement.md` and the skills that read them:
   `~/.claude/projects/<project>/*.jsonl`, this project's folder only. The
   host deletes them after 30 days unless the user set `cleanupPeriodDays`
   (its hooks page, read 2026-12-28).

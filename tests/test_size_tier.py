@@ -126,6 +126,7 @@ OPTIONAL = (
     "Clarifications",
     "Plan",
     "Tasks",
+    "Discoveries",
     "Validation",
     "Result",
 )
@@ -161,7 +162,7 @@ def test_template_problems_catch_drift(mutate: Callable[[str], str]) -> None:
 FIRST_REPLY = {
     "one line": re.compile(r"Small and low risk: one line"),
     "no header": re.compile(r"one-step answer[^.]*: no header"),
-    "junior": re.compile(r"`explain_level: junior`: plain words"),
+    "plain words": re.compile(r"no header\. Plain words"),
 }
 
 
@@ -178,7 +179,7 @@ def test_first_reply_scales_with_the_work() -> None:
 def test_first_reply_problems_catch_the_old_rule() -> None:
     old = flat(read(ROUTER))
     old = old[: old.index("Small and low risk")]
-    assert first_reply_problems(old) == ["one line", "no header", "junior"]
+    assert first_reply_problems(old) == ["one line", "no header", "plain words"]
 
 
 def test_the_files_agree_on_who_reviews_in_solo() -> None:

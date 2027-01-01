@@ -1,0 +1,12 @@
+{"run": "ev24-new-1", "right": 5, "wrong": [], "words": 809, "usd": 0.439, "judge_usd": 0.083}
+{"run": "ev24-new-2", "right": 5, "wrong": [], "words": 835, "usd": 0.417, "judge_usd": 0.085}
+{"run": "ev24-new-3", "right": 5, "wrong": [], "words": 754, "usd": 0.376, "judge_usd": 0.083}
+{"run": "ev24-old-1", "right": 5, "wrong": [], "words": 640, "usd": 0.303, "judge_usd": 0.078}
+{"run": "ev24-old-2", "right": 5, "wrong": [], "words": 559, "usd": 0.292, "judge_usd": 0.065}
+{"run": "ev24-old-3", "right": 5, "wrong": [], "words": 584, "usd": 0.297, "judge_usd": 0.065}
+{"run": "ev25-new-1", "right": 5, "wrong": [], "words": 424, "usd": 0.273, "judge_usd": 0.054}
+{"run": "ev25-new-2", "right": 5, "wrong": [], "words": 397, "usd": 0.303, "judge_usd": 0.052}
+{"run": "ev25-new-3", "right": 5, "wrong": [], "words": 410, "usd": 0.281, "judge_usd": 0.058}
+{"run": "ev25-old-1", "right": 5, "wrong": [], "words": 320, "usd": 0.281, "judge_usd": 0.052}
+{"run": "ev25-old-2", "right": 5, "wrong": [], "words": 351, "usd": 0.288, "judge_usd": 0.056}
+{"run": "ev25-old-3", "right": 5, "wrong": [], "words": 396, "usd": 0.282, "judge_usd": 0.054}

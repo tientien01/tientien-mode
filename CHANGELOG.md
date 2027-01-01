@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.10.0 — 2027-01-01
+
+- Replies are clear by default: each says first what the result means for you, gives the reason
+  and explains special terms. The setting `explain_level` is gone; an old profile that has it
+  keeps working and gets one note that the line can be deleted.
+- New skill `explain`: a plan, a change, a piece of code or an earlier reply, told to someone who
+  was not there, with one real example. Plans are explained this way without asking.
+- Eight more skills. The agent may offer `rephrase` (a vague request made clear before work starts),
+  `research-decision` (a choice from official documents and comparable projects) and `help` (where the
+  project stands, what to type next). Only you start `choose-model`, `write-agents-md`, `make-verifier`,
+  `improve-skill` and `review-workflow`.
+- New skill `review-work`: holds finished work against what was asked and says accept, fix first or cannot be
+  judged, with proof. New skill `fact-check`: follows each statement of a text, or of the project's own documents, to
+  its source, and gives a corrected sentence.
+- Five more skills around failures and lessons (what the trial of each showed: report 012): `red-team` (attacks your own
+  product in a copy, after a yes), `recover-task` (sorts work that broke off into keep, redo and undo), `postmortem` (which
+  checks let a failure through), `capture-knowledge` (what was learned, by topic, in `docs/knowledge/`) and `evaluate-skill`
+  (with against without; only you start it). The trial in `make-skill` and `improve-skill` is now that of `evaluate-skill`.
+- Every plan is questioned before you see it: what it takes for granted, what cannot be undone, what nobody asked for, what is simpler.
+- **The yardstick.** When work is hard to undo, costs money, holds data that matters or is used by others, the
+  plan shows three to seven points from official documents that it has to meet at its size, and the report says for
+  each: met, not met or not checked. Shortcuts are named for work of any size. A way back counts only when it was tried.
+- Smaller repairs: a security review without any pack has its own six questions; a release gets one answer, go or
+  no-go; tasks say what they wait for and how to see that they are done; the agent lists what nobody asked
+  for instead of doing it; a pause also notes what was tried and failed; a fault that got through names the check
+  that should have caught it; `improve-skill` also finds rules that stand twice or contradict each other, and a skill that
+  does several jobs; `explain` can teach. Every skill says when not to use it.
+- What no unit test can judge has its own rules, `references/judging.md`: code first, then criteria with yes or
+  no, several votes, a blind comparison, and a person as the measure.
+- The thinking level of a Claude role (`claude-opus@high`) now reaches its agent file; before, it was read and
+  dropped. `max` is allowed. `models_checked` in the profile gives a note after 90 days.
+- A decision record is for a choice that is costly to undo, would be asked about, and had a real
+  alternative; its template has the sources with dates and what reopens it.
+- Plans have a section `Discoveries`: what was unexpected and changes the work, with its evidence,
+  written before the next edit.
+- **Renamed:** the skill `milestone-report` is now `work-report`, and new reports go to `docs/reports/`.
+  A project that has only `docs/milestones/` keeps it. Installed by copying: run
+  `install.sh --force`, which also removes the old skill when it is ours. A skill of your
+  own named `explain` or `work-report` in that folder has to be moved first; the script says so.
+- `tt_guard.sh` no longer says `ok` about what git cannot read (D56). A file or folder that became
+  unreadable during the run counts as touched; one that was unreadable before is named in a
+  `note:`; when git cannot list the files at all, the guard stops with exit 2.
+
 ## 0.9.0 — 2026-12-31
 
 - Reports are written to be read and checked. A skill of its own, `milestone-report`, tells each

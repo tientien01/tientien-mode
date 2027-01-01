@@ -230,7 +230,7 @@ capabilities:
       - {brick: superpowers, kind: skill, use: "superpowers:requesting-code-review", start: model, hosts: [claude-code]}
       - {brick: claude-code, kind: skill, use: "code-review", start: model, hosts: [claude-code], notes: "Default effort; max or ultra only when the user asks."}
   security-review:
-    fallback: fallbacks/review/FALLBACK.md
+    fallback: fallbacks/security-review/FALLBACK.md
     runs: all
     candidates:
       - {brick: ecc, kind: agent, use: "ecc:security-reviewer", start: model, hosts: [claude-code]}

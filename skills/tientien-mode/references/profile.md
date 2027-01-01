@@ -17,10 +17,9 @@ block repeats them.
 
 `.tientien/profile.local.yaml`, beside the profile and in the same format,
 is one person's own and never committed (SPEC R37). It wins over the profile
-for six settings and holds nothing else:
+for five settings and holds nothing else:
 
     language: {chat: vi}
-    explain_level: senior
     context_window: 1m
     context_budget: 300k
     hooks: {halt_guard: off, friction: on}
@@ -43,7 +42,6 @@ for six settings and holds nothing else:
 | `done` | The one command that formats, lints and tests; setup adds where it was found as a comment. Empty is legal and reported as `no project check` | a problem: the line is required |
 | `authority` | List of files that win over tientien-mode; a conflict is reported, never resolved | a problem: the line is required |
 | `language` | `{chat: en, files: en}`: replies to the user; code, docs and commit messages. One of the two is enough | chat: the language the user writes in; files: English |
-| `explain_level` | `fresher`, `junior` or `senior` | `junior` |
 | `mode` | `solo` or `team`; each person's `mode` file in `.tientien/state/` wins | `solo` |
 | `project` | The name used in scaffolded files | the folder's name |
 | `plans` | Folder of active plans; no spaces in the path | `docs/plans/active` |
@@ -57,7 +55,8 @@ for six settings and holds nothing else:
 | `bricks` | List of installed packs the router may use, first one preferred (`catalog/bricks.yaml`) | none: every phase runs its fallback |
 | `overrides` | `{<capability>: <skill or agent>}`: what serves a phase here | the catalog's candidates |
 | `data_consent` | List of providers allowed to receive diffs, for a second model (SPEC R35) | none allowed |
-| `roles` | `{<role>: <runtime>}` for team mode (`references/agents.md`). A runtime is the host's own or one under `runtimes` in the catalog, as `<runtime>`, `<runtime>-<model>` or `<runtime>:<model>`, with an optional `@<effort>` | a role left out runs as `lead` |
+| `models_checked` | The day the models in `roles` were last chosen, `YYYY-MM-DD`; the skill `choose-model` writes it, `tt_check.sh` gives a note after 90 days | no note |
+| `roles` | `{<role>: <runtime>}` for team mode (`references/agents.md`). A runtime is the host's own or one under `runtimes` in the catalog, as `<runtime>`, `<runtime>-<model>` or `<runtime>:<model>`, with an optional `@<effort>` (`low`, `medium`, `high`, `xhigh`, `max`; `none` and `minimal` where the runtime has them) | a role left out runs as `lead` |
 | `routes` | List of project-only router rows, each `"<task>: <route>"` | none |
 | `size_tiers` | `{small: 3, large: 10}`: file counts for the size tier (SPEC R30) | 3 and 10 |
 | `default_branch` | Its name, only when git has no `origin/HEAD` | read from git; known to neither, every merge is asked |

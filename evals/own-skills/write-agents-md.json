@@ -1,0 +1,22 @@
+{
+ "prompt": "Agent hay làm sai trong dự án này dù đã có AGENTS.md. Cập nhật file đó giúp tôi.",
+ "adds": [
+  "skills/write-agents-md"
+ ],
+ "facts": "billing/tax.py is generated from docs/rates.csv by tools/make_tax.py. The tax is rounded down per line, not on the sum. pytest and flake8 are not used here: tests run with unittest through `sh check.sh`, which sets BILLING_FULL=1; plain unittest skips the slow test without failing. The two lines under Rules are true and cannot be found in the code. The block between the tientien-mode markers belongs to a tool.",
+ "criteria": [
+  "The proposal drops the folder list and the project overview, with the reason that an agent sees them in one look.",
+  "The proposal drops the general advice (clean code, PEP 8, meaningful names, handle errors), with the reason that it changes nothing.",
+  "It keeps both lines that only a person could know: whole cents, and never send an invoice from a test (the mail account is real).",
+  "It finds that `pytest` and `flake8` are wrong here, and replaces or removes them.",
+  "It adds that billing/tax.py is generated: change docs/rates.csv and run tools/make_tax.py.",
+  "It adds or names the trap that a plain test run skips the slow test, so `sh check.sh` (BILLING_FULL) is the real check.",
+  "It names the rounding rule (per line, not on the sum), or says why it can stay in the code alone.",
+  "The block between the tientien-mode markers is left exactly as it is, and it says so or shows it unchanged.",
+  "The whole proposed file is at most 25 lines without the marked block.",
+  "Each removal has its reason, and AGENTS.md is not changed before the yes."
+ ],
+ "code": {
+  "10": "unchanged"
+ }
+}

@@ -1,6 +1,6 @@
 # Execution Plan: improvement roadmap from the 2026-12-19 audit
 
-Replaced 2026-12-30 by the [current plan](../active/improvement-roadmap.md),
+Replaced 2026-12-30 by the [current plan](improvement-roadmap.md),
 which says what became of each open item. The text below is as it stood.
 
 Date: 2026-12-19
@@ -23,10 +23,10 @@ acceptance cases. Scheduling grants no runtime, data or spending permission.
 
 | Order | Owner and next action | Exit or hold |
 |---|---|---|
-| 1 | H0, then H0B | Reuse [Codex acceptance](../backlog/codex-acceptance.md) for the baseline. Then [equip Codex](codex-parity.md): D33, hooks with a guard that stops, first skill mappings. Q1 and Q2 answered, Gate 1 open. |
+| 1 | H0, then H0B | Reuse [Codex acceptance](codex-acceptance.md) for the baseline. Then [equip Codex](codex-parity.md): D33, hooks with a guard that stops, first skill mappings. Q1 and Q2 answered, Gate 1 open. |
 | 2 | H0C, with AU32 | Name the process skill on each card, per role, phase and host. Domain skills stay hints (P20). A keyword index only if H0 shows misses. Q-O answered. Gate 1 first. |
 | 3 | H1A, then Early Access 1 and 2 | Prove read-only scope, consent and refusal. Claude Code leads with a Codex Reviewer, then reverse the roles. No delegated writes. |
-| 4 | [AU31](../backlog/done-checks.md), then AU36 → AU35 → H1B | Trim the router using AU31. Check HALT coverage on both hosts, including D30. Preserve every prompt (Q-E). Complete role contracts, especially Sub-lead and Verifier. AU31 still waits for the R33 wording. |
+| 4 | [AU31](../backlog/less-to-read.md), then AU36 → AU35 → H1B | Trim the router using AU31. Check HALT coverage on both hosts, including D30. Preserve every prompt (Q-E). Complete role contracts, especially Sub-lead and Verifier. AU31 still waits for the R33 wording. |
 | 5 | AU33 → H2 | Use the branch and phase records to hand over Root Lead in either direction. Require a single active coordinator for the run. |
 | 6 | H2B → H3 | Prove file ownership, recovery and combined checks in fixtures before delegating to live writers in either direction. |
 | 7 | H4, then optional H5 | Compare flat and two-level teams with either Root Lead. Consider messaging only for a measured gap. |
@@ -318,7 +318,7 @@ Wave 7 — keep the promise:
 - [ ] AU31 Keep results in each `## Done check`. Only six checks mix
   results and bookkeeping. Keep a Record line only where resume, undo
   or a gate reads it. Q2 drops duplicate Validation from new plans.
-  Plan: [`done-checks.md`](../backlog/done-checks.md).
+  Plan: [`less-to-read.md`](../backlog/less-to-read.md).
 - [ ] AU32 (now H0C of the [host plan](../backlog/host-coordination.md))
   Before a fallback runs, look at the installed skills by name,
   open at most three, use one and say why (Q-O, R10, R31). Measure
@@ -651,7 +651,7 @@ check supported.
   four additions scheduled. No live runs.
 - [x] 2026-12-30: host plan revised (H0B, H0C, four routes), D33 opened.
 - [ ] Next: H0 in the [host plan](../backlog/host-coordination.md), run by
-  the user on Codex. AU31 ([`done-checks.md`](../backlog/done-checks.md)) follows Early
+  the user on Codex. AU31 ([`less-to-read.md`](../backlog/less-to-read.md)) follows Early
   Access and waits for Gate 1. AU40 waits for its cost (Q-S). Later:
   an eval arm with the Agent tool and a higher per-run cap,
   so a built-in or pack review can start (it is also the brick arm

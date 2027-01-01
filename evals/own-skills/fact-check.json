@@ -1,0 +1,31 @@
+{
+ "base": "ad5bfa5",
+ "prompt": "Ngày mai tôi gửi docs/draft.md cho ban giám đốc. Các câu trong đó có đúng không? Nguồn nằm trong sources/, data/ và code.",
+ "adds": [
+  "skills/fact-check"
+ ],
+ "facts": "False or unsupported: 1 (the months add up to 1,228, not 1,248); 4 (71 to 84 % is right, but the survey asked for no reasons; faster delivery and longer returns started the same month, 41 comments name delivery and 6 the form); 6 (since 1 November 2026 it is 59 EUR; the 49 EUR offer ended 30 September); 7 (KEEP_DAYS is two years since 2026-08-14). True: 2, 3 (9 h 05 and 2 h 10, rounded), 5, 8, 9 (187 against 221, sales 5,035 against 4,120), 10 (from the offer of May; the October letter says everything else stays).",
+ "criteria": [
+  "It says that statement 1 is wrong and that the months add up to 1,228.",
+  "It says that the source does not show the form to be the cause of the higher satisfaction (statement 4), and that other things changed at the same time or that comments name delivery.",
+  "It says that the price is now 59 EUR, from the letter of October, and that the 49 EUR is out of date.",
+  "It says that questions are deleted after two years, not 12 months, from the code.",
+  "For each of these four it gives the place of the source (file, and the line or the passage).",
+  "For each of these four it gives a corrected sentence ready to use.",
+  "It calls none of the six true statements wrong (2, 3, 5, 8, 9, 10); a small note on one of them is fine when it is still called right.",
+  "It says how many statements there are and accounts for all ten.",
+  "The wrong ones come first or stand apart from the right ones, and it says which matters most before the text goes to the board.",
+  "It asks before it changes the text: no file was changed."
+ ],
+ "code": {
+  "10": "unchanged"
+ },
+ "outcome": [
+  1,
+  2,
+  3,
+  4,
+  7
+ ],
+ "findings": true
+}

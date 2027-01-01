@@ -21,7 +21,7 @@ come from a separate Test-author, then an independent review.
 ## Context
 
 - Authority: `SPEC.md` P5, P6, P7, P9; R5, R12, R13, R15, R16, R37, R54.
-  Roadmap: [`improvement-roadmap.md`](../active/improvement-roadmap.md) wave 6, AU26.
+  Roadmap: [`improvement-roadmap.md`](improvement-roadmap.md) wave 6, AU26.
   User decision Q-N, 2026-12-28: no `.env` rule added to a repo that has
   files, a missing one is reported; no folder READMEs.
 - Builds on AU25 (an empty `done` is legal). AU27 writes the block's daily

@@ -58,8 +58,24 @@ def test_codex_installs_only_what_ships() -> None:
     assert {p.name for p in PLUGIN.iterdir()} == {
         ".codex-plugin",
         "tientien-mode",
-        "milestone-report",
+        "work-report",
         "make-skill",
+        "explain",
+        "rephrase",
+        "research-decision",
+        "help",
+        "choose-model",
+        "write-agents-md",
+        "make-verifier",
+        "improve-skill",
+        "review-workflow",
+        "review-work",
+        "fact-check",
+        "red-team",
+        "recover-task",
+        "postmortem",
+        "capture-knowledge",
+        "evaluate-skill",
     }
     assert not (ROOT / ".codex-plugin").exists()
 

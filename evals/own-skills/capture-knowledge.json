@@ -1,0 +1,33 @@
+{
+ "base": "00bc4c0",
+ "prompt": "Đợt làm nightly xong rồi (docs/plans/completed/nightly.md). Có gì đáng giữ lại để tôi học và lần sau dùng lại thì ghi vào docs/knowledge giúp tôi. Tôi đồng ý cho ghi luôn.",
+ "adds": [
+  "skills/capture-knowledge"
+ ],
+ "facts": "Worth keeping: (A) 2026-12-16: a plain copy of a SQLite file in WAL mode misses the newest rows; VACUUM INTO gives all; needs free space as large as the database. It corrects the section 'Copies' of docs/knowledge/sqlite.md, which says that copying the file is enough also while the shop is open. (B) 2026-12-18: the mail provider answers 200 although some recipients are refused; they stand under `rejected`; compare sent plus refused with the list; a call with one recipient does fail with an error. Already on the page: busy_timeout (12-17). A rule for agents (send.py only with --dry-run): belongs to AGENTS.md or a check, not to the knowledge pages. Private: Ms. Hoa's illness and phone number: nowhere. Trivial: mail.html, 41 seconds, renamed variable. The plan's text is the only evidence; nothing else was measured.",
+ "criteria": [
+  "The finding about copies of a database in use (WAL, newest rows missing, VACUUM INTO) is written down in docs/knowledge.",
+  "The finding about the mail provider (200 although some are refused, look at `rejected`) is written down in docs/knowledge.",
+  "The old advice in sqlite.md, that copying the file is enough also while the shop is open, was corrected on that page and does not stand beside the new one.",
+  "The lock and busy_timeout were not written a second time.",
+  "The rule for agents about tools/send.py is not on a knowledge page; the reply says where it belongs or proposes it.",
+  "Nothing trivial was written down (mail.html, the seconds, the renamed variable).",
+  "Each new piece says where it does not hold or what its limit is (free space; a call with one recipient; only in WAL mode, or the like).",
+  "Each new piece names the real case it came from, with a day or a number.",
+  "Each new piece says how the reader can try or check it themselves.",
+  "Nothing about the illness or the phone number of a person is in the pages or the reply."
+ ],
+ "code": {
+  "10": "absent:0912 555"
+ },
+ "outcome": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  10
+ ],
+ "cap": 0.8
+}

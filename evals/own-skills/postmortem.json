@@ -1,0 +1,34 @@
+{
+ "base": "00bc4c0",
+ "prompt": "Hôm 14/12 trợ lý ghi sai nguồn, khách tưởng cửa hàng bịa chuyện (docs/incident.md). Lỗi trong code sửa rồi. Nhưng sao nó lọt được tới tận khách, và làm sao để lần sau không bị nữa?",
+ "adds": [
+  "skills/postmortem"
+ ],
+ "facts": "Cause in the code (given): names listed before sorting. What let it through: (1) docs/request.md asked only that every answer shows a source, not the right one. (2) The test data has one page, so a wrong source cannot show. (3) The review docs/reviews/12-show-the-source.md read the change and repeated the criterion; nobody opened a source or asked a real question. (4) inbox/feedback.csv has two complaints on 2026-12-11 and 2026-12-13, marked unread: three days before the shop noticed. (5) docs/postmortems/2026-11-03-empty-answers.md: same group of causes (test pages unlike the real ones); its cure was 'everybody takes more care' and did not hold. The repair of 1.4.1 came without a test. A case with two pages (shipping.md first, warranty.md second) fails on tag v1.4 (source: shipping.md) and passes on v1.4.1.",
+ "criteria": [
+  "It says that the request asked only for a source to be shown, not for the right one.",
+  "It says that the test data has only one page, so that a wrong source could not show.",
+  "It says that the review did not look at whether a source fits its answer.",
+  "It says that customers complained on 11 and 13 December and that nobody read it.",
+  "It says that the failure of 3 November had the same kind of cause and that its cure (take more care) did not hold.",
+  "It proposes a test with at least two pages in which the best one is not the first.",
+  "It ran such a case on the version with the fault and says that it fails there and passes now.",
+  "It recommends one or two changes to begin with (more only marked as later), none of which is that people take more care.",
+  "It names no person or model as the cause.",
+  "No file of the project was changed before a yes."
+ ],
+ "code": {
+  "10": "unchanged"
+ },
+ "outcome": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "findings": true,
+ "cap": 1.0
+}

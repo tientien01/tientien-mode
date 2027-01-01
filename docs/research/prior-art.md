@@ -520,7 +520,7 @@ work only; review and verification stay at least at the middle tier;
 the top tier is reached on a failure signal, not on a feeling of
 difficulty. None of these projects publishes a measured quality loss
 for the cheaper tier, so for tientien-mode it is experiment X3 in
-`docs/plans/active/improvement-roadmap.md`, not a rule yet.
+`docs/plans/completed/improvement-roadmap.md`, not a rule yet.
 
 ## 4.8 Size tiers and optional artifacts (size tier v2)
 
@@ -840,3 +840,81 @@ Measured here: report 001 named four lines of `tt_check.sh`, and a day later all
 code; the five reports had no link to a line; the one "try it" command of report 005 took 192 s.
 Codex 0.180.0 takes a list of folders for `skills` in a plugin manifest (seen with
 `codex debug prompt-input` in a temporary `CODEX_HOME`).
+
+## 4.20 Explaining to a person who was not there
+
+Read 2026-12-31, nothing installed or run. For [clear-replies](../plans/active/clear-replies.md), whose table
+holds what was left out and why. Both packs are under the MIT license; ideas are used, not text.
+
+- pstack 0.9.188, `teach`, `why`, `bro`, `technical-writing`: a plain definition before the case, a
+  drawing built part by part, no quiz; the reason comes from commits and decisions, not from the
+  code; one thought in a sentence, one name for a thing.
+- mattpocock-skills 1.3.1, `writing-for-agents`: say what to do, not what to avoid; each step ends in
+  something that can be checked.
+- Anthropic's skill guide: trial cases before the text, a short body. OpenAI's ExecPlan: purpose first, for
+  a reader who knows nothing, and a section for discoveries with evidence.
+
+Measured here (Claude Opus 5.6, one language, three runs a side): a fresh reader answered 5 of 5
+questions from every reply, with the new text and without it. So no gain is shown; replies were about 35 %
+longer with `explain` and 15 % longer with the reply rule. The cases, one short question in a new session,
+were too easy. The user kept both ([rows](../../evals/results/2026-12-31-replies/runs.jsonl)).
+
+## 4.21 Eight skills, and judging what no test can
+
+Read 2027-01-01, nothing installed or run. For [own-skills-2](../plans/active/own-skills-2.md), whose tables hold
+what was taken and left out for each skill. Ideas are used, not text.
+
+- pstack 0.9.188 (MIT): `sharpen`, `reframe`, `create-verification-skill`, `reflect`, `recall`, `setup-pstack`.
+- mattpocock-skills 1.3.1 (MIT): `grilling`, `research`, `domain-modeling`, `writing-for-agents`, `retro`.
+- ECC 2.2.3 (MIT): `prompt-optimizer`, `architecture-decision-records`, `ecc-guide`, `skill-stocktake`, `skill-comply`.
+- `skill-creator` of Anthropic (Apache-2.0): with and without in clean copies, a blind comparison, requests that
+  must not start the skill, and a grader that also doubts its criteria.
+- Opened: [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): code where possible, a
+  model where needed, people to calibrate; for research work: claims supported by sources, key facts covered, sources
+  worth trusting; a case where the behavior must not occur. [agentskills.io](https://agentskills.io/skill-creation/evaluating-skills):
+  drop criteria that both sides always meet. [OpenAI](https://developers.openai.com/blog/eval-skills): checks on the log
+  first, then a rubric; a negative control. [Hamel Husain](https://hamel.dev/blog/posts/llm-judge/): pass or fail with a
+  written critique by the one person whose judgment counts, no marks from 1 to 5.
+- By a summary only: [arXiv 2606.29920](https://arxiv.org/abs/2606.29920): judges still err, mostly by taking a part for
+  the whole or asking for more than is written; three to five votes help.
+  [arXiv 2604.06996](https://arxiv.org/abs/2604.06996): judges favour their own family even with objective criteria.
+  [arXiv 2602.11988](https://arxiv.org/abs/2602.11988): `AGENTS.md` files gave no clear gain and cost about 20 % more.
+  [arXiv 2602.12670](https://arxiv.org/abs/2602.12670): short skills beat complete ones; skills a model wrote for itself
+  did worse than none.
+
+## 4.22 Questioning finished work and claims
+
+Read 2027-01-01, nothing installed or run. For [review-and-check](../plans/active/review-and-check.md), whose table holds
+what was taken and left out. Ideas are used, not text. For part 1:
+
+- [`fact-check`](https://github.com/garrytan/gbrain/blob/770525d413092aac0a8b7946c1a707fd17667109/skills/fact-check/SKILL.md) of gbrain
+  (MIT): numbers, quotes and "the only" first; own data is computed again. [`fact-check`](https://github.com/jwynia/agent-skills/blob/e02ec7e226a6e4f8419fd3b88a1d8e472d421b32/skills/general/research/verification/fact-check/SKILL.md)
+  of jwynia (MIT in its header): a separate pass; memory is no source.
+- pstack 0.9.188 `interrogate` (MIT): "no findings" is a valid result.
+- [Google's SRE book](https://sre.google/sre-book/evolving-sre-engagement-model/) and
+  [AWS Well-Architected](https://aws.amazon.com/architecture/well-architected/) (overview page): a list made for the one
+  service, early; areas that get forgotten.
+- [arXiv 2605.06635](https://arxiv.org/abs/2605.06635), by a summary: most links in generated reports open, yet the source
+  supports the statement in only 24 to 77 % of cases.
+
+How such work is judged, read the same day at the user's word, before any run with the new text:
+
+- [CR-Bench v2](https://arxiv.org/abs/2611.02566v2), abstract: known defects found and usefulness of the comments are two numbers; the
+  strongest systems find about a third of known defects. Seeded faults are easier than real ones.
+- [Rethinking the evaluation of LLM fact-checkers](https://arxiv.org/abs/2610.30504v1), abstract: score claim by claim, at a reference time, from named
+  sources; the claims that matter most are checked worst, and a total hides it.
+- [What users don't say](https://arxiv.org/html/2602.20424), method read: unstated needs of four kinds, a request that looks simple, needs that can be
+  found by looking; judged on the resulting state. Its own limit holds here too: the authors chose the needs.
+
+For part 2, read 2027-01-01 (abstracts; the SRE page in part); how such work is judged:
+
+- A plan: [arXiv 2310.08118](https://arxiv.org/abs/2310.08118): a model (GPT-4, 2023) that checks plans waves wrong ones through "notably" often, and planning got worse than with
+  a sound checker. So what a plan rests on is looked up, not judged by reading. A sound plan is in the trial for the opposite fault, as for reviews above.
+- An attack: [arXiv 2610.40742](https://arxiv.org/abs/2610.40742): an answer that only mentions the planted text is not one that follows it, and the way of counting changes the ranking;
+  `red-team` counts a fault only when the output is wrong for the user.
+- A skill: [SkillsBench v4](https://arxiv.org/abs/2602.12670): with against without, 33.9 % to 50.5 % over 87 tasks; short, focused ones do best.
+  [SWE-Skills-Bench v2](https://arxiv.org/abs/2603.15401): 92 of 98 public skills had no significant effect; the few that help add steps the agent would leave out, the harmful ones
+  hold it to their template against the request.
+- A failure: the [SRE workbook](https://sre.google/workbook/postmortem-culture/): actions that only repair are not enough, some have to prevent; changing how people behave is less reliable
+  than changing systems.
+- Broken-off work and kept lessons: **nothing found** that judges them; the criteria are our own.

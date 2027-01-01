@@ -97,20 +97,34 @@ they were before the split (R51 step 4).
 
 ## 6.7 Learning and understanding (S7, P10)
 
-- R21. Explain route: a brief with what changed, why, the 3 places to read,
-  risks, rollback.
+- R21. Explain route: the `explain` skill. It says what the thing is, follows
+  one real example, gives the reason and what was rejected, what can go wrong,
+  and what the person must do. For a change it also names the places to read
+  and how to undo it.
 - R22. **Every finished piece of code work of medium or large size leaves a
-  report** the user can read later: `docs/milestones/<NNN>-<name>.md`, in the
+  report** the user can read later: `docs/reports/<NNN>-<name>.md`, in the
   profile's `language.chat`. A piece is a plan, one wave of a plan, or a
   milestone, whichever is finished first. It is written after the checks
   pass, before the user is asked to push, and committed with the work.
-  Medium: one page (what works now, how the code works, the decisions, what
-  was not checked). Large or authority-touching work and a milestone: every
-  part of the template. Small work: the final reply says it, no file. Only
+  It is written for a reader who may not know the field, and is understood
+  without opening a link: the background, what was done step by step and
+  which steps matter most, the changes, the decisions, the limits to know.
+  Medium: every part, shorter; an empty one is left out. Large or
+  authority-touching work and a milestone: every part of the template. No
+  fixed length: background, reasons and what a number means are never cut
+  to save words. Small work: the final reply says it, no file. Only
   the user marks a report accepted, and an unread one blocks nothing. The
-  report is written with the `milestone-report` skill: each change is told by
-  an example, shows the code that does it, and gives a check the reader can
-  run. `tt_report.sh` compares it with the code. How the agents worked stays
-  in the plan.
-- R23. Explain level in the profile (`fresher | junior | senior`) and
-  optional teach-back questions.
+  report is written with the `work-report` skill: each change is told by
+  an example, shows the code that does it where that helps, and gives a
+  check the reader can run, or says why there is none. `tt_report.sh`
+  compares it with the code. Which agent did what, sessions and cost stay
+  in the plan. A project that has only `docs/milestones/` keeps that folder.
+- R23. **Clear by default.** Each reply says first what the result means for
+  the person, gives the reason, and explains a special term where it first
+  appears. Lines a route puts first (guard, header, parked questions) come
+  before it. No setting makes this less. Teach-back questions only when the
+  person asks. An old profile's `explain_level` has no effect and gets one note.
+- R60. **Rephrase and help.** `rephrase` turns a request into clear terms,
+  shows what it assumed, and starts no work before the yes. `help` shows the
+  state of the project, what is not set up and three next steps, read from
+  the files as they are.

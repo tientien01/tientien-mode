@@ -20,7 +20,7 @@ R27 = [
 ]
 R28 = ["positive", "negative", "names the rule and its source"]
 R17 = [
-    "A choice that will hold for months",
+    "A choice that is costly to undo",
     "Work that will not finish in this session",
     "past one screen",
     "The same mistake a second time",

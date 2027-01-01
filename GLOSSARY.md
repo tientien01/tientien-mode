@@ -71,7 +71,7 @@ exist. Add the line in the same commit as the term.
 | **security-review** | Added when a diff touches input, external calls, paths or secrets. | `S/catalog/bricks.yaml` |
 | **finish** | Close a branch: report, then HALT before push, PR, merge. | `S/fallbacks/finish/FALLBACK.md` |
 | **explore** | Map code read-only, every claim located. | `S/fallbacks/explore/FALLBACK.md` |
-| **explain** | A brief for the human, at the profile's explain level. | `S/fallbacks/explain/FALLBACK.md` |
+| **explain** | A plan, change, piece of code or reply told to a person who was not there: what it is, one real example, why, what can go wrong, what they must do. | `skills/explain/SKILL.md`, `SPEC.md` R21 |
 | **improve-metric** | Baseline, change, re-measure with the same method. | `S/fallbacks/measure/FALLBACK.md` |
 | **session** | Save or resume work through files. | `S/fallbacks/session/FALLBACK.md` |
 | **decide** | Options, criteria, a decision record for the user. | `S/fallbacks/decide/FALLBACK.md` |
@@ -84,7 +84,7 @@ exist. Add the line in the same commit as the term.
 | Term | Meaning | Defined in |
 |---|---|---|
 | **profile** | `.tientien/profile.yaml`: the project's settings (done command and authority required; the rest have defaults). | `S/references/profile.md` |
-| **personal file** | `.tientien/profile.local.yaml`: one person's chat language, explain level, context limits, push guard switch and friction log switch; never committed. | `SPEC.md` R26, R37, `S/references/profile.md` |
+| **personal file** | `.tientien/profile.local.yaml`: one person's chat language, context limits, push guard switch and friction log switch; never committed. | `SPEC.md` R26, R37, `S/references/profile.md` |
 | **mode** (also: solo, team) | Who plays the roles; a personal file under `.tientien/state/`, never changed by the agent. | `SPEC.md` R18–R20, `S/SKILL.md` |
 | **role** (also: Builder, Test-author, Reviewer, Skeptic, Scout) | A contract for one part of the work, mapped to a vendor by the profile. | `SPEC.md` P8, `S/roles/builder.md` |
 | **receipt** (of an outside run) | What `tt_run.sh` notes about one run: role, model, base commit, a hash of the change it read, and whether the answer counts; `valid`, `stale` or `unchecked`. | `SPEC.md` R19 |
@@ -101,11 +101,12 @@ exist. Add the line in the same commit as the term.
 | **spec folder** | `<specs>/<NNN-short-name>/` for a `large` feature. | `SPEC.md` R41 |
 | **milestone** (also: roadmap, MVP) | A slice of the project `SPEC.md` with stories, `Done when`, size and dependencies; the MVP comes first. | `SPEC.md` R50 |
 | **milestone contract** | One approval for the plans a milestone lists, with the files each may change; never for push, PR, merge or a tag. | `SPEC.md` R30, R50, `S/core/autonomy.md` |
-| **milestone report** (also: report) | What a finished plan, wave or milestone changed, how it works and what was decided, for the user to read later; only the user marks it accepted. | `SPEC.md` R22, R50, `skills/milestone-report/SKILL.md` |
+| **work report** (also: report, milestone report) | What a finished plan, wave or milestone changed, how it works and what was decided, for the user to read later; only the user marks it accepted. | `SPEC.md` R22, R50, `skills/work-report/SKILL.md` |
 | **user story** (also: US1, P1 story) | A story with priority and an independent test. | `SPEC.md` R41 |
 | **acceptance scenario** | Given / When / Then; verify shows each one passing. | `SPEC.md` R41, R46 |
 | **checkpoint** | The end of a task phase or plan phase, where the done command passes. | `SPEC.md` R43, R45 |
 | **Clarifications** | `Q → A` lines with dates, written as the interview goes. | `SPEC.md` R29 |
+| **Discoveries** | The plan section for what was unexpected and changes the work: date, what was seen, evidence, what it changes; written before the next edit. | `SPEC.md` R41, `S/templates/plan.md` |
 | **Assumptions** | Answers the user left to the agent ("you decide"), stated in the spec. | `SPEC.md` R29 |
 | **Needs your input** | The plan section of parked questions, each with options and a recommendation. | `S/core/autonomy.md` |
 | **inbox** (also: inbox review) | Every open "Needs your input" line in the plans folder plus, when the friction log is on, its lines after the last `reviewed` line; no file of its own; reviewed one item at a time. | `SPEC.md` R14, `S/playbooks/next.md` |
@@ -114,8 +115,17 @@ exist. Add the line in the same commit as the term.
 | **trigger** (also: grow-as-you-go trigger) | A signal that suggests new structure, at most 3 per reply. | `SPEC.md` R17, P9, `S/core/triggers.md` |
 | **decline** (also: declined suggestion) | The user's no to a suggestion, one line in `declined.md` in `.tientien/state/`; never suggested again. | `S/core/triggers.md` |
 | **lesson check** | A mistake encoded as a test, script or hook, with a positive and a negative proof. | `SPEC.md` R28, P11 |
-| **explain level** (also: fresher, junior, senior) | The profile's `explain_level`: how the explain brief is pitched. | `SPEC.md` R23 |
-| **teach-back** | Optional questions after an explain brief that check the human understood. | `S/fallbacks/explain/FALLBACK.md` |
+| **clear by default** (also: clear replies) | Every reply starts with what the result means for the person, gives the reason and explains its terms; no setting makes this less. | `SPEC.md` R23, `S/core/principles.md` |
+| **teach-back** | Questions that check whether the human understood an explanation; only when they ask. | `SPEC.md` R23, `skills/explain/SKILL.md` |
+| **decision record** | A file in the decisions folder for a choice that is costly to undo, would be asked about again and had a real alternative; other choices are a line in the plan. | `SPEC.md` R56, `S/templates/decision.md` |
+| **models are proposed, then followed** (also: model table) | Model and thinking level per role, proposed with source and date, used after one yes. | `SPEC.md` R57 |
+| **verifier** | A script and a project skill `verify` that use the product as a person would, shown to fail on a planted fault. | `skills/make-verifier/SKILL.md` |
+| **judge** (also: vote) | Who or what decides on work no unit test can check: code, the product in use, sources, repetition, a model, a person. | `S/references/judging.md` |
+| **past sessions are private** | A skill reads this project's sessions only, when the person calls it. | `SPEC.md` R58 |
+| **tests, numbers and documents earn their place** | A test can fail for a fault someone would notice, a number says how hard its case was, a document names its reader. | `SPEC.md` R59 |
+| **rephrase and help** | Two skills: a request put into clear terms before work starts; where the project stands and what to do next. | `SPEC.md` R60 |
+| **work, plans and claims can be questioned** | The plan step questions its own plan before the yes, and seven skills: finished work held against what was asked, statements followed to their source, the own product attacked in a safe place, broken-off work sorted, a failure traced through the checks it passed, lessons kept by topic, a skill measured against its absence. | `SPEC.md` R61; `S/fallbacks/plan/FALLBACK.md`, `skills/` `review-work`, `fact-check`, `red-team`, `recover-task`, `postmortem`, `capture-knowledge`, `evaluate-skill` |
+| **work is held against the standard of its field** (also: yardstick, shortcut) | Three to seven points from official documents that work in a field has to meet at its size, shown before it and answered after it; a shortcut is what was done instead of the real way. | `SPEC.md` R62, `S/references/yardstick.md` |
 | **coverage matrix** | The user-story map traced to work types and situations. | `SPEC.md` R49 |
 | **glossary** | This file; in a user's project, `GLOSSARY.md` grown from settled terms. | `SPEC.md` R55 |
 | **doctor** | `scripts/doctor.py`: this repo's checks over the shipped files. | `SPEC.md` R40 |

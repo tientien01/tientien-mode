@@ -8,9 +8,14 @@ description: Change a real environment safely - plan, dry run or diff, HALT for 
 Every action on a real environment is HALT (P5): the agent prepares, the
 user acts or approves each step.
 
+0. A release, or "is it ready?": first one table, each line yes, no or does not apply, with its proof: tests and
+   measures; known faults; data migration tried on a copy; settings; monitoring; the way back tried; documents.
+   Where the work has a yardstick (`references/yardstick.md`), its points come first. Then one answer: go, or
+   no-go with what is missing. The user decides.
 1. Plan: the target environment, the change, the commands in order, what
    "healthy" looks like after (health check, log line, metric), and the
-   rollback for each step.
+   rollback for each step. The points this work has to meet come from its yardstick; none yet: write it now
+   (`references/yardstick.md`).
 2. Dry run or diff first: the tool's own preview (a plan, a diff, a
    `--dry-run`), run only where it is read-only, or shown for the user to
    run. Secrets are never printed or read from `.env*`.

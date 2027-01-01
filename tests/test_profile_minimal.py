@@ -88,6 +88,18 @@ def test_every_script_runs_on_two_keys(
     assert result.stderr == ""
 
 
+@pytest.mark.parametrize("level", ["senior", "junor"])
+def test_an_old_explain_level_gets_one_note_and_passes(
+    tmp_path: Path, level: str
+) -> None:
+    """R23: an old profile keeps working; the line has no effect."""
+    root = _project(tmp_path, TWO + f"explain_level: {level}\n")
+    (note,) = _warnings(root)
+    assert "`explain_level` is no longer used" in note
+    assert "delete" in note
+    assert _sh("tt_check.sh", "--root", str(root)).returncode == 0
+
+
 # --- PM4, PM5: a warning with the likely word ---
 
 
@@ -100,7 +112,6 @@ def test_every_script_runs_on_two_keys(
         ("data-consent: []", "data-consent", "data_consent"),
         ("Mode: solo", "Mode", "mode"),
         ("mode: tema", "tema", "team"),
-        ("explain_level: junor", "junor", "junior"),
         ("data_consent: [opena]", "opena", "openai"),
         ("roles: {led: claude}", "led", "lead"),
         ("roles:\n  reviewer: cluade-x@high", "cluade", "claude"),

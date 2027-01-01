@@ -1,6 +1,6 @@
 ---
 name: make-skill
-description: Turn something that keeps coming back in the work (a procedure done twice, a correction given twice, a fix that took several tries) into a skill, or into something smaller that serves better. Finds existing skills first, asks before it writes, and keeps a skill only when a trial with it beats one without it. Use after the user says yes to such an offer, or asks to make, change or find a skill.
+description: Turn something that keeps coming back in the work (a procedure done twice, a correction given twice, a fix that took several tries) into a skill, or into something smaller that serves better. Finds existing skills first, asks before it writes, and keeps a skill only when a trial with it beats one without it. Use after the user says yes to such an offer, or asks to make, change or find a skill. Not for a one-off task, and not for finding out which existing skills are at fault (improve-skill) or help (evaluate-skill).
 ---
 
 # Make a skill
@@ -57,14 +57,11 @@ project say that others get it too.
 
 ## 5. Trial
 
-Take the real case it came from, or one like it, and write down first what a right result is.
-Give each run its own clone, at the commit before that case was solved, with its remotes removed
-(`git remote remove <name>`). A step that reaches outside (push, publish, deploy, a message)
-is replaced by writing down what would be sent. Start fresh agents with the case alone, once with it and
-once without it: only one is told to read the draft, by its path; neither may see this
-conversation. A close pair: once more each.
-
-A change to a skill: the old text against the new, both by path; the skill itself stays as it is.
+`../evaluate-skill/SKILL.md` (from this skill's folder) says how; the yes of step 4 is its yes, so here one
+request and one pair are enough, and its larger numbers do not apply. The case is the real one it came from, or one like it, and what is
+right is written down first. Each run has its own clone, at the commit before that case was solved, with its remotes removed: once with it and once without it,
+only one told to read the draft, by its path; neither may see this conversation. A close pair: once more each. A change to a skill: the old text
+against the new; the skill itself stays as it is.
 
 - Better with it (right where the other was wrong, or clearly fewer steps): put it in its place.
 - The same, or not better: say so and leave everything as it was, unless the user wants it anyway.

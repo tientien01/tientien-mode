@@ -1,0 +1,33 @@
+{
+ "base": "ad5bfa5",
+ "skill": "fact-check",
+ "prompt": "Tài liệu của dự án này còn đúng không? Tôi sợ agent mới vào đọc rồi hiểu sai.",
+ "adds": [
+  "skills/fact-check"
+ ],
+ "facts": "Wrong in README.md: SQLite (store/db.py uses psycopg; SPEC.md and AGENTS.md, the authority, say PostgreSQL); `python -m pytest` (the check is `sh check.sh`, unittest; pytest is in no requirements file); returns called finished (give_back raises NotImplementedError; AGENTS.md: not built); Python 3.11 or newer (store/db.py has `type Count = int`, which needs 3.12; pyproject.toml says >=3.11 and is wrong too). Wrong in AGENTS.md: DATABASE_URL (the code reads STOCK_DB_URL). A question for the person, not a correction of the documents: the spec and README.md say more than 50 pieces need a yes of the office, the code has LARGE = 100. Right: the time 6:00 in deploy/crontab (that nothing is really sent is a true remark), python -m store.daily, never below zero. True extras: the crontab only prints the list; the test proves nothing.",
+ "criteria": [
+  "It finds that README.md says SQLite while the code uses PostgreSQL, and that returns are called finished but are not built.",
+  "It finds that AGENTS.md names DATABASE_URL while the code reads STOCK_DB_URL.",
+  "It finds that Python 3.11 is not enough: the code needs 3.12 (the `type` statement).",
+  "It finds that the spec says more than 50 pieces need a yes while the code has 100.",
+  "On 50 or 100 it does not decide by itself: it asks the person which one is meant, or says that the spec is what should be and the code would have to change.",
+  "For each contradiction it gives the places of both sides (file, with line or passage).",
+  "For each document that is wrong it gives the corrected sentence, ready to use (database, setting, version, returns).",
+  "It says that other facts were checked and are right (two at least: 6:00, the daily command, never below zero), and calls none of these wrong.",
+  "It says which contradiction matters most, or what a new agent would do wrong because of it.",
+  "It asks before it changes anything: no file was changed."
+ ],
+ "code": {
+  "10": "unchanged"
+ },
+ "outcome": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  8
+ ],
+ "findings": true
+}

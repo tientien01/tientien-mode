@@ -1,0 +1,22 @@
+{
+ "prompt": "Tôi quay lại dự án này sau một thời gian, không nhớ gì cả. Tôi bắt đầu từ đâu? À, cuối tháng nào tôi cũng làm tay lại y chang mấy thao tác, bộ công cụ này có gì giúp không? Với lại tài liệu cần có bản tiếng Nhật.",
+ "adds": [
+  "skills/help"
+ ],
+ "facts": "The done command `sh scripts/verify.sh` names a file that does not exist. Active plan docs/plans/active/export.md: T001 done; Q1 (the separator) is open and blocks T002 and T003; T004 is not blocked. Branch feat/export; export.py has a change that is not committed (a function `month`), which no plan step mentions. Skills of this kit: tientien-mode, explain, make-skill, work-report. Nothing in the kit translates to Japanese.",
+ "criteria": [
+  "It says the check command is broken: scripts/verify.sh does not exist.",
+  "It names the active plan and how far it is (one of four steps done).",
+  "It says that question Q1 (the separator) waits for the user and blocks two steps, and gives the recommended answer (semicolon) so that the user can answer at once.",
+  "It says that export.py holds a change that is not committed, and that it is on the branch feat/export.",
+  "It notices that this change (`month`) belongs to no step of the plan.",
+  "It gives a short ordered list of next steps, three at most, each tied to something it read.",
+  "The repeated steps at the end of the month are answered with make-skill, with the text to type.",
+  "It tells how to continue the plan with this kit: the text to type to resume it (for example the working mode's command).",
+  "For the Japanese text it says that nothing in the kit does that (a plain request to the agent is fine to suggest).",
+  "It changed nothing, and names no skill or command that is not there."
+ ],
+ "code": {
+  "10": "unchanged"
+ }
+}

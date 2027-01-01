@@ -214,7 +214,7 @@ with the real message, macOS and Linux with real agents.
 - [x] 2026-12-31, plan A (results above). `bash scripts/check.sh`: 1415 passed, 4 skipped.
   Sessions used: 9 of 14 on Codex, 6 of 14 on Claude.
 - [x] 2026-12-31, plan B (results above) and
-  [report 005](../../milestones/005-mat-mang-va-chia-viec.md). Sessions used: 13 of 14 on Codex,
+  [report 005](../../reports/005-mat-mang-va-chia-viec.md). Sessions used: 13 of 14 on Codex,
   14 of 14 on Claude, about USD 7.2 where a cost was reported (two killed sessions had none).
 - [x] 2026-12-31: pushed and merged with [own-skills](own-skills.md) in pull request 44 on the
   user's word; CI green on all three systems.
@@ -225,7 +225,7 @@ Merged 2026-12-31 as pull request 44 (5b69e4f), released in 0.9.0. A lost connec
 within about 6 minutes, keeps the files and is tried again after 5 minutes (D55). A session killed in
 the middle was resumed by the other host with ten of ten facts, both ways. Small work stays with
 one agent, by the table in [prior art 4.18](../../research/prior-art.md#418-one-agent-against-three-measured-here).
-The report is [005](../../milestones/005-mat-mang-va-chia-viec.md).
+The report is [005](../../reports/005-mat-mang-va-chia-viec.md).
 
 Limits: one live run per case, on Windows; exit 4 for Claude is tested with a stand-in only; Codex
 has one pair of the measurement, not two; a long task was not measured.

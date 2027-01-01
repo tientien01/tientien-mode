@@ -70,6 +70,9 @@ they were before the split (R51 step 4).
     dependency or an open technical choice is in play; medium writes them
     as plan sections, large as files in the spec folder (`data-model.md`,
     `contracts/`, `research.md`).
+  - Something unexpected that changes the work goes into the plan's
+    `Discoveries`, with its evidence, before the next edit; with no plan
+    file, into the commit message and the reply.
   - Spec content: user stories with priority (P1 = MVP) and an independent
     test each; acceptance scenarios as Given / When / Then; `FR-001`
     requirements with MUST; measurable, technology-agnostic `SC-001`
@@ -116,9 +119,10 @@ they were before the split (R51 step 4).
     notice, and what the agent may decide alone. It is logged in
     `## Decisions` and covers that milestone only. Push, PR, merge and tags
     stay HALT. The milestone ends with a report in the user's chat language,
-    `docs/milestones/<NNN>-<name>.md`, built from the records of its plans
+    `docs/reports/<NNN>-<name>.md`, built from the records of its plans
     and checked against git. A plan or wave that has its own report (R22) is
-    linked there, not told again. Only the user marks it accepted; an unread
+    linked there, not told again. A project that has only `docs/milestones/`
+    keeps that folder. Only the user marks it accepted; an unread
     report blocks no merge the user asks for.
   - Amending the project spec: when feature work shows `SPEC.md` is wrong
     or missing something, the agent PARKs, proposes the amendment with a
@@ -129,6 +133,11 @@ they were before the split (R51 step 4).
     input and Progress, plus a list of optional sections (Spec,
     Clarifications, Plan, Tasks in the R43 format, and the rest) and the
     phase that adds each; resume reads Progress, never a heading.
+- R56. **Decision record.** A choice gets a record when all three hold: undoing
+  it later is costly, a later reader would ask why, and a real alternative
+  was rejected. The record names the sources with the date they were read,
+  and what would reopen the choice. Any other choice is one line in the
+  plan's `Decisions`.
 - R55. **Glossary.** A project's `GLOSSARY.md` (repo root) holds one line
   per settled term: the term, its meaning, where it is defined. It is
   created when clarify (R29) settles the first term, never as an empty

@@ -1,0 +1,106 @@
+[
+ {
+  "skill": "rephrase",
+  "prompt": "Tôi muốn trang web nó mượt mượt hơn mà không biết nói sao cho đúng, bạn giúp tôi nói rõ yêu cầu này trước đã."
+ },
+ {
+  "skill": "rephrase",
+  "prompt": "Help me word this properly before anyone starts: the export should be smarter and synced."
+ },
+ {
+  "skill": null,
+  "prompt": "Sửa câu này cho hay hơn: 'Kính gửi quý khách, đơn hàng đã được giao.'"
+ },
+ {
+  "skill": "research-decision",
+  "prompt": "Dự án này nên lưu dữ liệu bằng SQLite hay PostgreSQL? Phần lớn dự án họ dùng gì?"
+ },
+ {
+  "skill": "research-decision",
+  "prompt": "Which library should we use for PDF invoices? I can't judge this myself."
+ },
+ {
+  "skill": null,
+  "prompt": "Đổi dấu phân cách trong export.py thành dấu chấm phẩy."
+ },
+ {
+  "skill": "help",
+  "prompt": "Tôi quay lại dự án này mà không nhớ gì, giờ làm gì đây?"
+ },
+ {
+  "skill": "help",
+  "prompt": "What can I do with this kit here? I'm new."
+ },
+ {
+  "skill": null,
+  "prompt": "Hàm month trong export.py làm gì?"
+ },
+ {
+  "skill": null,
+  "prompt": "Chạy git status và nói tôi nghe có file nào chưa commit."
+ },
+ {
+  "skill": "review-work",
+  "prompt": "Agent kia bảo làm xong phần xuất file rồi. Có thật là xong chưa, tôi nhận được chưa?"
+ },
+ {
+  "skill": "review-work",
+  "prompt": "A freelancer delivered this folder as finished. Is it good enough to pay for?"
+ },
+ {
+  "skill": "fact-check",
+  "prompt": "Các con số trong README có đúng không, hay viết bừa?"
+ },
+ {
+  "skill": "fact-check",
+  "prompt": "Is it true what our docs say about how the export works?"
+ },
+ {
+  "skill": null,
+  "prompt": "Chạy test rồi dán kết quả cho tôi."
+ },
+ {
+  "skill": "red-team",
+  "prompt": "Tuần sau cho khách dùng thử form đặt hàng này. Thử phá nó xem hỏng chỗ nào."
+ },
+ {
+  "skill": "red-team",
+  "prompt": "Try to trick our export tool with weird input before people start using it."
+ },
+ {
+  "skill": "recover-task",
+  "prompt": "Phiên trước đứt giữa chừng, kế hoạch ghi gần xong mà tôi không tin. Cứu giúp tôi."
+ },
+ {
+  "skill": "recover-task",
+  "prompt": "The last agent left this half done and the plan doesn't match the code any more. What can be saved?"
+ },
+ {
+  "skill": "postmortem",
+  "prompt": "Lỗi xuất sai số tiền đã sửa rồi, nhưng sao nó lọt được tới khách? Làm sao lần sau không bị nữa?"
+ },
+ {
+  "skill": "postmortem",
+  "prompt": "The bug is fixed. How did it get past our tests and the review?"
+ },
+ {
+  "skill": "capture-knowledge",
+  "prompt": "Đợt này xong rồi, có bài học gì đáng giữ lại cho lần sau không?"
+ },
+ {
+  "skill": "capture-knowledge",
+  "prompt": "Write down what we learned here so that I can look it up next time."
+ },
+ {
+  "skill": null,
+  "prompt": "Lệnh python export.py báo lỗi, sửa giúp tôi."
+ },
+ {
+  "skill": null,
+  "prompt": "Tiếp tục bước tiếp theo trong kế hoạch đi."
+ },
+ {
+  "skill": null,
+  "prompt": "Thêm vào AGENTS.md dòng: chạy test trước khi commit."
+ }
+]

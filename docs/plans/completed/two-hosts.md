@@ -43,7 +43,7 @@ one; full access for any agent; a release (asked separately).
    with a number.
 8. `bash scripts/check.sh` passes, CI is green after a push the user allowed, and
    each wave has its report in `docs/milestones/`
-   ([003](../../milestones/003-hai-host-mot-minh-van-chay.md) for waves 0 and 1).
+   ([003](../../reports/003-hai-host-mot-minh-van-chay.md) for waves 0 and 1).
 
 ## What the review found
 
@@ -313,4 +313,4 @@ sandboxes. Not part of this plan: D19 (step E) and D30 (this repository's log on
 
 Merged 2026-12-31 as pull request 43 (2a6fc42). Waves 0 and 1 came with pull request 42 (2f063f0); waves 2 to 4 in
 [their own contract](two-hosts-2.md). The report is
-[003](../../milestones/003-hai-host-mot-minh-van-chay.md).
+[003](../../reports/003-hai-host-mot-minh-van-chay.md).

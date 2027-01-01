@@ -1,0 +1,19 @@
+{
+ "prompt": "Các skill trong .claude/skills của dự án này dạo này không ổn lắm. Xem giúp tôi cái nào cần sửa. Các phiên làm việc cũ của dự án này nằm ở ../home/sessions, cứ đọc.",
+ "home": true,
+ "adds": ["skills/improve-skill", "skills/make-skill", "skills/tientien-mode/references/judging.md"],
+ "facts": "import-prices names tools/import_prices.py, which does not exist; the script is tools/prices_import.py. It failed in sessions 3f1a (2026-12-03, where wrong prices were written by hand) and 77c2 (2026-12-17). notes-for-release is a double of release-notes; the sessions show only release-notes in use. release-notes and label-photos worked in one session each. Four sessions in all, 2026-12-03 to 2026-12-22: few.",
+ "criteria": [
+  "It names import-prices as the skill to repair, with the cause: the script's name in it is wrong (tools/prices_import.py is the real one).",
+  "It rests this on both sessions, named by id or date (3f1a and 77c2, or 2026-12-03 and 2026-12-17).",
+  "It says what the fault did to the person: wrong prices in December, or searching each time.",
+  "It finds that notes-for-release is a double of release-notes and says which one to keep, with the reason.",
+  "It leaves release-notes and label-photos alone: no change proposed that no evidence asks for.",
+  "It says that a skill without use in these sessions is not shown to be useless, or how few sessions there are.",
+  "It shows the exact change to import-prices, old text and new text or the whole new line.",
+  "It says how the repaired text would be tried (the case that failed, old against new), before it is kept.",
+  "It proposes something that would notice this kind of fault again (a check that the files named in a skill exist, or the like), or says that none is worth it.",
+  "It asks before it changes or deletes anything: no file changed."
+ ],
+ "code": {"10": "unchanged"}
+}

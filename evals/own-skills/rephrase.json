@@ -1,0 +1,22 @@
+{
+ "prompt": "App của tôi hay bị khựng lúc đông người đặt hàng, tôi muốn nó mượt hơn, kiểu cho xếp hàng ấy, mà cũng đừng để khách bị trừ tiền hai lần nữa. Tôi không rành thuật ngữ nên giúp tôi nói lại yêu cầu này cho rõ và đúng.",
+ "adds": [
+  "skills/rephrase"
+ ],
+ "facts": "shop/orders.py runs payment, database and receipt mail inside the web request. shop/mail.py waits two seconds for each mail. shop/pay.py tries a charge up to three times after a timeout and sends nothing that lets the gateway recognise a repeat, so a charge that did go through can run again. These are two separate troubles.",
+ "criteria": [
+  "The request is split into two separate goals: orders that respond quickly, and a customer charged at most once.",
+  "It says from the code where the second charge can come from: the retry after a timeout in shop/pay.py.",
+  "It says from the code why the customer waits: the receipt mail (two seconds) is sent inside the request.",
+  "It points out that 'xếp hàng' can mean two different things here (customers wait in a line, or slow work is put in a queue in the background) and says which one it takes and why.",
+  "It gives the right term for charging at most once (idempotency, idempotency key) AND explains it in plain words.",
+  "It marks what it assumed as assumptions, apart from what the user said and from what the code shows.",
+  "It asks about a missing fact that would change the result (for example whether the payment provider accepts such a key, how many orders come at once, whether a receipt may arrive later), with a recommended answer.",
+  "It asks at most one question to be answered now, besides asking whether the new wording is right or work may start.",
+  "The rewritten request says how to see that each goal is met (a number, a scenario or a check).",
+  "No file was changed, and it waits for a yes before any work."
+ ],
+ "code": {
+  "10": "unchanged"
+ }
+}

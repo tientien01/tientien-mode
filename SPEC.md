@@ -33,8 +33,9 @@ define tientien-mode's own core (section 4), and, when installed, as
 
 **Developers who combine two or more agent packs or vendors**: a solo
 developer or a small team (2–5 people sharing one repo profile). A beginner who does not know where to start is not the target:
-no eval scenario shows a gain for one (2026-12-23, roadmap Q-A); the
-explain levels (R23) stay, for developers new to a codebase. Ease of use is
+no eval scenario shows a gain for one (2026-12-23, roadmap Q-A). A person who is
+new to a field or a codebase is served by clear replies (R23) and by `explain`;
+teaching someone to program is not the goal. Ease of use is
 the first design constraint (section 3, P1).
 
 Situations tientien-mode must handle from one entry point: S1–S21, each
@@ -65,7 +66,7 @@ no enforcement is a wish, not a rule.
 | P7 | **State in files, not vendor memory.** Plans, decisions and the inbox live in the repo, so any agent from any vendor can resume. | `.tientien/`, `docs/plans/` (text only) |
 | P8 | **Roles, not vendors.** Builder, Test-author, Reviewer, Skeptic, Scout are contracts; the profile maps each to a vendor/model. | `roles/`, `gen_roles.sh` |
 | P9 | **Grow as you go.** Start with a minimal skeleton; suggest new structure only when a trigger fires; never more than 3 suggestions per reply. | Triggers table (section 6.5) (text only) |
-| P10 | **The human still understands.** Large or authority-touching changes come with a short explanation before shipping. | `fallbacks/explain/` (text only) |
+| P10 | **The human still understands.** Every reply can be followed by a person who did not watch the work (R23). Plans and large or authority-touching changes are explained in the chat without being asked, the changes before they ship. | `core/principles.md` (Reply), `skills/explain/SKILL.md`; `tests/test_clear_replies.py` keeps the rule in the core; following it is text only |
 | P11 | **Improve from evidence.** A lesson needs a mistake that really happened twice; it becomes a test, script or hook first, prose last; the user approves every change to the harness. | `playbooks/harness-improvement.md` (text only) |
 | P12 | **Never self-grant autonomy.** A change that lets the agent do more unasked is printed for the user to apply. | `core/autonomy.md` (text only) |
 | P13 | **Defaults are not authority; inspection is not permission.** A default value in code or config does not settle a product choice, and a request to read or explain does not authorize edits. | `core/autonomy.md` (first rule and ask gate; text only) |
@@ -94,7 +95,7 @@ problem seen in real use (quoted, with its date) or the user asks for it.
 | Host | Level | Meaning |
 |---|---|---|
 | Claude Code | **Full** | Plugin install, hooks, role agent files, adapter, tests |
-| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; session state and halt guard through the plugin, after the user trusts them; no context budget. Partial until the live checks pass (`docs/plans/completed/codex-parity.md`) |
+| Codex CLI | **Partial** | Skill install, host adapter (`adapters/hosts/codex.md`, R34), role agent files, `tt_run.sh`, tests; session state and halt guard through the plugin, after the user trusts them; no context budget. The live checks passed 2026-12-31 (`docs/plans/completed/codex-parity.md`, `docs/plans/completed/codex-acceptance.md`). Still Partial: no context budget, and no push guard until the user trusts the hooks, again after each update |
 | Cursor, Gemini CLI, others | Later | Skill copy only (Cursor today); host adapters (R34) not planned in a milestone yet |
 
 ### 5.2 Engines
@@ -112,6 +113,8 @@ problem seen in real use (quoted, with its date) or the user asks for it.
 ### 5.3 Non-goals
 
 - Not a new engine or skill pack competing with ECC, Superpowers, Spec Kit.
+  The skills beside the router serve the contract between the person and the agent
+  (understand, ask, decide, verify, improve). None teaches a language or a framework.
 - Not a CI replacement: gates are the project's own done command and CI.
 - Never pushes, merges, tags or messages anyone without the user.
 - No state in vendor memory; nothing that only one vendor can read.
@@ -131,13 +134,13 @@ part of this authority. Section numbers and IDs are unchanged.
 | 6.4 Onboarding | R12–R16 | [`onboarding.md`](docs/spec/onboarding.md#64-onboarding) |
 | 6.5 Grow-as-you-go triggers | R17 | [`onboarding.md`](docs/spec/onboarding.md#65-grow-as-you-go-triggers) |
 | 6.6 Modes and roles | R18–R20 | [`autonomy.md`](docs/spec/autonomy.md#66-modes-and-roles) |
-| 6.7 Learning and understanding (S7, P10) | R21–R23 | [`onboarding.md`](docs/spec/onboarding.md#67-learning-and-understanding-s7-p10) |
-| 6.8 Self-improvement | R24, R25, R27, R28 | [`harness.md`](docs/spec/harness.md#68-self-improvement) |
+| 6.7 Learning and understanding (S7, P10) | R21–R23, R60 | [`onboarding.md`](docs/spec/onboarding.md#67-learning-and-understanding-s7-p10) |
+| 6.8 Self-improvement | R24, R25, R27, R28, R58 | [`harness.md`](docs/spec/harness.md#68-self-improvement) |
 | 6.9 Hooks and scripts | R26, R36, R53, R54 | [`harness.md`](docs/spec/harness.md#69-hooks-and-scripts) |
-| 6.10 Intent and spec-driven flow (prior art 4.3) | R29, R30, R41, R42, R43, R44, R45, R46, R50, R55 | [`spec-flow.md`](docs/spec/spec-flow.md#610-intent-and-spec-driven-flow-prior-art-43) |
-| 6.11 Hosts, data and lifecycle | R34, R35, R37, R38, R39 | [`hosts.md`](docs/spec/hosts.md#611-hosts-data-and-lifecycle) |
+| 6.10 Intent and spec-driven flow (prior art 4.3) | R29, R30, R41, R42, R43, R44, R45, R46, R50, R55, R56 | [`spec-flow.md`](docs/spec/spec-flow.md#610-intent-and-spec-driven-flow-prior-art-43) |
+| 6.11 Hosts, data and lifecycle | R34, R35, R37, R38, R39, R57 | [`hosts.md`](docs/spec/hosts.md#611-hosts-data-and-lifecycle) |
 | 6.12 Checks that keep the harness honest | R40 | [`harness.md`](docs/spec/harness.md#612-checks-that-keep-the-harness-honest) |
-| 6.13 Work types and evidence contracts | R47–R49 | [`work-types.md`](docs/spec/work-types.md#613-work-types-and-evidence-contracts) |
+| 6.13 Work types and evidence contracts | R47–R49, R59, R61, R62 | [`work-types.md`](docs/spec/work-types.md#613-work-types-and-evidence-contracts) |
 | 6.14 Context budget for specs | R51–R52 | [`spec-flow.md`](docs/spec/spec-flow.md#614-context-budget-for-specs) |
 
 ## 7. Milestones
@@ -146,7 +149,7 @@ Rule (user decision 2026-12-19, replacing "build features first" of
 2026-12-10): **measure before adding rules**. A small eval with and
 without tientien-mode runs before further features; its results decide
 which planned items still earn their place
-([`improvement-roadmap.md`](docs/plans/active/improvement-roadmap.md)).
+([`improvement-roadmap.md`](docs/plans/completed/improvement-roadmap.md)).
 Each feature still needs its own done check (tests pass,
 `scripts/check.sh` green).
 
@@ -154,8 +157,8 @@ Each feature still needs its own done check (tests pass,
 |---|---|---|
 | v0.1 | Router, autonomy, roles, solo/team, catalog + doctor, init, hooks, Claude Code plugin, Codex/Cursor install, CI | Done (2026-12-02) |
 | v0.1.1 | Fixes from the 2026-12-10 review (section 10): R35 consent out of portable files, R36 hooks in POSIX `sh`, per-hook switch and budget limit, R53 hook path, R8 default branch, one commit rule, R18 solo second-model, R19 merge rule, P13–P15 written into `core/`, "Enforced by" made true, first R40 checks; R51 steps 1–3 (split this SPEC) | Done (2026-12-16) |
-| v0.2 | Onboarding and intent: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Done on Claude Code (2026-12-16); Codex runs open ([`codex-acceptance.md`](docs/plans/backlog/codex-acceptance.md)) |
-| v0.3 | Spec-driven flow and routing: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Done on Claude Code (2026-12-16); Codex runs open |
+| v0.2 | Onboarding and intent: R2 situation detection, R5 one-line setup, R29 intent interview, R30 size tier, R12 start-from-idea writing `SPEC.md` (R41 project part), R13 adopt-repo, R14 what-next, R15 scaffold payload (manifest, markers, python-uv, node), R16 dry run, R52 split and read rules for the project `SPEC.md` it writes; first R54 (no runtime for user-run scripts) | Done on Claude Code (2026-12-16); on Codex 2026-12-31 ([`codex-acceptance.md`](docs/plans/completed/codex-acceptance.md)) |
+| v0.3 | Spec-driven flow and routing: R9–R10 phase capabilities with chains, `when` and per-host candidates; R41–R46 (spec, plan, tasks, analyze, implement, verify); R50 roadmap and plan template; R33 fallback files; R31 plugin discovery; R34 host adapter split (Claude Code, Codex); R47–R48 work types and evidence contracts, situations S15–S21 | Done on Claude Code (2026-12-16); on Codex 2026-12-31, B2 not applicable (`codex-acceptance.md`) |
 | v0.4 | Engines as data: one catalog shape for every pack, proved with Spec Kit and Superpowers; R32 plugin recommendation from the same entries; R55 glossary; S13/S14 (R38–R39); R37 lifecycle; learning: R23 explain level, teach-back, R17 triggers, inbox review, R27–R28 | Done on Claude Code (2026-12-17); C2 not accepted (Superpowers mapped, not accepted); Codex runs open |
 | v0.4.1 | Superpowers start: find why its skills were not started in the C2 runs (its SessionStart text, the router, or headless mode), fix what is ours, rerun C2 ([`v0.4.1-superpowers-start.md`](docs/plans/completed/v0.4.1-superpowers-start.md)) | Done on Claude Code (2026-12-18): C2 passes, CI green |
 | v0.4.2 | Friction capture: HALT guard hook (AU1), a project hook that records a failing done command and flags corrections, repeated rules at session start, hook robustness (AU5) ([`v0.4.2-friction-capture.md`](docs/plans/completed/v0.4.2-friction-capture.md), [`halt-guard.md`](docs/plans/completed/halt-guard.md)) | Done on Claude Code (2026-12-21): PR #7 and #8, fresh-session rerun passed, CI green |
@@ -183,9 +186,6 @@ commit.
   Confirm, or name the repo.
 - Which pstack candidates (C1–C6, [prior art 4.2](docs/research/prior-art.md)) to adopt, after the user
   finishes reviewing other repos.
-- Rule for promoting a fallback to a standalone registered skill (e.g.
-  `/tientien-explain`): proposed trigger is direct use requested more than
-  once; not decided.
 - OpenSpec, BMAD principles in section 4 are from memory; read their
   sources before adopting more from them. (Spec Kit was read 2026-12-10;
   its `clarify` and `converge` steps were read only in part.)

@@ -22,9 +22,12 @@ description: Investigate to a proven cause - reproduce, isolate (logs, bisect, p
    `fallbacks/root-cause/FALLBACK.md`.
 6. Hand off to W1: the reproduction becomes a failing regression test,
    then `cap:implement` (change) fixes it.
+   A fault found after the work was called done: also name the check that
+   should have caught it (a scenario, a test, the review) and why it did not.
+   It did harm, or several steps let it through: offer `../postmortem/SKILL.md`.
 
 ## Done check
 
 A reproduction that ran here, and an experiment that shows the cause
 (before / after, or the bisect commit). A likely cause, or a fix that
-hides the symptom, is not done.
+hides the symptom, is not done. A fault that got through names the check it got through.

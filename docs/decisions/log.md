@@ -460,3 +460,62 @@ a requirement also changes `SPEC.md` in the same commit.
   asked. Answer: "đồng ý, đóng sổ ba plan và chuyển những việc đã xong sang completed đi và chuẩn
   bị bản 0.9.0 đi". (auto): `SPEC.md` 5.1 changes only the path of the moved plan; 0.9.0, not
   0.8.1, since scripts that call `tt_run.sh` may have to add flags.
+- 2026-12-31 (user): `codex-acceptance` moves to `docs/plans/active/` and the agent runs its
+  remaining items; `profile-v2`, superseded, moves to `docs/plans/completed/`. Answer: "đưa tôi
+  đồng ý với đề xuất, rồi làm luôn plancodex-acceptance luôn đi". (auto): `SPEC.md` 7 changes only the
+  path of the moved plan.
+- 2026-12-31 (user): Codex stays "Partial" in `SPEC.md` 5.1, now with the reasons that are left: no
+  context budget, and no push guard until the user trusts the hooks. `codex-acceptance` is closed.
+  Answer: "giữ Partial đi, rồi đóng plan codex-acceptance luôn". (auto): the v0.2 and v0.3 rows of
+  the milestone table say when they passed on Codex; v0.4 keeps "Codex runs open", those did not run.
+- 2026-12-31 (user): the improvement roadmap is closed and moves to `docs/plans/completed/`; its step
+  E joins `done-checks` as `docs/plans/backlog/less-to-read.md`, and its table of held items
+  moves to `docs/plans/backlog/README.md` without what is done (H1A, Early Access, H2). `SPEC.md` 7
+  changes only the path. Then D56 is fixed. (auto): D30 left that table too, the register of
+  defects has it.
+- 2026-12-31 (user): Gate 1 of `docs/plans/active/clear-replies.md`, option (a), with the text written
+  there: `SPEC.md` 2, P10, 5.3 and 9; R3, R21, R22, R23, R37, R41 and R50; up to USD 12 for the trials.
+  The explain level goes, since clear replies are the default for everyone. The open question of
+  `SPEC.md` 9 is answered: a fallback becomes a skill of its own when the user asks for it by name and
+  a trial shows a gain. Answer: "duyệt phương án (a) của plan clear-replies, làm tiếp đi".
+- 2026-12-31 (user): the six repairs of that plan's consistency check. P10 keeps "before they ship"; the
+  reply rule, lost twice in its trial, stops the work for the user's decision. Answer: "đồng ý cả 6 cách sửa,
+  làm tiếp đi".
+- 2026-12-31 (user): the skill `explain` stays although its trial was a tie (12 runs, 5 of 5 on both sides,
+  `evals/results/2026-12-31-replies/`): how clear it is shows in the reader's experience, and they improve it
+  step by step. Answer: "giữ lại explain đi, về explain thì là do trải nghiệm của người đọc nữa, tôi sẽ cải thiện
+  dần dần". (auto): the reply rule (R23) stays with it.
+- 2027-01-01 (user): Gate 1 of `docs/plans/active/own-skills-2.md`, option (a), with the text written there: R56
+  to R60, and FR-007 of `docs/specs/002-own-skills/spec.md` (with a yes to several waves at once, the next one does
+  not wait for their try); up to USD 38 for the trials. Answer: "team hãy làm cả 3 đợt cho tôi đi".
+- 2027-01-01 (user): R22, reports are longer and give the context: background, what was done (like the method section of
+  a paper, with the steps that matter most), limits to know; "one page" for medium work goes. Reason: report 010 was too
+  terse to follow. Answer: "giới hạn 1800 thì cũng hơi ít, tôi cần dài hơn, đọc dễ hiểu hơn (nhưng đừng dài quá)", then
+  "sửa tài liệu gốc cho khớp" (typing slips corrected). (auto): the lengths, 1000 to 1500 words and 2000 to 3000, are a
+  guide in the `work-report` skill, not in R22.
+- 2027-01-01 (user): in this repo the folders of large features move from `docs/specs/` to `docs/features/` (profile key
+  `specs`): one letter apart from `docs/spec/`, the requirements, they were taken for the same thing. Answer: "đổi
+  docs/specs thành docs/features đi". Older entries keep the old path. (auto): the default for users' projects stays
+  `docs/specs/` (R41): they have no `docs/spec/`.
+- 2027-01-01 (user): R4, the limit of 15 commands and skills goes. In its place: each skill serves a need no other one
+  serves, says when not to use it, and stays only after a trial. Reason: "tôi không muốn bị giới hạn". Answer: "đồng ý, bỏ
+  giới hạn 15 và tách challenge-plan thành skill riêng". The number stood in the first `SPEC.md` without a recorded reason; what
+  does harm is skills that resemble each other (`docs/research/prior-art.md` 4.15), not their number.
+- 2027-01-01 (user): R58 also leaves out personal matters and keeps what a session holds from web searches and other vendors.
+  W3 in `references/work-types.md` takes the line in the plan as proof where R56 asks for no decision record; the two
+  contradicted each other. Unchanged: `install.sh` stops at a user's own skill of the same name, and reports of large work
+  keep their "what happens if" questions (R23 is about replies). The eight skills of own-skills-2 stay without another
+  trial. Answers: "tôi đã chốt 8 skill rồi, không cần thử lại đâu", "đồng ý cả 4 theo khuyến nghị, làm đi".
+- 2027-01-01 (user): Gate 1 of `docs/plans/active/review-and-check.md`, option (b): `review-work`, `fact-check` and the ten repairs, with R61 and R62,
+  S8 and the line under "Done evidence" in `references/work-types.md`; up to USD 29 for the trials. Answer: "okee đồng ý". (auto): R61
+  names only the two skills that exist; the other six bring their own sentences with part 2.
+- 2027-01-01 (user): `fact-check` and the yardstick (R62) stay, although the trial showed no more faults found by the first and no clearly better
+  product by the second (report 011); the user judges both by using them. Answer: "giữ cả fact-check và thước đo nhé". No reason given.
+- 2027-01-01 (user): part 2 of `docs/plans/active/review-and-check.md` goes on: `challenge-plan`, `red-team`, `recover-task`, `postmortem`,
+  `capture-knowledge`, `evaluate-skill`, with their sentences in R61 as approved at Gate 1. "muốn làm review-and-check, hãy làm phần 2 cho hoàn thành
+  đi". On the trials: "mỗi skill khoảng 3 cặp, có thử lại, không tự ý bỏ skill, hãy nói với tôi trước". So three pairs and one second round, and a skill
+  that loses stays until the user has decided; the rule "then it is dropped" no longer holds for part 2. Limit USD 31, what is left of the 60 in
+  the plan; the user named no other number.
+- 2027-01-01 (user): `challenge-plan` goes, its questions move into `fallbacks/plan/FALLBACK.md` (step 7), and R61 says so; `postmortem` and `evaluate-skill`
+  stay. Reason offered and taken: it tied with the agent alone on both rounds (9 of 10 each). Answer: "tôi chọn b". The moved lines are not tried. Reopens
+  when a plan is approved here that hid a fault these questions should have found.

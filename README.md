@@ -45,7 +45,7 @@ or, instead of the plugin and without hooks, as a skill in one repository:
 ```
 git clone https://github.com/tientien01/tientien-mode
 cd <your project>
-sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode, milestone-report, make-skill)
+sh <path to clone>/scripts/install.sh codex      # -> .agents/skills/ (tientien-mode and the skills below)
 ```
 
 **Cursor** (Agent Skill, personal): `sh <clone>/scripts/install.sh cursor`
@@ -57,8 +57,24 @@ Claude Code and Codex only in v0.
 | Skill | What it does |
 |---|---|
 | `tientien-mode` | The working mode. Only you start it |
-| `milestone-report` | Writes the report of a finished piece of work, in your chat language: what went wrong before, what happens now, the code that does it, and a command to check it. The working mode uses it at the end; you can also ask for it |
+| `work-report` | Writes the report of a finished piece of work, in your chat language: what went wrong before, what happens now, the code that does it, and a command to check it. The working mode uses it at the end; you can also ask for it |
 | `make-skill` | When a procedure or a correction comes back, turns it into a skill or something smaller: looks for an existing one first, asks before it writes, tries it with and without. The working mode offers it; you can also ask for it |
+| `explain` | Explains a plan, a change, a piece of code or an earlier reply to someone who did not follow the work: what it is, one real example, why, what can go wrong, what you must do. Plans are explained this way without asking |
+| `rephrase` | Turns a vague request into a clear one before work starts: separate goals, the right terms in plain words, what was assumed, one question. Starts nothing |
+| `research-decision` | For "X or Y?": official documents and what comparable projects chose, with links and dates, where your case differs, then a record of what you chose |
+| `help` | Where the project stands, what is broken or not set up, three next steps with the text to type, and which skill serves a need |
+| `review-work` | For finished work of any kind, from an agent or a person: accept, fix first, or cannot be judged, with each thing you asked for and the proof. Changes nothing |
+| `fact-check` | Follows the statements of a text, or of the project's own documents, to their source: right, wrong, or not what the source says, each with a corrected sentence |
+| `red-team` | Attacks your own running product with input nobody thought of, in a copy and after your yes: what broke, how badly, and the cases to keep as tests |
+| `recover-task` | For work that went wrong or broke off: where it really stands, what to keep, redo or undo, and two or three ways on. Changes nothing before you choose |
+| `postmortem` | After a failure that got past the checks: every step that let it through, and one or two changes that would have stopped it |
+| `capture-knowledge` | Keeps what a piece of work taught in `docs/knowledge/`, by topic, in words you can learn from. Often the answer is "nothing new" |
+| `choose-model` | Proposes model and thinking level for each role, with source and date; after your yes agents follow it. Only you start it |
+| `write-agents-md` | Cleans up or writes `AGENTS.md`: only what an agent cannot find by itself, each removal with its reason. Only you start it |
+| `make-verifier` | A repeatable way to use your product as a person would, shown to fail on a planted fault. Only you start it |
+| `improve-skill` | Finds skills that are wrong, unused, doubled or out of date, with evidence, and tries the repair. Only you start it |
+| `evaluate-skill` | Measures a skill: the same requests with it and without it, then keep, improve or drop, with the cost. Only you start it |
+| `review-workflow` | Reads past sessions of this project and shows habits worth changing. Only you start it |
 
 ## First run
 
@@ -93,7 +109,7 @@ skill pack to `bricks` in the profile and map it in `catalog/bricks.yaml`.
 | Turn an engine on or off | `.tientien/profile.yaml` → `bricks` |
 | Allow a second model to receive your diffs | `.tientien/profile.yaml` → `data_consent` (empty by default) |
 | Turn one tientien-mode hook off | `.tientien/profile.yaml` → `hooks`; the push guard only in your personal file |
-| Your own chat language, explain level, context limits, friction log | `.tientien/profile.local.yaml` (yours, gitignored; see `references/profile.md` in the skill) |
+| Your own chat language, context limits, friction log | `.tientien/profile.local.yaml` (yours, gitignored; see `references/profile.md` in the skill) |
 | Which skill serves a capability | `skills/tientien-mode/catalog/bricks.yaml` |
 | Host specifics (Claude Code, Codex) | `skills/tientien-mode/adapters/` (`hosts/`, `second-model/`) |
 | Review, evidence and risk rules (all projects) | `skills/tientien-mode/references/agents.md` |

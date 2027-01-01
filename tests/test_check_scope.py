@@ -1,5 +1,5 @@
 """check.sh takes its shortcut only when nothing but notes changed (Q2 of
-docs/plans/active/improvement-roadmap.md). In any doubt it runs everything."""
+docs/plans/completed/improvement-roadmap.md). In any doubt it runs everything."""
 
 import shutil
 import subprocess

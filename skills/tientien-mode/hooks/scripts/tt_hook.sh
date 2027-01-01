@@ -576,9 +576,6 @@ personal_line() {
     '' | *[!A-Za-z-]* | ????????????????????*) ;;
     *) settings="language.chat=$v" ;;
   esac
-  own explain_level ""
-  v=$R
-  case $v in fresher | junior | senior) settings="$settings, explain_level=$v" ;; esac
   for key in context_window context_budget; do
     own "$key" ""
     val=$R
@@ -656,7 +653,7 @@ $settings"
     line=$(awk -v rel="$plans/$name" -v stem="${name%.md}" '
       BEGIN {
         n = split("Status|Outcome|Context|Spec|Clarifications|Plan|Tasks|" \
-          "Risks And Recovery|Unknowns|Validation|Result|Decisions|" \
+          "Risks And Recovery|Unknowns|Discoveries|Validation|Result|Decisions|" \
           "Needs your input|Progress", known, "|")
         for (i = 1; i <= n; i++) template[known[i]] = 1
       }

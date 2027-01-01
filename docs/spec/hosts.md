@@ -25,7 +25,7 @@ they were before the split (R51 step 4).
   required, and `done` may be empty; every other key has a documented
   default. An unknown key or value is a warning with the closest known
   word, never applied. A personal file, `.tientien/profile.local.yaml`,
-  never committed, may set the chat language, explain level, context limits,
+  never committed, may set the chat language, context limits,
   the halt guard and the friction log; it wins over the profile for these and for nothing
   else. The profile may carry a schema version (none means
   1); `tt_check.sh` reports an old schema and proposes the migration; an
@@ -38,3 +38,7 @@ they were before the split (R51 step 4).
   and its commits (R7), shows what reverting would change, and reverts on
   the feature branch after the user's yes; the decision is marked
   overridden, and logged as friction when the log is on (R24).
+- R57. **Models are proposed, then followed.** `choose-model` proposes model
+  and thinking level per role, with source and date. After one yes the
+  profile's `roles` hold them and agents follow without asking for each
+  task. An old date gets a note. Nothing changes by itself.

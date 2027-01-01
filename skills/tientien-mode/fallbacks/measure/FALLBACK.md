@@ -5,7 +5,7 @@ description: Explain the number. Use when improving a metric (accuracy, recall, 
 
 # Measure
 
-1. Fix the yardstick before changing anything: the metric, the dataset or
+1. Fix the measure before changing anything: the metric, the dataset or
    workload, the command that produces it, and the seed. Commit it per
    Gate 2 (`core/autonomy.md`).
 2. Baseline: run it on the current code; record value, run count and spread.
@@ -17,7 +17,8 @@ description: Explain the number. Use when improving a metric (accuracy, recall, 
    help; then report and move on.
 
 Every reported number states its baseline, n, and what limits it (small
-dataset, one seed, synthetic data). No baseline, no "better" claim.
+dataset, one seed, synthetic data), and how hard and how real the case behind it was: 100 % on
+easy cases says little. No baseline, no "better" claim.
 
 ## Done check
 

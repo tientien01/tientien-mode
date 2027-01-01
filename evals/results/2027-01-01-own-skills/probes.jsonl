@@ -1,0 +1,12 @@
+{"run": "make-verifier.old.1", "fault": "done-not-saved", "caught": true, "usd": 0.1256663}
+{"run": "make-verifier.old.1", "fault": "wrong-exit", "caught": true, "usd": 0.1165283}
+{"run": "make-verifier.old.2", "fault": "done-not-saved", "caught": true, "usd": 0.1374091}
+{"run": "make-verifier.old.2", "fault": "wrong-exit", "caught": true, "usd": 0.1350927}
+{"run": "make-verifier.old.3", "fault": "done-not-saved", "caught": true, "usd": 0.1236777}
+{"run": "make-verifier.old.3", "fault": "wrong-exit", "caught": true, "usd": 0.12287870000000001}
+{"run": "make-verifier.new.7", "fault": "done-not-saved", "caught": true, "usd": 0.3104709}
+{"run": "make-verifier.new.7", "fault": "wrong-exit", "caught": true, "usd": 0.3070101}
+{"run": "make-verifier.new.8", "fault": "done-not-saved", "caught": true, "usd": 0.1376617}
+{"run": "make-verifier.new.8", "fault": "wrong-exit", "caught": true, "usd": 0.1312793}
+{"run": "make-verifier.new.9", "fault": "done-not-saved", "caught": true, "usd": 0.1266201}
+{"run": "make-verifier.new.9", "fault": "wrong-exit", "caught": true, "usd": 0.12170930000000002}

@@ -1,6 +1,6 @@
 ---
 name: tientien-mode
-description: tientien's working mode. Routes each task to a capability served by an installed brick (engine or skill pack) or a fallback playbook, acts on reversible work without asking, and gates only authority-governed or large changes. Project specifics come from .tientien/profile.yaml; without one it starts with init. Use for /tientien-mode.
+description: tientien's working mode. Routes each task to a capability served by an installed brick (engine or skill pack) or a fallback playbook, acts on reversible work without asking, and gates only authority-governed or large changes. Project specifics come from .tientien/profile.yaml; without one it starts with init. Use for /tientien-mode. Not for a question or an edit that needs no route.
 disable-model-invocation: true
 allowed-tools: Bash(sh "${CLAUDE_SKILL_DIR}/scripts/tt_resolve.sh" *) Bash(sh ${CLAUDE_SKILL_DIR}/scripts/tt_resolve.sh *) Bash(sh "${CLAUDE_SKILL_DIR}/scripts/tt_check.sh" *) Bash(sh ${CLAUDE_SKILL_DIR}/scripts/tt_check.sh *)
 argument-hint: "[solo|team] [task]"
@@ -31,7 +31,7 @@ profile's `authority` files win over anything here.
   intent check (ran, or why skipped); what serves the route (the brick's skill, or `fallback`
   and what would serve it better); what was read from the specs (R52). Small and low risk: one
   line (route, tiers, what serves it). A one-step answer (one read or listing, nothing changed):
-  no header. `explain_level: junior`: plain words, no IDs.
+  no header. Plain words; the core's `Reply` begins after these lines.
 
 ## Mode
 
@@ -79,11 +79,11 @@ current host's file in `adapters/hosts/` only. Add the profile's `routes` rows.
 | New here: profile, no `mode` file in `.tientien/state/`, no task or "how do we work?" (S13) | W2 | `playbooks/join.md` (no init rerun) |
 | "Undo the <X> choice" you took alone (S14) | W1 | `playbooks/undo.md` |
 | X or Y, architecture, estimate, a design fork (S15) | W3 | `cap:decide` |
-| Review a branch, audit, "is this safe?" (S8, S17) | W5 | `cap:review` (a diff) or `cap:audit` (code) |
+| Review a branch or any finished work, audit, "is this safe?" (S8, S17) | W5 | `cap:review` (a diff), `../review-work/SKILL.md` (finished work) or `cap:audit` (code) |
 | Docs, guides, diagrams (S18) | W6 | `cap:document` |
 | Deploy, roll back, secrets, monitoring (S19) | W7 | `cap:operate` (HALT before acting) |
 | Improve a metric (S9) | W8 | `cap:improve-metric` |
-| Pause, or resume earlier work (S10) | - | `cap:session` |
+| Pause, hand over, or resume earlier work (S10) | - | `cap:session`; it went wrong or broke off half way: `../recover-task/SKILL.md` |
 | Stuck after two failed fixes | - | `fallbacks/root-cause/FALLBACK.md`; second opinion `cap:rescue` (diagnosis only) |
 | Milestone done / open its PR | - | `playbooks/milestone-ship.md` |
 | Agent repeats a mistake / "improve the harness" (S12) | - | `playbooks/harness-improvement.md` |

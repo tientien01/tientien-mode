@@ -92,8 +92,8 @@ RUNTIME='
       rest = substr(entry, length(v) + 1)
       effort = "-"
       if ((at = index(rest, "@")) > 0) { effort = substr(rest, at + 1); rest = substr(rest, 1, at - 1) }
-      if (effort != "-" && effort !~ /^(none|minimal|low|medium|high|xhigh)$/)
-        return "!profile roles: effort in `" entry "` not in none, minimal, low, medium, high, xhigh"
+      if (effort != "-" && effort !~ /^(none|minimal|low|medium|high|xhigh|max)$/)
+        return "!profile roles: effort in `" entry "` not in none, minimal, low, medium, high, xhigh, max"
       model = (rest == "") ? "-" : substr(rest, 2)
       # `claude-opus` is the alias, `claude-opus-5-6` a full name
       if (v == "claude" && model ~ /^[a-z]+-[0-9]/) model = "claude-" model
@@ -160,9 +160,10 @@ ROLES='
     if (rt ~ /^!/) { stop(substr(rt, 2)); return }
     split(rt, r, " ")
     dst = out "/" role ".claude"
-    printf "---\nname: tt-%s\ndescription: %s\ntools: %s\nmodel: %s\n---\n\n<!-- %s -->\n\n%s", name, \
+    printf "---\nname: tt-%s\ndescription: %s\ntools: %s\nmodel: %s\n%s---\n\n<!-- %s -->\n\n%s", name, \
       json(meta["description"]), (tools ~ /^(read|run)-only$/ ? "Read, Grep, Glob, Bash, Skill" : "Read, Grep, Glob, Edit, Write, Bash, Skill"), \
-      (rt == "" || r[1] == "-" ? "inherit" : r[1]), header, text >dst # read-only: git diff (R19)
+      (rt == "" || r[1] == "-" ? "inherit" : r[1]), \
+      (rt == "" || r[2] ~ /^(-|none|minimal)$/ ? "" : "effort: " r[2] "\n"), header, text >dst # read-only: git diff (R19)
     close(dst)
     rt = runtime(name, "codex")
     if (rt ~ /^!/) { stop(substr(rt, 2)); return }

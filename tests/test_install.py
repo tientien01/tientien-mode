@@ -3,6 +3,7 @@
 import subprocess
 from pathlib import Path
 
+import pytest
 from conftest import find_sh
 
 INSTALL = Path(__file__).resolve().parents[1] / "scripts/install.sh"
@@ -31,27 +32,28 @@ def test_copies_the_whole_skill(tmp_path: Path) -> None:
     ):
         assert (skill / rel).is_file(), rel
     assert not list(skill.rglob("__pycache__"))
-    # The router reads the skills beside it (SPEC R22).
-    assert (tmp_path / "milestone-report" / "SKILL.md").is_file()
+    # The router reads the skills beside it (SPEC R21, R22).
+    for name in ("work-report", "explain"):
+        assert (tmp_path / name / "SKILL.md").is_file(), name
 
 
 def test_a_skill_of_that_name_is_not_replaced_unasked(tmp_path: Path) -> None:
-    (tmp_path / "milestone-report").mkdir()
-    (tmp_path / "milestone-report" / "SKILL.md").write_text("mine", encoding="utf-8")
+    (tmp_path / "work-report").mkdir()
+    (tmp_path / "work-report" / "SKILL.md").write_text("mine", encoding="utf-8")
     result = _install("codex", "--dest", str(tmp_path))
     assert result.returncode == 1
-    assert "milestone-report exists" in result.stderr
+    assert "work-report exists" in result.stderr
     # An upgrade needs --force for the router; it must not take this one along.
     forced = _install("codex", "--dest", str(tmp_path), "--force")
     assert forced.returncode == 1
     assert "is not from tientien-mode" in forced.stderr
-    assert (tmp_path / "milestone-report/SKILL.md").read_text("utf-8") == "mine"
+    assert (tmp_path / "work-report/SKILL.md").read_text("utf-8") == "mine"
     assert not (tmp_path / "tientien-mode").exists()
 
 
 def test_the_source_is_not_copied_onto_itself(tmp_path: Path) -> None:
     clone = tmp_path / "clone"
-    for name in ("tientien-mode", "milestone-report"):
+    for name in ("tientien-mode", "work-report"):
         (clone / "skills" / name).mkdir(parents=True)
         (clone / "skills" / name / "SKILL.md").write_text("tientien-mode\n", "utf-8")
     (clone / "scripts").mkdir()
@@ -83,3 +85,46 @@ def test_force_replaces_the_copy(tmp_path: Path) -> None:
     assert _install("codex", "--dest", str(tmp_path), "--force").returncode == 0
     assert not (tmp_path / "tientien-mode" / "stale.txt").exists()
     assert (tmp_path / "tientien-mode" / "SKILL.md").is_file()
+
+
+# The line of the skill as 0.9.0 shipped it.
+OURS = "Start from `templates/milestone-report.md` in the folder of tientien-mode, beside\n"
+
+
+def _old_report_skill(folder: Path, text: str) -> Path:
+    old = folder / "milestone-report"
+    old.mkdir()
+    (old / "SKILL.md").write_text(text, encoding="utf-8")
+    return old
+
+
+def test_force_takes_our_old_report_skill_away(tmp_path: Path) -> None:
+    """It became `work-report`; the old one asks for a template that is gone."""
+    assert _install("codex", "--dest", str(tmp_path)).returncode == 0
+    old = _old_report_skill(tmp_path, OURS)
+    forced = _install("codex", "--dest", str(tmp_path), "--force")
+    assert forced.returncode == 0, forced.stderr
+    assert not old.exists()
+    assert "milestone-report" in forced.stdout
+
+
+@pytest.mark.parametrize(
+    ("text", "more"),
+    [
+        ("mine\n", ""),
+        ("Mine. Works beside tientien-mode.\n", ""),
+        (OURS, "my-notes.md"),
+    ],
+)
+def test_a_report_skill_that_is_not_ours_is_named_and_kept(
+    tmp_path: Path, text: str, more: str
+) -> None:
+    """Found in review: a skill that only speaks of tientien-mode was deleted."""
+    old = _old_report_skill(tmp_path, text)
+    if more:
+        (old / more).write_text("x", encoding="utf-8")
+    for force in ([], ["--force"]):
+        done = _install("codex", "--dest", str(tmp_path), *force)
+        assert done.returncode == 0, done.stderr
+        assert (old / "SKILL.md").read_text("utf-8") == text
+        assert "milestone-report" in done.stdout

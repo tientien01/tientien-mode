@@ -8,7 +8,7 @@ has a profile. SPEC R14. Read-only: it proposes, the user picks.
      steps, and open items under `## Needs your input`;
    - when the friction log is on (`core/principles.md`),
      `.tientien/state/friction.md`: entries since the last harness review;
-   - reports in `docs/milestones/` not accepted yet: name them in one line;
+   - reports in `docs/reports/` (older projects: `docs/milestones/`) not accepted yet: name them in one line;
    - `git status` and the current branch: uncommitted work, unpushed
      commits;
    - the last CI run when the host can read it (for example `gh run list

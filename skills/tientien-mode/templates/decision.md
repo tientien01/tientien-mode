@@ -24,4 +24,12 @@ What was decided, in one or two sentences.
 
 ## Consequences
 
-What becomes easier, what becomes harder, and how to revisit it.
+What becomes easier, what becomes harder.
+
+## Sources
+
+- Link: what it was used for (read YYYY-MM-DD).
+
+## Look again when
+
+The number or event that would reopen this choice.
