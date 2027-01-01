@@ -47,7 +47,7 @@ error. "None is worth it" is an answer, with the reason.
 
 ## 4. Say how it is tried, then ask
 
-The trial is the one of `../make-skill/SKILL.md`, step 5 (from this skill's folder): the case that went wrong, the
+The trial is the one of `../evaluate-skill/SKILL.md` (from this skill's folder): the case that went wrong, the
 old text against the new, each in a clean copy. Write now what a right result is. For a wrong name one
 run each is enough; for wording, three.
 

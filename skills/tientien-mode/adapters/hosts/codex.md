@@ -35,6 +35,8 @@ Sources: OpenAI's Codex skills docs (read 2026-12-16); items marked
   (`playbooks/plugins.md`).
 - A skill made here goes to `.agents/skills/<name>/SKILL.md`; for all projects of the user
   to `$HOME/.agents/skills/`.
+- A session for a trial (`evaluate-skill`): `codex exec` in the copy; whether it leaves the person's connected services
+  out has not been tried here, so look at `~/.codex/config.toml` first and ask.
 - Past sessions: `~/.codex/sessions/<year>/<month>/<day>/*.jsonl`, all projects together. The first line of a
   file is its header; its `cwd` names the project (seen 2027-01-01). Read that one field of each, and open only
   the files whose `cwd` is this project.

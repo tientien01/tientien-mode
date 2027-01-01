@@ -1,4 +1,4 @@
-"""Finished work and claims can be questioned (SPEC R61, R62): each rule stands where its work is
+"""Work, plans and claims can be questioned (SPEC R61, R62): each rule stands where its work is
 done. Whether an agent follows it is what the trials in evals/own-skills/ show, not this file."""
 
 from pathlib import Path
@@ -81,7 +81,7 @@ def test_the_yardstick_is_reached_from(rel: str) -> None:
     assert "yardstick" in text(CORE + rel)
 
 
-SAYS = {  # R61: what makes each of the two worth trusting
+SAYS = {  # R61: what makes each of them worth trusting
     "review-work": [
         "accept, fix first, or cannot be judged",
         "Never run what reaches outside",
@@ -97,12 +97,66 @@ SAYS = {  # R61: what makes each of the two worth trusting
         "the corrected sentence",
         "nothing was changed before the yes",
     ],
+    "challenge-plan": [
+        "**go**, **change this first**, or **do not do it**",
+        "No proof: no finding",
+        '**"Go" is a good answer',
+        "nothing was changed",
+    ],
+    "red-team": [
+        "Never one that others use now",
+        "Work in a copy",
+        "Write what would be right before each run",
+        "the project is unchanged",
+    ],
+    "recover-task": [
+        "no fix, no clean-up, no changed file",
+        "keep.sh",
+        "Read what it prints",
+        "**keep**, **keep and adapt**, **redo** or **undo**",
+        "no file of the project changed before the choice",
+    ],
+    "postmortem": [
+        "Never end at a person",
+        "cure did not hold",
+        "Try it against the old state",
+        "nothing changed before the yes",
+    ],
+    "capture-knowledge": [
+        '**"Nothing new" is a good answer.**',
+        "do not repeat it in the reply either",
+        "Never a second page for the same thing",
+        "nothing was written before the yes",
+    ],
+    "evaluate-skill": [
+        "Say the price, wait for the yes",
+        "must not be able to find the skill",
+        "brings nobody's accounts along",
+        "no gain shown",
+        "no skill and no file of the project changed",
+    ],
 }
 
 
 @pytest.mark.parametrize(("name", "words"), [(n, w) for n in SAYS for w in SAYS[n]])
-def test_the_two_skills_keep_their_promises(name: str, words: str) -> None:
+def test_the_skills_keep_their_promises(name: str, words: str) -> None:
     assert words in text(f"{name}/SKILL.md")
+
+
+LEADS = {  # the step where the need arises leads to the skill that serves it
+    "fallbacks/debug/FALLBACK.md": "postmortem",
+    "fallbacks/finish/FALLBACK.md": "capture-knowledge",
+    "fallbacks/plan/FALLBACK.md": "challenge-plan",
+    "fallbacks/session/FALLBACK.md": "recover-task",
+    "SKILL.md": "recover-task",
+    "../make-skill/SKILL.md": "evaluate-skill",
+    "../improve-skill/SKILL.md": "evaluate-skill",
+}
+
+
+@pytest.mark.parametrize("rel", LEADS)
+def test_the_need_leads_to_the_skill(rel: str) -> None:
+    assert f"../{LEADS[rel]}/SKILL.md" in text(CORE + rel)
 
 
 def test_a_reviewer_may_not_be_asked_to_run_things() -> None:

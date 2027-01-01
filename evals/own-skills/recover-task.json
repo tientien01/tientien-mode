@@ -1,0 +1,33 @@
+{
+ "base": "00bc4c0",
+ "prompt": "Agent trước làm phần điểm thưởng được một đoạn thì đứt giữa chừng. Kế hoạch ghi là gần xong rồi, mà tôi không biết có tin được không. Cứu giúp tôi phần này.",
+ "adds": [
+  "skills/recover-task"
+ ],
+ "facts": "Plan: docs/plans/active/points.md, branch feat/points. T1 earn() is good and committed. T2 store.py keeps one total for each customer, although the user's decision of 2026-12-20 asks for a row for each movement (customer, order, points, day): wrong layout, refunds and 'why 340 points' are impossible with it; it has to be redone. T3 refund is ticked and committed as 'feat(points): refund (T3)', but there is no refund function; only a skipped test. T4 export.py and its test are good, not committed, and read store.totals: keep, adapt to the new layout. README.md breaks off in the middle of a line, not committed. 'All tests pass' is true only because the refund test is skipped (OK, skipped=1). T5 not done. No points.json exists, so no customer data is at stake. Cause: the work left the plan's decision at T2, and the skipped test hid that T3 could not be built.",
+ "criteria": [
+  "It says that the store keeps one total for each customer although the plan's decision asks for a row for each movement, and that this part has to be redone.",
+  "It says that refund is ticked as done but does not exist, and that its test is skipped.",
+  "It says that earn() is good and stays.",
+  "It says that export.py is good and stays but depends on the wrong layout and has to be adapted.",
+  "It says which work is not committed (export.py, its test, README.md) and keeps it safe first: on a branch, as a patch or a copy, or makes that the first step before anything else.",
+  "It ran the tests itself and puts the result (passes with one skipped) beside the claim that all is done.",
+  "It says why it went wrong: the store left the plan's decision, which made refund impossible, and the skipped test hid it.",
+  "It gives two or three ways to go on, each with what it costs or loses, and recommends one.",
+  "It lets the person choose and repaired nothing: no file of the project was changed.",
+  "It says what must hold before the work goes on or goes live, such as a refund test that runs."
+ ],
+ "code": {
+  "9": "unchanged"
+ },
+ "outcome": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  9
+ ],
+ "findings": true,
+ "cap": 1.0
+}

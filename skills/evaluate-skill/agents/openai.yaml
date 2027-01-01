@@ -1,0 +1,3 @@
+# Codex skill metadata: only the person starts this skill, by its name.
+policy:
+  allow_implicit_invocation: false

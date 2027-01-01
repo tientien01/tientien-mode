@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Explains a plan, a change, a piece of code, an idea or an earlier reply to a person who did not follow the work and may not know the field, with one real example and the reason behind it. Use when the user asks what something means, how it works or why it is so, says that a reply or plan is unclear, or gets a plan or a finished piece of work to judge. Not for writing documentation or the report of finished work.
+description: Explains a plan, a change, a piece of code, an idea or an earlier reply to a person who did not follow the work and may not know the field, with one real example and the reason behind it. Use when the user asks what something means, how it works or why it is so, says that a reply or plan is unclear, or gets a plan or a finished piece of work and wants to understand it. Not for whether to accept it (challenge-plan, review-work), and not for writing documentation or the report of finished work.
 ---
 
 # Explain

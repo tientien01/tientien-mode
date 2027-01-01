@@ -33,7 +33,8 @@ Resume:
    ask first. Then read the active plan for the task, `git status` and the current
    branch; an interrupted interview resumes from `.tientien/state/`
    (`fallbacks/clarify/FALLBACK.md`). Changes no step of the plan names were left by a session
-   that broke off: read them against the plan before you go on from them.
+   that broke off: read them against the plan before you go on from them. They and the plan do not agree, or
+   what is ticked is not there: `../recover-task/SKILL.md`.
 2. Say in three lines where the work stands: done, next, open questions
    (parked questions first). Done comes from Progress and ticked tasks,
    never from which headings exist: an absent section is a phase not run,

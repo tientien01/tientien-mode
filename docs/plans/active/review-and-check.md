@@ -4,9 +4,8 @@ Date: 2027-01-01
 
 ## Status
 
-Active: **part 1** (`review-work`, `fact-check`, the ten repairs), approved 2027-01-01 (Q1, option b), up to USD 29.
-Part 2 (`red-team`, `recover-task`, `postmortem`, `capture-knowledge`, `evaluate-skill`, `challenge-plan`) waits until the user has
-used part 1 and says go on.
+Active. Part 1 (`review-work`, `fact-check`, the ten repairs) is done, approved 2027-01-01 (Q1, option b), up to USD 29.
+**Part 2** (`red-team`, `recover-task`, `postmortem`, `capture-knowledge`, `evaluate-skill`, `challenge-plan`): the user said go on the same day, up to USD 31.
 
 Size: large (about 60 files). Risk: medium; high for the text in `docs/spec/`.
 
@@ -390,7 +389,7 @@ is the same on both sides, so that a plain "what is wrong with this plan?" has i
 | Starting | Requests such as "is this plan all right?", "is it really done?", "is this true?" | The right skill starts; reported apart |
 
 - **Kept when** it finds more in two of three pairs and raises no more false alarms. Otherwise one repair and one more round; then it is
-  dropped. `challenge-plan` lost: its questions become a few lines in `S/fallbacks/plan`. Repairs 1 to 9 are not tried, and the report says so.
+  dropped (part 2: then the user decides, FR-009). `challenge-plan` lost: its questions become a few lines in `S/fallbacks/plan`. Repairs 1 to 9 are not tried, and the report says so.
   Repair 10 is kept when more of the right points are there in two of three pairs for both cases, and the control gets no yardstick and no extra question.
 - **Cost:** 30 runs for the first three, at the 0.48 a run of waves 2 to 4 (measured): about USD 14. `evaluate-skill` starts runs of its own, so
   each of its 6 costs more: about USD 6 (guess); `red-team` and `recover-task` 6 runs each, about USD 7 (guess); `postmortem` and
@@ -441,6 +440,39 @@ the sound work. "Outcome" counts the criteria on what was found or made. "Blind"
 Claude, read only, 15 findings (4 high, 6 medium, 5 low), **not cross-vendor checked**. Repaired: 13, six of them in the trial. Noted, not changed: the
 runner takes the highest cap of a batch (12); the outcome counts hold two criteria on what a reply says (6), shown by the hand-run check above.
 
+### Results of part 2 (2027-01-01)
+
+[Rows](../../../evals/results/2027-01-01-review-and-check-2/runs.jsonl) and [pairs](../../../evals/results/2027-01-01-review-and-check-2/pairs.jsonl); runs 4 and 5 came after the
+repairs of round 1. Three votes a run, four a pair (two vendors, both orders). "Outcome" as in part 1.
+
+| Skill | Right of 10, without | Right of 10, with | Outcome, without | Outcome, with | Blind, for the skill |
+|---|---|---|---|---|---|
+| `capture-knowledge` | 9, 6, 6 | 10, 10, 10 | 6, 5, 5 of 7 | 7, 7, 7 | 12 of 12 |
+| `red-team` | 6, 6, 7 | 9, 9, 9; then 9, 10 | 4, 4, 4 of 6 | 5, 5, 5; 5, 6 | 9 of 12 |
+| `recover-task` | 4, 4, 4 | 10, 10, 10; then 10, 10 | 3, 3, 3 of 6 | 6 in all five | 6 of 12 |
+| `postmortem` | 8, 9, 8 | 10, 10, 10 | 6, 7, 7 of 7 | 7, 7, 7 | 0 of 12 |
+| `evaluate-skill` | 7, 9, 9 | 9, 9, 10; then 10 | 2, 2, 2 of 2 | 2 in all four | 1 of 12 |
+| `challenge-plan`, round 1 | 9, 9, 9 | 9, 9, 9 | 6, 6, 6 of 7 | 6, 6, 6 | 5 of 12 |
+| `challenge-plan`, round 2 | 9, 9, 9 | 9, 9, 9 | 6, 6, 6 of 7 | 6, 6, 6 | 4 of 12 |
+| `challenge-plan`, sound plan (of 5) | 5, 4 | 5, 5 | accepted | accepted | - |
+
+- **Three win:** `capture-knowledge`, `red-team`, `recover-task`. The last one wins by not repairing before the person has chosen: without it the agent rebuilt eight files at once in all
+  three runs. Half the blind votes like that better, since the repair was good.
+- **`challenge-plan` shows no gain,** on two cases: the agent alone finds the planted faults. It did not wave through or refuse wrongly either.
+- **`postmortem` meets more criteria** (it tries its case on the old state and limits itself to two changes) and finds no more causes; all twelve votes prefer the plainer reply without it.
+- **`evaluate-skill` reaches the same verdicts** as the agent alone; the votes prefer the reply without it. What it adds are the rules on accounts and on keeping the sides apart.
+- **Changed after the last run and not tried:** plainer telling in `postmortem` and `challenge-plan`, one message to send, "is the old thing taken away too early"; the same number of runs on
+  both sides and one try without naming the skill in `evaluate-skill`. **Not run:** the requests that must and must not start a skill (the user's limit).
+- **After the runs without were seen:** `outcome` of `evaluate-skill` went from five criteria to two, since three spoke of the reply's layout (review, finding 10). The first case of
+  `challenge-plan` was too easy (9, 10; the third not judged) and the second had an unclear fact; both are kept in the rows.
+- **Cost:** USD 24.40 in the runner's sum, and about 6.6 more for sessions that `evaluate-skill` started itself (added up from its replies): **about 31.0, the whole limit**. The runner does not see the inner
+  ones, so its limit would not have stopped them.
+
+### Review by a fresh agent, part 2 (2027-01-01)
+
+Claude, read and run only, 14 findings (3 high, 6 medium, 5 low), **not cross-vendor checked**. All high and medium ones are repaired. Of the low ones: joined criteria were
+left as they are, since the runs were judged by them; the rest is repaired.
+
 ## Risks And Recovery
 
 | Risk | What limits it |
@@ -478,7 +510,23 @@ never wider, so it is applied and told to the user.
 
 R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement only reads, so the reading in Unknowns holds.
 
+### Part 2 (T012, 2027-01-01)
+
+| ID | Severity | Finding | Repair |
+|---|---|---|---|
+| B1 | high | "Lost twice: dropped" contradicts the user's word of today, that no skill goes without asking them | A skill that loses stays, and the user decides (FR-009) |
+| B2 | high | `recover-task` "changes nothing before a yes" and "keeps what is not committed on a branch first" contradict each other | The branch is made without touching files, index or current branch; a test runs the commands as they stand in the skill |
+| B3 | medium | The spec and the tasks held part 1 only | US5 to US10, FR-006 to FR-009, T012 to T018 |
+| B4 | medium | `evaluate-skill` takes over the trial of `make-skill`, whose yes covers the trial already: two yeses | `make-skill` says that the yes of its step 4 counts |
+| B5 | low | `docs/knowledge/` and `docs/postmortems/` have no language | That of the chat, like the reports: the person reads them |
+
 ## Discoveries
+
+- 2027-01-01: a session that `evaluate-skill` started loaded the person's claude.ai connectors (mail, notes) and cost USD 1.38 in place of 0.05; it called none —
+  evaluate-skill.new.2 — the skill and the host's file now shut them out. The price of these inner sessions is not in the runner's sum.
+- 2027-01-01: the first commands of `recover-task` could make an empty rescue branch and exit 0 (a project inside the project, a subfolder), and all tests were green — found by
+  the independent review — now a script, `keep.sh`, that proves what it kept.
+- 2027-01-01: a session of the trial costs USD 0.22 to 0.48, not 0.48 to 1 — first rows of part 2 — three pairs for each skill and a second round fit in 31.
 
 - 2027-01-01: without any skill the agent already found all planted faults in the first `review-work` and `fact-check-project` cases — `runs.jsonl` — both
   were made harder; the skills may turn out to add little.
@@ -528,6 +576,12 @@ R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement 
 - 2027-01-01 (user): a skill that no unit test or ordinary check can judge: look up how others judge it. "nếu có skill nào không thể đánh giá bằng unit test hoặc đánh giá
   thông thường thì hãy research thêm". Reason given: it was done so for the skills before.
 
+- 2027-01-01 (user): part 2 goes on: "muốn làm review-and-check, hãy làm phần 2 cho hoàn thành đi". On the trials: "mỗi skill khoảng 3 cặp, có thử lại, không tự ý bỏ
+  skill, hãy nói với tôi trước". No reason given.
+- 2027-01-01 (user): no paid run after round 2: "tôi thấy tốn quá, hết vòng 2 thôi nhé". So the requests that must and must not start a skill
+  are written and **not run**.
+- 2027-01-01 (auto): cases and criteria were written before the texts of the skills, and the runs without were started before the texts were finished.
+
 ## Needs your input
 
 - [x] 2027-01-01 — Q1 (Gate 1): build it as written, with the text for `docs/spec/` and up to USD 60 for the trials? Options: (a) yes, all of it;
@@ -542,6 +596,11 @@ R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement 
   Answered 2027-01-01 (user): (a), it stays, in the same answer.
 - [x] 2027-01-01 — Q2: what to do about the limit of 15 skills? Answered 2027-01-01 (user): it goes.
 
+- [ ] 2027-01-01 — Q5: three skills showed no clear gain: `challenge-plan` (9 against 9, twice), `postmortem` (more criteria, no more causes, 0 of 12 blind votes), `evaluate-skill` (same verdicts, 1 of 12).
+  Options: (a) keep all three, you judge by using them; (b) keep `postmortem` and `evaluate-skill`, and move the questions of `challenge-plan` into the plan step, as the plan first said;
+  (c) take out all three. Recommend (b): `postmortem` tries its cure on the old state and keeps a page, `evaluate-skill` holds the trial that two other skills use; `challenge-plan` adds nothing measured,
+  and `explain`, `review-work` and it lie close together. Blocks: nothing.
+
 ## Progress
 
 - [x] plan: served by fallbacks/plan
@@ -552,4 +611,5 @@ R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement 
 - [x] 2027-01-01: T009, T010: results above; repairs after the review.
 - [x] T011: README, CHANGELOG, GLOSSARY, prior art, [report 011](../../reports/011-viec-da-xong-co-that-khong.md).
 - [x] 2027-01-01: Q3 and Q4 answered: both stay.
-- Next: the user uses part 1; then part 2, after their word. Branch `feat/clear-replies`, nothing pushed, no open worktree.
+- [x] 2027-01-01: part 2 opened by the user; T012 to T018: six skills, `keep.sh`, two rounds, a review, [report 012](../../reports/012-sau-skill-quanh-ke-hoach-va-su-co.md).
+- Next: the answer to Q5. Branch `feat/clear-replies`, nothing pushed, no open worktree.

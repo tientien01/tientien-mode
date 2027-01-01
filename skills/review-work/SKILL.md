@@ -1,6 +1,6 @@
 ---
 name: review-work
-description: Holds finished work of any kind - code, a document, a study, a design, a set-up - against what was asked and answers whether it can be accepted, with proof for each finding, for a person who cannot judge it alone. Use when someone asks "is it really done?", "can I accept this?", "is this good enough?", or gets work from an agent or another person to approve. Not for a plan nobody has carried out yet, and not for checking single statements (fact-check).
+description: Holds finished work of any kind - code, a document, a study, a design, a set-up - against what was asked and answers whether it can be accepted, with proof for each finding, for a person who cannot judge it alone. Use when someone asks "is it really done?", "can I accept this?", "is this good enough?", or gets work from an agent or another person to approve. Not for a plan nobody has carried out yet (challenge-plan), and not for checking single statements (fact-check).
 ---
 
 # Review finished work

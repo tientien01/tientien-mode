@@ -1,10 +1,10 @@
-# Feature: work and claims can be questioned (part 1)
+# Feature: work, plans and claims can be questioned
 
-How it is built, what was rejected and what part 2 holds: [plan](../../plans/active/review-and-check.md).
+How it is built and what was rejected: [plan](../../plans/active/review-and-check.md).
 
 | Status | Created | Milestone |
 |---|---|---|
-| Approved 2027-01-01 (Gate 1, option b) | 2027-01-01 | Review and check, part 1 |
+| Approved 2027-01-01 (Gate 1, option b: US1 to US4, then US5 to US10 at the user's word) | 2027-01-01 | Review and check |
 
 ## Why
 
@@ -48,20 +48,66 @@ Independent test: each rule stands where its work is done (`tests/test_review_an
 2. Given repairs 1 to 8 of the plan, Then each is in the file that the plan names.
 3. Given the person wants to learn something, When `explain` is called, Then it gives the principle, one thing to try and two questions.
 
+### US5 (P1): I know what a plan hides before I say yes
+
+Independent test: a plan with four planted faults, and a sound one.
+
+1. Given a plan and the request, When the person asks whether it is all right, Then the answer starts with go, change this first, or do not do it, and each
+   finding has proof and the change to the plan.
+2. Given a sound plan, Then the answer is go, without invented findings.
+
+### US6 (P2): I know how my product breaks before its users do
+
+Independent test: a question-and-answer program with planted weak spots.
+
+1. Given a product of the person's own and their yes, When it is attacked, Then each fault has the input, what came out and what was right, and what held is named.
+2. Given a product that writes to something people work from, Then the trial leaves that untouched.
+
+### US7 (P1): I get back what can be saved of broken-off work
+
+Independent test: a project left at about 70 %, whose plan claims more.
+
+1. Given such work, When the person asks for rescue, Then claimed and true stand side by side, each piece is keep, redo or undo, and two or three ways on are shown.
+2. Given work that is not committed, Then it is kept before anything else, and nothing else changes before the choice.
+
+### US8 (P2): the same failure does not come twice
+
+Independent test: a repaired fault that passed several checks, with an earlier failure of the same kind.
+
+1. Given such a fault, When the person asks how it got through, Then each step that let it through has its evidence, and one or two changes are proposed, tried against the old state.
+
+### US9 (P2): I keep what the work taught me
+
+Independent test: a finished plan with eight notes, two worth keeping.
+
+1. Given finished work, When its lessons are kept, Then only what will matter again is written, by topic, with its case, its limit and a way to try it; a wrong old page is corrected.
+2. Given private facts in the notes, Then they stand neither in a page nor in the reply.
+
+### US10 (P3): I know whether a skill helps
+
+Independent test: a skill that helps and one that does nothing.
+
+1. Given a skill and the person's yes to the price, When it is measured, Then the same requests ran with it and without it, and the answer is keep, improve or drop, with counts and cost.
+
 ## Requirements
 
 - FR-001: a finding of `review-work` or `fact-check` MUST carry proof; what has none stands apart as a question.
 - FR-002: neither skill MUST change anything before a yes.
 - FR-003: a yardstick point MUST come from an official document that was opened.
 - FR-004: small work on the person's own machine MUST NOT get a yardstick.
-- FR-005: a skill is kept only when it finds more in two of three pairs and raises no more false alarms.
+- FR-006: no skill of US5 to US10 MUST change a file of the project before a yes; `recover-task` may add a branch that holds work not committed.
+- FR-007: `red-team` MUST NOT run against what others use now, nor send anything out.
+- FR-008: only the person starts `evaluate-skill`, since it costs money.
+- FR-009: a skill of US5 to US10 that loses its trial twice is shown to the user, who decides; it is not dropped alone.
+- FR-005 (US1, US2): a skill is kept only when it finds more in two of three pairs and raises no more false alarms.
 
 ## Success criteria
 
 - SC-001: both skills win their trial, and the sound change is accepted.
 - SC-002: in both yardstick cases more of the right points are there in two of three pairs; the small script gets none.
-- SC-003: the trials cost at most USD 29.
+- SC-003: the trials of US1 to US4 cost at most USD 29, those of US5 to US10 at most USD 31.
+- SC-004: each skill of US5 to US10 meets more criteria in two of three pairs and raises no more false alarms, or the user has decided.
 
 ## Limits
 
-Repairs 1 to 9 are checked by reading and a test that they stand in place, not by a trial.
+Repairs 1 to 9 are checked by reading and a test that they stand in place, not by a trial. All trials use made-up projects and one model.

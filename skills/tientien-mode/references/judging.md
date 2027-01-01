@@ -1,7 +1,7 @@
 # Judging what a test cannot
 
 Read when work has to be judged and no unit test can do it: a text, advice, a design, an answer of a
-model, the effect of a skill. Used by `make-verifier`, `make-skill`, `improve-skill` and `cap:verify`.
+model, the effect of a skill. Used by `make-verifier`, `evaluate-skill`, `make-skill`, `improve-skill` and `cap:verify`.
 
 ## Which judge
 

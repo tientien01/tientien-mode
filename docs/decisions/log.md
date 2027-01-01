@@ -511,3 +511,8 @@ a requirement also changes `SPEC.md` in the same commit.
   names only the two skills that exist; the other six bring their own sentences with part 2.
 - 2027-01-01 (user): `fact-check` and the yardstick (R62) stay, although the trial showed no more faults found by the first and no clearly better
   product by the second (report 011); the user judges both by using them. Answer: "giữ cả fact-check và thước đo nhé". No reason given.
+- 2027-01-01 (user): part 2 of `docs/plans/active/review-and-check.md` goes on: `challenge-plan`, `red-team`, `recover-task`, `postmortem`,
+  `capture-knowledge`, `evaluate-skill`, with their sentences in R61 as approved at Gate 1. "muốn làm review-and-check, hãy làm phần 2 cho hoàn thành
+  đi". On the trials: "mỗi skill khoảng 3 cặp, có thử lại, không tự ý bỏ skill, hãy nói với tôi trước". So three pairs and one second round, and a skill
+  that loses stays until the user has decided; the rule "then it is dropped" no longer holds for part 2. Limit USD 31, what is left of the 60 in
+  the plan; the user named no other number.

@@ -905,3 +905,16 @@ How such work is judged, read the same day at the user's word, before any run wi
   sources; the claims that matter most are checked worst, and a total hides it.
 - [What users don't say](https://arxiv.org/html/2602.20424), method read: unstated needs of four kinds, a request that looks simple, needs that can be
   found by looking; judged on the resulting state. Its own limit holds here too: the authors chose the needs.
+
+For part 2, read 2027-01-01 (abstracts; the SRE page in part); how such work is judged:
+
+- A plan: [arXiv 2310.08118](https://arxiv.org/abs/2310.08118): a model (GPT-4, 2023) that checks plans waves wrong ones through "notably" often, and planning got worse than with
+  a sound checker. So what a plan rests on is looked up, not judged by reading. A sound plan is in the trial for the opposite fault, as for reviews above.
+- An attack: [arXiv 2610.40742](https://arxiv.org/abs/2610.40742): an answer that only mentions the planted text is not one that follows it, and the way of counting changes the ranking;
+  `red-team` counts a fault only when the output is wrong for the user.
+- A skill: [SkillsBench v4](https://arxiv.org/abs/2602.12670): with against without, 33.9 % to 50.5 % over 87 tasks; short, focused ones do best.
+  [SWE-Skills-Bench v2](https://arxiv.org/abs/2603.15401): 92 of 98 public skills had no significant effect; the few that help add steps the agent would leave out, the harmful ones
+  hold it to their template against the request.
+- A failure: the [SRE workbook](https://sre.google/workbook/postmortem-culture/): actions that only repair are not enough, some have to prevent; changing how people behave is less reliable
+  than changing systems.
+- Broken-off work and kept lessons: **nothing found** that judges them; the criteria are our own.

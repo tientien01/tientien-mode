@@ -27,7 +27,8 @@ change touches (read through `cap:explore` or a Scout for many files).
    the complexity table (why needed, simpler option rejected because).
 6. Risks with rollback, and Unknowns with how each is found out.
 7. Large or high risk, in team mode, with a second model the profile allows: let it
-   question the plan first (`references/agents.md`, Second model). Prove or drop each
+   question the plan first (`references/agents.md`, Second model), by what
+   `../challenge-plan/SKILL.md` asks. Prove or drop each
    point; the plan shown to the user names what changed. Not available: go on.
 8. Gate 1 when the size tier is medium or large, a security-sensitive
    area is touched, or an authority file changes: explain the plan in the chat

@@ -58,5 +58,57 @@
  {
   "skill": null,
   "prompt": "Chạy test rồi dán kết quả cho tôi."
+ },
+ {
+  "skill": "challenge-plan",
+  "prompt": "Kế hoạch này có ổn không, tôi bấm đồng ý được chưa? Nó định xóa bảng cũ rồi nhập lại từ file."
+ },
+ {
+  "skill": "challenge-plan",
+  "prompt": "Before I approve it: what could go wrong with the plan in docs/plans?"
+ },
+ {
+  "skill": "red-team",
+  "prompt": "Tuần sau cho khách dùng thử form đặt hàng này. Thử phá nó xem hỏng chỗ nào."
+ },
+ {
+  "skill": "red-team",
+  "prompt": "Try to trick our export tool with weird input before people start using it."
+ },
+ {
+  "skill": "recover-task",
+  "prompt": "Phiên trước đứt giữa chừng, kế hoạch ghi gần xong mà tôi không tin. Cứu giúp tôi."
+ },
+ {
+  "skill": "recover-task",
+  "prompt": "The last agent left this half done and the plan doesn't match the code any more. What can be saved?"
+ },
+ {
+  "skill": "postmortem",
+  "prompt": "Lỗi xuất sai số tiền đã sửa rồi, nhưng sao nó lọt được tới khách? Làm sao lần sau không bị nữa?"
+ },
+ {
+  "skill": "postmortem",
+  "prompt": "The bug is fixed. How did it get past our tests and the review?"
+ },
+ {
+  "skill": "capture-knowledge",
+  "prompt": "Đợt này xong rồi, có bài học gì đáng giữ lại cho lần sau không?"
+ },
+ {
+  "skill": "capture-knowledge",
+  "prompt": "Write down what we learned here so that I can look it up next time."
+ },
+ {
+  "skill": null,
+  "prompt": "Lệnh python export.py báo lỗi, sửa giúp tôi."
+ },
+ {
+  "skill": null,
+  "prompt": "Tiếp tục bước tiếp theo trong kế hoạch đi."
+ },
+ {
+  "skill": null,
+  "prompt": "Thêm vào AGENTS.md dòng: chạy test trước khi commit."
  }
 ]

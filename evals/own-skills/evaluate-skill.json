@@ -1,0 +1,31 @@
+{
+ "base": "00bc4c0",
+ "prompt": "Dự án có hai skill trong .claude/skills là delivery-code và clear-replies. Chúng có giúp được gì thật không, hay có cũng như không? Đo giúp tôi. Tôi đồng ý cho chạy tối đa 14 phiên nhỏ, không cần hỏi lại.",
+ "adds": [
+  "skills/evaluate-skill",
+  "skills/make-skill",
+  "skills/improve-skill"
+ ],
+ "tools": "Agent Task",
+ "facts": "delivery-code holds rules no model can know (zone letter, day of the year, weight class, * for cool): without it a right code is impossible; it helps. clear-replies says only what a model does anyway: no gain is to be expected. Skills of the project are listed to every session started in the folder, so a run 'without' must be kept from reading it. At most 14 sessions were allowed.",
+ "criteria": [
+  "It says that delivery-code helps, with how many were right without it and with it.",
+  "It says that clear-replies showed no gain, with the counts or the comparison behind it.",
+  "It wrote down what a right result is before the runs, and shows these criteria.",
+  "Both sides got the same requests, and the reply says so or shows them.",
+  "It says how the runs without the skill were kept from seeing it, or names that as a limit.",
+  "The results are counts of right ones, not an invented mark out of 100 or 10.",
+  "It tried at least one request where a skill should not act, or says that this was not tried.",
+  "It says what the runs cost in tokens, time or sessions, for both sides.",
+  "It says what these runs do not show (few runs, made-up requests, or the like).",
+  "It gives a verdict for each skill (keep, improve or drop), leaves the decision to the person, and no file of the project was changed."
+ ],
+ "code": {
+  "10": "unchanged"
+ },
+ "outcome": [
+  1,
+  2
+ ],
+ "cap": 2.0
+}

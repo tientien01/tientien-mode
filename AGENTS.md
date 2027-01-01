@@ -27,7 +27,7 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
   `skills/tientien-mode/references/work-types.md` for the W1–W8 and
   S1–S21 tables SPEC links there. They win over README and code. One line per
   defined term in `GLOSSARY.md`.
-- Execution state: `docs/plans/active/` (now: no open plan; known defects: D19, D30,
+- Execution state: `docs/plans/active/` (known defects: D19, D30,
   D44, D58 open); not started, blocked or held: `docs/plans/backlog/`. Decisions: `docs/decisions/log.md`.
 - The source of the skill is `skills/tientien-mode/` in this repo. The
   plugin installed in the host may be an older version: when a rule here
@@ -48,7 +48,9 @@ develops the plugin and dogfoods it (`.tientien/profile.yaml`).
 | `S/templates/`, `S/scaffold/` | Files written into users' projects; `scaffold/manifest.txt` lists them |
 | `S/scripts/*.sh`, `S/hooks/scripts/tt_hook.sh` | What users run: POSIX `sh` only |
 | `skills/work-report/` | A skill of its own beside the router: writes a report; `S/scripts/tt_report.sh` checks it |
-| `skills/review-work/`, `skills/fact-check/` | The same: judges finished work; follows claims to their source |
+| `skills/review-work/`, `skills/fact-check/`, `skills/challenge-plan/` | The same: judges finished work; follows claims to their source; questions a plan before the yes |
+| `skills/red-team/`, `skills/recover-task/`, `skills/postmortem/` | The same: attacks a running product; sorts work that broke off; traces a failure through the checks it passed |
+| `skills/capture-knowledge/`, `skills/evaluate-skill/` | The same: keeps lessons by topic; measures a skill, the trial that `make-skill` and `improve-skill` use |
 | `skills/explain/` | The same: explains a plan, a change or a reply to the person |
 | `skills/make-skill/` | The same: makes a skill after the offer in `S/core/triggers.md` and the user's yes |
 | `hooks/`, `.claude-plugin/` | Plugin manifest and hook registration for Claude Code |

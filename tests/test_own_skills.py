@@ -15,6 +15,7 @@ PERSON_ONLY = {
     "make-verifier",
     "improve-skill",
     "review-workflow",
+    "evaluate-skill",
 }
 
 

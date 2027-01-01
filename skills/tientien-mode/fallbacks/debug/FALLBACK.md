@@ -24,6 +24,7 @@ description: Investigate to a proven cause - reproduce, isolate (logs, bisect, p
    then `cap:implement` (change) fixes it.
    A fault found after the work was called done: also name the check that
    should have caught it (a scenario, a test, the review) and why it did not.
+   It did harm, or several steps let it through: offer `../postmortem/SKILL.md`.
 
 ## Done check
 

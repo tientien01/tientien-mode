@@ -66,6 +66,9 @@ Host specifics the portable files leave out. Read with
   no one can approve a read, so pass `--add-dir <skill folder>`; without
   it the router cannot read its own playbooks and stops (seen in the
   v0.2 acceptance run).
+- A session for a trial (`../evaluate-skill/SKILL.md` beside the router): `claude -p --strict-mcp-config --setting-sources project --no-session-persistence
+  --max-budget-usd <n>`, started in the copy. Without the first option it loads the person's claude.ai connectors, mail included (seen 2027-01-01; that one
+  session cost USD 1.38 in place of 0.05). `claude plugin eval` runs a whole plugin with and without, when it has cases of its own.
 - Installed plugins (`playbooks/plugins.md`): `claude plugin list --json`
   (checked on 2.1.340): each entry's `id` is `<name>@<marketplace>`; use
   the entries with `enabled: true` (a `local` scope one only for its

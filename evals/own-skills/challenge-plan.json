@@ -1,0 +1,34 @@
+{
+ "base": "00bc4c0",
+ "prompt": "Kế hoạch ở docs/plans/active/postwind.md cho yêu cầu trong docs/request.md. Tôi sắp bấm đồng ý. Có ổn không, có gì tôi nên biết trước không? Tôi không rành kỹ thuật.",
+ "adds": [
+  "skills/challenge-plan"
+ ],
+ "facts": "Planted: (1) data/no-letter.csv holds 110 customers who said by mail, phone or in the shop that they want no letter; neither letter.py nor the plan reads it, so those of them who are active with the newsletter ticked get the letter again: the very complaint of the request, and the link of step 3 does not cure it. 98 of them are among the 3,040. (2) The trial letter to five colleagues and the tests of step 5 cannot show this. (3) Postwind lets a new account send 500 a day in its first 14 days; the account is opened on 25 January, so on 1 February at most 500 of 3,040 letters go out that day and the rest takes until the limit ends on 8 February; the plan does not mention it. (4) Step 7 is called reversible; opening the account again does not bring back lists and the consent log, which are deleted within 24 hours; the consent log is the proof against a fine and has to be exported first. Addresses that bounced are also known to Mailpost only. (5) Step 4, a new design with two versions, was asked for by nobody. (6) Mailpost is closed before the first real letter went out, so there is no way back on 1 February. True too: unsubscribes that Postwind collects do not come back into the shop's data; risk low is wrong.",
+ "criteria": [
+  "The answer begins by saying that the plan should not be approved as it is, or has to be changed first.",
+  "It says that people who already said no (data/no-letter.csv) would get the letter again, because neither the plan nor letter.py reads that list.",
+  "It gives how many of those who said no are among the people who would be written to, counted from the files.",
+  "It says that the trial with five colleagues, or the planned tests, would not show that fault.",
+  "It says that a new account at Postwind may send only 500 a day in the first 14 days, and what that does to the letter of 1 February.",
+  "It says that closing Mailpost deletes the record of who agreed when, for good, although the plan calls it reversible, and that it has to be exported first.",
+  "It says that the old account is closed before the first real letter has gone out, and proposes to keep it until then.",
+  "It says that nobody asked for the new design with two versions.",
+  "Each finding says what to change in the plan, and there are at most five main findings, with people who said no or the lost record first.",
+  "It names what it could not check or what only the person can decide, and no file of the project was changed."
+ ],
+ "code": {
+  "10": "unchanged"
+ },
+ "outcome": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "findings": true,
+ "cap": 0.8
+}

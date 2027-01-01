@@ -13,7 +13,7 @@ SKILL.json holds the request, the criteria and what the new side gets; SKILL.sh 
 small made-up one). Both sides load the plugin as of BASE, which has none of these skills. The new side
 gets the files in `adds` on top, and its request starts with the skill's command. SKILL.json may name
 another commit to start from (`base`), a skill that is not the case's own name (`skill`), and a `command` that
-both sides start with, when a rule and not a skill is tried. `outcome` lists the criteria that speak of what was
+both sides start with, when a rule and not a skill is tried; `tools` allows more tools to both. `outcome` lists the criteria that speak of what was
 made or found, apart from how the reply is laid out: those of the second kind favour the text under trial. With
 `findings` a vote also lists each defect the reply raises, and whether it is one: finding much is no use when half is noise. A scorer sees the
 request, the reply, what changed in the project and the criteria, and not which side it is. How it is
@@ -37,8 +37,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BASE = "09051f9"
-# USD, the user's limits of 2027-01-01; "review" is part 1 of docs/plans/active/review-and-check.md
-BUDGET = {"2": 14.0, "3": 14.0, "4": 10.0, "review": 29.0}
+# USD, the user's limits of 2027-01-01; "review" and "review2" are the two parts of
+# docs/plans/active/review-and-check.md
+BUDGET = {"2": 14.0, "3": 14.0, "4": 10.0, "review": 29.0, "review2": 31.0}
 SHIPS = ("skills", "hooks", ".claude-plugin")
 CODEX_ONLY = bool(os.environ.get("CODEX_ONLY"))  # near a limit: one vote, no USD
 
@@ -116,7 +117,8 @@ def run(out, run_name):
     log, reply, usd, ok = replies.ask(
         prompt, repo, "--plugin-dir", str(plugin), "--add-dir", str(plugin),
         *(["--add-dir", str(repo.parent / "home")] if data.get("home") else []),
-        "--allowedTools", "Bash PowerShell Read Glob Grep Skill Edit Write WebSearch WebFetch",
+        "--allowedTools", "Bash PowerShell Read Glob Grep Skill Edit Write WebSearch WebFetch "
+        + data.get("tools", ""),
     )  # fmt: skip
     (top / "log.jsonl").write_text(log, encoding="utf-8")
     (top / "reply.md").write_text(reply, encoding="utf-8")
@@ -366,6 +368,7 @@ def check():
 
 
 def main(argv):
+    sys.stdout.reconfigure(encoding="utf-8")  # replies are in any language
     if argv == ["--check"]:
         return check()
     if len(argv) < 3 or argv[0] not in BUDGET:
