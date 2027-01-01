@@ -97,12 +97,6 @@ SAYS = {  # R61: what makes each of them worth trusting
         "the corrected sentence",
         "nothing was changed before the yes",
     ],
-    "challenge-plan": [
-        "**go**, **change this first**, or **do not do it**",
-        "No proof: no finding",
-        '**"Go" is a good answer',
-        "nothing was changed",
-    ],
     "red-team": [
         "Never one that others use now",
         "Work in a copy",
@@ -146,7 +140,6 @@ def test_the_skills_keep_their_promises(name: str, words: str) -> None:
 LEADS = {  # the step where the need arises leads to the skill that serves it
     "fallbacks/debug/FALLBACK.md": "postmortem",
     "fallbacks/finish/FALLBACK.md": "capture-knowledge",
-    "fallbacks/plan/FALLBACK.md": "challenge-plan",
     "fallbacks/session/FALLBACK.md": "recover-task",
     "SKILL.md": "recover-task",
     "../make-skill/SKILL.md": "evaluate-skill",
@@ -157,6 +150,13 @@ LEADS = {  # the step where the need arises leads to the skill that serves it
 @pytest.mark.parametrize("rel", LEADS)
 def test_the_need_leads_to_the_skill(rel: str) -> None:
     assert f"../{LEADS[rel]}/SKILL.md" in text(CORE + rel)
+
+
+@pytest.mark.parametrize(
+    "words", ["Taken for granted", "Cannot be undone", "Not asked for", "Simpler"]
+)
+def test_the_plan_step_questions_its_plan(words: str) -> None:
+    assert f"**{words}" in text(CORE + "fallbacks/plan/FALLBACK.md")
 
 
 def test_a_reviewer_may_not_be_asked_to_run_things() -> None:

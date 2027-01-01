@@ -71,7 +71,6 @@ def test_codex_installs_only_what_ships() -> None:
         "review-workflow",
         "review-work",
         "fact-check",
-        "challenge-plan",
         "red-team",
         "recover-task",
         "postmortem",

@@ -26,9 +26,17 @@ change touches (read through `cap:explore` or a Scout for many files).
 5. Principles check after design. A violation is removed, or justified in
    the complexity table (why needed, simpler option rejected because).
 6. Risks with rollback, and Unknowns with how each is found out.
-7. Large or high risk, in team mode, with a second model the profile allows: let it
-   question the plan first (`references/agents.md`, Second model), by what
-   `../challenge-plan/SKILL.md` asks. Prove or drop each
+7. Question the plan before you show it, whatever its size; each point with proof, or it is a question:
+   - **Taken for granted:** look up what the steps rest on (a column that exists may be empty). Would the
+     plan's own tests show it if it were false?
+   - **Cannot be undone:** go the way back field by field. Is the old thing gone before the new one has done its
+     real work once? Who says yes to that step?
+   - **Not asked for,** and the purpose: does the person get what they came for when every step works?
+   - **Simpler:** does something in the project do it already? A smaller version? Not doing it?
+
+   Repair the plan, then show it. The person asks whether a plan is all right: the same four, and the answer starts with
+   go, change this first, or do not do it. Large or high risk, in team mode, with a second model the profile allows: let it
+   question the plan first (`references/agents.md`, Second model), by the same four. Prove or drop each
    point; the plan shown to the user names what changed. Not available: go on.
 8. Gate 1 when the size tier is medium or large, a security-sensitive
    area is touched, or an authority file changes: explain the plan in the chat
@@ -41,6 +49,6 @@ change touches (read through `cap:explore` or a Scout for many files).
 
 ## Done check
 
-Both principles checks written; every violation removed or justified; the
+Both principles checks written; the four questions of step 7 answered; every violation removed or justified; the
 files named; each extra artifact has its signal named; Gate 1 passed when
 required.

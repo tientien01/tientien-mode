@@ -15,7 +15,7 @@
 | `evaluate-skill` | Muốn biết một skill có ích không | Kết luận như khi không có skill |
 | `challenge-plan` | Trước khi đồng ý một kế hoạch | **Không thấy lợi ích** |
 
-Cả sáu đều đang được giữ, vì bạn dặn không tự ý bỏ. **Bạn cần trả lời một câu hỏi ở mục 4.** Nếu ít thời gian, hãy đọc mục 3 và mục 4.
+Cả sáu đều đang được giữ, vì bạn dặn không tự ý bỏ. Câu hỏi ở mục 4 đã được bạn trả lời. Nếu ít thời gian, hãy đọc mục 3 và mục 4.
 
 Mọi thứ nằm trên nhánh `feat/clear-replies`, bản làm việc riêng, chưa đưa lên GitHub. Bản tientien-mode đang cài trên máy bạn chưa có các skill này.
 
@@ -122,6 +122,8 @@ Cách hiểu bảng này:
 Sau vòng hai, tôi sửa chữ trong ba skill cuối theo lý do người chấm nêu, chủ yếu cho dễ đọc hơn. **Các sửa đổi này chưa được thử lại.**
 
 ## 4. Câu hỏi chờ bạn: ba skill không hơn rõ thì làm gì?
+
+> **Bạn đã chọn (b), ngày 2027-01-01.** `challenge-plan` đã được bỏ; bốn câu hỏi của nó nằm ở bước 7 của [bước lập kế hoạch](../../skills/tientien-mode/fallbacks/plan/FALLBACK.md). Phần còn lại của báo cáo giữ như lúc viết.
 
 - **(a) Giữ cả ba**, bạn tự đánh giá khi dùng. Cái giá là danh sách skill dài hơn, và agent dễ chọn nhầm hơn.
 - **(b) Giữ `postmortem` và `evaluate-skill`; đưa các câu hỏi của `challenge-plan` vào bước lập kế hoạch rồi bỏ skill này.** Tôi khuyên chọn cách này. `postmortem` thử cách phòng ngừa trên bản có lỗi. `evaluate-skill` chứa quy trình thử mà `make-skill` và `improve-skill` đang dùng. Còn `challenge-plan` chưa cho thấy nó thêm được gì.

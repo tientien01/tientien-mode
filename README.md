@@ -65,7 +65,6 @@ Claude Code and Codex only in v0.
 | `help` | Where the project stands, what is broken or not set up, three next steps with the text to type, and which skill serves a need |
 | `review-work` | For finished work of any kind, from an agent or a person: accept, fix first, or cannot be judged, with each thing you asked for and the proof. Changes nothing |
 | `fact-check` | Follows the statements of a text, or of the project's own documents, to their source: right, wrong, or not what the source says, each with a corrected sentence |
-| `challenge-plan` | Before you say yes to a plan: go, change this first, or do not do it, with what it wrongly takes for granted, what cannot be undone and what is simpler. Changes nothing |
 | `red-team` | Attacks your own running product with input nobody thought of, in a copy and after your yes: what broke, how badly, and the cases to keep as tests |
 | `recover-task` | For work that went wrong or broke off: where it really stands, what to keep, redo or undo, and two or three ways on. Changes nothing before you choose |
 | `postmortem` | After a failure that got past the checks: every step that let it through, and one or two changes that would have stopped it |

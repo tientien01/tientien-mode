@@ -32,7 +32,7 @@ host's skills and installed bricks (P20).
   for a fault someone would notice; one that guards nothing any more is
   proposed for removal, never removed silently. A reported number says how
   hard and how real its case was. A document names its reader.
-- R61. **Work, plans and claims can be questioned.** `challenge-plan` tests
+- R61. **Work, plans and claims can be questioned.** The plan step tests
   what a plan takes for granted before the yes. `review-work` holds finished
   work of any kind against what was asked, and says accept, fix first or
   cannot be judged. `fact-check` follows a statement to its source. All give

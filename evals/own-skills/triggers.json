@@ -60,14 +60,6 @@
   "prompt": "Chạy test rồi dán kết quả cho tôi."
  },
  {
-  "skill": "challenge-plan",
-  "prompt": "Kế hoạch này có ổn không, tôi bấm đồng ý được chưa? Nó định xóa bảng cũ rồi nhập lại từ file."
- },
- {
-  "skill": "challenge-plan",
-  "prompt": "Before I approve it: what could go wrong with the plan in docs/plans?"
- },
- {
   "skill": "red-team",
   "prompt": "Tuần sau cho khách dùng thử form đặt hàng này. Thử phá nó xem hỏng chỗ nào."
  },

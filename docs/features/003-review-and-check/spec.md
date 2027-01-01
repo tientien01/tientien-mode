@@ -50,6 +50,8 @@ Independent test: each rule stands where its work is done (`tests/test_review_an
 
 ### US5 (P1): I know what a plan hides before I say yes
 
+Served by the plan step since 2027-01-01 (Q5 of the plan); its own skill showed no gain and is gone.
+
 Independent test: a plan with four planted faults, and a sound one.
 
 1. Given a plan and the request, When the person asks whether it is all right, Then the answer starts with go, change this first, or do not do it, and each

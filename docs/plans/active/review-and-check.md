@@ -596,10 +596,11 @@ R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement 
   Answered 2027-01-01 (user): (a), it stays, in the same answer.
 - [x] 2027-01-01 — Q2: what to do about the limit of 15 skills? Answered 2027-01-01 (user): it goes.
 
-- [ ] 2027-01-01 — Q5: three skills showed no clear gain: `challenge-plan` (9 against 9, twice), `postmortem` (more criteria, no more causes, 0 of 12 blind votes), `evaluate-skill` (same verdicts, 1 of 12).
+- [x] 2027-01-01 — Q5: three skills showed no clear gain: `challenge-plan` (9 against 9, twice), `postmortem` (more criteria, no more causes, 0 of 12 blind votes), `evaluate-skill` (same verdicts, 1 of 12).
   Options: (a) keep all three, you judge by using them; (b) keep `postmortem` and `evaluate-skill`, and move the questions of `challenge-plan` into the plan step, as the plan first said;
   (c) take out all three. Recommend (b): `postmortem` tries its cure on the old state and keeps a page, `evaluate-skill` holds the trial that two other skills use; `challenge-plan` adds nothing measured,
   and `explain`, `review-work` and it lie close together. Blocks: nothing.
+  Answered 2027-01-01 (user): (b): "tôi chọn b".
 
 ## Progress
 
@@ -612,4 +613,5 @@ R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement 
 - [x] T011: README, CHANGELOG, GLOSSARY, prior art, [report 011](../../reports/011-viec-da-xong-co-that-khong.md).
 - [x] 2027-01-01: Q3 and Q4 answered: both stay.
 - [x] 2027-01-01: part 2 opened by the user; T012 to T018: six skills, `keep.sh`, two rounds, a review, [report 012](../../reports/012-sau-skill-quanh-ke-hoach-va-su-co.md).
-- Next: the answer to Q5. Branch `feat/clear-replies`, nothing pushed, no open worktree.
+- [x] 2027-01-01: Q5 carried out: `challenge-plan` and its cases removed (they stand in 117f553), four questions in the plan step, R61.
+- Next: the user uses parts 1 and 2. Branch `feat/clear-replies`, nothing pushed, no open worktree.

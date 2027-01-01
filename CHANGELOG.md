@@ -14,10 +14,11 @@
 - New skill `review-work`: holds finished work against what was asked and says accept, fix first or cannot be
   judged, with proof. New skill `fact-check`: follows each statement of a text, or of the project's own documents, to
   its source, and gives a corrected sentence.
-- Six more skills around plans, failures and lessons (what the trial of each showed: report 012): `challenge-plan` (before the yes to a plan), `red-team` (attacks your own
+- Five more skills around failures and lessons (what the trial of each showed: report 012): `red-team` (attacks your own
   product in a copy, after a yes), `recover-task` (sorts work that broke off into keep, redo and undo), `postmortem` (which
   checks let a failure through), `capture-knowledge` (what was learned, by topic, in `docs/knowledge/`) and `evaluate-skill`
   (with against without; only you start it). The trial in `make-skill` and `improve-skill` is now that of `evaluate-skill`.
+- Every plan is questioned before you see it: what it takes for granted, what cannot be undone, what nobody asked for, what is simpler.
 - **The yardstick.** When work is hard to undo, costs money, holds data that matters or is used by others, the
   plan shows three to seven points from official documents that it has to meet at its size, and the report says for
   each: met, not met or not checked. Shortcuts are named for work of any size. A way back counts only when it was tried.

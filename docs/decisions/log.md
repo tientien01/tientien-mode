@@ -516,3 +516,6 @@ a requirement also changes `SPEC.md` in the same commit.
   đi". On the trials: "mỗi skill khoảng 3 cặp, có thử lại, không tự ý bỏ skill, hãy nói với tôi trước". So three pairs and one second round, and a skill
   that loses stays until the user has decided; the rule "then it is dropped" no longer holds for part 2. Limit USD 31, what is left of the 60 in
   the plan; the user named no other number.
+- 2027-01-01 (user): `challenge-plan` goes, its questions move into `fallbacks/plan/FALLBACK.md` (step 7), and R61 says so; `postmortem` and `evaluate-skill`
+  stay. Reason offered and taken: it tied with the agent alone on both rounds (9 of 10 each). Answer: "tôi chọn b". The moved lines are not tried. Reopens
+  when a plan is approved here that hid a fault these questions should have found.
