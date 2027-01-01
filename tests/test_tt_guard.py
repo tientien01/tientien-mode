@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from collections.abc import Callable, Iterator
@@ -561,6 +562,17 @@ def _unreadable(root: Path, kind: str) -> Path:
     return root / "box"
 
 
+def _git_reads(root: Path, inside: str) -> bool:
+    """Whether git, started from sh as the guard starts it, sees a file in a locked folder."""
+    sh = shutil.which("sh")
+    assert sh
+    listed = subprocess.run(
+        [sh, "-c", "git status --porcelain=v1 --untracked-files=all"],
+        cwd=root, capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    return inside in listed.stdout
+
+
 @pytest.mark.parametrize("kind", ["file", "folder"])
 def test_what_git_cannot_read_is_not_ok(
     tmp_path: Path, lock: Callable[[Path], None], kind: str
@@ -589,6 +601,11 @@ def test_what_was_unreadable_before_is_a_note(
     result = _script("tt_guard.sh", root, "check", "scout", str(before))
 
     assert result.returncode == 0, result.stdout + result.stderr
+    if kind == "folder" and _git_reads(root, "box/a.txt"):
+        # Seen on GitHub's Windows machines, 2027-01-01: Python may not read the folder, git started
+        # from sh may. What git sees is compared, so a note would be wrong.
+        assert "cannot be read" not in result.stdout
+        return
     assert f"note: {path.name}" in result.stdout
     assert "cannot be read" in result.stdout
 
