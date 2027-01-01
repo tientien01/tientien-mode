@@ -4,8 +4,7 @@ Date: 2026-12-31
 
 ## Status
 
-Active: wave 1 is built and waits for the user's own try. Approved 2026-12-31 (Q1). The six repairs of the consistency check (T000) were approved the
-same day (Q2) and are in the text below.
+Completed 2027-01-01 ([Result](#result)), pull request 46 (e6abfa9), version 0.10.0. The yes of the user stands under Decisions and Needs your input.
 
 Size: large (about 40 files). Risk: high (`SPEC.md` changes).
 
@@ -322,6 +321,9 @@ Undo: one commit for replies (US1) and one for notes and reports (US2), each wit
 - [x] 2027-01-01: T015, [report 007](../../reports/007-cau-tra-loi-de-hieu.md). A fresh agent read it and ran its
   commands: all matched; one wrong sentence and nine unclear places repaired.
 - [x] 2027-01-01: Q4 and Q5 answered, both (a): nothing to change.
-- Next: the user tries wave 1. Branch `feat/clear-replies`,
-  nothing pushed, no open worktree.
-  Branch `feat/clear-replies`; no open worktree.
+
+## Result
+
+Merged 2027-01-01 as pull request 46 (e6abfa9), released as 0.10.0. Replies are clear by default, `explain` is there, plans have `Discoveries`, and
+reports go to `docs/reports/`. Limits: round 1 of the trial was a tie, and the text stays by the user's word (Q3). Follow-up: none. The report is
+[007](../../reports/007-cau-tra-loi-de-hieu.md).

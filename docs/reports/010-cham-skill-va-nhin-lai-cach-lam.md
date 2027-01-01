@@ -142,7 +142,7 @@ Hai cột đầu là số tiêu chí đạt trên 10 trong ba lần chạy. Cộ
 - **Thêm:** skill nào viết sau này cũng phải theo. Tốn một câu.
 - **Không thêm:** hai skill hiện tại vẫn an toàn như cũ, nhưng skill mới có thể quên.
 
-Tôi đề nghị thêm. Đây là câu Q3 trong [kế hoạch](../plans/active/own-skills-2.md).
+Tôi đề nghị thêm. Đây là câu Q3 trong [kế hoạch](../plans/completed/own-skills-2.md).
 
 ## 7. Giới hạn cần biết
 
@@ -172,6 +172,6 @@ git revert --no-commit 09051f9..feat/clear-replies
 
 ## Muốn xem kỹ hơn
 
-- [Kế hoạch của ba đợt](../plans/active/own-skills-2.md): nguồn tham khảo, chi phí thử, các câu hỏi còn mở.
+- [Kế hoạch của ba đợt](../plans/completed/own-skills-2.md): nguồn tham khảo, chi phí thử, các câu hỏi còn mở.
 - [Điểm của từng lần thử](../../evals/results/2027-01-01-own-skills/runs.jsonl) và [lý do của từng phiếu so mù](../../evals/results/2027-01-01-own-skills/pairs.jsonl).
 - Đề thử: [improve-skill](../../evals/own-skills/improve-skill.sh) và [review-workflow](../../evals/own-skills/review-workflow.sh).

@@ -1,6 +1,6 @@
 # Feature: work, plans and claims can be questioned
 
-How it is built and what was rejected: [plan](../../plans/active/review-and-check.md).
+How it is built and what was rejected: [plan](../../plans/completed/review-and-check.md).
 
 | Status | Created | Milestone |
 |---|---|---|

@@ -173,5 +173,5 @@ Không. Việc đó dễ làm lại, không tốn tiền, không giữ dữ li�
 
 ## Đọc thêm
 
-- [Kế hoạch](../plans/active/review-and-check.md): ai làm gì, 23 skill được xét, kết quả đầy đủ, điểm soát. Chi phí thử: 28,16 USD trên trần 29 USD.
+- [Kế hoạch](../plans/completed/review-and-check.md): ai làm gì, 23 skill được xét, kết quả đầy đủ, điểm soát. Chi phí thử: 28,16 USD trên trần 29 USD.
 - [Số liệu từng lượt](../../evals/results/2027-01-01-review-and-check/runs.jsonl) và [phiếu so mù](../../evals/results/2027-01-01-review-and-check/pairs.jsonl).

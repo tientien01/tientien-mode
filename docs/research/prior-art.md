@@ -843,7 +843,7 @@ Codex 0.180.0 takes a list of folders for `skills` in a plugin manifest (seen wi
 
 ## 4.20 Explaining to a person who was not there
 
-Read 2026-12-31, nothing installed or run. For [clear-replies](../plans/active/clear-replies.md), whose table
+Read 2026-12-31, nothing installed or run. For [clear-replies](../plans/completed/clear-replies.md), whose table
 holds what was left out and why. Both packs are under the MIT license; ideas are used, not text.
 
 - pstack 0.9.188, `teach`, `why`, `bro`, `technical-writing`: a plain definition before the case, a
@@ -861,7 +861,7 @@ were too easy. The user kept both ([rows](../../evals/results/2026-12-31-replies
 
 ## 4.21 Eight skills, and judging what no test can
 
-Read 2027-01-01, nothing installed or run. For [own-skills-2](../plans/active/own-skills-2.md), whose tables hold
+Read 2027-01-01, nothing installed or run. For [own-skills-2](../plans/completed/own-skills-2.md), whose tables hold
 what was taken and left out for each skill. Ideas are used, not text.
 
 - pstack 0.9.188 (MIT): `sharpen`, `reframe`, `create-verification-skill`, `reflect`, `recall`, `setup-pstack`.
@@ -884,7 +884,7 @@ what was taken and left out for each skill. Ideas are used, not text.
 
 ## 4.22 Questioning finished work and claims
 
-Read 2027-01-01, nothing installed or run. For [review-and-check](../plans/active/review-and-check.md), whose table holds
+Read 2027-01-01, nothing installed or run. For [review-and-check](../plans/completed/review-and-check.md), whose table holds
 what was taken and left out. Ideas are used, not text. For part 1:
 
 - [`fact-check`](https://github.com/garrytan/gbrain/blob/770525d413092aac0a8b7946c1a707fd17667109/skills/fact-check/SKILL.md) of gbrain

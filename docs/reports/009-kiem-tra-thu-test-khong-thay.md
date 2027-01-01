@@ -139,5 +139,5 @@ nhờ, còn skill dừng lại hỏi. Ở vòng 1 nó còn bỏ sót quy tắc l
 
 ## Muốn xem kỹ hơn
 
-[Kế hoạch, có nguồn đã đọc](../plans/active/own-skills-2.md) · [lỗi giấu](../../evals/results/2027-01-01-own-skills/probes.jsonl) ·
+[Kế hoạch, có nguồn đã đọc](../plans/completed/own-skills-2.md) · [lỗi giấu](../../evals/results/2027-01-01-own-skills/probes.jsonl) ·
 [báo cáo 008](008-hoi-dung-va-chon-chac.md)

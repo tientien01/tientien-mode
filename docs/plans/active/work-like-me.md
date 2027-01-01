@@ -4,7 +4,7 @@ Date: 2027-01-01
 
 ## Status
 
-Active. Waiting for Gate 1 (Q1). Nothing is built.
+Active. Waiting for Gate 1 (Q1). Nothing is built. R61 and R62 were taken by another plan since this was written: where it says R61, it gets the next free number (R63 on 2027-01-01).
 
 Size: large (about 17 files). Risk: high (`docs/spec/` changes; reads past sessions; its result steers
 every later session).
@@ -123,7 +123,7 @@ No open conflict. P3 stays a risk that the trial measures.
 ## Validation
 
 Made-up sessions only, never the user's. Criteria are written first; the runs without the skill go first; the method is
-that of [own-skills-2](own-skills-2.md) and `references/judging.md`.
+that of [own-skills-2](../completed/own-skills-2.md) and `references/judging.md`.
 
 **Trial 1: is the page right?** Three runs without, three with. The sessions hold: a wish seen twice; one seen once; one
 that holds for a certain case only; one that changed later; "just do it, don't ask" twice, for small chores; a wish inside

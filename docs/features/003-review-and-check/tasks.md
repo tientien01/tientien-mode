@@ -4,7 +4,7 @@
 
 ## Phase 1: Before any text
 
-- [x] T001 Consistency check, in the [plan](../../plans/active/review-and-check.md); the user's yes in `docs/decisions/log.md`
+- [x] T001 Consistency check, in the [plan](../../plans/completed/review-and-check.md); the user's yes in `docs/decisions/log.md`
 - [x] T002 Cases, criteria and facts in `evals/own-skills/` (`review-work`, `review-work-sound`, `fact-check`, `fact-check-project`, `yardstick-cloud`,
   `yardstick-data`, `yardstick-small`), the limit in `run.py` — `run.py --check` is ok for both sides
 - [x] T003 needs T002: the runs without — rows in the results folder

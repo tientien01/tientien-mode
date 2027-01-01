@@ -1,7 +1,7 @@
 # Feature: nine skills, and replies a person can follow
 
 This spec covers four waves of work. It says what each part must do for the person who uses
-tientien-mode, and why. How wave 1 is built is in its [plan](../../plans/active/clear-replies.md).
+tientien-mode, and why. How wave 1 is built is in its [plan](../../plans/completed/clear-replies.md).
 Each later wave gets a plan of its own when the wave before it has been tried by the user.
 
 | Status | Created | Milestone |

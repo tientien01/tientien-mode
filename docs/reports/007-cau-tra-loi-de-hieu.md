@@ -195,7 +195,7 @@ lại các test sau khi bỏ. Lệnh cũng gỡ một phần ghi chép trong k�
 - **Câu trả lời có dễ hiểu hơn khi làm việc lâu không:** chưa đo.
 - **`explain` trên Codex:** chưa chạy.
 - **macOS và Linux:** chưa chạy, chờ kiểm tra tự động sau khi đẩy lên GitHub.
-- **Hai câu nhỏ chờ bạn,** không chặn việc gì, trong [kế hoạch](../plans/active/clear-replies.md) (Q4, Q5): khi người dùng
+- **Hai câu nhỏ chờ bạn,** không chặn việc gì, trong [kế hoạch](../plans/completed/clear-replies.md) (Q4, Q5): khi người dùng
   đã có skill riêng tên `explain` thì script cài dừng lại hay bỏ qua; và có giữ phần câu hỏi ngay dưới đây không.
 
 ## Thử xem đã hiểu chưa
@@ -213,5 +213,5 @@ lại các test sau khi bỏ. Lệnh cũng gỡ một phần ghi chép trong k�
 
 ## Muốn xem kỹ hơn
 
-- [Kế hoạch của đợt này](../plans/active/clear-replies.md): các nguồn đã tham khảo, cách thử, chi phí, kết quả soát.
+- [Kế hoạch của đợt này](../plans/completed/clear-replies.md): các nguồn đã tham khảo, cách thử, chi phí, kết quả soát.
 - [Kết quả từng lần thử](../../evals/results/2026-12-31-replies/runs.jsonl).

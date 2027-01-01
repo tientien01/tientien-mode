@@ -4,8 +4,7 @@ Date: 2027-01-01
 
 ## Status
 
-Active. Part 1 (`review-work`, `fact-check`, the ten repairs) is done, approved 2027-01-01 (Q1, option b), up to USD 29.
-**Part 2** (`red-team`, `recover-task`, `postmortem`, `capture-knowledge`, `evaluate-skill`, `challenge-plan`): the user said go on the same day, up to USD 31.
+Completed 2027-01-01 ([Result](#result)), pull request 46 (e6abfa9), version 0.10.0. The yes of the user stands under Decisions and Needs your input.
 
 Size: large (about 60 files). Risk: medium; high for the text in `docs/spec/`.
 
@@ -614,4 +613,10 @@ R18 allows "read-only Scout subagents" in solo: a Scout that checks a statement 
 - [x] 2027-01-01: Q3 and Q4 answered: both stay.
 - [x] 2027-01-01: part 2 opened by the user; T012 to T018: six skills, `keep.sh`, two rounds, a review, [report 012](../../reports/012-sau-skill-quanh-ke-hoach-va-su-co.md).
 - [x] 2027-01-01: Q5 carried out: `challenge-plan` and its cases removed (they stand in 117f553), four questions in the plan step, R61.
-- Next: the user uses parts 1 and 2. Branch `feat/clear-replies`, nothing pushed, no open worktree.
+
+## Result
+
+Merged 2027-01-01 as pull request 46 (e6abfa9), released as 0.10.0. Seven skills, the yardstick and ten repairs; `challenge-plan` was built, showed no gain in two
+rounds and became four questions in the plan step (Q5). Limits: made-up projects, one model; the requests that start a skill were not run for the last seven; the four questions are
+not tried in their new place; no check by another vendor. Follow-up: the user judges `fact-check`, `postmortem`, `evaluate-skill` and the yardstick by using them. The reports are
+[011](../../reports/011-viec-da-xong-co-that-khong.md) and [012](../../reports/012-sau-skill-quanh-ke-hoach-va-su-co.md).
