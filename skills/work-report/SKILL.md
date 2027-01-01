@@ -6,7 +6,7 @@ description: Write the report of a finished plan, wave or milestone in docs/repo
 # Work report
 
 One file, `docs/reports/<NNN>-<name>.md` (a project that has only `docs/milestones/` keeps that
-folder), for one reader: the person who owns the code, was not there while it was written, and has ten minutes. They must be able to say afterwards what
+folder), for one reader: the person who owns the code, was not there while it was written, and may not know the field. They must be able to say afterwards what
 changed and why, and to check any of it without asking you.
 
 ## 1. Collect
@@ -23,12 +23,22 @@ changed and why, and to check any of it without asking you.
 Start from `templates/work-report.md` in the folder of tientien-mode, beside this one
 (the profile's `templates` win). In the profile's `language.chat`.
 
+Open with what is different now, what the reader must do ("nothing" included), and which parts to read when
+time is short. Then two parts that come before any change:
+
+- **Background.** What this part of the project is for, how it works today, why it had to change. For someone who
+  knows nothing of it; a reader who does can skip it.
+- **What was done**, like the method section of a paper: the steps in order, each with its reason and what came
+  out of it, no code. Say which steps matter most and why: those the results rest on.
+
 Each change is a part of its own, in this order:
 
-1. **What went wrong before.** Tell it as one case: who did what, what happened, what it cost.
-   Someone who never saw the plan must follow it.
-2. **What happens now.** Two or three sentences, or a small drawing when things happen in order.
-3. **The code that does it.** Say in plain words what the lines do, then a line with the link,
+1. **What it is**, and when the reader meets it. Then one case from start to end: who did what, what happened,
+   what it cost. Introduce the people, files and made-up projects of the case before they act; say when it is
+   made up.
+2. **What happens now**, on the same case, and why this way: what was rejected. A small drawing when things
+   happen in order.
+3. **The code that does it**, only where it helps to understand or check the change. Say in plain words what the lines do, then a line with the link,
    then the lines, copied by a command (`sed -n '12,20p' <file>`), never typed:
    `[run.sh, line 12](../../scripts/run.sh#L12)`, relative to the report. One to fifteen lines. Two short pieces beat a
    long one. Explain every name the reader needs.
@@ -38,12 +48,14 @@ Each change is a part of its own, in this order:
    Measure the time, and say when a busy computer can make a test fail.
    Nothing there may write to the project, send anything out or cost money. A rule for an
    agent cannot be proved by a command: say so, and add `<!-- no check: <reason> -->`.
-5. **Tried for real?** What was run outside the tests, how often, with what result.
+5. **Tried for real?** What was run outside the tests, how often, with what result. Each number says what it
+   counts, against what, and what it means; a lost point says what was missed. Several changes tried the same way
+   may share one part for this.
 
 Then the decisions the reader would question, each in a sentence or two with what it costs,
-and how to undo the work (a command you tried in a temporary clone, conflicts included); what is not certain; for large work and milestones two or
+and how to undo the work (a command you tried in a temporary clone, conflicts included); **limits to know**, those of the trial and those in use, left out when there are none; for large work and milestones two or
 three "what happens if" questions with folded answers. A part that has nothing: left out of
-a one-page report, said in one line in a large one. Who did what, sessions and cost stay in the plan: link it.
+a medium report, said in one line in a large one. Who did what, sessions and cost stay in the plan: link it.
 
 ## 3. Style
 
@@ -60,8 +72,10 @@ a one-page report, said in one line in a large one. Who did what, sessions and c
   three for the sound of it, no bold in every line.
 - When the session has a skill for natural writing in that language, use it on the draft, then
   compare numbers, names and negations with the text before.
+- The report is understood without opening a link. Shorten by taking out what the reader would not miss,
+  never background, a reason or what a number means.
 
-Medium work: one page, about 600 words. Large work or a milestone: at most 1800.
+Length follows from that. As a guide: medium work about 1000 to 1500 words, large work or a milestone 2000 to 3000.
 
 ## 4. Check
 

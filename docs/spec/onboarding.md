@@ -106,13 +106,18 @@ they were before the split (R51 step 4).
   profile's `language.chat`. A piece is a plan, one wave of a plan, or a
   milestone, whichever is finished first. It is written after the checks
   pass, before the user is asked to push, and committed with the work.
-  Medium: one page (what works now, how the code works, the decisions, what
-  was not checked). Large or authority-touching work and a milestone: every
-  part of the template. Small work: the final reply says it, no file. Only
+  It is written for a reader who may not know the field, and is understood
+  without opening a link: the background, what was done step by step and
+  which steps matter most, the changes, the decisions, the limits to know.
+  Medium: every part, shorter; an empty one is left out. Large or
+  authority-touching work and a milestone: every part of the template. No
+  fixed length: background, reasons and what a number means are never cut
+  to save words. Small work: the final reply says it, no file. Only
   the user marks a report accepted, and an unread one blocks nothing. The
   report is written with the `work-report` skill: each change is told by
-  an example, shows the code that does it, and gives a check the reader can
-  run. `tt_report.sh` compares it with the code. How the agents worked stays
+  an example, shows the code that does it where that helps, and gives a
+  check the reader can run, or says why there is none. `tt_report.sh`
+  compares it with the code. Which agent did what, sessions and cost stay
   in the plan. A project that has only `docs/milestones/` keeps that folder.
 - R23. **Clear by default.** Each reply says first what the result means for
   the person, gives the reason, and explains a special term where it first

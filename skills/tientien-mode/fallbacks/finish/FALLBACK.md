@@ -16,7 +16,7 @@ description: Close a task or milestone - final report with Done evidence, plan R
    milestone, as soon as that piece is finished: `docs/reports/<NNN>-<name>.md` (a project that
    has only `docs/milestones/` keeps that folder), the next free number, in `language.chat`.
    Read `../work-report/SKILL.md` (from this skill's folder) and follow it. Not there (an old copy): `templates/work-report.md`, every
-   fact from the plan and `git log`. Medium: one page. Large, authority-touching, or a
+   fact from the plan and `git log`. Medium: every part, shorter. Large, authority-touching, or a
    milestone: every part. `scripts/tt_report.sh <report>` says `ok`; then
    commit it, and give its path in the final reply. Small work: the reply says what changed and why, no file. An older
    report is not rewritten for new work.

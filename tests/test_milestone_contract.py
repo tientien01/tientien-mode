@@ -105,9 +105,16 @@ def test_report_template_has_every_part() -> None:
         line for line in REPORT.read_text("utf-8").splitlines() if line[:3] == "## "
     ]
     assert parts[0] == "## Summary"
-    for part in ("Decisions", "What is not certain", "Check yourself", "To read more"):
+    for part in (
+        "Background",
+        "What was done",
+        "Decisions",
+        "Limits to know",
+        "Check yourself",
+        "To read more",
+    ):
         assert any(part in p for p in parts), part
-    steps = ["What went wrong before", "The code that does it", "Check it yourself"]
+    steps = ["What it is, and one case", "The code that does it", "Check it yourself"]
     assert lacks(text(REPORT), steps) == []
     assert "not accepted yet" in text(REPORT)
 
@@ -128,7 +135,7 @@ def test_every_finished_piece_of_code_work_leaves_a_report() -> None:
     assert (SKILL / "../work-report/SKILL.md").is_file()
     for where in (rule, finish):
         wanted = ["medium or large", "wave", "docs/reports/<NNN>-<name>.md"]
-        assert lacks(where, [*wanted, "one page", "Small work"]) == []
+        assert lacks(where, [*wanted, "every part, shorter", "Small work"]) == []
     # read on every route, so a pack that serves the phase cannot skip it
     assert "fallbacks/finish/FALLBACK.md" in text(AUTONOMY)
     evidence = text(SKILL / "references" / "work-types.md")

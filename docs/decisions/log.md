@@ -488,3 +488,8 @@ a requirement also changes `SPEC.md` in the same commit.
 - 2027-01-01 (user): Gate 1 of `docs/plans/active/own-skills-2.md`, option (a), with the text written there: R56
   to R60, and FR-007 of `docs/specs/002-own-skills/spec.md` (with a yes to several waves at once, the next one does
   not wait for their try); up to USD 38 for the trials. Answer: "team hãy làm cả 3 đợt cho tôi đi".
+- 2027-01-01 (user): R22, reports are longer and give the context: background, what was done (like the method section of
+  a paper, with the steps that matter most), limits to know; "one page" for medium work goes. Reason: report 010 was too
+  terse to follow. Answer: "giới hạn 1800 thì cũng hơi ít, tôi cần dài hơn, đọc dễ hiểu hơn (nhưng đừng dài quá)", then
+  "sửa tài liệu gốc cho khớp" (typing slips corrected). (auto): the lengths, 1000 to 1500 words and 2000 to 3000, are a
+  guide in the `work-report` skill, not in R22.
